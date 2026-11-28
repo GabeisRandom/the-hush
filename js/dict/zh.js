@@ -4530,5 +4530,55 @@
 朗读 lǎng dú v4 read aloud
 朗读会 lǎng dú huì n4 reading (an event where people read aloud) #场,个
 `);
+  // (DX-CH5) Chapter 5, wave 2: the hospital and the newsroom
+  W.push(`
+传染 chuán rǎn v4 be contagious, spread (an illness, a mood: 压力会传染) @health
+扭伤 niǔ shāng v4 sprain (扭伤了脚踝) @health
+脚踝 jiǎo huái n4 ankle #个,只 @body
+肿 zhǒng adj4 swollen; swell (肿了) @health
+痒 yǎng adj4 itchy @health
+花粉 huā fěn n4 pollen @health,nature
+骨折 gǔ zhé n4 fracture; break a bone @health
+诊室 zhěn shì n4 exam room, consulting room #间 @health,place
+候诊室 hòu zhěn shì n4 waiting room (at a clinic) #间 @health,place
+分诊 fēn zhěn n4 triage @health
+分诊台 fēn zhěn tái n4 triage desk #个 @health,place
+分诊单 fēn zhěn dān n4 triage slip #张 @health
+冰敷 bīng fū v4 put ice on (an injury) @health
+无论如何 wú lùn rú hé phrase4 no matter what, in any case
+决赛 jué sài n4 final (match) #场 @sport
+命令 mìng lìng n4 order, command #个,条
+主编 zhǔ biān n4 editor-in-chief #位,个 @work,people
+截稿 jié gǎo v4 reach the copy deadline (for an article)
+来源 lái yuán n4 source #个
+核实 hé shí v4 verify, check (facts)
+传言 chuán yán n4 rumor #个,条
+不实 bù shí adj4 untrue, false (不实的传言) %ng
+姑娘 gū niang n3 young woman, girl #个,位 @people
+电车 diàn chē n4 tram, streetcar #辆 @transport
+有轨电车 yǒu guǐ diàn chē n4 tram, streetcar #辆 @transport
+车厢 chē xiāng n4 (train or tram) car #节
+海平面 hǎi píng miàn n4 sea level
+蛰 zhē v4 sting (a bee)
+夏令营 xià lìng yíng n4 summer camp #个
+疫苗 yì miáo n4 vaccine #种,支 @health
+儿科 ér kē n4 pediatrics @health
+常见 cháng jiàn adj4 common %ng
+露天 lù tiān adj4 open-air %ng
+剧场 jù chǎng n4 theater #个,家 @place
+品尝 pǐn cháng v4 taste, sample @food
+搅拌机 jiǎo bàn jī n4 blender #台 @home
+服用 fú yòng v4 take (medicine) @health
+留意 liú yì v4 keep an eye out, pay attention to
+平均 píng jūn adj4 average %ng
+显示 xiǎn shì v4 show, display
+说法 shuō fǎ n4 way of saying; version (of events) #个,种
+阿嚏 ā tì int4 achoo
+喉咙 hóu lóng n4 throat @body
+片子 piàn zi n4 (X-ray) film, scan @health
+患者 huàn zhě n4 patient (formal) #位,个 @health,people
+咳 ké int4 cough (the sound)
+唉 ài int4 sigh; oh dear
+`);
   // @@ (more word chunks go above this line)
 })();

@@ -29,6 +29,9 @@ const MER = (() => {
   pad('casa', { x: -320, z: 25, w: 18, d: 14, indoor: true, fog: ['#3a2c26', 18, 60], song: 'mer_home' });
   pad('uni', { x: -400, z: 25, w: 90, d: 72, sky: ['#6aaee8', '#f2e4c4'], fog: ['#e8e2cc', 90, 420], song: 'mer_uni' });
   pad('puerto', { x: -320, z: -60, w: 90, d: 72, sky: ['#5aa6e2', '#f0e6cc'], fog: ['#e2e8e4', 100, 460], song: 'mer_market' });
+  // wave 2's pads (CH5-W2): the hospital (east of the market) and the newsroom's square (east of the university), inside the platform box
+  pad('hosp', { x: -240, z: -60, w: 76, d: 72, sky: ['#62aee6', '#eef0e4'], fog: ['#e4ece8', 90, 420], song: 'mer_hosp' });
+  pad('prensa', { x: -240, z: 25, w: 76, d: 72, sky: ['#5ea8e6', '#f4e2c2'], fog: ['#ece2d0', 90, 420], song: 'mer_press' });
   const P = () => (cur && PADS[cur]) || null;
   const toW = (id, lx, lz) => { const p = PADS[id]; return { x: p.x + lx, z: p.z + lz }; };
   // the text in the save's language, plain (the builders' signs)
@@ -130,7 +133,8 @@ const MER = (() => {
   }
   // place someone at pad coordinates (the rig lives in the pad's group; its api in world coordinates, for bubbles and distances)
   function place(Pp, at) {
-    const p = PADS[Pp.pad], b = BUILT[Pp.pad], lx = at.x, lz = at.z, gy = b && b.ground ? b.ground(lx, lz) : 0;
+    // (at.y: raised off the floor, e.g. sitting on a sofa higher than a chair)
+    const p = PADS[Pp.pad], b = BUILT[Pp.pad], lx = at.x, lz = at.z, gy = (b && b.ground ? b.ground(lx, lz) : 0) + (at.y || 0);
     Pp.g.position.set(lx, gy, lz); if (at.yaw !== undefined) { Pp.api.yaw = at.yaw; Pp.g.rotation.y = at.yaw; }
     Pp.api.x = p.x + lx; Pp.api.z = p.z + lz; Pp.api.y = p.y + gy;
     if (Pp.solid) { Pp.solid.x = Pp.g.visible === false ? 1e5 : Pp.api.x; Pp.solid.z = Pp.g.visible === false ? 1e5 : Pp.api.z; }
@@ -282,7 +286,7 @@ const MER = (() => {
     },
   };
   // ------------------------------------------------------------ init: the steps, the hooks, a load inside the city, the test seeds
-  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done)\b/) || [])[1]) || null;
+  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done2|done|call|hosp|sala|doctor|cura|pharm|ollie2|paper|press|aitana|editor|tel|article)\b/) || [])[1]) || null;
   const OUTER = {
     // (outside: a save made in the city reopens there; the seeds)
     tick() {

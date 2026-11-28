@@ -666,7 +666,8 @@ ducir|zc pr:duj`;
       // (DX-B2: after an object clitic, the noun phrase is the subject: «Hoy nos visita el doctor», «Me espera mi madre»)
       if (PERSONAL_A.has(lem) && !(rd(W, pv(W, w.i)) && rd(W, pv(W, w.i)).e.clitic)) {
         const j = nx(W, w.i); const jc = rd(W, j);
-        if (jc && (jc.e.art || jc.e.det) && !jc.e.indef && !jc.e.quant && !jc.e.q) {
+        if (jc && key(W[j].t) === 'al') { /* «al» already holds the personal «a» (Visito al médico) */ }
+        else if (jc && (jc.e.art || jc.e.det) && !jc.e.indef && !jc.e.quant && !jc.e.q) {
           const np = npFrom(W, j);
           const hc = np && rd(W, np.head);
           if (hc && hc.e.pos === 'n' && hc.e.per && !done.has(j)) {
@@ -4559,6 +4560,56 @@ representante|mf|representative|per
 rival|mf|rival, opponent|per
 profe|mf|teacher, prof (casual)|per
 acompañante|mf|companion|per
+`);
+  // (DX-CH5) the Chapter 5 wave: the hospital and the newsroom
+  LISTS.push(`
+@3 health,body
+esguince|m|sprain
+muleta|f|crutch
+hinchado|a|swollen|st
+inflamado|a|swollen, inflamed|st
+hinchar|v|swell
+reposo|m|rest
+líquido|m|liquid, fluid
+polen|m|pollen
+triaje|m|triage
+vacunación|f|vaccination
+cartilla|f|booklet, card (cartilla de vacunación)
+enseguida|adv|right away
+@3 people,health
+pediatra|mf|children's doctor, pediatrician|per
+entrenador|m~|coach|per
+revisor|m~|ticket inspector|per
+@3 media
+corrección|f|correction
+sección|f|section (of a paper)
+erratas|fpl|errata (fe de erratas: a printed correction)
+fe de erratas|phrase|correction (printed in a paper)
+medición|f|measurement
+impresión|f|printing; impression
+revisión|f|check, review
+altavoz|m|loudspeaker
+audición|f|audition; hearing
+@3 town
+azotea|f|flat roof, rooftop terrace
+fantasma|m|ghost
+kiosko|m|newsstand, kiosk|alt:quiosco
+vagón|m|car (of a train or tram)
+frutería|f|fruit shop|place
+@3 feeling
+neta|f|truth (Mexican slang: ¡Neta!: seriously!)
+chorro|m|stream; (Mexican slang) un chorro: a whole lot
+chido|a|cool (Mexican slang)
+nomás|adv|just, only (Mexico)
+ash|int|ugh (Mexico)
+achís|int|achoo
+urgente|a=|urgent
+aproximado|a|approximate
+estrenar|v|debut, use for the first time
+hallar|v|find
+matricular|v|enroll, register
+degustación|f|tasting
+licuadora|f|blender
 `);
   const spec = {
     lang: 'es', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'llamarse',

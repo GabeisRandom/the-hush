@@ -183,6 +183,7 @@ schneiden||schnitt|geschnitten|h
 schreiben||schrieb|geschrieben|h
 schreien||schrie|geschrien|h
 schweigen||schwieg|geschwiegen|h
+schwellen|schwill|schwoll|geschwollen|s
 schwimmen||schwamm|geschwommen|b
 sehen|sieh|sah|gesehen|h
 sein|*|war|gewesen|s
@@ -513,6 +514,9 @@ zwingen||zwang|gezwungen|h`;
       const k1 = W[s + 1] && !W[s + 1].punct ? key(W[s + 1].t) : '';
       if (SUB_LAST.has(key(W[s].t)) || (W[s]._r && W[s]._r.e.pos === 'prep' && REL_W.has(k1))) sub = true;
     }
+    // (DX-CH5) «…, der allein ist und nachspricht, was er hört»: a clause that opens right after «und» (no comma) with no
+    // subordinator of its own goes on in the clause before it, so it's subordinate when that one is
+    if (!sub && s > 1 && !W[s].punct && /^(und|oder)$/.test(key(W[s - 1].t)) && W[s - 1]._r && !W[s - 2].punct && !SUBORD.has(key(W[s].t))) sub = clauseOf(W, s - 2).sub;
     return { s, e, sub };
   }
   const REL_W = new Set(['der', 'die', 'das', 'dem', 'den', 'deren', 'dessen', 'denen', 'welche', 'welcher', 'welches', 'welchem', 'welchen']);
@@ -4692,6 +4696,57 @@ verschicken|v|send off
 auf+rufen|v|call (a number, a name)
 durcheinander+reden|v|talk all at once
 stapeln|v|stack
+`);
+  // (DX-CH5) the Chapter 5 wave: the hospital and the newsroom
+  LISTS.push(`
+@3 health,body
+an+sehen|v|look at, examine
+Verstauchung|f-en|sprain
+schwellen|v.s|swell
+auf+setzen|v|put (a foot) down; put on
+Krücke|f-n|crutch
+jucken|v|itch
+Pollenallergie|f-n|pollen allergy
+husten|v|cough
+stechen|v|sting, prick
+Triage|f0|triage
+Anmeldung|f-en|reception, registration (desk)
+@3 people,health
+Doktor|m:Doktoren|doctor (title: Frau Doktor)|per f:Doktorin
+Juror|m:Juroren|judge (of a contest)|per f:Jurorin
+@3 media
+Korrektur|f-en|correction
+Quelle|f-n|source; spring
+Mittagsausgabe|f-n|noon edition
+Ressort|n-s|section of a paper, department
+Extrablatt|n¨er|extra (edition)
+Auftrag|m¨e|assignment, job
+Messung|f-en|measurement
+Fakt|m-en|fact
+Druckerei|f-en|printing works
+urteilen|v|judge, give a verdict
+Interesse|n-n|interest
+@3 town
+Dachterrasse|f-n|rooftop terrace
+Innenstadt|f¨e|downtown, city center
+Kiosk|m-e|newsstand, kiosk
+Abstand|m¨e|distance
+Zutritt|m0|entry, access
+Zwischenzeit|f-en|meantime (in der Zwischenzeit: meanwhile)
+Kostprobe|f-n|taste, sample
+@3 feeling
+einander|pron|each other
+nach+sprechen|v|repeat (after someone)
+mit+spielen|v|play (along, with others)
+zu+schauen|v|watch
+ab+schaffen|v|abolish, get rid of
+aus+trocknen|v.s|dry up
+achten|v|pay attention (auf … achten)
+lauwarm|a|lukewarm|noCmp
+dringend|a|urgent|noCmp
+etwa|adv|about, approximately
+hatschi|int|achoo
+pah|int|pah
 `);
   const spec = {
     lang: 'de', lists: LISTS, entry, forms, expand: expandAll, prior, score, capNouns: true, callVerb: 'heißen',

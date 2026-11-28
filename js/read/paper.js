@@ -125,7 +125,8 @@ const PAPER = (() => {
     const c = content(), d = c.desk || {}, ti = line(d.title) || { t: '', en: '' };
     let h = `<div class="pp-box pp-desk"><h4>${H(ti.t)} <span class="en">${esc(ti.en)}</span></h4>`;
     if (!list.length) { const e = line(d.empty) || { t: '', en: '' }; h += `<p class="pp-p" data-text="${esc(e.t)}">${tapWords(e.t)}<span class="en">${esc(e.en)}</span></p>`; }
-    for (const x of list) h += `<div class="pp-item"><b>${H(x.title || '')}</b>${x.titleEn ? ` <span class="en">${esc(x.titleEn)}</span>` : ''}<p class="pp-typed">${esc(x.text)}</p><small>✎ your item for Radio Alba${x.grade ? ` · ${esc(x.grade)}` : ''}</small></div>`;
+    // (an item written in Meridiana for «El Mediodía», ch5's newsroom: x.outlet 'mer', x.outletName as it was shown then)
+    for (const x of list) h += `<div class="pp-item"><b>${H(x.title || '')}</b>${x.titleEn ? ` <span class="en">${esc(x.titleEn)}</span>` : ''}<p class="pp-typed">${esc(x.text)}</p><small>✎ ${x.outlet && x.outletName ? `your story for «${esc(x.outletName)}», in Meridiana` : 'your item for Radio Alba'}${x.grade ? ` · ${esc(x.grade)}` : ''}</small></div>`;
     return h + '</div>';
   }
 

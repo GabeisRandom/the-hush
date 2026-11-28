@@ -14,8 +14,18 @@
 //                chords, chopped vowel stabs, zaps: everyone shouting at once.
 //   'mer_boss'   «Feedback» (el Megáfono, el Gran Pregón): 160 in F♯ phrygian: a reese bass, double-time hats, a choir's stabs, the overdriven
 //                guitar, the Noon Avenue hook bent out of shape and fighting back; the key steps up each loop.
+// (wave 2, CH5-W2)
+//   'mer_hosp'      «Bedside Manner» (Hospital del Mirador): acid jazz at 104 in B♭ dorian: a heartbeat kick (lub-dub), a dusty break, swung hats,
+//                   a wah bass, Hammond stabs, the wah guitar chopping 2 and 4, a flute singing the hook; the monitor's soft beep on each bar.
+//   'mer_press'     «Above the Fold» (Plaza de la Imprenta): new jack swing at 108 in C minor (a triplet grid): a swung 909, claps and a gated
+//                   snare, a thumb-slap bass, poly-brass stabs, an EWI hook, typewriter keys on the off-beats and its bell every fourth bar.
+//   'mer_boss_cura' «Side Effects» (el Curalotodo): liquid jungle at 172 in D minor: a chopped break with ghost snares and cracks, a sub bass,
+//                   wide pads, vowel stabs, the hospital's flute hook sped up and pushed into D.
+//   'mer_boss_tel'  «Word of Mouth» (el Teléfono Descompuesto): big beat at 132 in G minor: a fat kick, a slamming snare, open hats, a squelchy
+//                   acid riff climbing a minor third every other phrase, fuzz bass, scratches, the newsroom's typewriter bell bent out of shape.
 const MERMUSIC = (() => {
-  const TITLES = { mer_train: 'Window Seat', mer_centro: 'Noon Avenue', mer_home: 'The Flat Upstairs', mer_uni: 'Office Hours', mer_market: 'Harbor Haggle', mer_battle: 'Talk Over', mer_boss: 'Feedback' };
+  const TITLES = { mer_train: 'Window Seat', mer_centro: 'Noon Avenue', mer_home: 'The Flat Upstairs', mer_uni: 'Office Hours', mer_market: 'Harbor Haggle', mer_battle: 'Talk Over', mer_boss: 'Feedback',
+    mer_hosp: 'Bedside Manner', mer_press: 'Above the Fold', mer_boss_cura: 'Side Effects', mer_boss_tel: 'Word of Mouth' };
   const out = { TITLES, songs: [] };
   if (typeof Sound === 'undefined' || !Sound.addSong || !Sound.kit) return out;
   const K = Sound.kit;
@@ -127,6 +137,80 @@ const MERMUSIC = (() => {
       const n = HOOK[i % 64]; if (n && b16 >= 8) K.lead(n[0] - 4 + up + (st % 8 === 7 ? 1 : 0), t, n[1] * s16 * 0.8, 'moog', 0.38);
       if (b16 === 7 && st === 12) K.zap(t, 0.6, 4200, 120);
       if (st === 0 && (bar & 3) === 0) K.crash(t, 0.55);
+    } });
+  }
+  // ---------------------------------------------------------------- «Bedside Manner» (wave 2: the hospital)
+  const FL = K.mel('F5/2 Ab5/2 Bb5/4 C6/2 Bb5/2 Ab5/4 | Ab5/2 F5/2 Eb5/4 F5/8 | Db5/2 F5/2 Ab5/2 Bb5/2 C6/4 Db6/4 | C6/2 Bb5/2 Ab5/12', 0);
+  {
+    const CH = K.CH('Bb1: Db4 F4 Ab4 C5, Eb2: Db4 G4 Bb4 C5, Gb1: Bb3 Db4 F4 Ab4, F1: Eb4 A3 C4 F4');
+    add('mer_hosp', { bpm: 104, len: 256, swing: 0.16, vol: 0.32, verb: 0.2, echo: 0.1, echoSteps: 3, tone: 7600, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, ch = CH[bar & 3], b16 = bar & 15;
+      // a heartbeat kick (lub-dub), the dusty break's snare on 2 and 4, swung hats, a rim now and then
+      if (st === 0 || st === 2 || st === 8 || st === 10) safe(K.dustkick, t, st % 8 === 0 ? 0.8 : 0.5);
+      if (st === 4 || st === 12) safe(K.dustsnare, t, 0.7);
+      if (st % 2 === 1 || st % 4 === 2) safe(K.dusthat, t, st % 4 === 2 ? 0.7 : 0.45);
+      if (st === 14 && (bar & 1)) K.rim(t, 0.4);
+      if (st === 0) safe(K.handbell, 94, t, 0.16);                                // (the monitor's soft beep)
+      if ([0, 3, 6, 10, 13].includes(st)) safe(K.wahbass, ch[0] + 12 + (st === 10 ? 7 : st === 13 ? 12 : 0), t, s16 * 1.4, 0.7);
+      if (st === 2 || st === 9) safe(K.hammond, ch.slice(1), t, s16 * (st === 2 ? 3 : 2), 0.4);
+      if (st === 4 || st === 12) safe(K.wahgtr, ch.slice(1).map(m => m + 12), t, 0.4, 0.16);
+      const n = FL[i % 64]; if (n && b16 >= 4) K.lead(n[0], t, n[1] * s16 * 0.92, 'flute', 0.4);
+      if (b16 === 15 && st >= 12) K.tom(t, 0.4);
+    } });
+  }
+  // ---------------------------------------------------------------- «Above the Fold» (wave 2: the newsroom; a triplet grid: 12 steps a bar, bpm × 3/4)
+  {
+    const CH = K.CH('C2: Eb4 G4 Bb4 D5, Ab1: Eb4 G4 C5 D5, F1: Eb4 Ab4 C5 D5, G1: D4 F4 B4 D5');
+    const NJ = K.mel('C5/3 Eb5/3 G5/2 F5/1 Eb5/3 | D5/6 Bb4/3 C5/3 | Eb5/3 G5/3 Bb5/3 C6/3 | Bb5/2 G5/1 F5/6 r/3', 0);
+    add('mer_press', { bpm: 81, len: 192, swing: 0, vol: 0.32, verb: 0.16, echo: 0.08, echoSteps: 3, tone: 8600, play(i, t, s16) {
+      const bar = Math.floor(i / 12), st = i % 12, ch = CH[bar & 3], b16 = bar & 15;
+      if (st === 0 || st === 5 || (st === 8 && (bar & 1))) K.k909(t, 0.85);
+      if (st === 3 || st === 9) { K.cl909(t, 0.6); K.gatesnare(t, 0.5); }
+      if (st % 3 !== 1) K.ch909(t, st % 3 === 0 ? 0.35 : 0.22);
+      // typewriter keys on the off-triplets; its bell at the end of every fourth bar
+      if (st % 3 === 1 && b16 >= 2) safe(K.tick, t, st % 2 === 1, 0.6);
+      if ((bar & 3) === 3 && st === 9) safe(K.handbell, 91, t, 0.32);
+      if ([0, 2, 5, 6, 8, 11].includes(st)) safe(K.thumbbass, ch[0] + 12 + (st === 6 ? 12 : st === 11 ? 7 : 0), t, s16 * 1.2, 0.7);
+      if (st === 0 && (bar & 1) === 0) K.polybrass(ch.slice(1).map(m => m + 12), t, s16 * 2, 0.4);
+      if (st === 8 && (bar & 1)) K.stab(ch.slice(1).map(m => m + 12), t, s16 * 1.5, 0.38);
+      const n = NJ[i % 48]; if (n && b16 >= 4) K.lead(n[0], t, n[1] * s16 * 0.9, 'ewi', 0.38);
+      if (b16 === 15 && st >= 6 && st % 2 === 0) K.tom(t, 0.45);
+    } });
+  }
+  // ---------------------------------------------------------------- «Side Effects» (el Curalotodo)
+  {
+    const CH = K.CH('D2: F4 A4 C5 E5, Bb1: D4 F4 A4 C5, F1: C4 F4 A4 E5, C2: E4 G4 Bb4 D5');
+    add('mer_boss_cura', { bpm: 172, len: 256, swing: 0, vol: 0.3, verb: 0.14, echo: 0.08, echoSteps: 3, tone: 9400, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, ch = CH[(bar >> 1) & 3], b16 = bar & 15;
+      if (st === 0 || st === 10 || (st === 3 && (bar & 1))) safe(K.dustkick, t, 0.9);
+      if (st === 4 || st === 12) safe(K.stacksnare, t, 0.7);
+      if ((st === 7 || st === 9 || st === 15) && b16 >= 2) safe(K.dustsnare, t, 0.3);
+      safe(K.dusthat, t, st % 2 ? 0.35 : 0.6);
+      if (b16 % 4 === 3 && st >= 12) safe(K.rimcrack, t, 0.5);
+      if (st === 0 || st === 8) safe(K.sub808, ch[0] + 12, t, s16 * 7, 0.8);
+      if (st === 0 && (bar & 1) === 0) ch.slice(1).forEach((m, k) => safe(K.warmpad, m, t + k * 0.01, s16 * 30, 0.22));
+      const n = FL[i % 64]; if (n && b16 >= 4) K.lead(n[0] + 4 + (b16 >= 12 ? 12 : 0), t, n[1] * s16 * 0.8, 'flute', 0.34);
+      if (b16 >= 4 && st % 4 === 2) K.vox(ch[2] + 12, t, s16 * 0.8, 0.3, 'a', 'o');
+      if (b16 === 15 && st === 8) safe(K.swell, t, s16 * 8, 0.6);
+      if (st === 0 && (bar & 7) === 0) K.crash(t, 0.55);
+    } });
+  }
+  // ---------------------------------------------------------------- «Word of Mouth» (el Teléfono Descompuesto)
+  {
+    const RIFF = [55, 0, 55, 58, 0, 55, 62, 0, 60, 0, 58, 55, 0, 53, 55, 0];
+    add('mer_boss_tel', { bpm: 132, len: 256, swing: 0.04, vol: 0.31, verb: 0.12, echo: 0.1, echoSteps: 3, tone: 9000, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, b16 = bar & 15, up = (bar >> 2) & 1 ? 3 : 0;
+      if (st === 0 || st === 8 || (st === 11 && (bar & 1)) || st === 14) safe(K.bigkick, t, 0.85);
+      if (st === 4 || st === 12) safe(K.slam, t, 0.7);
+      if (st % 4 === 2) K.oh909(t, 0.35);
+      if (st % 2 === 1) K.ch909(t, 0.25);
+      const r = RIFF[st]; if (r) safe(K.acid, r + up - 12, t, s16 * 0.9, 0.55, st % 4 === 0 ? 1 : 0, st === 3 || st === 13 ? 1 : 0, 0.8 + 0.2 * Math.sin(bar));
+      if (st === 0 || st === 6) safe(K.fuzzbass, 43 + up, t, s16 * 2, 0.45);
+      if ((bar & 1) && st === 15) safe(K.handbell, 91 + up, t, 0.3);
+      if (b16 % 4 === 3 && (st === 8 || st === 12)) K.scrape(t, s16 * 2, 0.7, 3000, 60);
+      if (b16 >= 8 && st % 8 === 6) K.vox(67 + up, t, s16 * 0.7, 0.35, 'e', 'a');
+      if (b16 === 15 && st === 0) safe(K.swell, t, s16 * 16, 0.5);
+      if (st === 0 && (bar & 7) === 0) K.crash(t, 0.6);
     } });
   }
   // previews (the dev server's /shot saves them as .png: rename to .wav)

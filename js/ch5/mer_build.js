@@ -462,6 +462,169 @@ const MERB = (() => {
     return { root, solids, signs, spots, map: (ctx, K) => pm.draw(ctx, K), crowd, water,
       ground: () => 0, walk: [-29, 41, -32, 32], anim(dt, t) { crowd.forEach(c => c.anim(t)); water.position.y = -1.3 + Math.sin(t * 0.6) * 0.04; } };
   };
+  // ================================================================ wave 2 (CH5-W2): the hospital and the newsroom
+  // the old center's rooftop gardens in the haze (wave 3's district): towers with green roofs, a few trees on them
+  function roofGardens(root, o) {
+    const R = rng(o.seed || 61), blds = [], greens = [];
+    for (let i = 0; i < (o.n || 24); i++) {
+      const a = o.a0 + R() * o.arc, r = o.r0 + R() * (o.r1 - o.r0), h = 10 + R() * 18, w = 7 + R() * 7, d = 7 + R() * 7, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      blds.push({ x, z, w, d, h, c: ['#e9d7c2', '#d9c6b0', '#e4cdb4', '#cfc3b8'][i % 4] });
+      greens.push({ x, z, w: w * 0.9, d: d * 0.9, y: h - 0.6, c: ['#6fb35a', '#5aa84a', '#86c46e'][i % 3] });
+    }
+    const mk = (list, f) => { const im = new THREE.InstancedMesh(G.box, new THREE.MeshToonMaterial({ color: '#ffffff', gradientMap: TK.grad }), list.length), col = new THREE.Color(); list.forEach((b, i) => { im.setMatrixAt(i, f(b)); im.setColorAt(i, col.set(b.c)); }); im.frustumCulled = false; root.add(im); return im; };
+    mk(blds, b => M4(b.x, b.h / 2 - 1, b.z, b.w, b.h, b.d));
+    mk(greens, b => M4(b.x, b.y, b.z, b.w, 1.2, b.d));
+  }
+  // a row of waiting-room chairs (teal seats on a metal bar), facing ry
+  const chairs = (Bt, x, z, n, ry = 0) => { const c = Math.cos(ry), s = Math.sin(ry); for (let i = 0; i < n; i++) { const d = (i - (n - 1) / 2) * 0.95, cx = x + c * d, cz = z - s * d; Bt.box(cx, 0.48, cz, 0.8, 0.1, 0.7, '#3fa8a0', { ry, ink: 0.02 }).box(cx + s * 0.32, 0.85, cz + c * 0.32, 0.8, 0.7, 0.08, '#3fa8a0', { ry, ink: 0.02 }); } Bt.box(x, 0.24, z, (n - 0.2) * 0.95, 0.06, 0.12, '#8a8a96', { ry, ink: 0 }); };
+  // ---------------------------------------------------------------- Hospital del Mirador: the waiting hall under glass, the exam bays, the kids'
+  // corner, the pharmacy across the plaza, the garden, the ambulance bay, the tram stop
+  B.hosp = (P, T) => {
+    const root = new THREE.Group(), Bt = Batch(), Gl = Batch(), solids = [], signs = [], spots = {};
+    const S = (x, z, hw, hd, rot = 0) => solids.push({ obox: 1, x: P.x + x, z: P.z + z, hw, hd, rot });
+    const C = (x, z, r) => solids.push({ x: P.x + x, z: P.z + z, r });
+    ground(root, [[-38, 38, -36, 36, 0, 0, '#d8d2c4'], [-26, 14, -21, 6, 0.02, 0, '#e9efe9'], [10, 28, 10, 33, 0.02, 0, '#9fc98a'], [31, 37, -36, 36, 0.01, 0, '#9a948c'], [-6, 2, 6, 36, 0.02, 0, '#e3d6bf']]);
+    for (let x = -25.5; x < 14; x += 1.5) Bt.box(x, 0.035, -7.5, 0.04, 0.01, 27, '#d6e2dc', { ink: 0 });
+    // the hospital (north): white, teal bands, a blue «H» on the roof
+    const H0 = building(Bt, { x: -6, z: -29, w: 46, d: 12, fl: 4, wall: '#f4f4f0', trim: '#3fa8a0', face: 's', door: true, doorC: '#3fa8a0', balcony: false }); S(-6, -29, H0.hw, H0.hd);
+    { const s = sign('H', 2.6, 2.6, { bg: '#2f6fbf', fg: '#ffffff', px: 256, h: 1, w: 1 }); s.position.set(-6, 13.6, -22.85); root.add(s); Bt.box(-6, 13.6, -23.0, 2.8, 2.8, 0.2, '#f4f4f0', { ink: 0.03 }); }
+    { const s = sign(T.sign('hosp'), 10, 1.1, { bg: '#3fa8a0', fg: '#ffffff', px: 900 }); s.position.set(-6, 9.6, -22.84); root.add(s); signs.push({ k: 'hosp', x: -6, z: -20.6 }); }
+    // the waiting hall: columns and a glass roof; the triage counter; the chairs; the number board, the TV, the loudspeakers
+    for (const x of [-26, -12, 2, 14]) for (const z of [-21, 6]) { Bt.cyl(x, 2.1, z, 0.22, 4.2, '#f4f4f0', { ink: 0.02 }); C(x, z, 0.3); }
+    for (const z of [-21, 6]) Bt.box(-6, 4.25, z, 40.4, 0.22, 0.3, '#3fa8a0', { ink: 0.02 });
+    Gl.box(-6, 4.4, -7.5, 40, 0.1, 27, '#bfe6ea', { ink: 0 });
+    Bt.box(-14, 0.55, -17.2, 8, 1.1, 1.2, '#f4f4f0', { ink: 0.03 }).box(-14, 1.14, -17.2, 8.2, 0.08, 1.4, '#3fa8a0', { ink: 0.02 }); S(-14, -17.2, 4.1, 0.7);
+    for (const x of [-16.6, -11.4]) Bt.box(x, 1.4, -17.5, 0.5, 0.4, 0.06, '#2b3a4a', { ink: 0 });
+    { const s = sign(T.sign('urg'), 6.4, 0.8, { bg: '#2f6fbf', fg: '#ffffff', px: 768 }); s.position.set(-14, 3.0, -22.84); root.add(s); signs.push({ k: 'urg', x: -14, z: -15.2 }); }
+    spots.horacio = { x: -14, z: -18.6, yaw: 0 }; spots.counter = { x: -14, z: -15.0, yaw: Math.PI };
+    for (const z of [-11, -8, -5]) { chairs(Bt, -16, z, 6); chairs(Bt, -3, z, 6); S(-16, z, 2.9, 0.4); S(-3, z, 2.9, 0.4); }
+    // (a seated person stands at the seat's height: FIN.person's «seat» look bends at the hips there)
+    spots.seats = [[-18.4, -10.9], [-14.6, -7.9], [-2.4, -10.9], [-4.4, -4.9], [-5.4, -7.9], [-15.5, -4.9]].map(([x, z]) => ({ x, z, y: 0.5, yaw: Math.PI }));
+    spots.ollie = { x: -1.4, z: -4.9, y: 0.5, yaw: Math.PI }; spots.faustino = { x: -17.4, z: -4.9, y: 0.5, yaw: Math.PI };
+    Bt.box(2, 2.6, -21.1, 3.4, 2.0, 0.12, '#2b3a4a', { ink: 0.03 }).box(2, 2.6, -21.0, 3.1, 1.7, 0.04, '#7fc7d9', { ink: 0 });
+    { const s = sign(T.sign('quiet'), 4.6, 0.6, { bg: '#fdf6ea' }); s.position.set(-3, 3.2, -20.95); root.add(s); signs.push({ k: 'quiet', x: -3, z: -18.8 }); }
+    for (const x of [-12, 2]) Bt.cone(x, 3.6, -20.6, 0.22, 0.4, '#3a3440', { rx: Math.PI / 2 + 0.4, ink: 0.01 });
+    // the exam bays along the west side: curtains, beds, a number on each; Dra. Valdés in number 4
+    for (let i = 0; i < 4; i++) {
+      const z = -15 + i * 5.2;
+      Bt.box(-23.2, 1.3, z - 2.4, 4.6, 2.6, 0.08, '#a9d4e4', { ink: 0.01 }); Bt.box(-25.4, 1.3, z, 0.08, 2.6, 4.8, '#cfe6f0', { ink: 0.01 });
+      Bt.box(-24.2, 0.5, z, 2.0, 0.5, 1.0, '#f4f4f0', { ink: 0.02 }).box(-24.9, 0.85, z, 0.5, 0.25, 0.9, '#ffffff', { ink: 0.01 }); S(-24.2, z, 1.1, 0.6);
+      const s = sign(String(i + 1), 0.6, 0.6, { bg: '#3fa8a0', fg: '#ffffff', px: 128 }); s.position.set(-21.6, 2.4, z - 2.36); root.add(s);
+    }
+    S(-23.2, -17.4, 2.3, 0.1); S(-23.2, -12.2, 2.3, 0.1); S(-23.2, -7.0, 2.3, 0.1); S(-23.2, -1.8, 2.3, 0.1);
+    { const s = sign(T.sign('cons'), 4.4, 0.6, { bg: '#3fa8a0', fg: '#ffffff', px: 512 }); s.position.set(-23.4, 3.3, -18.0); root.add(s); signs.push({ k: 'cons', x: -21.4, z: -16.4 }); }
+    spots.valdes = { x: -23.6, z: 0.6, yaw: Math.PI / 2 }; spots.bay4 = { x: -20.6, z: 0.6, yaw: -Math.PI / 2 };
+    // the kids' corner: a rug, a little table, an easel with Santi's drawing
+    Bt.box(7, 0.04, -4, 5, 0.04, 4, '#f2c94c', { ink: 0 }).box(6, 0.4, -3.4, 1.4, 0.06, 1.0, '#e2533f', { ink: 0.02 }); C(6, -3.4, 0.8);
+    Bt.box(8.6, 1.1, -5.6, 1.6, 1.3, 0.06, '#fdf6ea', { ink: 0.02, rx: -0.1 }); for (const x of [8.0, 9.2]) Bt.box(x, 0.6, -5.5, 0.06, 1.2, 0.06, '#8a5f3e', { ink: 0 }); C(8.6, -5.6, 0.5);
+    { const dt = TK.canvasTex(256, 200, (c, w, h) => { c.fillStyle = '#1f2a4a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff3a0'; for (let i = 0; i < 18; i++) c.fillRect((i * 53) % w, (i * 31) % 80, 3, 3); c.fillStyle = '#3a3a5a'; [[10, 120, 60, 80], [80, 100, 70, 100], [160, 130, 80, 70]].forEach(([x, y, ww, hh]) => c.fillRect(x, y, ww, hh)); c.fillStyle = '#5aa84a'; [[10, 112, 60, 10], [80, 92, 70, 10], [160, 122, 80, 10]].forEach(([x, y, ww, hh]) => c.fillRect(x, y, ww, hh)); c.fillStyle = '#4f9cff'; c.beginPath(); c.arc(118, 80, 9, 0, TAU2); c.fill(); c.fillStyle = '#ffffff'; c.font = '700 16px sans-serif'; c.fillText('?', 130, 72); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.1), new THREE.MeshBasicMaterial({ map: dt })); m.position.set(8.6, 1.12, -5.52); m.rotation.x = -0.1; root.add(m); }
+    { const s = sign(T.sign('kids'), 2.6, 0.5, { bg: '#e2533f', fg: '#ffffff', px: 384 }); s.position.set(7, 2.4, -6.4); root.add(s); signs.push({ k: 'kids', x: 6.4, z: -1.8 }); }
+    spots.santi = { x: 7.4, z: -2.0, yaw: Math.PI }; spots.drawing = { x: 8.6, z: -3.8 };
+    // the pharmacy across the plaza (south-west): a green cross, an awning, its window; don Cirilo at the door
+    const Ph = building(Bt, { x: -24, z: 26, w: 18, d: 12, fl: 2, wall: '#e8f4ec', trim: '#3f8a6a', face: 'n', shop: { awn: '#3f8a6a' }, doorAt: 2.5, roof: 'tile', roofC: '#c9643f' }); S(-24, 26, Ph.hw, Ph.hd);
+    { const s = sign('+', 1.1, 1.1, { bg: '#3f8a6a', fg: '#ffffff', px: 128, h: 1, w: 1 }); s.position.set(-15.9, 3.6, 22); s.rotation.y = Math.PI / 2; root.add(s); Bt.box(-15.95, 3.6, 22, 0.1, 1.2, 1.2, '#2f6a4a', { ink: 0.02 }); }
+    { const s = sign(T.sign('pharm'), 5.4, 0.7, { bg: '#fdf6ea' }); s.position.set(-24, 3.4, 19.92); s.rotation.y = Math.PI; root.add(s); signs.push({ k: 'pharm', x: -24, z: 17.6 }); }
+    spots.cirilo = { x: -22.6, z: 18.6, yaw: Math.PI }; spots.pharm = { x: -22.6, z: 16.4, yaw: 0 };
+    // the garden (south-east): trees, benches, flowers, a little fountain
+    const TR = [[12, 12], [26, 12], [12, 30], [26, 30], [-34, 30], [-34, 12], [-36, -14], [22, -14]].map(([x, z], i) => ({ x, z, s: 1.0 + (i % 3) * 0.2, k: 0.9 + (i % 4) * 0.06 }));
+    trees(root, TR); TR.forEach(t => C(t.x, t.z, 0.5));
+    bench(Bt, 15, 18, Math.PI / 2); bench(Bt, 23, 18, -Math.PI / 2); bench(Bt, 19, 26, Math.PI); C(15, 18, 1.0); C(23, 18, 1.0); C(19, 26, 1.0);
+    Bt.cyl(19, 0.3, 20.5, 1.6, 0.6, '#d8d0c0').cyl(19, 0.62, 20.5, 1.3, 0.05, '#6fb6d8', { ink: 0 }).cyl(19, 1.0, 20.5, 0.25, 0.9, '#d8d0c0'); C(19, 20.5, 1.7);
+    planter(Bt, 14, 9); planter(Bt, 24, 9); C(14, 9, 0.9); C(24, 9, 0.9);
+    { const s = sign(T.sign('garden'), 4.4, 0.55, { bg: '#fdf6ea' }); s.position.set(19, 1.2, 8.2); root.add(s); Bt.box(19, 0.6, 8.25, 4.6, 1.2, 0.12, '#8a5f3e'); S(19, 8.25, 2.3, 0.1); signs.push({ k: 'garden', x: 19, z: 6.6 }); }
+    // the ambulance bay: a parked white van with a teal stripe, a blue light on top (parked: no siren)
+    Bt.box(22, 1.2, -25, 5.2, 2.0, 2.4, '#fbfbf6', { ink: 0.04 }).box(22, 1.0, -23.78, 5.2, 0.3, 0.05, '#3fa8a0', { ink: 0 }).box(22, 2.35, -25, 0.6, 0.25, 0.4, '#4f8fff', { ink: 0.02 });
+    for (const x of [20.4, 23.6]) for (const z of [-26.2, -23.8]) Bt.cyl(x, 0.35, z, 0.35, 0.3, '#2b2235', { rx: Math.PI / 2, ink: 0 });
+    S(22, -25, 2.7, 1.3);
+    for (const [x, z] of [[-30, 2], [-30, 14], [6, 14], [6, 30], [26, -2]]) { lamp(Bt, x, z); C(x, z, 0.2); }
+    // the tram (east edge)
+    for (const x of [33.25, 34.75]) Bt.box(x, 0.06, 0, 0.1, 0.1, 72, '#7f828c', { ink: 0 });
+    { const tb = sign(T.sign('tram'), 4.4, 1.1, { bg: '#2f8f8a', fg: '#fffaf0', px: 640 }); tb.position.set(30.52, 1.7, 0); tb.rotation.y = -Math.PI / 2; root.add(tb); Bt.box(30.6, 1.3, 0, 0.12, 2.6, 4.6, '#a9d4e4', { ink: 0.02 }).box(31.2, 2.75, 0, 1.6, 0.14, 5.0, '#2f8f8a', { ink: 0.03 }); S(30.6, 0, 0.2, 2.4); signs.push({ k: 'tram', x: 29.2, z: 0 }); }
+    spots.stop = { x: 32, z: 3.5, yaw: -Math.PI / 2 }; spots.tramAt = { x: 34, z: 0, ry: Math.PI / 2 }; spots.center = { x: -8, z: -8 }; spots.entry = { x: 28, z: 4.8, yaw: -Math.PI / 2 };     // (off the shelter's line: the camera behind you sees the plaza)
+    // far off: the bay to the south, hills to the north, and to the west, in the haze, the old center's rooftop gardens
+    const far = new THREE.Group(); root.add(far);
+    sea(far, { y: -14, z: 330, w: 1400, d: 600 });
+    hills(far, { a0: -Math.PI * 0.9, arc: Math.PI * 0.8, r: 220, seed: 71 });
+    skyline(far, { a0: -Math.PI * 0.95, arc: Math.PI * 0.7, r0: 90, r1: 150, n: 50, seed: 73 });
+    roofGardens(far, { a0: Math.PI * 0.72, arc: Math.PI * 0.32, r0: 90, r1: 150, n: 26, seed: 75 });
+    S(-37, 0, 1, 36); S(37.4, 0, 0.6, 36); S(0, 35.6, 38, 0.6);
+    Bt.build(root); Gl.build(root, { mat: vcMat(true, { opacity: 0.45 }), hull: false, shadow: false });
+    const crowd = [noiseCloud(root, -12, -8, 6), noiseCloud(root, -2, -10, 5), noiseCloud(root, -8, -6, 7)];
+    crowd[2].on = 0;
+    const pm = painter(76, 72).rect(-38, 38, -36, 36, '#e2ddcf').rect(-26, 14, -21, 6, '#eef4ef', 1).rect(10, 28, 10, 33, '#b4d99f').rect(31, 37, -36, 36, '#b3aca4').line([[34, -36], [34, 36]], '#6f6a74', 0.6)
+      .rect(-29, 17, -35, -23, '#f4f4f0', 1).rect(-33, -15, 20, 32, '#cfe8d6', 1).circ(19, 20.5, 1.6, '#8fd0ec', 1).rect(-18, -10, -17.8, -16.6, '#3fa8a0', 1).rect(-26, -22, -17.4, 3, '#cfe6f0', 1).rect(19.4, 24.6, -26.2, -23.8, '#fbfbf6', 1);
+    TR.forEach(t => pm.circ(t.x, t.z, 1.5, '#5aa84a', 1));
+    return { root, solids, signs, spots, map: (ctx, K) => pm.draw(ctx, K), crowd,
+      ground: () => 0, walk: [-35, 35, -22.4, 34.4], anim(dt, t) { crowd.forEach(c => c.anim(t)); } };
+  };
+  // ---------------------------------------------------------------- Plaza de la Imprenta: «El Mediodía»'s building (its clock at noon, the presses
+  // behind tall windows), the open newsroom, the editor's glass office, the corrections board, doña Carmela's kiosk, the café, the tram stop
+  B.prensa = (P, T) => {
+    const root = new THREE.Group(), Bt = Batch(), Gl = Batch(), solids = [], signs = [], spots = {};
+    const S = (x, z, hw, hd, rot = 0) => solids.push({ obox: 1, x: P.x + x, z: P.z + z, hw, hd, rot });
+    const C = (x, z, r) => solids.push({ x: P.x + x, z: P.z + z, r });
+    ground(root, [[-38, 38, -36, 36, 0, 0, '#e3d6bf'], [-26, 18, -21, 2, 0.02, 0, '#c9ad8a'], [31, 37, -36, 36, 0.01, 0, '#9a948c'], [-30, -2, 8, 30, 0.02, 0, '#d8cbb4']]);
+    for (let x = -25.5; x < 18; x += 1.2) Bt.box(x, 0.035, -9.5, 0.04, 0.01, 23, '#b8996f', { ink: 0 });
+    // the paper's building: cream, brick trim, five floors, a clock at noon, the name, a radio mast
+    const H0 = building(Bt, { x: -4, z: -29, w: 46, d: 12, fl: 5, wall: '#efe2c8', trim: '#c9643f', face: 's', door: true, doorC: '#7a3f5a', roof: 'tile', roofC: '#8a5f3e', shutters: '#7a3f5a' }); S(-4, -29, H0.hw, H0.hd);
+    const clockT = TK.canvasTex(128, 128, (c) => { c.fillStyle = '#fbf7ec'; c.beginPath(); c.arc(64, 64, 60, 0, TAU2); c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); c.lineCap = 'round'; c.lineWidth = 8; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 30); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 14); c.stroke(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU2; c.fillStyle = INK; c.fillRect(64 + Math.sin(a) * 50 - 2, 64 - Math.cos(a) * 50 - 2, 4, 4); } });
+    { const m = new THREE.Mesh(new THREE.CircleGeometry(1.6, 28), new THREE.MeshBasicMaterial({ map: clockT })); m.position.set(-4, 12.6, -22.84); root.add(m); Bt.cyl(-4, 12.6, -23.0, 1.8, 0.3, '#c9643f', { rx: Math.PI / 2, ink: 0.03 }); }
+    { const s = sign(T.sign('paper'), 11, 1.1, { bg: '#7a3f5a', fg: '#fff3d8', px: 900 }); s.position.set(-4, 9.9, -22.84); root.add(s); signs.push({ k: 'paper', x: -4, z: -20.2 }); }
+    Bt.cyl(10, 18.5, -30, 0.12, 6, '#3a3440', { ink: 0.02 }).ball(10, 21.6, -30, 0.3, 0.3, 0.3, '#e2453a');
+    // the printing hall: a tall window in the building's west end, the rollers behind it (they turn as the edition prints)
+    Bt.box(-19, 2.4, -22.9, 9, 3.8, 0.1, '#a9d4e4', { ink: 0.03 }); for (const x of [-23, -15]) Bt.box(x, 2.4, -22.85, 0.2, 3.8, 0.2, '#7a3f5a', { ink: 0 });
+    const rollers = new THREE.Group(); rollers.position.set(-19, 0, -25); root.add(rollers);
+    { const RB = Batch(); for (const [x, y] of [[-2.5, 1.6], [0, 2.4], [2.5, 1.6]]) RB.cyl(x, y, 0, 0.9, 3.0, '#3a3440', { rx: Math.PI / 2, ink: 0.02 }).box(x, y + 0.92, 0, 0.6, 0.06, 3.1, '#d8d0c0', { ink: 0 }); RB.build(rollers, { fade: false }); }
+    { const s = sign(T.sign('press'), 4.4, 0.55, { bg: '#fdf6ea' }); s.position.set(-19, 4.75, -22.8); root.add(s); signs.push({ k: 'press', x: -19, z: -20.4 }); }
+    // the open newsroom: columns, an awning, rows of desks with screens and phones; the wall of clocks
+    for (const x of [-26, -12, 2, 18]) for (const z of [-21, 2]) { Bt.cyl(x, 2.1, z, 0.22, 4.2, '#efe2c8', { ink: 0.02 }); C(x, z, 0.3); }
+    for (const z of [-21, 2]) Bt.box(-4, 4.25, z, 44.4, 0.22, 0.3, '#7a3f5a', { ink: 0.02 });
+    Gl.box(-4, 4.4, -9.5, 44, 0.1, 23, '#f2d8b8', { ink: 0 });
+    const desk = (x, z) => { Bt.box(x, 0.72, z, 2.2, 0.08, 1.1, '#a8673a', { ink: 0.02 }); for (const dx of [-1, 1]) Bt.box(x + dx, 0.36, z, 0.08, 0.72, 1.0, '#7a4b2c', { ink: 0 }); Bt.box(x - 0.4, 1.12, z - 0.3, 0.9, 0.62, 0.08, '#2b3a4a', { ink: 0.02 }).box(x - 0.4, 1.12, z - 0.25, 0.8, 0.5, 0.02, '#9fd2e6', { ink: 0 }).box(x + 0.6, 0.82, z + 0.1, 0.3, 0.12, 0.22, '#3a3440', { ink: 0.01 }).box(x + 0.25, 0.79, z + 0.25, 0.5, 0.06, 0.35, '#fdf6ea', { ink: 0 }); S(x, z, 1.15, 0.6); };
+    for (const z of [-15, -10, -5]) for (const x of [-20, -14, -8, -2]) desk(x, z);
+    spots.aitana = { x: -8, z: -8.7, yaw: Math.PI }; spots.aitanaDesk = { x: -8, z: -6.6, yaw: 0 };
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ map: clockT })); m.position.set(-13 + i * 2.2, 3.1, -22.84); root.add(m); }
+    // the editor's glass office (east end): its glass walls, a desk; Lic. Solís
+    Gl.box(13, 1.4, -16, 9.6, 2.8, 0.1, '#cfe6f0', { ink: 0 }).box(8.2, 1.4, -11.4, 0.1, 2.8, 9.2, '#cfe6f0', { ink: 0 }).box(17.8, 1.4, -11.4, 0.1, 2.8, 9.2, '#cfe6f0', { ink: 0 }).box(15.4, 1.4, -6.8, 4.8, 2.8, 0.1, '#cfe6f0', { ink: 0 });
+    S(13, -16, 4.8, 0.15); S(8.2, -11.4, 0.15, 4.6); S(17.8, -11.4, 0.15, 4.6); S(15.4, -6.8, 2.4, 0.15);
+    Bt.box(13, 0.74, -12, 3.0, 0.1, 1.4, '#5a3f2a', { ink: 0.02 }).box(13.6, 1.1, -12.4, 0.8, 0.55, 0.06, '#2b3a4a', { ink: 0 }); S(13, -12, 1.5, 0.75);
+    spots.solis = { x: 13, z: -13.4, yaw: 0 }; spots.office = { x: 10.6, z: -8.6, yaw: Math.PI };
+    // the corrections board, by the office
+    Bt.box(20.5, 1.5, -4, 2.6, 1.6, 0.12, '#8a5f3e', { ink: 0.02 }).box(20.5, 1.5, -3.92, 2.4, 1.4, 0.04, '#e9dcc4', { ink: 0 }); for (const x of [19.4, 21.6]) Bt.cyl(x, 0.7, -4, 0.06, 1.4, '#5a3a24', { ink: 0 });
+    for (let i = 0; i < 5; i++) Bt.box(19.6 + (i % 3) * 0.85, 1.75 - ((i / 3) | 0) * 0.6, -3.88, 0.6, 0.45, 0.02, ['#fff3a0', '#ffd0d8', '#bfe8f2', '#f4ecd8', '#e8ffd0'][i], { ink: 0 }); S(20.5, -4, 1.4, 0.2);
+    { const s = sign(T.sign('errata'), 3.4, 0.5, { bg: '#7a3f5a', fg: '#fff3d8', px: 512 }); s.position.set(20.5, 2.6, -3.85); root.add(s); signs.push({ k: 'errata', x: 20.5, z: -1.8 }); }
+    spots.lisandro = { x: 23.8, z: -0.8, yaw: Math.PI * 0.75 };     // (a step from the board's read spot) spots.errata = { x: 20.5, z: -1.8, yaw: Math.PI };
+    // doña Carmela's kiosk (south-west): a little green kiosk, racks of papers and magazines
+    Bt.box(-16, 1.3, 18, 4.4, 2.6, 3.0, '#3f8a6a', { ink: 0.04 }).roof(-16, 2.6, 18, 5.4, 1.1, 4.0, '#2f6a4a').box(-16, 1.1, 16.45, 3.6, 0.1, 0.4, '#a8673a', { ink: 0.02 });
+    for (let i = 0; i < 8; i++) Bt.box(-17.6 + (i % 4) * 1.05, 1.5 + ((i / 4) | 0) * 0.55, 16.48, 0.8, 0.45, 0.03, ['#f4ecd8', '#e2533f', '#f2c94c', '#9fd2e6'][i % 4], { ink: 0 }); S(-16, 18, 2.3, 1.6);
+    { const s = sign(T.sign('kiosk'), 4.2, 0.6, { bg: '#fdf6ea' }); s.position.set(-16, 2.95, 16.4); root.add(s); signs.push({ k: 'kiosk', x: -18.8, z: 14.6 }); }     // (read from the side: doña Carmela stands at the counter)
+    spots.carmela = { x: -16, z: 15.6, yaw: Math.PI }; spots.kiosk = { x: -16, z: 13.4, yaw: 0 };
+    // the café's tables and umbrellas (south-east)
+    for (const [x, z, c] of [[8, 16, '#e2533f'], [16, 16, '#f2c94c'], [8, 25, '#3f7fc4'], [16, 25, '#2f8f8a']]) { Bt.cyl(x, 0.72, z, 0.7, 0.06, '#f4ecd8').cyl(x, 0.36, z, 0.06, 0.72, '#3a3440', { ink: 0 }).cyl(x, 1.6, z, 0.05, 1.8, '#3a3440', { ink: 0 }).cone(x, 2.6, z, 1.5, 0.6, c); C(x, z, 0.8); }
+    const TR = [[-34, 12], [-34, 28], [26.5, 16.5], [26, 30], [-34, -12], [24, -16]].map(([x, z], i) => ({ x, z, s: 1.0 + (i % 3) * 0.2, k: 0.9 + (i % 4) * 0.06 }));
+    trees(root, TR); TR.forEach(t => C(t.x, t.z, 0.5));
+    for (const [x, z] of [[-28, 4], [-4, 8], [-4, 30], [20, 8], [-28, 32]]) { lamp(Bt, x, z); C(x, z, 0.2); }
+    // the tram (east edge)
+    for (const x of [33.25, 34.75]) Bt.box(x, 0.06, 0, 0.1, 0.1, 72, '#7f828c', { ink: 0 });
+    { const tb = sign(T.sign('tram'), 4.4, 1.1, { bg: '#2f8f8a', fg: '#fffaf0', px: 640 }); tb.position.set(30.52, 1.7, 6); tb.rotation.y = -Math.PI / 2; root.add(tb); Bt.box(30.6, 1.3, 6, 0.12, 2.6, 4.6, '#a9d4e4', { ink: 0.02 }).box(31.2, 2.75, 6, 1.6, 0.14, 5.0, '#2f8f8a', { ink: 0.03 }); S(30.6, 6, 0.2, 2.4); signs.push({ k: 'tram', x: 29.2, z: 6 }); }
+    spots.stop = { x: 32, z: 9.5, yaw: -Math.PI / 2 }; spots.tramAt = { x: 34, z: 6, ry: Math.PI / 2 }; spots.center = { x: -6, z: -8 }; spots.entry = { x: 28, z: 10.8, yaw: -Math.PI / 2 };     // (off the shelter's line: the camera behind you sees the square)
+    // far off: city towers, hills, and to the south-west the old center's rooftop gardens in the haze
+    const far = new THREE.Group(); root.add(far);
+    hills(far, { a0: -Math.PI * 0.95, arc: Math.PI * 0.9, r: 210, seed: 81 });
+    skyline(far, { a0: -Math.PI * 1.0, arc: Math.PI * 1.0, r0: 80, r1: 150, n: 70, seed: 83 });
+    roofGardens(far, { a0: Math.PI * 0.55, arc: Math.PI * 0.35, r0: 90, r1: 150, n: 24, seed: 85 });
+    S(-37, 0, 1, 36); S(37.4, 0, 0.6, 36); S(0, 35.6, 38, 0.6);
+    Bt.build(root); Gl.build(root, { mat: vcMat(true, { opacity: 0.45 }), hull: false, shadow: false });
+    const crowd = [noiseCloud(root, -10, -11, 6), noiseCloud(root, -16, 12, 5), noiseCloud(root, -4, -9, 7)];
+    crowd[2].on = 0;
+    const pm = painter(76, 72).rect(-38, 38, -36, 36, '#ebe0cb').rect(-26, 18, -21, 2, '#d9c2a2', 1).rect(31, 37, -36, 36, '#b3aca4').line([[34, -36], [34, 36]], '#6f6a74', 0.6)
+      .rect(-27, 19, -35, -23, '#efe2c8', 1).rect(8.2, 17.8, -16, -6.8, '#cfe6f0', 1).rect(-18.2, -13.8, 16.5, 19.5, '#3f8a6a', 1).rect(19.2, 21.8, -4.2, -3.8, '#8a5f3e', 1);
+    for (const z of [-15, -10, -5]) for (const x of [-20, -14, -8, -2]) pm.rect(x - 1.1, x + 1.1, z - 0.55, z + 0.55, '#a8673a', 0);
+    TR.forEach(t => pm.circ(t.x, t.z, 1.5, '#5aa84a', 1));
+    for (const [x, z] of [[8, 16], [16, 16], [8, 25], [16, 25]]) pm.circ(x, z, 1.3, '#e8b83e', 1);
+    return { root, solids, signs, spots, map: (ctx, K) => pm.draw(ctx, K), crowd, rollers,
+      ground: () => 0, walk: [-35, 35, -22.4, 34.4], anim(dt, t) { crowd.forEach(c => c.anim(t)); } };
+  };
   function build(id, P, T) { const f = B[id]; if (!f) return null; const o = f(P, T); o.root.position.set(P.x, P.y, P.z); return o; }
-  return { build, U, Batch, sign, signTex, building, skyline, hills, sea, trees, tram, lamp, bench, painter, noiseCloud, vcMat, inkMat, B };
+  return { build, U, Batch, sign, signTex, building, skyline, hills, sea, trees, tram, lamp, bench, painter, noiseCloud, vcMat, inkMat, B, roofGardens, chairs };
 })();

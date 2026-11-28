@@ -57,7 +57,7 @@ const MERS = (() => {
     if (!F || F.pad !== pad) {
       const Y = G.sim.you, p0 = MER.PADS[pad];
       const p = who(k, pad, { x: Y.x - p0.x + 1.2, z: Y.z - p0.z + 1.2, yaw: Y.yaw }, { key: 'with-' + k }); p.story = true;
-      MER.show(p, true); F = fol[k] = { p, pad, v: 0, side: k === 'dad' ? -1 : 1 };
+      MER.show(p, true); F = fol[k] = { p, pad, v: 0, side: k === 'dad' || k === 'mom' ? -1 : 1 };
     }
     const Y = G.sim.you, a = F.p.api, side = F.side;
     const tx = Y.x - Math.sin(Y.yaw) * 1.7 + Math.cos(Y.yaw) * 1.1 * side, tz = Y.z - Math.cos(Y.yaw) * 1.7 - Math.sin(Y.yaw) * 1.1 * side;
@@ -517,5 +517,7 @@ const MERS = (() => {
     tickQ();
     return which;
   };
-  return { STEPS, SIDES, STORY_L, P, cast, newsScene, arrival, ollieScene, homeScene, home2Scene, home3Scene, petScene, machine, takeTram, takeNumber, ortegaTalk, cartScene, rocioTalk, lecture, speech, ivanTalk, kettle, pregon, fish, scale, goHome, noa, dad, ALBA };
+  // (wave 2's files, mer_hosp.js and mer_prensa.js, build on these: the people, the followers, the targets, the scene runner, the rewards)
+  return { STEPS, SIDES, STORY_L, P, cast, newsScene, arrival, ollieScene, homeScene, home2Scene, home3Scene, petScene, machine, takeTram, takeNumber, ortegaTalk, cartScene, rocioTalk, lecture, speech, ivanTalk, kettle, pregon, fish, scale, goHome, noa, dad, ALBA,
+    who, follower, target: T, run, coins, tickQ, CROWD, hookQuests };
 })();

@@ -13,7 +13,10 @@
 //   DIN.fight(specs, o) · DIN.groups (the overworld's, per pad) · DIN.dots(pad) · DIN.rule (tests: facets, frames, mult)
 const DIN = (() => {
   if (typeof BATTLE === 'undefined' || !BATTLE._ || typeof MER === 'undefined' || !MER || typeof THREE === 'undefined') return null;
-  const _ = BATTLE._, KINDS = ['din', 'din_meg', 'din_preg'], INK = '#2b2235';
+  // (wave 2, CH5-W2: the hospital's «estornudos», sneeze clouds that blow two of them into each other's places; the newsroom's «chismes»,
+  // folded gossip that changes color every turn; two bosses with a rule of their own, mer_boss.js: el Curalotodo, el Teléfono Descompuesto)
+  const _ = BATTLE._, KINDS = ['din', 'din_meg', 'din_preg', 'din_est', 'din_chis', 'din_cura', 'din_tel'], INK = '#2b2235';
+  const BOSSES = ['din_meg', 'din_preg', 'din_cura', 'din_tel'], MINOR = ['din', 'din_est', 'din_chis'];
   const COL = { red: '#ff5a6a', blue: '#4f8fff', green: '#3ee08a', yellow: '#ffd23f', white: '#efeaff' };
   let G = null;
   const FX = { on: false, last: null, lastKey: null, cache: {}, LASTR: null, echoNext: null };
@@ -50,6 +53,52 @@ const DIN = (() => {
       for (const s of [-1, 1]) add(BALL(), M4(s * 0.4, 0.12, 0, 0.3, 0.16, 0.38), '#3a3440');
       return P;
     }
+    if (kind === 'din_cura') {     // a great medicine bottle in teal glass: a cream label with its face, a red dropper bulb, bandage arms
+      add(geo('curaBody', () => new THREE.CylinderGeometry(0.95, 1.0, 2.0, 18)), M4(0, 1.3, 0, 1, 1, 1), '#5fb8a8');
+      add(BALL(), M4(0, 2.28, 0, 0.95, 0.42, 0.95), '#5fb8a8');
+      add(geo('curaLabel', () => new THREE.CylinderGeometry(1.0, 1.04, 1.0, 18, 1, true)), M4(0, 1.35, 0, 1, 1, 1), c);     // (the label in its color: «el blanco»)
+      add(geo('curaNeck', () => new THREE.CylinderGeometry(0.32, 0.36, 0.5, 12)), M4(0, 2.72, 0, 1, 1, 1), '#5fb8a8');
+      add(geo('curaRing', () => new THREE.CylinderGeometry(0.4, 0.4, 0.16, 12)), M4(0, 2.98, 0, 1, 1, 1), '#3a3440');
+      add(BALL(), M4(0, 3.34, 0, 0.38, 0.46, 0.38), '#e2453a');
+      for (const s of [-1, 1]) { add(BALL(), M4(s * 0.32, 1.55, 0.96, 0.2, 0.24, 0.1), '#ffffff', false); add(BALL(), M4(s * 0.33, 1.53, 1.04, 0.09, 0.12, 0.05), INK, false); }
+      add(DISC(), M4(0, 1.08, 1.05, 0.3, 0.22, 1), INK, false);
+      for (const s of [-1, 1]) { add(geo('curaArm', () => new THREE.CylinderGeometry(0.16, 0.16, 0.9, 8)), M4(s * 1.18, 1.55, 0.15, 1, 1, 1, 0, 0, s * 0.9), '#f4f0e6'); add(BALL(), M4(s * 1.55, 1.25, 0.3, 0.24, 0.24, 0.24), '#f4f0e6'); }
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.5, 0.12, 0.1, 0.34, 0.16, 0.44), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_tel') {      // a tower of old telephones (the big one at the bottom in its color: «el blanco»; then yellow, teal), each with its dial, a handset on top, a horn for a mouth
+      [[c, 0.55, 1.6, 0.9, 1.3], ['#f2c94c', 1.45, 1.3, 0.8, 1.1], ['#2f8f8a', 2.25, 1.0, 0.7, 0.9]].forEach(([cc, y, w, h, d], i) => {
+        add(geo('telBox', () => new THREE.BoxGeometry(1, 1, 1)), M4(0, y, 0, w, h, d), cc);
+        add(DISC(), M4(i === 2 ? 0.25 : 0, y, d / 2 + 0.01, 0.3 - i * 0.04, 0.3 - i * 0.04, 1), '#fdf6ea', false);
+        add(BALL(), M4(i === 2 ? 0.25 : 0, y, d / 2 + 0.04, 0.08, 0.08, 0.04), INK, false);
+      });
+      add(geo('telBox', () => new THREE.BoxGeometry(1, 1, 1)), M4(0, 2.74, -0.05, 1.1, 0.16, 0.3), '#3a3440');
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.56, 2.68, -0.05, 0.18, 0.2, 0.2), '#3a3440');
+      add(CONE(), M4(0, 3.15, 0.25, 0.42, 0.42, 0.8), '#ff7a3c');
+      add(DISC(), M4(0, 3.15, 0.66, 0.4, 0.4, 1), INK, false);
+      for (const s of [-1, 1]) { add(BALL(), M4(s * 0.24 - 0.12, 2.38, 0.46, 0.12, 0.15, 0.06), '#ffffff', false); add(BALL(), M4(s * 0.24 - 0.11, 2.37, 0.5, 0.06, 0.08, 0.03), INK, false); }
+      for (let i = 0; i < 3; i++) add(geo('telCord', () => new THREE.TorusGeometry(0.16, 0.04, 6, 12)), M4(0.9, 0.9 + i * 0.22, 0.2, 1, 1, 1, 0, Math.PI / 2), '#3a3440');
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.5, 0.06, 0.1, 0.32, 0.14, 0.42), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_est') {      // a sneeze cloud: round puffs in its color, a red nose, squinty eyes, a little mouth
+      [[0, 0.95, 0, 0.5], [-0.36, 0.84, 0, 0.32], [0.36, 0.84, 0, 0.32], [0.08, 1.3, -0.06, 0.3], [0, 0.82, -0.3, 0.34]].forEach(([x, y, z, r]) => add(BALL(), M4(x, y, z, r, r * 0.92, r), c));
+      add(BALL(), M4(0, 0.9, 0.5, 0.15, 0.13, 0.13), '#ff7a8a');
+      for (const e of [-1, 1]) { add(BALL(), M4(e * 0.18, 1.08, 0.42, 0.1, 0.05, 0.05), INK, false); }
+      add(CONE(), M4(0.02, 0.72, 0.42, 0.12, 0.12, 0.22), '#3a3440');
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.18, 0.08, 0, 0.12, 0.08, 0.16), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_chis') {     // gossip folded into a tent of newspaper (the pages in its color, the print in ink), eyes, a little megaphone
+      for (const s of [-1, 1]) {
+        add(geo('chisPage', () => new THREE.BoxGeometry(1, 1, 1)), M4(s * 0.22, 0.92, 0, 0.62, 0.05, 0.72, 0, 0, -s * 0.62), c);
+        for (let i = 0; i < 3; i++) add(geo('chisPage', () => new THREE.BoxGeometry(1, 1, 1)), M4(s * (0.24 + i * 0.02), 0.95 - i * 0.12 + 0.12, 0.37, 0.34 - i * 0.06, 0.03, 0.02, 0, 0, -s * 0.62), INK, false);
+      }
+      for (const e of [-1, 1]) { add(BALL(), M4(e * 0.16, 0.86, 0.4, 0.09, 0.11, 0.05), '#ffffff', false); add(BALL(), M4(e * 0.165, 0.85, 0.44, 0.04, 0.055, 0.03), INK, false); }
+      add(CONE(), M4(0, 0.66, 0.36, 0.14, 0.14, 0.32), '#3a3440');
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.22, 0.08, 0, 0.12, 0.08, 0.16), '#3a3440');
+      return P;
+    }
     add(geo('burst', () => burstGeo(0.48, 0.66, 9, 0.42, 9)), M4(0, 0.95, 0, 1, 1, 1), c);
     add(geo('tail', () => new THREE.ConeGeometry(0.16, 0.42, 6).rotateZ(Math.PI)), M4(-0.18, 0.38, 0, 1, 1, 1), c);
     add(CONE(), M4(0.06, 0.82, 0.32, 0.2, 0.2, 0.42), '#3a3440');
@@ -60,7 +109,7 @@ const DIN = (() => {
   }
   function mesh(kind, color, size) {
     // (the bosses are built at their own size, a little smaller than life so they never climb into the top of the screen)
-    const k = kind === 'din' ? (size === 'big' ? 1.35 : 1) : kind === 'din_meg' ? 0.8 : 0.86, P = pieces(kind, color, k), m = TK.M4(0, 0, 0, k, k, k);
+    const k = MINOR.includes(kind) ? (size === 'big' ? 1.35 : 1) : kind === 'din_meg' || kind === 'din_tel' ? 0.8 : kind === 'din_cura' ? 0.82 : 0.86, P = pieces(kind, color, k), m = TK.M4(0, 0, 0, k, k, k);
     const solid = TK.merge(P.map(p => ({ geo: p.g, m: m.clone().multiply(p.m), color: p.col })));
     const hull = TK.merge(P.filter(p => p.ink).map(p => ({ geo: p.g, m: m.clone().multiply(p.m).multiply(TK.M4(0, 0, 0, 1.07, 1.07, 1.07)), color: INK })));
     const g = new THREE.Group();
@@ -76,7 +125,7 @@ const DIN = (() => {
     const kind = o.kind, size = o.size === 'big' ? 'big' : 'small', k = size === 'big' ? 1.35 : 1;
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     body.add(mesh(kind, o.color, size));
-    const boss = kind !== 'din', H = boss ? (kind === 'din_meg' ? 2.9 : 3.5) : 1.45 * k;
+    const boss = BOSSES.includes(kind), H = boss ? ({ din_meg: 2.9, din_preg: 3.5, din_cura: 3.0, din_tel: 3.0 }[kind] || 3) : (kind === 'din_est' ? 1.4 : kind === 'din_chis' ? 1.25 : 1.45) * k;
     const scraps = [];
     for (let i = 0; i < (boss ? 6 : 3); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: scrapTex(i), transparent: true, depthWrite: false })); s.scale.set(0.5 * k, 0.25 * k, 1); root.add(s); scraps.push({ s, ph: i * 2.1, r: (boss ? 1.9 : 0.85) * k }); }
     const anchors = anchorsOf(body, [['top', [0, H + 0.1, 0]], ['mid', [0, H * 0.55, 0.3 * k]], ['head', [0, H * 0.75, 0.25]], ['face', [0, H * 0.72, 0.4 * k]], ['feet', [0, 0.05, 0]]]);
@@ -85,19 +134,30 @@ const DIN = (() => {
   function pose(h, F, t) {
     const sd = F.seed || 0, loud = 1 + (F.dinLoud || 0) * 0.12;
     h.body.scale.set((F.sx || 1) * loud, (F.sy || 1) * loud, (F.sx || 1) * loud);
-    h.body.position.y = (h.kind === 'din' ? 0.12 + Math.abs(Math.sin(t * 2.6 + sd)) * 0.12 : Math.sin(t * 1.3 + sd) * 0.06);
-    h.body.rotation.z = Math.sin(t * 5 + sd) * (h.kind === 'din' ? 0.08 : 0.04) + (F.lean || 0) * 0.3;
-    h.scraps.forEach(p => { const a = t * 1.4 + p.ph; p.s.position.set(Math.cos(a) * p.r, h.height * 0.6 + Math.sin(t * 2 + p.ph) * 0.2, Math.sin(a) * p.r * 0.7); p.s.visible = (F.dinHeard || 0) > (h.scraps.indexOf(p)) || h.kind !== 'din'; });
+    const minor = MINOR.includes(h.kind);
+    h.body.position.y = (minor ? 0.12 + Math.abs(Math.sin(t * 2.6 + sd)) * 0.12 : Math.sin(t * 1.3 + sd) * 0.06);
+    h.body.rotation.z = Math.sin(t * 5 + sd) * (minor ? 0.08 : 0.04) + (F.lean || 0) * 0.3;
+    // (a sneeze cloud swells up before it sneezes: F.dinSwell 0…1, mer_noise.js's sneeze)
+    if (F.dinSwell) { const s0 = 1 + F.dinSwell * 0.22; h.body.scale.multiplyScalar(s0); }
+    h.scraps.forEach(p => { const a = t * 1.4 + p.ph; p.s.position.set(Math.cos(a) * p.r, h.height * 0.6 + Math.sin(t * 2 + p.ph) * 0.2, Math.sin(a) * p.r * 0.7); p.s.visible = (F.dinHeard || 0) > (h.scraps.indexOf(p)) || !minor; });
   }
   // ------------------------------------------------------------ the battle's hooks: species, models, icons, lore, voices, arenas, the boss songs
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 6 L38 14 L48 9 L48 20 L59 22 L52 31 L60 40 L48 42 L47 53 L37 48 L30 58 L25 47 L13 51 L15 40 L4 34 L13 27 L7 17 L19 17 L21 6 L28 13 Z" fill="#ff5a6a" stroke="#2b2235" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="27" r="4" fill="#fff"/><circle cx="38" cy="27" r="4" fill="#fff"/><circle cx="26" cy="28" r="2" fill="#2b2235"/><circle cx="38" cy="28" r="2" fill="#2b2235"/><path d="M27 36 L40 33 L40 43 Z" fill="#2b2235"/></svg>';
   const burstD = (cx, cy, r0, r1, n) => { let d = ''; for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? r0 : r1; d += (i ? ' L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r * 0.86).toFixed(1); } return d + ' Z'; };
   const SVGS = { din: SVG,
     din_meg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 25 L38 11 L38 53 L6 39 Z" fill="#ff7a3c" stroke="#2b2235" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="32" rx="8" ry="21" fill="#2b2235"/><rect x="12" y="39" width="7" height="18" rx="2" fill="#3a3440" stroke="#2b2235" stroke-width="2"/><circle cx="18" cy="25" r="4" fill="#fff"/><circle cx="27" cy="22" r="4" fill="#fff"/><circle cx="18" cy="26" r="2" fill="#2b2235"/><circle cx="27" cy="23" r="2" fill="#2b2235"/><path d="M52 21 l8 -4 M53 32 l9 0 M52 43 l8 4" stroke="#2b2235" stroke-width="3" stroke-linecap="round"/></svg>',
-    din_preg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + [['#ffd23f', 48, 15], ['#ff5aa0', 30, 13], ['#3ee0d0', 14, 11]].map(([c, y, r]) => `<path d="${burstD(32, y, r * 0.7, r, 8)}" fill="${c}" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><circle cx="28" cy="${y - 2}" r="2" fill="#2b2235"/><circle cx="36" cy="${y - 2}" r="2" fill="#2b2235"/>`).join('') + '</svg>' };
+    din_preg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + [['#ffd23f', 48, 15], ['#ff5aa0', 30, 13], ['#3ee0d0', 14, 11]].map(([c, y, r]) => `<path d="${burstD(32, y, r * 0.7, r, 8)}" fill="${c}" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><circle cx="28" cy="${y - 2}" r="2" fill="#2b2235"/><circle cx="36" cy="${y - 2}" r="2" fill="#2b2235"/>`).join('') + '</svg>',
+    din_est: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#9fd8ff" stroke="#2b2235" stroke-width="3"><circle cx="20" cy="36" r="12"/><circle cx="44" cy="36" r="12"/><circle cx="32" cy="28" r="16"/></g><circle cx="32" cy="36" r="5" fill="#ff7a8a" stroke="#2b2235" stroke-width="2"/><path d="M24 27 l6 1 M34 28 l6 -1" stroke="#2b2235" stroke-width="3" stroke-linecap="round"/></svg>',
+    din_chis: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M6 46 L32 14 L58 46 Z" fill="#ff5a6a" stroke="#2b2235" stroke-width="3" stroke-linejoin="round"/><path d="M18 40 L30 25 M24 43 L34 30 M40 25 L52 40" stroke="#2b2235" stroke-width="2.5"/><circle cx="27" cy="36" r="3" fill="#fff" stroke="#2b2235" stroke-width="1.5"/><circle cx="37" cy="36" r="3" fill="#fff" stroke="#2b2235" stroke-width="1.5"/></svg>',
+    din_cura: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="16" y="22" width="32" height="36" rx="8" fill="#5fb8a8" stroke="#2b2235" stroke-width="3"/><rect x="16" y="32" width="32" height="14" fill="#fdf6ea" stroke="#2b2235" stroke-width="2"/><rect x="26" y="12" width="12" height="11" fill="#5fb8a8" stroke="#2b2235" stroke-width="3"/><ellipse cx="32" cy="9" rx="7" ry="6" fill="#e2453a" stroke="#2b2235" stroke-width="2.5"/><circle cx="27" cy="38" r="2.5" fill="#2b2235"/><circle cx="37" cy="38" r="2.5" fill="#2b2235"/></svg>',
+    din_tel: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="44" width="44" height="16" rx="3" fill="#d9554a" stroke="#2b2235" stroke-width="3"/><rect x="14" y="30" width="36" height="14" rx="3" fill="#f2c94c" stroke="#2b2235" stroke-width="3"/><rect x="18" y="17" width="28" height="13" rx="3" fill="#2f8f8a" stroke="#2b2235" stroke-width="3"/><path d="M26 10 L40 4 L40 16 Z" fill="#ff7a3c" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="52" r="5" fill="#fdf6ea" stroke="#2b2235" stroke-width="2"/><circle cx="32" cy="37" r="4" fill="#fdf6ea" stroke="#2b2235" stroke-width="2"/></svg>' };
   const LORE = { din: { en: 'A bullicio: a scrap of the city’s noise that took a shape. It shouts back whatever it hears. Say it another way and it loses its voice.', es: 'Un bullicio: un pedazo del ruido de la ciudad que tomó forma. Repite a gritos lo que oye. Si lo dices de otra manera, se queda sin voz.' },
     din_meg: { en: 'The Megáfono: a lecture hall’s worth of talking over each other. Only words it hasn’t heard get through.', es: 'El Megáfono: todo un auditorio hablando a la vez. Solo le llegan las palabras que no ha oído.' },
-    din_preg: { en: 'The Gran Pregón: every price shouted in the market at once, stacked into a tower. Nobody asks; everybody shouts.', es: 'El Gran Pregón: todos los precios del mercado gritados a la vez, en una torre. Nadie pregunta; todos gritan.' } };
+    din_preg: { en: 'The Gran Pregón: every price shouted in the market at once, stacked into a tower. Nobody asks; everybody shouts.', es: 'El Gran Pregón: todos los precios del mercado gritados a la vez, en una torre. Nadie pregunta; todos gritan.' },
+    din_est: { en: 'A sneeze: a waiting room’s worth of achoos. When it sneezes, the ones next to it trade places: look again before you say «the one on the left».', es: 'Un estornudo: todos los ¡achís! de una sala de espera. Cuando estornuda, los que tiene al lado cambian de lugar: mira otra vez antes de decir «el de la izquierda».' },
+    din_chis: { en: 'A bit of gossip, folded into paper. It never tells it the same way twice: its color changes every turn.', es: 'Un chisme doblado en papel. Nunca lo cuenta igual dos veces: cada turno cambia de color.' },
+    din_cura: { en: 'The Curalotodo: every home remedy shouted in a waiting room, bottled up. It only knows orders; only advice gets through.', es: 'El Curalotodo: todos los remedios gritados en una sala de espera, en un frasco. Solo conoce órdenes; solo le llegan los consejos.' },
+    din_tel: { en: 'The Teléfono Descompuesto: every rumor passed from mouth to mouth until nobody knows who said what. Said straight to it, words get garbled; passed on, they arrive.', es: 'El Teléfono Descompuesto: todos los rumores pasados de boca en boca, hasta que nadie sabe quién dijo qué. Lo que le dices directo, se enreda; lo que le pasas, llega.' } };
   function hookBattle() {
     for (const [lg, Lg] of Object.entries(_.LANGS || {})) {
       const W = (MERTXT.DIN_WORDS || {})[lg] || MERTXT.DIN_WORDS.es; if (!Lg || !Lg.species || !W) continue;
@@ -129,19 +189,27 @@ const DIN = (() => {
       if (!ICONS.keys.includes('din')) ICONS.add('din', (c, p) => { burst(c, p, '#ff5a6a', 22, 34, 9); if (p) { h.eyes(c, -8, 8, -6, 0.8); h.shape(c, 1, h.poly([[-2, 6], [14, 2], [14, 14]]), h.INK, 1.2); } });
       if (!ICONS.keys.includes('din_meg')) ICONS.add('din_meg', (c, p) => { h.shape(c, p, h.poly([[-30, -6], [10, -24], [10, 24], [-30, 6]]), '#ff7a3c'); h.shape(c, p, h.ell(12, 0, 10, 26), '#2b2235'); h.shape(c, p, h.rr(-24, 6, 8, 22, 2), '#3a3440'); if (p) h.eyes(c, -18, -8, -10, 0.7); });
       if (!ICONS.keys.includes('din_preg')) ICONS.add('din_preg', (c, p) => { [['#ffd23f', 20, 13], ['#ff5aa0', -2, 11], ['#3ee0d0', -22, 9]].forEach(([col, y, s]) => { c.save(); c.translate(0, y); burst(c, p, col, s * 0.72, s, 8); c.restore(); }); if (p) h.eyes(c, -4, 4, -24, 0.6); });
+      // (wave 2)
+      if (!ICONS.keys.includes('din_est')) ICONS.add('din_est', (c, p) => { for (const [x, y, r] of [[-14, 6, 14], [14, 6, 14], [0, -6, 19]]) h.shape(c, p, h.ell(x, y, r, r * 0.9), '#9fd8ff'); h.shape(c, p, h.ell(0, 6, 6, 5), '#ff7a8a'); });
+      if (!ICONS.keys.includes('din_chis')) ICONS.add('din_chis', (c, p) => { h.shape(c, p, h.poly([[-28, 16], [0, -22], [28, 16]]), '#ff5a6a'); if (p) h.eyes(c, -6, 6, 6, 0.6); });
+      if (!ICONS.keys.includes('din_cura')) ICONS.add('din_cura', (c, p) => { h.shape(c, p, h.rr(-16, -12, 32, 36, 8), '#5fb8a8'); h.shape(c, p, h.rr(-16, -2, 32, 12, 0), '#fdf6ea'); h.shape(c, p, h.ell(0, -22, 7, 7), '#e2453a'); if (p) h.eyes(c, -5, 5, 4, 0.6); });
+      if (!ICONS.keys.includes('din_tel')) ICONS.add('din_tel', (c, p) => { h.shape(c, p, h.rr(-22, 10, 44, 16, 3), '#d9554a'); h.shape(c, p, h.rr(-18, -4, 36, 14, 3), '#f2c94c'); h.shape(c, p, h.rr(-14, -18, 28, 14, 3), '#2f8f8a'); if (p) h.eyes(c, -5, 5, -12, 0.55); });
     }
-    if (_.RW && _.RW.KIND_EN) Object.assign(_.RW.KIND_EN, { din: 'noise-maker', din_meg: 'Megaphone', din_preg: 'Grand Crier' });
+    if (_.RW && _.RW.KIND_EN) Object.assign(_.RW.KIND_EN, { din: 'noise-maker', din_meg: 'Megaphone', din_preg: 'Grand Crier', din_est: 'sneeze', din_chis: 'bit of gossip', din_cura: 'Cure-All', din_tel: 'Broken Telephone' });
     // (the noise stole no words: «Words the Hush let go» is the Hush's, battle/rewards.js pick)
     if (_.RW && _.RW.pick && !_.RW.pick._mer) { const pk0 = _.RW.pick; _.RW.pick = function (f) { return f && KINDS.includes(f.species) ? null : pk0.apply(this, arguments); }; _.RW.pick._mer = true; }
     // (the bestiary's lore: es here, the others from their packs, MERTXT.LORE; never Spanish in another save, English instead)
-    if (_.RW && _.RW.LORE) for (const [k, T0] of Object.entries(LORE)) { const key = k === 'din' ? k : 'boss:' + k; if (!_.RW.LORE[key]) _.RW.LORE[key] = ['es', 'pt', 'de', 'zh', 'ja'].map(l => (l === 'es' ? T0.es : ((MERTXT.LORE || {})[l] || {})[k]) || T0.en).concat([T0.en]); }
+    if (_.RW && _.RW.LORE) for (const [k, T0] of Object.entries(LORE)) { const key = MINOR.includes(k) ? k : 'boss:' + k; if (!_.RW.LORE[key]) _.RW.LORE[key] = ['es', 'pt', 'de', 'zh', 'ja'].map(l => (l === 'es' ? T0.es : ((MERTXT.LORE || {})[l] || {})[k]) || T0.en).concat([T0.en]); }
     if (_.UI && _.UI.ICON) {
       for (const k of KINDS) if (!_.UI.ICON[k]) _.UI.ICON[k] = SVGS[k];
       // (the teach box's picture: battle/ui.js iconFor draws an unknown creature as a part, ICON.part)
       const part0 = _.UI.ICON.part; if (part0 && !part0._mer) { _.UI.ICON.part = function (key) { return KINDS.includes(key) ? SVGS[key] : part0.apply(this, arguments); }; _.UI.ICON.part._mer = true; }
     }
-    try { if (typeof BFX !== 'undefined' && BFX.VOICES) { BFX.VOICES.din = BFX.VOICES.din || { m: 70, vow: ['a', 'e', 'a'], len: 0.06, gap: 0.02 }; BFX.VOICES.din_meg = BFX.VOICES.din_meg || { m: 46, vow: ['o', 'a'], len: 0.14, gap: 0.04 }; BFX.VOICES.din_preg = BFX.VOICES.din_preg || { m: 58, vow: ['a', 'o', 'e'], len: 0.1, gap: 0.03 }; } } catch (e) { /* */ }
-    try { if (typeof BOSS_MUSIC !== 'undefined' && BOSS_MUSIC.SONG) { BOSS_MUSIC.SONG.din_meg = BOSS_MUSIC.SONG.din_meg || 'mer_boss'; BOSS_MUSIC.SONG.din_preg = BOSS_MUSIC.SONG.din_preg || 'mer_boss'; } } catch (e) { /* */ }
+    try { if (typeof BFX !== 'undefined' && BFX.VOICES) { BFX.VOICES.din = BFX.VOICES.din || { m: 70, vow: ['a', 'e', 'a'], len: 0.06, gap: 0.02 }; BFX.VOICES.din_meg = BFX.VOICES.din_meg || { m: 46, vow: ['o', 'a'], len: 0.14, gap: 0.04 }; BFX.VOICES.din_preg = BFX.VOICES.din_preg || { m: 58, vow: ['a', 'o', 'e'], len: 0.1, gap: 0.03 };
+      BFX.VOICES.din_est = BFX.VOICES.din_est || { m: 76, vow: ['a', 'i', 'u'], len: 0.05, gap: 0.03 }; BFX.VOICES.din_chis = BFX.VOICES.din_chis || { m: 72, vow: ['i', 'e', 'i'], len: 0.05, gap: 0.015 };
+      BFX.VOICES.din_cura = BFX.VOICES.din_cura || { m: 52, vow: ['o', 'u', 'a'], len: 0.12, gap: 0.04 }; BFX.VOICES.din_tel = BFX.VOICES.din_tel || { m: 62, vow: ['i', 'a', 'o'], len: 0.08, gap: 0.02 }; } } catch (e) { /* */ }
+    try { if (typeof BOSS_MUSIC !== 'undefined' && BOSS_MUSIC.SONG) { BOSS_MUSIC.SONG.din_meg = BOSS_MUSIC.SONG.din_meg || 'mer_boss'; BOSS_MUSIC.SONG.din_preg = BOSS_MUSIC.SONG.din_preg || 'mer_boss';
+      BOSS_MUSIC.SONG.din_cura = BOSS_MUSIC.SONG.din_cura || 'mer_boss_cura'; BOSS_MUSIC.SONG.din_tel = BOSS_MUSIC.SONG.din_tel || 'mer_boss_tel'; } } catch (e) { /* */ }
     _.arenaBuilders = _.arenaBuilders || {};
     for (const [id, pal] of Object.entries(ARENA)) if (!_.arenaBuilders[id]) _.arenaBuilders[id] = K => arena(K, pal);
     hookRule();
@@ -151,6 +219,9 @@ const DIN = (() => {
     mer_street: { fog: '#efe2c8', skyTop: [0.37, 0.65, 0.91], skyHor: [0.96, 0.88, 0.74], floor: ['#e3d6bf', '#d6c8ae'], walls: ['#e8b9a0', '#f2d8a0', '#a9cbb6', '#e4c0d4', '#c9d6e0'] },
     mer_campus: { fog: '#e8e6cf', skyTop: [0.42, 0.68, 0.91], skyHor: [0.95, 0.9, 0.78], floor: ['#a6cf86', '#e3d6bf'], walls: ['#f2e2c4', '#d9c6b0', '#c9d6e0', '#e8d6b8'] },
     mer_market: { fog: '#e2e8e4', skyTop: [0.35, 0.65, 0.89], skyHor: [0.94, 0.92, 0.82], floor: ['#bfb3a0', '#d1c2a6'], walls: ['#3f6f6a', '#f1e0c2', '#9fc9cc'] },
+    // (wave 2) the hospital's waiting hall (pale tiles, white and teal walls) and the newsroom's square (warm stone, brick and cream)
+    mer_hosp: { fog: '#e4eeea', skyTop: [0.4, 0.68, 0.9], skyHor: [0.93, 0.95, 0.9], floor: ['#e9efe9', '#d6e2dc'], walls: ['#f4f4f0', '#cfe6e0', '#3fa8a0', '#e8e4dc'] },
+    mer_press: { fog: '#ece4d4', skyTop: [0.38, 0.64, 0.9], skyHor: [0.96, 0.9, 0.8], floor: ['#e8dcc4', '#d6c8ae'], walls: ['#efe2c8', '#c9643f', '#e8d6b8', '#7a3f5a'] },
   };
   function arena(K, pal) {
     const scene = new THREE.Scene(); scene.fog = new THREE.Fog(pal.fog, 24, 110); scene.background = new THREE.Color(pal.fog);
@@ -203,31 +274,116 @@ const DIN = (() => {
     if (V && V.lem) { try { const x = ((DICT.analyze(w) || {}).words || []).find(t => !t.punct); if (x && x.pos === 'v' && x.lemma && V.lem[fold(x.lemma)]) return V.lem[fold(x.lemma)]; } catch (e) { /* */ } }
     return null;
   };
-  // what frame a command is in, and the plain command to parse: { frame, text }
+  // (wave 2) a verb's reading (the save's pack): { id, mood, tense, person, number } or null; the same verb in another mood (the fix)
+  const vinfo = w => { try { const x = ((DICT.analyze(String(w || '')) || {}).words || []).find(t => !t.punct); return x && x.pos === 'v' && x.f ? Object.assign({ id: x.id, lemma: x.lemma }, x.f) : null; } catch (e) { return null; } };
+  const inflect = (id, f) => { try { return (id && DICT.inflect(id, f)) || ''; } catch (e) { return ''; } };
+  const keyOfWho = s => fold(String(s || '').replace(/^(?:la|el|mi|a|o|die|der|meine?)\s+/i, '')).replace(/[^a-z0-9぀-ヿ一-鿿]+/g, '').slice(0, 12) || '-';
+  // the Japanese verb in the battle's table whose dictionary or plain-imperative form this word is, as its te-form (in the player's script)
+  function jaTe(w, L) {
+    if (!L || !L.verbs || typeof CJK === 'undefined') return null;
+    const cw = String(CJK.canon(String(w || ''), 'ja') || '');
+    for (const v of Object.values(L.verbs)) for (const f of v.cj || []) {
+      if (!Array.isArray(f) || !['dict', 'imp'].includes(f[1])) continue;
+      if (String(CJK.canon(f[0], 'ja') || '') !== cw) continue;
+      const te = (v.cj || []).find(x => Array.isArray(x) && x[1] === 'te' && (!x[2]));
+      return te ? CJK.plain(te[0], { lang: 'ja' }) : null;
+    }
+    return null;
+  }
+  // what frame a command is in, and the plain command to parse: { frame, text, din? }. din (wave 2): { kind: 'adv' | 'advInd' | 'advN' |
+  // 'said' | 'saidInd' | 'saidN', who, fix, word, soft }: advice («Te recomiendo que golpees…», the subjunctive), passed on («Noa dice que
+  // golpees…»); …Ind: the indicative there (a real slip: the fix is the subjunctive); …N: natural, without the structure («Deberías
+  // golpear…», «Noa dice: "¡Golpea…!"»). The bosses' rules read them (mer_boss.js); in any noise fight they are frames of their own.
   function frameOf(text, l, L) {
     const raw = String(text || '').trim(), V = L ? verbMaps(L) : { inf: {}, subj: {}, pres: {} };
     const swap = (frame, w, rest, map) => { const im = imperOf(w, map, l, V); return im ? { frame, text: (l === 'es' ? '¡' : '') + im + (rest || '') } : null; };
+    // (es / pt) a verb after «que»: its mood decides; the command is the verb's imperative
+    const moodSwap = (kind, key, w, rest, o = {}) => {
+      const vi = vinfo(w), im = imperOf(w, V.subj, l, V) || imperOf(w, V.pres, l, V) || imperOf(w, V.inf, l, V); if (!im || !vi) return null;
+      const r = { frame: kind + ':' + key, text: (l === 'es' ? '¡' : '') + im + (rest || ''), din: { kind, who: o.who || '', word: w } };
+      if (vi.mood === 'subj') { if (o.past !== undefined && (o.past ? vi.tense !== 'impf' : vi.tense !== 'pres')) r.din.soft = 'tense'; return r; }
+      if (vi.mood === 'ind' || vi.mood === 'cond' || vi.form === 'inf') {
+        if (vi.form === 'inf') return r;                                   // (pt «disse pra você bater»: the infinitive, right)
+        r.din.kind = kind + 'Ind'; r.frame = kind + 'Ind:' + key;
+        r.din.fix = inflect(vi.id, { tense: o.past ? 'impf' : 'pres', mood: 'subj', person: vi.person || (l === 'pt' ? 3 : 2), number: vi.number || 's' });
+        return r;
+      }
+      return r;
+    };
     let m;
     if (l === 'es') {
-      const t = raw.replace(/^[¡¿]+/, '').replace(/[?!]+$/, '').trim();
+      const t = raw.replace(/^[¡¿]+/, '').replace(/[?!.]+$/, '').trim();
+      // passed on: «Noa dice: "¡Golpea al rojo!"» (a quote: natural) · «Noa dice que golpees al rojo» · «Noa dijo que golpearas…»
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:dice|dijo)\s*:\s*[«"“]?\s*¡?(.+?)[»"”]?$/i))) { const r = swap('saidN:' + keyOfWho(m[1]), m[2].split(/\s+/)[0], ' ' + m[2].split(/\s+/).slice(1).join(' '), V.pres) || { frame: 'saidN:' + keyOfWho(m[1]), text: '¡' + m[2] }; r.din = { kind: 'saidN', who: m[1] || '' }; return r; }
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(dice|dijo|pide|pidi[oó]|quiere|quer[ií]a|manda|mand[oó])\s+que\s+(\S+)(.*)$/i))) { const r = moodSwap('said', keyOfWho(m[1]), m[3], m[4], { who: m[1] || '', past: /^(dijo|pidi|quer[ií]a|mand[oó])/i.test(m[2]) }); if (r) return r; }
+      // advice: «Te recomiendo que…», «Es mejor que…», «Más vale que…» + the subjunctive; natural: «Deberías…», «Yo que tú, golpearía…»
+      if ((m = t.match(/^(?:(?:te|le|os|les)\s+)?(recomiendo|recomendar[ií]a|aconsejo|aconsejar[ií]a|sugiero|sugerir[ií]a)\s+que\s+(\S+)(.*)$/i))) { const r = moodSwap('adv', 'rec', m[2], m[3]); if (r) return r; }
+      if ((m = t.match(/^es\s+(mejor|importante|necesario|preferible|recomendable|fundamental|buena\s+idea)\s+que\s+(\S+)(.*)$/i))) { const r = moodSwap('adv', fold(m[1]).slice(0, 4), m[2], m[3]); if (r) return r; }
+      if ((m = t.match(/^(?:m[aá]s\s+vale|conviene)\s+que\s+(\S+)(.*)$/i))) { const r = moodSwap('adv', 'vale', m[1], m[2]); if (r) return r; }
+      if ((m = t.match(/^(deber[ií]as|podr[ií]as|tendr[ií]as\s+que|mejor)\s+(\S+)(.*)$/i))) { const r = swap('advN:' + fold(m[1]).slice(0, 4), m[2], m[3], V.inf); if (r) { r.din = { kind: 'advN' }; return r; } }
+      if ((m = t.match(/^(?:yo\s+que\s+t[uú]|yo\s+en\s+tu\s+lugar)\s*,?\s*(\S+)(.*)$/i))) { const im = imperOf(m[1], {}, l, V); if (im) return { frame: 'advN:yo', text: '¡' + im + m[2], din: { kind: 'advN' } }; }
       if ((m = t.match(/^(?:me\s+|nos\s+|le\s+)?(?:puedes|podrías|podrias|puede|podría|podria)\s+(\S+)(.*)$/i))) return swap('ask', m[1], m[2], V.inf) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:necesito|quiero)\s+que\s+(\S+)(.*)$/i))) return swap('need', m[1], m[2], V.subj) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:hay\s+que|tienes\s+que|debes|vamos\s+a)\s+(\S+)(.*)$/i))) return swap(/^vamos/i.test(t) ? 'lets' : 'must', m[1], m[2], V.inf) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:y\s+)?si\s+(\S+)(.*)$/i))) return swap('if', m[1], m[2], V.pres) || { frame: 'imp', text: raw };
     } else if (l === 'pt') {
       const t = raw.replace(/[?!]+$/, '').trim();
+      // passed on: «A Noa disse: "Bate no vermelho!"» (natural) · «A Noa disse pra você bater…» · «A Noa pediu que você batesse…»
+      if ((m = t.match(/^(?:(?:a|o)\s+)?(?:(.{1,30}?)\s+)?(?:disse|diz)\s*:\s*[«"“]?\s*(.+?)[»"”]?$/i))) { const r = swap('saidN:' + keyOfWho(m[1]), m[2].split(/\s+/)[0], ' ' + m[2].split(/\s+/).slice(1).join(' '), V.pres) || { frame: 'saidN:' + keyOfWho(m[1]), text: m[2] }; r.din = { kind: 'saidN', who: m[1] || '' }; return r; }
+      if ((m = t.match(/^(?:(?:a|o)\s+)?(?:(.{1,30}?)\s+)?(disse|diz|pediu|pede|mandou|manda|falou|fala)\s+(que|pra|para)\s+(?:voc[eê]\s+|tu\s+)?(\S+)(.*)$/i))) {
+        const who = m[1] || '', past = /^(disse|pediu|mandou|falou)/i.test(m[2]);
+        if (/^p/i.test(m[3])) { const r = swap('said:' + keyOfWho(who), m[4], m[5], V.inf); if (r) { r.din = { kind: 'said', who }; return r; } }
+        else { const r = moodSwap('said', keyOfWho(who), m[4], m[5], { who, past }); if (r) return r; }
+      }
+      // advice: «Recomendo que você bata…», «É melhor que você pule…» + the subjunctive; natural: «Você deveria bater…», «É melhor você bater…»
+      if ((m = t.match(/^(?:eu\s+)?(?:(?:te|lhe|vos)\s+)?(recomendo|aconselho|sugiro)\s+que\s+(?:voc[eê]\s+|o\s+senhor\s+|a\s+senhora\s+|tu\s+)?(\S+)(.*)$/i))) { const r = moodSwap('adv', 'rec', m[2], m[3]); if (r) return r; }
+      if ((m = t.match(/^(?:[eé]|seria)\s+(melhor|importante|bom|necess[aá]rio|preciso|fundamental)\s+que\s+(?:voc[eê]\s+|tu\s+)?(\S+)(.*)$/i))) { const r = moodSwap('adv', fold(m[1]).slice(0, 4), m[2], m[3]); if (r) return r; }
+      if ((m = t.match(/^(?:voc[eê]\s+|tu\s+)?(deveria|devia|devias)\s+(\S+)(.*)$/i))) { const r = swap('advN:dev', m[2], m[3], V.inf); if (r) { r.din = { kind: 'advN' }; return r; } }
+      if ((m = t.match(/^(?:[eé])\s+melhor\s+(?:voc[eê]\s+|tu\s+)?(\S+)(.*)$/i))) { const r = swap('advN:mel', m[1], m[2], V.inf); if (r) { r.din = { kind: 'advN' }; return r; } }
       if ((m = t.match(/^(?:você\s+|voce\s+|cê\s+)?(?:pode|poderia|consegue|dá\s+pra|da\s+pra)\s+(\S+)(.*)$/i))) return swap('ask', m[1], m[2], V.inf) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:eu\s+)?(?:preciso|quero)\s+que\s+(?:você\s+|voce\s+)?(\S+)(.*)$/i))) return swap('need', m[1], m[2], V.subj) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:você\s+tem\s+que|tem\s+que|precisa|vamos|bora)\s+(\S+)(.*)$/i))) return swap(/^(vamos|bora)/i.test(t) ? 'lets' : 'must', m[1], m[2], V.inf) || { frame: 'imp', text: raw };
     } else if (l === 'de') {
       const t = raw.replace(/[?!.]+$/, '').trim();
       const sep = (frame, mid, w) => { const f = fold(w), pre = (f.match(/^(an|auf|um|zu|weg|los|hoch|ab)(?=\w{4,})/) || [])[1]; const base = pre ? f.slice(pre.length) : f; const im = V.inf[base] || imperOf(base, {}, l, V); return im ? { frame, text: im + ' ' + mid + (pre ? ' ' + pre : '') + '!' } : null; };
+      const withDin = (r, din) => (r ? Object.assign(r, { din }) : null);
+      // passed on: «Noa sagt: „Schlag den Roten!"» (natural) · «Noa sagt, du sollst den Roten schlagen» · «…, dass du den Roten schlagen sollst»
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte)\s*:\s*[„"“«»]?\s*(.+?)\s*[“"”»«]?$/i))) return { frame: 'saidN:' + keyOfWho(m[1]), text: m[2].replace(/[!.]*$/, '') + '!', din: { kind: 'saidN', who: m[1] || '' } };
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte|will|möchte|moechte),?\s+(?:dass\s+)?du\s+(?:sollst|sollest|solltest)\s+(.*?)\s*(\S+)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte),?\s+dass\s+du\s+(.*?)\s*(\S+)\s+(?:sollst|sollest|solltest)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
+      // («Noa sagt, du schlägst den Roten»: news, not a request: the fix is «du sollst … schlagen»)
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(sagt|sagte|meint|meinte),?\s+(?:dass\s+)?du\s+(\S+st)\s+(.*)$/i))) {
+        const im = imperOf(m[3], {}, l, V);
+        if (im) {
+          // (the recast says it right, the infinitive at the end: «Noa sagt, du sollst das Weiße schlagen»)
+          const vi = vinfo(m[3]), lem = vi && vi.lemma ? String(vi.lemma).replace(/^de:/, '') : '', rest = m[4].replace(/[.!]+$/, '').trim();
+          return { frame: 'saidInd:' + keyOfWho(m[1]), text: im + ' ' + m[4] + '!', din: { kind: 'saidInd', who: m[1] || '', word: m[3], fix: 'sollst … ' + lem, canon: lem ? `${m[1] ? m[1] + ' ' : ''}${m[2]}, du sollst ${rest ? rest + ' ' : ''}${lem}.` : null } };
+        }
+      }
+      // advice: «Du solltest den Roten schlagen» (Konjunktiv II), «An deiner Stelle würde ich…», «Es wäre besser, … zu …», «Ich empfehle dir, … zu …»
+      if ((m = t.match(/^du\s+(?:solltest|solltet)\s+(.*?)\s*(\S+)$/i))) { const r = withDin(sep('adv:soll', m[1], m[2]), { kind: 'adv' }); if (r) return r; }
+      if ((m = t.match(/^an\s+deiner\s+stelle\s+(?:würde|wurde|wuerde)\s+ich\s+(.*?)\s*(\S+)$/i))) { const r = withDin(sep('adv:stelle', m[1], m[2]), { kind: 'adv' }); if (r) return r; }
+      if ((m = t.match(/^(?:es\s+)?(?:wäre|waere)\s+(?:es\s+)?besser,?\s+(.*?)\s+zu\s+(\S+)$/i))) { const r = withDin(sep('adv:besser', m[1], m[2]), { kind: 'adv' }); if (r) return r; }
+      if ((m = t.match(/^ich\s+(?:empfehle|rate)\s+dir,?\s+(.*?)\s+zu\s+(\S+)$/i))) { const r = withDin(sep('adv:empf', m[1], m[2]), { kind: 'adv' }); if (r) return r; }
+      // natural advice: «Am besten schlägst du den Roten»
+      if ((m = t.match(/^am\s+besten\s+(\S+)\s+du\s+(.*)$/i))) { const im = imperOf(m[1], {}, l, V); if (im) return { frame: 'advN:best', text: im + ' ' + m[2] + '!', din: { kind: 'advN' } }; }
       if ((m = t.match(/^(?:kannst|könntest|konntest|kannste)\s+du\s+(.*?)\s*(\S+)$/i))) return sep('ask', m[1], m[2]) || { frame: 'imp', text: raw };
-      if ((m = t.match(/^du\s+(?:musst|sollst|solltest)\s+(.*?)\s*(\S+)$/i))) return sep('must', m[1], m[2]) || { frame: 'imp', text: raw };
+      if ((m = t.match(/^du\s+(?:musst|sollst)\s+(.*?)\s*(\S+)$/i))) return sep('must', m[1], m[2]) || { frame: 'imp', text: raw };
       if ((m = t.match(/^lass\s+uns\s+(.*?)\s*(\S+)$/i))) return sep('lets', m[1], m[2]) || { frame: 'imp', text: raw };
       if ((m = t.match(/^(?:versuch(?:e)?|probier)\s*(?:mal|doch)?\s*,?\s*(.*?)\s+zu\s+(\S+)$/i))) return sep('try', m[1], m[2]) || { frame: 'imp', text: raw };
     } else if (l === 'zh') {
       let t = raw, frame = 'imp';
+      const tl0 = fold(t);
+      // passed on: «诺娅说：「打红色的！」» (a quote: natural) · «诺娅让你打红色的» / «诺娅叫你…» / «诺娅说让你…» (not 我: «我要你…» is a request)
+      if ((m = t.match(/^(.{1,6}?)(说|讲)\s*[：:]\s*[「“"]?\s*(.+?)[」”"]?\s*$/))) return { frame: 'saidN:' + keyOfWho(m[1]), text: m[3], din: { kind: 'saidN', who: m[1] } };
+      // (spaces between the words are fine: the rung's example is spaced like CJK.md's tokens)
+      if ((m = t.match(/^(.{1,6}?)\s*(说\s*让\s*你|说\s*叫\s*你|让\s*你|叫\s*你|要\s*你)\s*(.+)$/)) && !/^我/.test(m[1].trim())) return { frame: 'said:' + keyOfWho(m[1].trim()), text: m[3], din: { kind: 'said', who: m[1].trim() } };
+      if ((m = tl0.match(/^(\S+(?:\s+\S+)?)\s+(shuo\s*rang\s*ni|shuo\s*jiao\s*ni|rang\s*ni|jiao\s*ni)\s+(.+)$/i)) && !/^wo$/.test(m[1])) return { frame: 'said:' + keyOfWho(m[1]), text: m[3], din: { kind: 'said', who: m[1] } };
+      // advice: «我建议你打…», «你最好打…» (the target); «你应该打…» (natural)
+      if ((m = t.match(/^(我\s*建议\s*你|建议\s*你|我\s*建议|你\s*最好|最好)\s*(.+)$/))) return { frame: 'adv:' + (/最好/.test(m[1]) ? 'zh' : 'jy'), text: m[2], din: { kind: 'adv' } };
+      if ((m = tl0.match(/^(wo\s*jian\s*yi\s*ni|jian\s*yi\s*ni|wo\s*jian\s*yi|ni\s*zui\s*hao|zui\s*hao)\s+(.+)$/i))) return { frame: 'adv:' + (/zui/.test(m[1]) ? 'zh' : 'jy'), text: m[2], din: { kind: 'adv' } };
+      if ((m = t.match(/^(你\s*应该|应该|你\s*还是|要不\s*你)\s*(.+)$/))) return { frame: 'advN:yg', text: m[2], din: { kind: 'advN' } };
+      if ((m = tl0.match(/^(ni\s*ying\s*gai|ying\s*gai|ni\s*hai\s*shi|yao\s*bu\s*ni)\s+(.+)$/i))) return { frame: 'advN:yg', text: m[2], din: { kind: 'advN' } };
       const P = [['ask', /^(你能不能|能不能|你可以|可以|你能)\s*/, /^(ni\s*neng\s*bu\s*neng|neng\s*bu\s*neng|ni\s*ke\s*yi|ke\s*yi|ni\s*neng)\s+/i], ['pol', /^(请你|请|麻烦你|麻烦)\s*/, /^(qing\s*ni|qing|ma\s*fan\s*ni|ma\s*fan)\s+/i], ['need', /^(我要你|我需要你|我想让你)\s*/, /^(wo\s*yao\s*ni|wo\s*xu\s*yao\s*ni|wo\s*xiang\s*rang\s*ni)\s+/i], ['urge', /^(快点|快|赶紧)\s*/, /^(kuai\s*dian|kuai|gan\s*jin)\s+/i], ['help', /^(帮我)\s*/, /^(bang\s*wo)\s+/i]];
       const tl = fold(t);
       for (const [f, re, rr] of P) { if (re.test(t)) { t = t.replace(re, ''); frame = f; break; } if (rr.test(tl)) { t = tl.replace(rr, ''); frame = f; break; } }
@@ -235,6 +391,22 @@ const DIN = (() => {
       return { frame, text: t };
     } else if (l === 'ja') {
       let frame = 'imp', t = raw;
+      const who = (t.match(/^(.{1,10}?)\s*(?:が|は|\bga\b|\bwa\b)\s*/i) || [])[1] || '';
+      const body = who ? t.slice(t.indexOf(who) + who.length).replace(/^\s*(?:が|は|ga|wa)\s*/i, '') : t;
+      // passed on: «ノアが「赤いのを打って」と言ってる» (a quote: natural) · «ノアが赤いのを打ってって» · «…打つようにって» · «…打てって»
+      if ((m = body.match(/^[「『"“]\s*(.+?)\s*[」』"”]\s*(?:と|って|tte|to)/i))) return { frame: 'saidN:' + keyOfWho(who), text: m[1], din: { kind: 'saidN', who } };
+      if (who) {
+        if ((m = body.match(/^(.+?[てで])\s*って(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/)) || (m = body.match(/^(.+?(?:te|de))\s*tte(?:\s+itte\S*)?\s*[.!]?$/i))) return { frame: 'said:' + keyOfWho(who), text: m[1], din: { kind: 'said', who } };
+        if ((m = body.match(/^(.+?)\s*(\S+?)\s*よう\s*に\s*(?:って|と)(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/)) || (m = body.match(/^(.+?)\s*(\S+?)\s+you\s*ni\s*(?:tte|to)(?:\s+itte\S*)?\s*[.!]?$/i))) { const te = jaTe(m[2], L); if (te) return { frame: 'said:' + keyOfWho(who), text: m[1] + ' ' + te, din: { kind: 'said', who } }; }
+        if ((m = body.match(/^(.+?)\s*(\S+?[えけげせてねべめれ])\s*って(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/))) { const te = jaTe(m[2], L); if (te) return { frame: 'said:' + keyOfWho(who), text: m[1] + ' ' + te, din: { kind: 'said', who } }; }
+      }
+      // advice: «赤いのを打ったほうがいいよ» (the た-form + ほうがいい: the target) → «打って»; «打つほうがいい» (the dictionary form: natural)
+      if ((m = t.match(/^(.+?)([ただ])\s*(?:ほう|方)\s*が\s*(?:いい|良い|よい)\s*(?:よ|です|ね|ですよ)?\s*[。！!]?$/))) return { frame: 'adv:ho', text: m[1] + (m[2] === 'だ' ? 'で' : 'て'), din: { kind: 'adv' } };
+      if ((m = t.match(/^(.+?)(t|d)a\s+(?:hou|hō|ho)\s+ga\s+(?:ii|yoi)(?:\s+(?:yo|desu|ne))?\s*[.!]?$/i))) return { frame: 'adv:ho', text: m[1] + m[2] + 'e', din: { kind: 'adv' } };
+      if ((m = t.match(/^(.+?)\s*(\S+?[うくぐすつぬぶむる])\s*(?:ほう|方)\s*が\s*(?:いい|良い|よい)/))) { const te = jaTe(m[2], L); if (te) return { frame: 'advN:ho', text: m[1] + ' ' + te, din: { kind: 'advN' } }; }
+      // (the same in rōmaji: «shiroi no o utsu hou ga ii yo»)
+      if ((m = t.match(/^(.+?)\s+(\S+?u)\s+(?:hou|hō|ho)\s+ga\s+(?:ii|yoi)(?:\s+(?:yo|desu|ne))?\s*[.!]?$/i))) { const te = jaTe(m[2], L); if (te) return { frame: 'advN:ho', text: m[1] + ' ' + String(te).toLowerCase(), din: { kind: 'advN' } }; }
+      if ((m = t.match(/^(.+?)([ただ])ら\s*どう/))) return { frame: 'advN:tara', text: m[1] + (m[2] === 'だ' ? 'で' : 'て'), din: { kind: 'advN' } };
       // (in rōmaji the te-form ends the verb's own word, «utte kudasai»: no word boundary before it)
       const J = [['pol', /([てで])\s*(ください|下さい)/, /(te|de)\s*kudasai(?![a-z])/i], ['ask', /([てで])\s*(くれる|くれない|くれ|もらえる|もらえない|ちょうだい)/, /(te|de)\s*(kureru|kurenai|kure|moraeru|moraenai|chōdai|choudai|chodai)(?![a-z])/i], ['need', /([てで])\s*(ほしい|欲しい)/, /(te|de)\s*hoshii(?![a-z])/i]];
       for (const [f, re, rr] of J) { if (re.test(t)) { t = t.replace(re, '$1'); frame = f; break; } if (rr.test(t)) { t = t.replace(rr, '$1'); frame = f; break; } }
@@ -307,16 +479,30 @@ const DIN = (() => {
   // screen and «el del medio» means it), its noise in a row in front of it: its body never fills the front of the shot or climbs over
   // the top bar. (The row's words come from where they stand: battle/parser.js posKeysOf)
   function bossBack() {
-    const BG0 = (_.api && _.api.G) || {}, foes = BG0.foes || [], b = foes.find(f => f && (f.species === 'din_meg' || f.species === 'din_preg')); if (!b) return;
+    const BG0 = (_.api && _.api.G) || {}, foes = BG0.foes || [], b = foes.find(f => f && BOSSES.includes(f.species)); if (!b) return;
     const rest = foes.filter(f => f !== b), spots = (_.STAGE && _.STAGE.rowSpots) ? _.STAGE.rowSpots(rest.length) : [];
     const put = (f, x, z) => { f.hx = x; f.hz = z; f.x = x + 7; f.z = z; };
     put(b, 3.2, -2.6);
     rest.forEach((f, i) => { const s = spots[Math.min(i, spots.length - 1)]; if (s) put(f, s[0], s[1]); });
   }
+  // (wave 2) the rules a boss brings (mer_boss.js): DIN.ext({ begin(opts), judge(r), parse(text, ctx, parse0, self) → a result or null,
+  // turn() (the start of your turn), after() (after their turn), preview(html) → html, rung(html) → html, attackers(list) → list })
+  const EXT = [];
+  const ext = x => { if (x && !EXT.includes(x)) EXT.push(x); return x; };
+  const each = (k, ...a) => { for (const x of EXT) if (x[k]) { try { x[k](...a); } catch (e) { console.error('[din] ext ' + k, e); } } };
+  // (a real slip in a frame, «te recomiendo que golpeas»: the battle's grade counts it, and Mimo says it back right)
+  const SLIPS = {
+    slip: { dinMood: 'Mood slip' },
+    why: { dinMood: 'After «te recomiendo que…» or «dice que…» (asking for something), the verb goes in the subjunctive: «golpees», not «golpeas».' },
+    // (only es / pt have the mood slip; de / zh / ja never raise it)
+    whyL: { pt: { dinMood: 'After «recomendo que…» or «pediu que…» (asking for something), the verb goes in the subjunctive: «bata», not «bate».' } },
+  };
+  function mergeSlips() { for (const [id, L] of Object.entries(_.LANGS || {})) { if (!L) continue; L.slip = Object.assign({}, SLIPS.slip, L.slip || {}); L.why = Object.assign({}, SLIPS.why, L.why || {}, SLIPS.whyL[id] || {}); } }
   function hookRule() {
     const T = _.tac; if (!T || T.merHooked) return; T.merHooked = true;
     const BG = () => (_.api && _.api.G) || {};
-    T.beginHooks.push(opts => { FX.on = (opts && opts.foes || []).some(f => KINDS.includes(String(f && f.kind))); FX.last = null; FX.lastKey = null; FX.cache = {}; FX.echoNext = null; if (FX.on) bossBack(); });
+    mergeSlips();
+    T.beginHooks.push(opts => { FX.on = (opts && opts.foes || []).some(f => KINDS.includes(String(f && f.kind))); FX.last = null; FX.lastKey = null; FX.cache = {}; FX.echoNext = null; FX.swapTold = false; FX.chisTold = false; FX.sneezeN = 0; if (FX.on) { bossBack(); each('begin', opts); } });
     const sync0 = _.UI.sync;
     _.UI.sync = function () { const r = sync0.apply(this, arguments); if (FX.on) { try { unpile(); } catch (e) { console.error('[din] labels', e); } } return r; };
     T.judgeHooks.push(r => {
@@ -324,19 +510,25 @@ const DIN = (() => {
       const G0 = BG(), l = G0.lang || 'es';
       // (a command was carried out since the last look: it's the one to compare with)
       if (G0.lastKey && G0.lastKey !== FX.lastKey) { FX.lastKey = G0.lastKey; FX.last = FX.cache[G0.lastKey] || FX.last; }
-      const f = facets(r, l); if (!f) return;
-      const k = keyOf(r); FX.cache[k] = f;
-      const cmp = compare(f, FX.last);
-      (FX.keyDin = FX.keyDin || {})[k] = { n: cmp ? cmp.n : null, raw: r.raw || r.canon || '' };
-      r.din = cmp ? Object.assign({ facets: f }, cmp) : { facets: f, n: null, mult: 1 };
-      FX.LASTR = r;
-      if (!cmp) return;
-      for (const c of r.clauses || []) { if (!c.target || !KINDS.includes(c.target.species)) continue; c.tacMult = (c.tacMult || 1) * cmp.mult; c.tacSub = c.tacSub || cmp.label; }
+      const f = facets(r, l);
+      if (f) {
+        const k = keyOf(r); FX.cache[k] = f;
+        const cmp = compare(f, FX.last);
+        (FX.keyDin = FX.keyDin || {})[k] = { n: cmp ? cmp.n : null, raw: r.raw || r.canon || '' };
+        r.din = cmp ? Object.assign({ facets: f }, cmp) : { facets: f, n: null, mult: 1 };
+        FX.LASTR = r;
+        if (cmp) for (const c of r.clauses || []) { if (!c.target || !KINDS.includes(c.target.species)) continue; c.tacMult = (c.tacMult || 1) * cmp.mult; c.tacSub = c.tacSub || cmp.label; }
+      }
+      each('judge', r);
     });
-    // after their turn: a creature that just echoed you shouts your words back; each one wears the words it has heard
+    // after their turn: a creature that just echoed you shouts your words back; each one wears the words it has heard; (wave 2) a sneeze
+    // blows two of them into each other's places, a bit of gossip changes its color, and the bosses' rules have their say
     T.afterHooks.push(async () => {
       if (!FX.on) return;
       const G0 = BG(); for (const f of G0.foes || []) if (f.alive && KINDS.includes(f.species)) f.dinHeard = Math.min(6, (f.dinHeard || 0) + 1);
+      try { await sneeze(G0); } catch (e) { console.error('[din] sneeze', e); }
+      try { await gossip(G0); } catch (e) { console.error('[din] gossip', e); }
+      for (const x of EXT) if (x.after) { try { await x.after(); } catch (e) { console.error('[din] ext after', e); } }
       const kd = G0.lastKey && FX.keyDin && FX.keyDin[G0.lastKey];
       if (!kd || kd.n !== 0 || FX.shoutKey === G0.lastKey + ':' + G0.turn) return;
       FX.shoutKey = G0.lastKey + ':' + G0.turn;
@@ -345,14 +537,30 @@ const DIN = (() => {
       try { _.UI.say(f, echoShout(r, G0.lang || 'es'), { cls: 'foe shout', dur: 2.0 }); } catch (e) { /* */ }
       f.dinLoud = Math.min(3, (f.dinLoud || 0) + 1);
     });
-    // the parse: frames turned back into the plain command (the bubble keeps what you typed)
+    // the start of your turn (a boss's question: mer_boss.js)
+    T.turnHooks.push(async () => { if (!FX.on) return; for (const x of EXT) if (x.turn) { try { await x.turn(); } catch (e) { console.error('[din] ext turn', e); } } });
+    // who attacks (a boss gone quiet sits it out)
+    if (typeof T.attackers === 'function' && !T.attackers._din) { const a0 = T.attackers; T.attackers = async function (list) { let l2 = await a0.call(this, list); if (FX.on) { l2 = (l2 || []).filter(f => !f.dinQuiet); for (const x of EXT) if (x.attackers) { try { l2 = x.attackers(l2) || l2; } catch (e) { /* */ } } } return l2; }; T.attackers._din = true; }
+    // the parse: a boss's own reading first (an answer to its question), then frames turned back into the plain command (the bubble keeps
+    // what you typed); a frame's real slip («te recomiendo que golpeas») counts, and Mimo says it back right
     const P = _.P, parse0 = P.parse;
     P.parse = function (text, ctx) {
       if (!FX.on) return parse0.call(this, text, ctx);
       FX.LASTR = null;
+      for (const x of EXT) if (x.parse) { let r0 = null; try { r0 = x.parse(text, ctx, parse0, this); } catch (e) { console.error('[din] ext parse', e); } if (r0) return r0; }
       const G0 = BG(), fr = frameOf(text, G0.lang || 'es', G0.L);
       const r = parse0.call(this, fr.text, ctx);
-      if (r && r.ok !== false) { r.frame = fr.frame; if (fr.text !== text) r.raw = text; }
+      if (r && r.ok !== false) {
+        r.frame = fr.frame; if (fr.text !== text) r.raw = text;
+        r.dinFr = fr.din || null;
+        if (fr.din && /Ind$/.test(fr.din.kind) && r.kind === 'command' && r.clauses && r.clauses[0]) {
+          r.clauses[0].errors.push({ kind: 'dinMood' });
+          r.errors = r.clauses.flatMap(c => c.errors);
+          const fix = fr.din.canon || (fr.din.fix && fr.din.word ? String(text).replace(fr.din.word, fr.din.fix) : null);
+          if (fix) r.canon = fix;
+          r.recast = true;
+        }
+      }
       return r;
     };
     // the grade pill while you type: the rule's word on it
@@ -363,8 +571,57 @@ const DIN = (() => {
         if (d.n === 0) { let ex = ''; try { ex = MERTXT.q('{askEx}', BG().lang || 'es'); } catch (e) { /* */ } html += ` <span class="warn">· ECHO: they heard that already! Say it another way (another verb, another way to name it${ex ? ', ' + ex.replace(/[<>&]/g, '') : ''})</span>`; }
         else if (d.n) html += ` <span class="bonus">· ↻ ${d.n >= 3 ? 'said another way' : 'another way'} ×${d.mult}</span>`;
       }
+      if (FX.on && html) for (const x of EXT) if (x.preview) { try { html = x.preview(html, FX.LASTR) || html; } catch (e) { /* */ } }
       return pv0.call(this, html);
     };
+    // the rung box's example (a boss that only listens to advice gets an example in advice)
+    const rung0 = U.rung;
+    if (rung0 && !rung0._din) { U.rung = function (html) { if (FX.on && html) for (const x of EXT) if (x.rung) { try { html = x.rung(html) || html; } catch (e) { /* */ } } return rung0.call(this, html); }; U.rung._din = true; }
+  }
+  // ------------------------------------------------------------ (wave 2) the hospital's sneezes and the newsroom's gossip
+  // A sneeze cloud swells and sneezes after their turn: two of the others (not a boss) trade places, so «el de la izquierda» is another one
+  // now (the first time, a line says so). A bit of gossip takes another color every turn (never one a living one already has, so a color
+  // still says which one): look again before you name it.
+  const COLORS = ['red', 'blue', 'green', 'yellow', 'white'];
+  async function sneeze(G0) {
+    const F = _.flow; if (!F) return;
+    const live = (G0.foes || []).filter(f => f.alive && !f.calmed && !f.gone);
+    const s = live.find(f => f.species === 'din_est'); if (!s) { if (FX.swapTold === true) { FX.swapTold = 'done'; try { F.UI.tip(G0.baseTip || null); } catch (e) { /* */ } } return; }      // (its tip goes when the last one does)
+    const movers = live.filter(f => !BOSSES.includes(f.species)); if (movers.length < 2) return;
+    // (every other turn, so you can still use where they stand)
+    FX.sneezeN = (FX.sneezeN || 0) + 1; if (FX.sneezeN % 2) return;
+    s.dinSwell = 0; await F.tween(s, { dinSwell: 1 }, 0.5, 'in');
+    try { const sn = (MERTXT.DIN_SNEEZE || {})[G0.lang] || '¡ACHÍS!'; F.say(s, (G0.lang === 'zh' || G0.lang === 'ja') && typeof CJK !== 'undefined' ? CJK.plain(sn, { lang: G0.lang }) : sn, { cls: 'foe shout', dur: 1.2 }); } catch (e) { /* */ }
+    try { if (F.ST && F.ST.S && F.ST.S.fx) F.ST.S.fx.puff(s.x, 1, s.z, 12, 0.35, '#e8f4ff'); F.ST.shake(0.2, 0.3); } catch (e) { /* */ }
+    s.dinSwell = 0;
+    const order = movers.slice().sort((a, b) => (a.hx || 0) - (b.hx || 0));
+    const i = Math.floor(Math.random() * (order.length - 1)), a = order[i], b = order[i + 1];
+    const A = { hx: a.hx, hz: a.hz }, B = { hx: b.hx, hz: b.hz };
+    try { F.UI.tagRemove('pos:'); } catch (e) { /* */ }
+    await Promise.all([F.arcTo(a, B.hx, a.baseY || 0, B.hz, 0.55, 1.2), F.arcTo(b, A.hx, b.baseY || 0, A.hz, 0.55, 1.6)]);
+    a.hx = B.hx; a.hz = B.hz; b.hx = A.hx; b.hz = A.hz;
+    F.refreshLabels();
+    if (!FX.swapTold) { FX.swapTold = true; try { F.UI.tip(MERTXT.en('din.swapTip', G0.lang)); } catch (e) { /* */ } }
+    await F.wait(0.3);
+  }
+  async function gossip(G0) {
+    const F = _.flow; if (!F) return;
+    const live = (G0.foes || []).filter(f => f.alive && !f.calmed && !f.gone), list = live.filter(f => f.species === 'din_chis'); if (!list.length) { if (FX.chisTold === true) { FX.chisTold = 'done'; try { F.UI.tip(G0.baseTip || null); } catch (e) { /* */ } } return; }
+    for (const f of list) {
+      const used = new Set(live.filter(x => x !== f).map(x => x.color)), pool = COLORS.filter(c => c !== f.color && !used.has(c)); if (!pool.length) continue;
+      const c = pool[Math.floor(Math.random() * pool.length)];
+      recolor(f, c);
+    }
+    F.refreshLabels();
+    if (!FX.chisTold) { FX.chisTold = true; try { F.UI.tip(MERTXT.en('din.chisTip', G0.lang)); } catch (e) { /* */ } }
+    await F.wait(0.25);
+  }
+  // a foe's color, changed: its traits (what «el rojo» finds), its label, and its body (the model rebuilt in the new color)
+  function recolor(f, c) {
+    f.color = c;                                   // (the parser reads a foe's color off f.color: battle/parser.js hasTrait)
+    if (_.STAGE && _.STAGE.reskin) { try { _.STAGE.reskin(f, f.species); } catch (e) { console.error('[din] reskin', e); } }
+    else if (f.h && f.h.body) { const m = mesh(f.species, c, f.size === 'big' ? 'big' : 'small'); for (const ch of f.h.body.children.slice()) f.h.body.remove(ch); f.h.body.add(m); }
+    try { if (_.flow.ST && _.flow.ST.S && _.flow.ST.S.fx) _.flow.ST.S.fx.sparkle(f.x, 1, f.z, 10, ['#ffffff', COL[c] || '#fff3a0']); } catch (e) { /* */ }
   }
   // ------------------------------------------------------------ fights: the noise's own song for ordinary ones
   let fighting = false;
@@ -374,7 +631,7 @@ const DIN = (() => {
     Sound.setSong = function (n) { if (fighting && (n === 'battle' || /^boss_(es|pt|de|zh|ja)$/.test(String(n))) && Sound.songs && Sound.songs.includes('mer_battle')) n = 'mer_battle'; return s0.call(this, n); };
     Sound.setSong._mer = true;
   }
-  const BIOME = { centro: 'mer_street', casa: 'mer_street', uni: 'mer_campus', puerto: 'mer_market' };
+  const BIOME = { centro: 'mer_street', casa: 'mer_street', uni: 'mer_campus', puerto: 'mer_market', hosp: 'mer_hosp', prensa: 'mer_press' };
   async function fight(specs, o = {}) {
     const Y = G.sim.you;
     fighting = true;
@@ -393,7 +650,7 @@ const DIN = (() => {
     if (g.root) return g.root;
     const b = MER.built(g.pad); if (!b) return null;
     g.root = new THREE.Group(); g.root.position.set(g.x, 0, g.z); b.root.add(g.root);
-    g.cr = g.foes.map((f, i) => { const m = mesh('din', f.color, f.size); const a = i / g.foes.length * Math.PI * 2; m.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4); g.root.add(m); return { m, ph: i * 1.3 }; });
+    g.cr = g.foes.map((f, i) => { const m = mesh(f.kind || 'din', f.color, f.size); const a = i / g.foes.length * Math.PI * 2; m.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4); g.root.add(m); return { m, ph: i * 1.3 }; });
     g.home = { x: g.x, z: g.z }; g.alert = 0;
     return g.root;
   }
@@ -463,6 +720,16 @@ const DIN = (() => {
       ['[青|あお]い の を [押|お]して ！', '[青|あお]い の を [押|お]して ちょうだい ！', 1], ['[右|みぎ] の を [打|う]って ！', '[緑|みどり] の やつ に [跳|と]んで ！', 2],
       ['[赤|あか]い の を [打|う]って ！', '[赤|あか]い の を [殴|なぐ]って ！', 1], ['[赤|あか]い の を [打|う]って ！', '[赤|あか]い ガヤガヤ を [打|う]って ！', 1]],
   };
+  // (wave 2) advice and passing it on are frames of their own: «said another way» in any noise fight
+  const CASES_W2 = {
+    es: [['Golpea al rojo', 'Te recomiendo que golpees al rojo', 1], ['Golpea al rojo', 'Noa dice que golpees al rojo', 1], ['Te recomiendo que golpees al rojo', 'Es mejor que golpees al rojo', 1]],
+    pt: [['Bate no vermelho', 'Recomendo que você bata no vermelho', 1], ['Bate no vermelho', 'A Noa disse pra você bater no vermelho', 1]],
+    de: [['Schlag den Roten!', 'Du solltest den Roten schlagen.', 1], ['Schlag den Roten!', 'Noa sagt, du sollst den Roten schlagen.', 1], ['Du solltest den Roten schlagen.', 'An deiner Stelle würde ich den Roten schlagen.', 1]],
+    zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[我|wǒ] [建议|jiàn yì] [你|nǐ] [打|dǎ] [红色|hóng sè] [的|de] 。', 1], ['[打|dǎ] [红色|hóng sè] [的|de] ！', '[诺娅|Nuò yà] [让|ràng] [你|nǐ] [打|dǎ] [红色|hóng sè] [的|de] 。', 1]],
+    // (ja: advice also changes the verb's form, 打って → 打った, so the verb counts too)
+    ja: [['[赤|あか]い の を [打|う]って ！', '[赤|あか]い の を [打|う]った ほう が いい よ 。', '>=1'], ['[赤|あか]い の を [打|う]って ！', 'ノア が [赤|あか]い の を [打|う]って って 。', 1]],
+  };
+  for (const [l, list] of Object.entries(CASES_W2)) CASES[l] = (CASES[l] || []).concat(list);
   function tests() {
     const G0 = (_.api && _.api.G) || {}, l = G0.lang || 'es', out = { lang: l, pass: 0, fail: 0, fails: [] };
     if (!G0.running || !FX.on) return Object.assign(out, { fail: 1, fails: ['no noise fight running'] });
@@ -482,7 +749,7 @@ const DIN = (() => {
   function dots(pad) { const out = [], P0 = MER.PADS[pad]; for (const g of Object.values(GROUPS)) if (g.root && g.root.visible && g.pad === pad) out.push({ x: P0.x + g.root.position.x, z: P0.z + g.root.position.z, kind: 'foe', alert: g.alert > 0.5 }); return out; }
   function init(game) { G = game; hookBattle(); hookMusic(); MER.tick(tick); }
   MER.INITS.push(init);
-  return { fight, battle, group, GROUPS, dots, model, mesh, KINDS, FX, tests, CASES,
-    rule: { frameOf, facets, compare, verbMaps, MULT },
+  return { fight, battle, group, GROUPS, dots, model, mesh, KINDS, BOSSES, MINOR, FX, tests, CASES, ext, EXT, recolor, sneeze, gossip,
+    rule: { frameOf, facets, compare, verbMaps, MULT, vinfo, jaTe },
     get fighting() { return fighting; } };
 })();

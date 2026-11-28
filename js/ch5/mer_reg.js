@@ -29,7 +29,8 @@ const REG = (() => {
       'deme', 'pongame', 'cambieme', 'devuelvame', 'muestreme', 'enseneme', 'regaleme', 'indiqueme', 'confirmeme', 'avisenme', 'aviseme', 'llameme', 'escribame', 'digale', 'tome', 'firme', 'llene', 'traiga', 'traigame', 'disculpen', 'perdonen'],
     // a request to the listener in the 3rd person: «¿Me puede…?», «¿Podría…?», «¿Le importaría…?», «¿Sería tan amable…?»
     // (only where a request starts: the sentence's first words, or right after «¿» / «disculpe,»: «Mi amiga quiere…» is about her)
-    fAsk: /(^|[¿.!]\s*|(?:disculpe|perdone|oiga|senor|senora|senorita|licenciada|licenciado|profesor|profesora|don|dona)\s*,?\s*¿?\s*)(me |nos |le )?(puede|podria|quiere|querria|sabe|tiene|habria|seria tan amable|le importaria|le molestaria|me permite|me podria|nos podria|me puede|nos puede)\b/,
+    // («Puede que sea un pájaro» / «Puede ser que…» is "maybe", not a request: wave 2's doubts)
+    fAsk: /(^|[¿.!]\s*|(?:disculpe|perdone|oiga|senor|senora|senorita|licenciada|licenciado|profesor|profesora|don|dona)\s*,?\s*¿?\s*)(me |nos |le )?(puede|podria|quiere|querria|sabe|tiene|habria|seria tan amable|le importaria|le molestaria|me permite|me podria|nos podria|me puede|nos puede)\b(?!\s+(?:ser\s+)?que\b)/,
     cPron: ['tu', 'ti', 'contigo', 'vos', 'tus'],
     cWord: ['oye', 'dime', 'mira', 'porfa', 'guey', 'wey', 'mano', 'carnal', 'compa', 'chido', 'neta', 'onda', 'bro', 'brother'],
     cObj: ['te'],
@@ -105,7 +106,7 @@ const REG = (() => {
       words.forEach((wd, i) => {
         const lw = nrm(wd);
         if (/^(Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)$/.test(wd) && i > 0) f.push(wd);
-        else if (/^(Sie)$/.test(wd) && i === 0 && words[1] && /^(haben|sind|konnen|konnten|wurden|durfen|mussen|mochten|wissen)$/.test(nrm(words[1]))) f.push('Sie');
+        else if (/^(Sie)$/.test(wd) && i === 0 && words[1] && /^(haben|sind|konnen|konnten|wurden|durfen|mussen|mochten|wissen|sollten|sollen)$/.test(nrm(words[1]))) f.push('Sie');
         if (has(DE.cPron, lw)) c.push(lw);
         if (i === 0 && has(DE.cWord, lw)) c.push(lw);
       });
@@ -117,7 +118,9 @@ const REG = (() => {
         // «er» forms too, «…und heißt Mimo»)
         for (const x of a.words || []) {
           const F = x.f || {}; if (x.pos !== 'v') continue;
-          if ((F.mood === 'imp' && F.number !== 'p' && !F.formal) || (F.person === 2 && F.number === 's' && /[^sßzx]st$/i.test(x.t))) c.push(nrm(x.t));
+          // (a stem in s / ß / z / x shares its du and er forms whatever the ending looks like: «niesen» → «sie niest»)
+          const stem = String(x.lemma || '').replace(/^de:/, '').toLowerCase().replace(/(?:e|el|er)?n$/, ''), merged = /[sßzx]$/.test(stem);
+          if ((F.mood === 'imp' && F.number !== 'p' && !F.formal) || (F.person === 2 && F.number === 's' && /[^sßzx]st$/i.test(x.t) && !merged)) c.push(nrm(x.t));
         }
       }
     } catch (e) { /* */ }

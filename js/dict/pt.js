@@ -2873,7 +2873,7 @@ supervisor|m~|supervisor|per
 empresário|m~|businessman/businesswoman|per
 empreendedor|m~|entrepreneur|per
 trabalhador#n|m~|worker|per
-técnico|m~|technician|per
+técnico|m~|technician; (sports) coach|per
 mecânico|m~|mechanic|per
 cirurgião|m~|surgeon|per f:cirurgiã pl:cirurgiões
 psicólogo|m~|psychologist|per
@@ -4216,6 +4216,57 @@ estimação|f|(animal de estimação: pet)
 passageiro|m~|passenger|per
 senhorita|f|miss (a young woman, formal)|per
 acompanhante|mf|companion|per
+`);
+  // (DX-CH5) the Chapter 5 wave: the hospital and the newsroom
+  LISTS.push(`
+@3 health,body
+radiografia|f|X-ray
+entorse|f|sprain
+muleta|f|crutch
+inchado|a|swollen|st
+inchar|v|swell
+coçar|v|itch
+picar|v|sting, bite
+pólen|m|pollen|pl:polens
+vacinação|f|vaccination
+triagem|f|triage
+ficha|f|slip, form, card (a file card)
+líquido|m|liquid, fluid
+canja|f|chicken soup
+atento|a|attentive, alert
+@3 people,health
+pediatra|mf|children's doctor, pediatrician|per
+doutor|m~|doctor (title)|per
+treinador|m~|coach, trainer|per
+@3 media
+correção|f|correction
+errata|f|correction (in a paper), erratum
+seção|f|section (of a paper)|alt:secção
+medição|f|measurement
+instituto|m|institute
+banca|f|newsstand (banca de jornal); stall
+gráfica|f|print shop, printing hall
+espalhar|v|spread
+conferir|v.i|check, verify
+adiante|adv|on, ahead (passa adiante: pass it on)
+@3 town
+terraço|m|rooftop terrace, terrace
+fantasma|m|ghost
+vagão|m|car (of a train or tram)
+mercearia|f|grocery store, corner store
+mancha|f|smudge, stain
+alto-falante|m|loudspeaker
+cantinho|m|little corner
+@3 feeling
+bagunça|f|mess, racket
+muitíssimo|adv|very much, a whole lot
+pequenininho|a|tiny
+aonde|adv|where (to)
+estrear|v|debut, use for the first time
+celebrar|v|celebrate
+degustação|f|tasting
+liquidificador|m|blender
+espirro#n|m|sneeze
 `);
   const spec = {
     lang: 'pt', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'chamar-se',

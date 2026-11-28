@@ -444,6 +444,7 @@
       if (g.roam) { g.away -= dt; g.root.visible = g.away <= 0 && lessons >= (g.home.area === 'field' ? 2 : 1) && (g.home.area !== 'hills' || !!S.flags.boss) && (g.home.area !== 'lake' || !!S.flags.millFree) && (g.home.area !== 'quarry' || (typeof CAVES !== 'undefined' && CAVES.lakeFree(S))) && (g.home.area !== 'gardens' || !!S.flags.gardenGate) && (g.home.area !== 'peaks' || (typeof PEAKS !== 'undefined' && PEAKS.open(S))) && (g.home.area !== 'port' || (typeof PORT !== 'undefined' && !!PORT.crabsOn && PORT.crabsOn(S))) && (!/^marsh/.test(g.home.area) || (typeof MARSH !== 'undefined' && MARSH.roamOk(g.home.area, S))) && (g.home.area !== 'ruins' || (typeof RUINS !== 'undefined' && !!RUINS.roamOk && RUINS.roamOk(S))); }
       else g.root.visible = !(S.cleared || []).includes(g.gi) && lessons >= 2;
       if ((typeof PAST !== 'undefined' && PAST.inside) || (typeof TIME !== 'undefined' && TIME.world && TIME.world() !== 'now')) g.root.visible = false;      // (the Past and the Future: none of today's Hushlings in another world, time.js)
+      if (typeof MER !== 'undefined' && MER && MER.inside) g.root.visible = false;      // (Meridiana's pads float above the map: the port's crabs below the hospital never jump you there)
       if (!g.root.visible) return;
       // far away: don't draw or move them (each one is dozens of little meshes, and the trees hide them anyway)
       if (Math.abs(Y.x - g.x) > 70 || Math.abs(Y.z - g.z) > 70) { g.root.visible = false; return; }

@@ -812,7 +812,10 @@ const LATIN = (() => {
           }
         }
       }
-      return out.sort((a, b) => a.s - b.s);
+      // «desde anoche / desde ayer / seit gestern» + a present is right («Tiene fiebre desde anoche»): the point after «desde» starts a
+      // state that goes on now, so it doesn't pin the verb to the past
+      const SINCE = new Set(['desde', 'seit']);
+      return out.filter(t => { let k = t.s - 1; while (k >= 0 && W[k].punct && W[k].t !== '.') k--; return !(k >= 0 && !W[k].punct && SINCE.has(key(W[k].t)) && t.s - k <= 2); }).sort((a, b) => a.s - b.s);
     }
     // the time word that governs the verb at v: the nearest before it in the same stretch (a comma right after a
     // sentence-opening time word is fine: «Ayer, comí…»), else the first after it before the clause ends

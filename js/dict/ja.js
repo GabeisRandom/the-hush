@@ -4513,5 +4513,70 @@
 栄吉 えいきち name3 Eikichi (a man, 90) @people
 浦島太郎 うらしまたろう name3 Urashima Tarō (the folk tale) @story
 `);
+  // (DX-CH5) Chapter 5, wave 2: the hospital and the newsroom
+  W.push(`
+診察室 しんさつしつ n4 exam room, consulting room @health,place %place
+待合室 まちあいしつ n4 waiting room @health,place %place
+救急 きゅうきゅう n4 emergency (救急受付: the emergency desk) @health
+トリアージ n4 triage @health
+受付票 うけつけひょう n4 reception slip #枚
+ひねる vg3 twist, sprain (足首をひねる) %vt
+ねんざ n4 sprain @health
+捻挫 ねんざ n4 sprain @health
+腫れる はれる vi4 swell, be swollen @health
+書き留める かきとめる vi4 write down, note %vt
+レントゲン n4 X-ray @health
+診る みる vi4 examine (a patient) %vt @health
+花粉症 かふんしょう n4 hay fever, pollen allergy @health
+庭園 ていえん n4 garden (屋上庭園: rooftop garden) @nature %place
+決勝 けっしょう n4 final (match) @sport
+コーチ n3 coach #人 @sport,people
+ハクション int4 achoo
+ゴホッ int4 cough (the sound)
+命令 めいれい n4 order, command
+互い たがい n4 each other (互いの話)
+正午 しょうご n4 noon @time
+インターン n4 intern (インターンする)
+訂正 ていせい n4 correction; to correct
+情報源 じょうほうげん n4 source (of information)
+載せる のせる vi4 print, run (in a paper); put on top %vt
+載る のる vg4 appear, be printed (in a paper)
+欄 らん n4 column, section (科学欄: science section)
+編集長 へんしゅうちょう n4 editor-in-chief #人 @work,people
+扉 とびら n4 door (a hinged door) #枚
+休養 きゅうよう n4 rest
+辛抱 しんぼう n4 patience
+伝わる つたわる vg4 get across, be understood, be conveyed
+お宅 おたく n4 your home, your company (polite)
+号外 ごうがい n4 extra (edition of a paper)
+医師 いし n4 doctor, physician (written) #人 @health,work
+報じる ほうじる vi4 report (news) %vt
+誤り あやまり n4 a mistake, error
+測定 そくてい n4 measurement; to measure
+理学部 りがくぶ n4 faculty of science @school
+お湯 おゆ n3 hot water @drink
+百周年 ひゃくしゅうねん n4 hundredth anniversary
+車両 しゃりょう n4 (train or tram) car #両
+ひとりぼっち n4 all alone
+家内 かない n4 (my) wife (humble) @family
+付き添い つきそい n4 accompanying (someone), escort
+サマーキャンプ n4 summer camp @place
+用紙 ようし n4 form (paper) #枚
+サイン n3 signature; sign
+予防接種 よぼうせっしゅ n4 vaccination @health
+小児科 しょうにか n4 pediatrics @health
+合唱団 がっしょうだん n4 choir
+野外 やがい n4 open-air, outdoors
+オーディション n4 audition
+受かる うかる vg4 pass (a test)
+試食 ししょく n4 (food) tasting
+ミキサー n4 blender #台
+緊急 きんきゅう n4 urgency, emergency @health
+旧市街 きゅうしがい n4 old town @town %place
+平均 へいきん n4 average
+街 まち n3 town, city, streets @town %place
+伝染 でんせん n4 contagion, infection @health
+蜂 はち n3 bee, wasp @animal
+`);
   // @@ (more word chunks go above this line)
 })();

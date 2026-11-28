@@ -760,7 +760,9 @@
   function rungExample(need) {
     const fight = targetable().filter(x => !x.shy && !x.noAuto).sort((a, b) => needOf(b) - needOf(a)), f = fight[0], verbs = attackVerbs();
     const verb = verbs.includes('jump') ? 'jump' : verbs[0];
+    G.rungFoe = null;
     if (!f || !verb || verb === 'attack' || verb === 'throw') return G.L.examples[need];
+    G.rungFoe = f; G.rungCol = f.color;  // (the foe the example names: when it's gone, or it changed color, fightLoop says it again)
     if (need === 2) { const d = uniqueDesc(f); if (d) return P.sayAction(G.L, verb, f, descOpts(d)); }
     if (need === 3) {
       const part = f.species === 'hushbig' || f.species === 'beetle' ? (f.weakShown ? f.weak : softParts(f)[0]) : null;
@@ -773,6 +775,7 @@
     const need = effectiveNeed(), ex = rungExample(need);
     const what = need === 1 ? 'a verb is enough for an S' : need === 2 ? 'say who for an S' : 'aim at a part for an S';
     UI.rung(`Rung ${need} · ${what}: <b>«${UI.esc(ex)}»</b>`);
+    G.rungOwn = UI.U && UI.U.e && UI.U.e.rung ? UI.U.e.rung.innerHTML : null;      // (what this pill put there, to know it's still ours)
   }
   function setupScaffolds() {
     rungPill();
@@ -1977,6 +1980,9 @@
     for (;;) {
       G.turn++;
       updateWeak(); pickGlow(); refreshLabels();
+      // (the rung's example named a foe that's gone since, or that changed color (Meridiana's gossip): say it again with one that's
+      // still there, unless another rung shows now)
+      if (!G.tutorial && G.rungFoe && (!G.rungFoe.alive || G.rungFoe.gone || G.rungFoe.calmed || G.rungFoe.color !== G.rungCol) && UI.U && UI.U.e && UI.U.e.rung && UI.U.e.rung.innerHTML === G.rungOwn) rungPill();
       await maybeFood();                      // hurt, with food in the bag: the Coach teaches «come» (once)
       if (_.tac && _.tac.turn) await _.tac.turn();     // (a foe tells you what it's about to do: battle/tactics.js)
       if (allDone()) return 'win';            // (moves planned in the Future land at the start of your turn: battle/timebattle.js)
@@ -2494,7 +2500,7 @@
     G.bossKind = bossKindOf(opts);
     G.bossId = bossIdOf(opts) || null;          // (BATTLE.boss(): the music's boss theme)
     G.plug = (typeof G.bossId === 'string' && _.plugins[G.bossId]) || null;     // (a plug-in boss: oldtower_boss.js's 'hooded')
-    G.boss = null; G.arma = null; G.round = 1; G.roundLog0 = 0; G.resultDone = null; G.resultButtons = false; G.missTold = false; G.baseTip = null;
+    G.boss = null; G.arma = null; G.round = 1; G.roundLog0 = 0; G.resultDone = null; G.resultButtons = false; G.missTold = false; G.baseTip = null; G.rungFoe = null; G.rungOwn = null; G.rungCol = null;
     // Mimo's level (battle/rewards.js): more hearts, more power, perks; the words the fight frees; once-a-fight perks
     const lv = _.RW && _.RW.mimo ? _.RW.mimo() : null;
     G.lvl = lv ? lv.lvl : 1; G.power = lv ? lv.power : 1; G.perks = lv ? lv.perks : {}; G.freed = []; G.secondUsed = false; G.settled = null;

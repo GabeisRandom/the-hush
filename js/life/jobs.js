@@ -450,7 +450,8 @@ const JOBS = (() => {
   }
   function interpTasks(b, o = {}) {
     const sh = S0().interp || {}, cases = sh.cases || {};
-    const pool = CASES.filter(c => cases[c.id] && official(c.to).name), easy = pool.filter(c => c.band <= 3), hard = pool.filter(c => c.band >= 4);
+    // (o.where: the desk's cases are Alba's; Meridiana's hospital reception has its own, ch5/mer_hosp.js: { where: 'mer' }; o.all: every one)
+    const pool = CASES.filter(c => cases[c.id] && official(c.to).name && (o.all || (c.where || 'alba') === (o.where || 'alba'))), easy = pool.filter(c => c.band <= 3), hard = pool.filter(c => c.band >= 4);
     const picks = o.all ? pool.filter(c => c.band <= b) : b >= 4 && hard.length ? pickN(easy, 2).concat(pickN(hard, 1)) : pickN(easy, 3);
     const tasks = [], lang = LIFE.LANGNAME[L()] || 'the language';
     for (const cs of picks) {
@@ -516,16 +517,20 @@ const JOBS = (() => {
   // G.state.life.news[]: { at (ms), day (LIFE.day), story, lang, script ('roman' | 'chars' for zh / ja, '' otherwise: how the text was typed),
   //   band (3 B1 · 4 B2), title (the story's title, in the content's form: [漢字|reading] for zh / ja), titleEn, text (the player's item, as typed),
   //   grade ('S'…'D'), score (0–1) }: the newest last, at most 200
+  // (a story written for another paper, ch5's «El Mediodía»: s.outlet 'mer' and its name, so Alba's paper can say whose it was)
   function saveNews(s, L2, b, text, g) {
     const st = LIFE.S(), list = st.news || (st.news = []), ti = LIFE.line(L2.title) || {};
     const script = LIFE.isC(L()) ? (((G && G.state && G.state.script) === 'chars') ? 'chars' : 'roman') : '';
-    list.push({ at: Date.now(), day: LIFE.day(), story: s.id, lang: L(), script, band: b, title: ti.t || '', titleEn: ti.en || '', text: String(text), grade: g.grade, score: Math.round((g.score || 0) * 100) / 100 });
+    const item = { at: Date.now(), day: LIFE.day(), story: s.id, lang: L(), script, band: b, title: ti.t || '', titleEn: ti.en || '', text: String(text), grade: g.grade, score: Math.round((g.score || 0) * 100) / 100 };
+    if (s.outlet) { item.outlet = s.outlet; try { item.outletName = typeof s.outletName === 'function' ? s.outletName() : s.outletName || ''; } catch (e) { item.outletName = ''; } }
+    list.push(item);
     if (list.length > 200) list.splice(0, list.length - 200);
     LIFE.save();
   }
+  // (o.where 'mer': Meridiana's stories for «El Mediodía», ch5/mer_prensa.js; o.boss / o.goal / o.write / o.starters: that desk's editor and words)
   function newsTasks(b, o = {}) {
     const sh = S0().news || {}, all = sh.stories || {};
-    const pool = STORIES.filter(s => all[s.id] && (o.all || storyOn(s)));
+    const pool = STORIES.filter(s => all[s.id] && (o.all || ((s.where || 'alba') === (o.where || 'alba') && storyOn(s))));
     if (!pool.length) return [];
     const st = o.all ? {} : js('news');
     const s = o.story ? (pool.find(x => x.id === o.story) || pool[0]) : (LIFE.pick(pool.filter(x => x.id !== st.lastStory)) || pool[0]);
@@ -544,15 +549,15 @@ const JOBS = (() => {
       notes.push({ who, lines: ans });
     });
     // the news item
-    const Pt = sh.points || {}, Sx = sh.starters || {};
+    const Pt = sh.points || {}, Sx = Object.assign({}, sh.starters || {}, o.starters || {});      // (o.starters: another desk's «Esta semana en Meridiana, ___»)
     const pts = [{ id: 'what', t: Pt.what, starter: Sx.what, want: { lemmas: L2.lemmas || [], time: 'past' } }, { id: 'said', t: b >= 4 ? (Pt.reported || Pt.said) : Pt.said, starter: Sx.said, want: { lemmas: sh.said || [] } }]
       .concat(b >= 4 ? [{ id: 'next', t: Pt.next, starter: Sx.next, want: sh.nextWant || { any: true, time: 'future' } }] : []);      // (zh marks the future with a word: its content gives the words)
     const [min, max] = (sh.len || {})[b] || (b >= 4 ? [45, 130] : [25, 90]);
     const lt = { band: b, min, max, points: pts.map(p => ({ want: p.want })) };
-    const boss = bossOf('news');
+    const boss = o.boss || bossOf('news');
     const board = `<h4>📝 ${E('Your notes')}</h4>` + notes.map(n => `<p><b>${LIFEUI.tl(n.who.name)}:</b> ${n.lines.map(l => LIFEUI.tl(l.t)).join(' ')}</p>`).join('') + card;
-    tasks.push({ kind: 'write', who: boss, lines: [LIFE.line(sh.write || null)].filter(Boolean), board, min, max,
-      goal: `Write the news item for the six o’clock bulletin (${min}–${max} words).`,
+    tasks.push({ kind: 'write', who: boss, lines: [LIFE.line(o.write || sh.write || null)].filter(Boolean), board, min, max,
+      goal: o.goal ? o.goal.replace('{min}', min).replace('{max}', max) : `Write the news item for the six o’clock bulletin (${min}–${max} words).`,
       points: pts.map(p => ({ t: LIFE.line(p.t), starter: p.starter ? LIFE.line(p.starter) : null })),
       model: LIFE.line(L2.model), check: text => MAIL.checkPoints(text, lt), count: MAIL.countWords,
       grade(text, go = {}) {
@@ -734,6 +739,6 @@ const JOBS = (() => {
     init, menu, offer, open, jobOn, boardLines, quests, interview, shift,
     get state() { return LIFE.S().jobs; }, IDS, PAY, SHIFTS,
     _: { T, js, draw, bankFor, SLOTS, GEN, orderLine, anOrder, totalOf, sayBack, totalJudge, itemText, check, tests, talkHook, innCard, workOn,
-      MIN, minOf, CASES, VIS, STORIES, storyOn, interpTasks, newsTasks, interpJudge, questionJudge, politeOK, official, newsPerson },
+      MIN, minOf, CASES, VIS, STORIES, storyOn, interpTasks, newsTasks, interpJudge, questionJudge, politeOK, official, newsPerson, saveNews },
   };
 })();
