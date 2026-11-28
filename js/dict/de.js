@@ -4748,6 +4748,63 @@ etwa|adv|about, approximately
 hatschi|int|achoo
 pah|int|pah
 `);
+  // (DX-CH5 W3a) Noa's room, the bank, the rooftop gardens
+  LISTS.push(`
+@4 home,money
+Bürge|m-n|guarantor (den Bürgen)|per wk
+bürgen|v|vouch, act as guarantor (für jemanden bürgen)
+Bürgschaft|f-en|guarantee, surety
+Bescheinigung|f-en|certificate, (bank) letter
+bescheinigen|v|certify, confirm in writing
+Kleingedruckte|n0|the fine print (das Kleingedruckte)|alt:Kleingedrucktes
+Klempnerei|f-en|plumbing business
+Mailbox|f-en|voicemail (jemandem auf die Mailbox sprechen)
+Etikett|n-en|label
+ein+ziehen|v|move in; pull in
+zusammen+wohnen|v|live together, share a flat
+schulden|v|owe
+schalten|v|switch, operate (ein-/ausschalten: switch on/off)
+inklusive|adv|included (Nebenkosten inklusive)
+insgesamt|adv|in total|adverbial
+jederzeit|adv|any time|adverbial
+@4 town
+Asphalt|m0|asphalt
+Beton|m0|concrete
+Kopfsteinpflaster|n0|cobblestones, cobbled paving
+Wasserhahn|m¨e|tap, faucet
+Wassertank|m-s|water tank
+Regentonne|f-n|rain barrel
+Tonne|f-n|barrel, bin; ton
+@4 nature
+Mauersegler|m-|swift (the bird)
+Falke|m-n|falcon, hawk|wk
+Echovogel|m¨|echo-bird (the game’s creature)
+Schädling|m-e|pest
+Zikade|f-n|cicada
+Vogelschreck|m-e|bird-scarer (der Vogelschreck: the rooftops’ boss)
+zirpen|v|chirp, buzz (a cicada)
+füttern|v|feed (an animal)
+spuken|v|haunt (hier spukt es)
+verscheuchen|v|scare away
+stottern|v|stutter
+tropfen|v|drip (der Wasserhahn tropft)
+spannen|v|stretch, put up (a net, a cloth)
+@4 feeling
+Aufnahme|f-n|recording; admission
+Befehl|m-e|order, command
+Kreislauf|m¨e|cycle, circulation (ein Kreislauf: a vicious circle)
+bewirken|v|cause, bring about
+solange|conj|as long as, while|sub
+wozu|adv|what for, to what end|q
+durcheinander|adv|mixed up, confused (ich bin ganz durcheinander)
+fort|adv|away, gone (fortgehen)
+heraus|adv|out (herauskommen)
+hinauf|adv|up (there) (hinaufgehen)
+meinerseits|adv|on my part (ganz meinerseits: the pleasure is mine)
+wenig|adv|little, not much
+wenige|det:wenige=p.nom,wenige=p.acc,wenigen=p.dat,weniger=p.gen|few|quant
+gesprächig|a|chatty, talkative
+`);
   const spec = {
     lang: 'de', lists: LISTS, entry, forms, expand: expandAll, prior, score, capNouns: true, callVerb: 'heißen',
     // a capitalized word the list doesn't know is a noun we lack, unless it reads like a place or a person («aus Hamburg», «und Anna»)

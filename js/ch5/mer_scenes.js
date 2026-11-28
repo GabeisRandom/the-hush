@@ -244,6 +244,8 @@ const MERS = (() => {
   // ------------------------------------------------------------ the pet shop: Don Celestino and the blue egg
   async function petScene() {
     const c = P['centro:celes']; if (!c) return;
+    // (wave 3a: after the bird at dusk, Don Celestino has a story to tell: mer_azoteas.js)
+    if (typeof MERW3B !== 'undefined' && MERW3B && MERW3B.celesNow && MERW3B.celesNow()) { await MERW3B.celesScene(); return; }
     MER.lock(true); MER.shot([-3, 2.6, -6.5], [-7.4, 1.2, -4.0], 0.9);
     if (!S().pet) {
       await MER.say(c, 'cel.1');
@@ -361,6 +363,8 @@ const MERS = (() => {
   // Iván: his notebook, then tutoring
   async function ivanTalk() {
     const iv = P['uni:ivan']; if (!iv) return;
+    // (wave 3a: once his first tutoring is done and you've been up on the roofs, Iván has an environment exam: mer_azoteas.js)
+    if (typeof MERW3B !== 'undefined' && MERW3B && MERW3B.ivanNow && MERW3B.ivanNow()) { await MERW3B.ivanScene(); return; }
     const s = S();
     MER.lock(true); MER.shot([21.5, 2.4, -20.5], [18.2, 1.2, -24.6], 0.8);
     if (!s.ivan) { await MER.say(iv, 'ivan.lost'); s.ivan = 'asked'; MER.save(); }
@@ -477,7 +481,7 @@ const MERS = (() => {
     const s = S();
     if (pad !== wasPad) { wasPad = pad; cast(pad); fol = {}; }
     follower('noa', !!s.noaWith && pad !== 'casa', dt, t);
-    follower('dad', !!s.dadWith && pad === 'puerto', dt, t);
+    follower('dad', !!s.dadWith && (pad === 'puerto' || pad === 'viejo'), dt, t);          // (wave 3a: Dad comes to the old center's bank too)
     if (STORY.busy || MER.busy || G.state.teaching) return;
     const Y = G.sim.you, p0 = MER.PADS[pad], lx = Y.x - p0.x, lz = Y.z - p0.z;
     if (pad === 'centro' && s.arrived && !s.arrSeen) run(arrival);

@@ -17,8 +17,14 @@
 //   MERBOSS.answer(kind, ask, text, lang) → { letter, errors, soft, canon, wrong, tip } | null   · MERBOSS.tests(lang)
 const MERBOSS = (() => {
   if (typeof DIN === 'undefined' || !DIN || typeof BATTLE === 'undefined' || !BATTLE._ || typeof MERTXT === 'undefined') return null;
+  //   el Ahuyentador (din_ahuy, the rooftop gardens; wave 3a): a bird-scarer that won't move without a reason. A plain order bounces off;
+  //     an order with a purpose lands ×2: «Golpea al rojo para que se calle» («para que» + the subjunctive; pt «para que» / the personal
+  //     infinitive, de «damit», zh 好让 / 以便, ja 〜ように). Natural purpose without it («…para callarlo», «um … zu», 为了, 〜ために) lands ×1,
+  //     a B with the tip; the indicative after «para que» is a real slip. At half its hearts it falls quiet and asks why the birds left,
+  //     then why everything bloomed so early: you answer with a cause (MERTXT.NEED.cause: «porque…», «como…», «por eso…»; de: the verb
+  //     at the end of a «weil» clause). Two answers and it's calm.
   const _ = BATTLE._;
-  const BOSS = ['din_cura', 'din_tel'];
+  const BOSS = ['din_cura', 'din_tel', 'din_ahuy'];
   const isCl = l => l === 'zh' || l === 'ja';
   const plain = (s, l) => (isCl(l) && typeof CJK !== 'undefined' ? CJK.plain(String(s || ''), { lang: l }) : String(s || ''));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,7 +35,8 @@ const MERBOSS = (() => {
   const FX = { cur: null };
   const floorK = () => { const c = FX.cur; if (!c) return 0; return c.phase >= 3 ? 0 : c.phase === 2 ? (c.answered >= 1 ? 0.25 : 0.5) : 0.5; };
   // ------------------------------------------------------------ the slips' names, the notes, the why's (the battle language's tables)
-  const SLIP = { dinPlain: 'Advice, but not the structure', dinQuote: 'A quote, not passed on', dinAnsMood: 'Mood slip', dinAnsPlain: 'Good, but not the structure', dinWrong: 'That’s the rumor' };
+  const SLIP = { dinPlain: 'Advice, but not the structure', dinQuote: 'A quote, not passed on', dinAnsMood: 'Mood slip', dinAnsPlain: 'Good, but not the structure', dinWrong: 'That’s the rumor',
+    dinPlainP: 'A reason, but not the structure', dinAnsOrder: 'Word order' };
   // (the tense note only comes up where the subjunctive has a past: es / pt)
   const SOFT = { dinTense: 'With «dijo», the subjunctive goes back too: «golpearas»' };
   const SOFT_L = { pt: { dinTense: 'With «pediu», the subjunctive goes back too: «batesse»' } };
@@ -49,6 +56,16 @@ const MERBOSS = (() => {
     // (zh / ja: spaced like CJK.md's tokens, so the rōmaji of the rung reads word by word: «tonda hō ga ii yo»)
     if (l === 'zh') return `我 建议 你 ${s.replace(/[!！。]+$/, '').trim()} 。`;
     if (l === 'ja') { const t = s.replace(/[!！。]+$/, '').trim(); return /て$/.test(t) ? t.replace(/て$/, 'た') + ' ほう が いい よ 。' : /で$/.test(t) ? t.replace(/で$/, 'だ') + ' ほう が いい よ 。' : s; }
+    return s;
+  }
+  // (wave 3a) a plain command with a purpose (the rung's example for the bird-scarer): «¡Golpea al rojo para que se calle!»
+  function purposeOf(cmd, l) {
+    const s = String(cmd || '').trim(), body = s.replace(/^[¡¿]+/, '').replace(/[!！.。?？]+$/, '').trim();
+    if (l === 'es') return `¡${body} para que se calle!`;
+    if (l === 'pt') return `${body} para que ele se cale!`;
+    if (l === 'de') return `${body}, damit er still ist!`;
+    if (l === 'zh') return `${body} ， 好让 它 安静 。`;
+    if (l === 'ja') return `静か に なる よう に 、 ${body} 。`;
     return s;
   }
   function relayOf(cmd, l, who) {
@@ -74,6 +91,15 @@ const MERBOSS = (() => {
       if (v && v.sev === 'err') { errors.push({ kind: 'dinAnsMood' }); if (v.fixed) canon = v.fixed; tip = v.tip || (MERTXT.NEED_TIP.advice || {})[l] || ''; }
       else if (v && v.sev === 'miss') { errors.push({ kind: 'dinAnsPlain' }); tip = (MERTXT.NEED_TIP.advice || {})[l] || ''; }
       else if (v && v.sev === 'note') soft.push('dinTense');
+    } else if (kind === 'din_ahuy') {
+      // (its question's topic must be there: the birds, or the early bloom; then a cause, MERTXT.NEED.cause: in German, a «weil» clause
+      // ends with its verb)
+      const words = BQ[ask] || []; let met = false;
+      try { const m = TALK.judge(t, { lemmas: words }, { band: 4, bridge: false }); met = !!(m && m.understood && m.met); } catch (e) { met = false; }
+      if (!met) return null;
+      let v = null; try { v = ((MERTXT.NEED.cause || {})[l] || (() => null))(t); } catch (e) { v = null; }
+      if (v && v.sev === 'err') { errors.push({ kind: 'dinAnsOrder' }); if (v.fixed) canon = v.fixed; tip = v.tip || (MERTXT.NEED_TIP.cause || {})[l] || ''; }
+      else if (v && v.sev === 'miss') { errors.push({ kind: 'dinAnsPlain' }); tip = (MERTXT.NEED_TIP.cause || {})[l] || (MERTXT.NEED_TIP.cause || {}).es || ''; }
     } else if (kind === 'din_tel') {
       // (its topic must be there: the contagion, or March)
       const words = BQ[ask] || []; let met = false;
@@ -127,17 +153,18 @@ const MERBOSS = (() => {
       F.UI.pop(p.clone().add(new THREE.Vector3(0.45, 0.35, 0)), c.tacSub || 'BOUNCE!', F.G.t, { color: '#f1e3b0', size: 32, dx: 0.25 });
       F.showGrade(f); F.squashFoe(f, 1.06, 0.96); F.setMood(F.A.mimo, 'confused', 1.2);
       F.tween(F.A.mimo, { lean: 0 }, 0.3, 'back');
-      if (cur && !cur.bounceTold) { cur.bounceTold = true; await sayBoss(cur.kind === 'din_cura' ? (cur.phase >= 2 ? 'cura.huh' : 'cura.bounce') : 'tel.garble', 2.2); }
+      if (cur && !cur.bounceTold) { cur.bounceTold = true; await sayBoss(cur.kind === 'din_cura' ? (cur.phase >= 2 ? 'cura.huh' : 'cura.bounce') : cur.kind === 'din_ahuy' ? (cur.phase >= 2 ? 'ahuy.huh' : 'ahuy.bounce') : 'tel.garble', 2.2); }
     } catch (e) { console.error('[merboss] bounce', e); }
     await F.wait(0.3);
   }
-  const ASKS = { din_cura: [['throat', 'cura.hoarse', 'cura.tip2', 'cura.m1'], ['sleep', 'cura.hoarse2', 'cura.tip3', 'cura.m2']], din_tel: [['r1', 'tel.r1', 'tel.tip1', 'tel.m1'], ['r2', 'tel.r2', 'tel.tip1', 'tel.m2']] };
+  const ASKS = { din_cura: [['throat', 'cura.hoarse', 'cura.tip2', 'cura.m1'], ['sleep', 'cura.hoarse2', 'cura.tip3', 'cura.m2']], din_tel: [['r1', 'tel.r1', 'tel.tip1', 'tel.m1'], ['r2', 'tel.r2', 'tel.tip1', 'tel.m2']],
+    din_ahuy: [['a1', 'ahuy.q1', 'ahuy.tip1', 'ahuy.m1'], ['a2', 'ahuy.q2', 'ahuy.tip2', 'ahuy.m2']] };
   const askNow = () => { const c = FX.cur; return c && c.phase === 2 ? (ASKS[c.kind] || [])[c.answered] || null : null; };
   // the answer, in the box: a whole-turn sentence (battle/tactics.js 'tac': graded by gradeOf from its slips, carried out by tacPerform)
   function answerResult(text, a, ask) {
     const l = L0(), c = FX.cur;
     let key = ''; try { key = _.P.tokenize(text).map(t => t.n).join(' '); } catch (e) { key = text; }
-    const what = c.kind === 'din_cura' ? 'advice for its ' + (ask[0] === 'throat' ? 'throat' : 'sleep') : 'the truth about the rumor';
+    const what = c.kind === 'din_cura' ? 'advice for its ' + (ask[0] === 'throat' ? 'throat' : 'sleep') : c.kind === 'din_ahuy' ? 'the cause: ' + (ask[0] === 'a1' ? 'why the birds left' : 'why it all bloomed early') : 'the truth about the rumor';
     return { ok: true, kind: 'tac', tac: 'din', raw: text, canon: a.canon, errors: a.errors, fixes: [], soft: a.soft, clauses: [], words: [], untaught: [], patterns: ['din-answer'], key,
       recast: a.canon !== text, tacPreview: a.wrong ? `${what} <span class="warn">that’s the rumor, not the facts</span>` : `${what} <span class="bonus">it’s listening</span>`,
       tacPerform: async r => {
@@ -152,14 +179,14 @@ const MERBOSS = (() => {
         c.answered++;
         try { F.ST.S.fx.sparkle(f.x, 2, f.z, 24, ['#fff3a0', '#7ff7ea', '#ffffff']); F.ST.star(F.ST.worldOf(f, 'top'), '#fff3a0', 1.4); } catch (e) { /* */ }
         if (c.answered >= 2) {
-          c.phase = 3; await sayBoss(c.kind === 'din_cura' ? 'cura.calm' : 'tel.calm', 3.6);
+          c.phase = 3; await sayBoss(c.kind === 'din_cura' ? 'cura.calm' : c.kind === 'din_ahuy' ? 'ahuy.calm' : 'tel.calm', 3.6);
           F.hurtFoe(f, f.hp); F.refreshLabels();
           if (f.hp <= 0) await F.defeat(f);
           return;
         }
         const to = Math.ceil(f.maxHp * floorK()); if (f.hp > to) F.hurtFoe(f, f.hp - to);
         F.refreshLabels();
-        await sayBoss(c.kind === 'din_cura' ? 'cura.better' : 'tel.better', 2.6);
+        await sayBoss(c.kind === 'din_cura' ? 'cura.better' : c.kind === 'din_ahuy' ? 'ahuy.better' : 'tel.better', 2.6);
         if (a.tip) try { _.UI.tip(esc(a.tip)); } catch (e) { /* */ }
       } };
   }
@@ -173,12 +200,19 @@ const MERBOSS = (() => {
       const fr = r.dinFr || {}, k = fr.kind || '';
       for (const cl of r.clauses || []) {
         if (!cl.target || cl.target.species !== c.kind) continue;
-        if (c.phase >= 2) { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = c.kind === 'din_cura' ? 'IT’S HOARSE: ADVICE' : 'ANSWER THE RUMOR'; continue; }
+        if (c.phase >= 2) { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = c.kind === 'din_cura' ? 'IT’S HOARSE: ADVICE' : c.kind === 'din_ahuy' ? 'IT ASKS WHY: ANSWER' : 'ANSWER THE RUMOR'; continue; }
         if (c.kind === 'din_cura') {
           if (k === 'adv') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'GOOD ADVICE ×2'; }
           else if (k === 'advInd') { cl.tacSub = 'ADVICE (MOOD SLIP)'; }
           else if (k === 'advN') { cl.errors.push({ kind: 'dinPlain' }); cl.tacSub = 'ADVICE ×1'; }
           else { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = 'ORDERS BOUNCE'; }
+        } else if (c.kind === 'din_ahuy') {
+          // (wave 3a: an order with a purpose; mer_noise.js frameOf: din.purp)
+          const pk = fr.purp || '';
+          if (pk === 'purp') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'WITH A REASON ×2'; }
+          else if (pk === 'purpInd') { cl.tacSub = 'A REASON (MOOD SLIP)'; }
+          else if (pk === 'purpN') { cl.errors.push({ kind: 'dinPlainP' }); cl.tacSub = 'A REASON ×1'; }
+          else { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = 'NO REASON: IT WON’T MOVE'; }
         } else {
           if (k === 'said') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'PASSED ON ×2'; if (fr.soft === 'tense') (cl.soft = cl.soft || []).push('dinTense'); }
           else if (k === 'saidInd') { cl.tacSub = 'PASSED ON (MOOD SLIP)'; }
@@ -200,8 +234,8 @@ const MERBOSS = (() => {
       const G0 = BG(); c.turn++;
       if (!c.f) c.f = (G0.foes || []).find(f => f.species === c.kind) || null;
       if (!c.f) return;
-      if (c.turn === 1) tip(c.kind === 'din_cura' ? 'cura.tip' : 'tel.tip');
-      if (c.phase === 1 && c.f.alive && c.f.hp <= Math.ceil(c.f.maxHp * 0.5)) { await toPhase2(); }
+      if (c.turn === 1) tip(c.kind === 'din_cura' ? 'cura.tip' : c.kind === 'din_ahuy' ? 'ahuy.tip' : 'tel.tip');
+      if (c.phase === 1 && c.f.alive && c.f.hp <= Math.ceil(c.f.maxHp * 0.5)) { await toPhase2(); if (c.kind === 'din_ahuy') await sayBoss('ahuy.quiet', 3.0); }
       const ask = askNow();
       if (ask) {
         await sayBoss(ask[1], 3.4);
@@ -212,13 +246,13 @@ const MERBOSS = (() => {
     preview(html, r) {
       const c = FX.cur; if (!c) return html;
       const atBoss = r && r.kind === 'command' && (r.clauses || []).some(cl => cl.target && cl.target.species === c.kind);
-      if (atBoss && (r.clauses || []).some(cl => cl.dinBounce)) html += ` <span class="warn">· ${c.phase >= 2 ? (c.kind === 'din_cura' ? 'it’s hoarse: give it advice for what’s wrong, not an order' : 'answer the rumor: true or not?') : 'orders bounce off it: say it as advice, ' + esc(MERTXT.q('{adviceEx}', L0()))}</span>`;
+      if (atBoss && (r.clauses || []).some(cl => cl.dinBounce)) html += ` <span class="warn">· ${c.phase >= 2 ? (c.kind === 'din_cura' ? 'it’s hoarse: give it advice for what’s wrong, not an order' : c.kind === 'din_ahuy' ? 'it asks why: answer with a cause, not an order' : 'answer the rumor: true or not?') : c.kind === 'din_ahuy' ? 'it won’t move without a reason: add a purpose, ' + esc(MERTXT.q('{purpEx}', L0())) : 'orders bounce off it: say it as advice, ' + esc(MERTXT.q('{adviceEx}', L0()))}</span>`;
       if (c.kind === 'din_tel' && c.phase === 1 && atBoss && !/^said/.test((r.dinFr || {}).kind || '')) html += ` <span class="warn">· garbled ½: pass it on, ${esc(MERTXT.q('{msgEx}', L0()))}</span>`;
       return html;
     },
     rung(html) {
       const c = FX.cur; if (!c || c.phase >= 2) return html;
-      return String(html).replace(/«([^»]+)»/, (all, ex) => `«${esc(c.kind === 'din_cura' ? adviceOf(ex, L0()) : relayOf(ex, L0()))}»`);
+      return String(html).replace(/«([^»]+)»/, (all, ex) => `«${esc(c.kind === 'din_cura' ? adviceOf(ex, L0()) : c.kind === 'din_ahuy' ? purposeOf(ex, L0()) : relayOf(ex, L0()))}»`);
     },
   };
   // the floors (the plug-in seam: setup and floor only; battleMain runs the fight)
@@ -246,5 +280,5 @@ const MERBOSS = (() => {
     } finally { if (typeof LEX !== 'undefined' && was) LEX.lang = was; }
     return out;
   }
-  return { FX, RULE, adviceOf, relayOf, answer, tests, ASKS, floorK };
+  return { FX, RULE, adviceOf, relayOf, purposeOf, answer, tests, ASKS, floorK };
 })();

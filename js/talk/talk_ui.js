@@ -126,6 +126,7 @@ const TALKUI = (() => {
 #talk .tk-m.tk-bridge .tk-nwl { display: block; font: 600 12.5px "Segoe UI", sans-serif; color: #a0761a; margin-top: 2px; }
 #talk .tk-m .tk-say { position: absolute; right: -32px; top: 3px; border: 0; background: none; font-size: 16px; cursor: pointer; padding: 2px; }
 #talk .tk-m.typing { font-weight: 800; letter-spacing: 3px; color: #8a8f9e; }
+#talk .tk-m.tk-ph .tk-t { filter: blur(5px); user-select: none; } #talk .tk-m.tk-ph::after { content: '📞 listen (🔊) · tap to read'; display: block; font: 700 11.5px "Segoe UI", sans-serif; color: #5b4a6b; opacity: .75; margin-top: 2px; }
 #talk .tk-gr { display: inline-block; font: 900 13px Bahnschrift, sans-serif; color: #fff; border: 2px solid #2b2235; border-radius: 99px; padding: 0 8px; margin-left: 7px; vertical-align: 1px; }
 #talk .tk-gr.g-S { background: #e0a020; } #talk .tk-gr.g-A { background: #21a493; } #talk .tk-gr.g-B { background: #3f7fc9; } #talk .tk-gr.g-C { background: #8a5ab0; } #talk .tk-gr.g-D { background: #8a8f9e; }
 #talk .tk-mimo { align-self: stretch; display: flex; gap: 8px; align-items: flex-start; background: #e9fbf8; border: 2px dashed #21a493; border-radius: 14px; padding: 6px 10px 7px 6px; font-size: 15px; margin-right: -28px; }
@@ -212,6 +213,7 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
     const band = BANDS[h.band] || '';
     D.sub.innerHTML = h.small ? `Small talk · ${E(band)}` : h.rankUp ? `<span class="st">${stars(h.rank || 0)}</span> · rank ${h.rankUp} · ${E(band)}${h.title ? ' · ' + E(h.title) : ''}`
       : (h.rank != null ? `<span class="st">${stars(h.rank)}</span> · ${E(band)}` : E(band));
+    if (h.phone) D.sub.innerHTML = '📞 On the phone · ' + D.sub.innerHTML;          // (a call: js/ch5's landlady; at B2 their lines are heard first)
     // (EN is a help button: the lines are mixed by the weave, and the whole English is there when you ask for it, never under a
     // line by default, whole lines in the language included: DESIGN.md 17.3. It starts off in every talk, so one press long ago
     // can't put the English back under everything.)
@@ -248,7 +250,9 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         if (V !== view) return;
         // (mixed by the weave, the words taught in this talk in the language; 🔊 says the whole line and shows it written)
         const el = tapEn(add('tk-m them', `${lineHTML(line.t, line.en, { force: line.force, count: true })}<button class="tk-say" title="Hear it in ${E(LANGNAME[L()] || 'the language')}">🔊</button>`));
-        el.querySelector('.tk-say').onclick = () => { sayOrNote(line.t); const tl = el.querySelector('.tk-tl'); if (tl) { tl.classList.remove('hidden'); scroll(); } };
+        el.querySelector('.tk-say').onclick = () => { sayOrNote(line.t); el.classList.remove('tk-ph'); const tl = el.querySelector('.tk-tl'); if (tl) { tl.classList.remove('hidden'); scroll(); } };
+        // (on the phone at B2: you hear the line first; its words show when you tap it or press 🔊)
+        if (h.phone && (h.band || 0) >= 4 && line.t) { el.classList.add('tk-ph'); el.addEventListener('click', () => el.classList.remove('tk-ph'), { once: true }); try { sayOrNote(line.t); } catch (e) { /* */ } }
         if (line.mood) moodFace(line.mood); else if (lastFace) moodFace(null);
         await wait(140);
       },

@@ -968,7 +968,7 @@ const TALK = (() => {
   function headerFor(who, p, sc, o) {
     const st = who ? bondState(who) : null;
     return { who, name: nameOf(who, p), look: lookOf(who, p), band: sc.band || 1, title: titleOf(sc), small: !!o.small,
-      rank: st ? st.rank : null, rankUp: o.rankUp || null, en: S().en };
+      rank: st ? st.rank : null, rankUp: o.rankUp || null, en: S().en, phone: !!o.phone };       // (phone: a call, js/ch5's landlady: talk_ui.js)
   }
   async function play(sc, o = {}) {
     if (typeof sc === 'string') sc = scene(sc);

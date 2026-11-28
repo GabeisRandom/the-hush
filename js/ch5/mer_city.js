@@ -46,7 +46,8 @@ const MER = (() => {
   }
   // ------------------------------------------------------------ the ground and the walls (only while you're in the city)
   function groundY(x, z) { const p = P(), b = p && BUILT[cur]; if (!b) return null; const lx = x - p.x, lz = z - p.z; if (Math.abs(lx) > p.w / 2 + 6 || Math.abs(lz) > p.d / 2 + 6) return null; return p.y + (b.ground ? b.ground(lx, lz) : 0); }
-  WORLD.addPlatforms([{ box: [-470, -200, -110, 62], top: Y0, fn: (x, z) => (inside ? groundY(x, z) : null) }]);
+  // (wave 3, CH5-W3a: a third row of pads at z −150, the old center: the box reaches z −200)
+  WORLD.addPlatforms([{ box: [-470, -200, -200, 62], top: Y0, fn: (x, z) => (inside ? groundY(x, z) : null) }]);
   function pushOne(c, x, z, r) {
     if (c.obox) {
       const cs = Math.cos(c.rot || 0), sn = Math.sin(c.rot || 0);
@@ -173,7 +174,8 @@ const MER = (() => {
     const st = S();
     // (the first time it matters, a one-line tip in the talk itself: what the chip under a name means)
     let note = o.note; if (reg && !st.regTip) { st.regTip = true; note = '💬 ' + enOf('tip.reg'); }
-    const pr = TALK.play(sc, { person, who: null, note });
+    // (wave 3: a scene on the phone, SC[id].phone: the talk panel says so, and at B2 their lines are heard before they're read)
+    const pr = TALK.play(sc, { person, who: null, note, phone: !!(o.phone || (X().SC[id] || {}).phone) });
     try { chip(reg); } catch (e) { /* */ }
     const r = await pr;
     if (person) person.talking = false;
@@ -249,7 +251,7 @@ const MER = (() => {
   function song() { if (!inside) return null; if (api.songOverride && hasSong(api.songOverride)) return api.songOverride; const p = P(), n = p && (typeof p.song === 'function' ? p.song() : p.song); return n && hasSong(n) ? n : null; }
   // ------------------------------------------------------------ the tram (MER.tram.ride): pick a stop, a short ride, the doors open
   const tram = {
-    stops: () => Object.keys(PADS).filter(id => !PADS[id].indoor && (S().stops || {})[id] !== false && (BUILT[id] || true) && (id === 'centro' || (S().stopsOpen || {})[id])),
+    stops: () => Object.keys(PADS).filter(id => !PADS[id].indoor && !PADS[id].noStop && (S().stops || {})[id] !== false && (BUILT[id] || true) && (id === 'centro' || (S().stopsOpen || {})[id])),
     async ride(to) {
       if (busy) return; busy = true; lock(true);
       try {
@@ -286,7 +288,7 @@ const MER = (() => {
     },
   };
   // ------------------------------------------------------------ init: the steps, the hooks, a load inside the city, the test seeds
-  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done2|done|call|hosp|sala|doctor|cura|pharm|ollie2|paper|press|aitana|editor|tel|article)\b/) || [])[1]) || null;
+  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done3a|done2|done|call3|call|hosp|sala|doctor|cura|pharm|ollie2|paper|press|aitana|editor|tel|article|room|view|lease|bank|night|roof|para|ahuy|dusk|celes)\b/) || [])[1]) || null;
   const OUTER = {
     // (outside: a save made in the city reopens there; the seeds)
     tick() {

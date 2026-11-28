@@ -2115,7 +2115,7 @@ carioca|a|from Rio de Janeiro|nat
 paulista|a|from São Paulo (state)|nat
 @2 tech
 internet|f|internet
-tela|f|screen
+tela|f|screen; cloth, netting (tela de sombreamento: shade cloth)
 teclado|m|keyboard
 câmera|f|camera
 vídeo|m|video
@@ -4267,6 +4267,43 @@ celebrar|v|celebrate
 degustação|f|tasting
 liquidificador|m|blender
 espirro#n|m|sneeze
+`);
+  // (DX-CH5 W3a) Noa's room, the bank, the rooftop gardens
+  LISTS.push(`
+@4 home,money
+acesso|m|access (acesso ao terraço)
+fiador|m~|guarantor|per
+senhoria|f|landlady
+senhorio|m|landlord
+declaração|f|statement, (bank) letter, certificate; declaration
+escrivaninha|f|desk
+guarda-roupa|m|wardrobe|pl:guarda-roupas
+miúdo|a|tiny, small (letra miúda: fine print)
+@3 town
+asfalto|m|asphalt
+paralelepípedo|m|cobblestone
+caixa-d’água|f|water tank (on a roof)
+pontual|a=|punctual, on time
+caríssimo|a|very expensive (superlative of caro)
+tarefa|f|task, chore
+@4 nature
+assombração|f|ghost, haunting (tem assombração: it’s haunted)
+canteiro|m|flowerbed, planter; also a stonemason
+praga|f|pest, plague (of insects)
+pulgão|m|aphid
+andorinhão|m|swift (the bird)
+entardecer|m|dusk (ao entardecer)
+sombreamento|m|shading (tela de sombreamento: shade cloth)
+espantador|m|bird-scarer, scarecrow device (o Espantador)
+espantar|v|scare (away)
+zumbir|v|buzz
+trancar|v|lock
+retornar|v|return (a call: retornar a ligação)
+gravação|f|recording
+@4 people
+conversador|a|chatty, talkative
+@3 school
+círculo|m|circle
 `);
   const spec = {
     lang: 'pt', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'chamar-se',

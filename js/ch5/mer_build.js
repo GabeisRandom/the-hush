@@ -626,5 +626,5 @@ const MERB = (() => {
       ground: () => 0, walk: [-35, 35, -22.4, 34.4], anim(dt, t) { crowd.forEach(c => c.anim(t)); } };
   };
   function build(id, P, T) { const f = B[id]; if (!f) return null; const o = f(P, T); o.root.position.set(P.x, P.y, P.z); return o; }
-  return { build, U, Batch, sign, signTex, building, skyline, hills, sea, trees, tram, lamp, bench, painter, noiseCloud, vcMat, inkMat, B, roofGardens, chairs };
+  return { build, U, Batch, sign, signTex, building, skyline, hills, sea, trees, tram, lamp, bench, painter, noiseCloud, vcMat, inkMat, B, roofGardens, chairs, ground, planter };
 })();

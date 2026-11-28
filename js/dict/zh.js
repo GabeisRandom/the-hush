@@ -4580,5 +4580,110 @@
 咳 ké int4 cough (the sound)
 唉 ài int4 sigh; oh dear
 `);
+  // (DX-CH5 W3a) Chapter 5, wave 3a: Noa's room, the bank, the rooftop gardens
+  W.push(`
+严 yán adj4 tight, close; strict (关不严: doesn't shut tight) %ng
+热乎乎 rè hū hū adj4 piping hot (热乎乎的包子) %ng
+乡下 xiāng xia n3 the countryside @place
+代表 dài biǎo v4 represent, stand for; mean (不代表: doesn't mean); a delegate
+便条 biàn tiáo n4 note, memo #张
+倾听 qīng tīng v4 listen attentively
+凭 píng prep4 on the basis of, relying on (凭什么: on what grounds)
+凭什么 píng shén me phrase4 on what grounds, why should I %qq
+删 shān v4 delete, cut out
+删掉 shān diào v4 delete, strike out
+匆忙 cōng máng adj4 hurried, in a rush
+单 dān n4 bill, list, form; single #张
+电费单 diàn fèi dān n4 electricity bill #张
+电 diàn n3 electricity; electric (用电, 省电)
+茶叶 chá yè n3 tea leaves @food,drink
+呼唤 hū huàn v4 call out (for someone)
+唧 jī int4 (a chirp, a screech)
+嘀 dī int4 (a beep)
+歌声 gē shēng n4 singing, the sound of a song
+孤零零 gū líng líng adj4 all alone (孤零零地) %ng
+孵 fū v4 hatch
+孵出 fū chū v4 hatch (out)
+房客 fáng kè n4 tenant, lodger #位,个 @home,people
+租客 zū kè n4 tenant #位,个 @home,people
+租期 zū qī n4 lease term, rental period @home
+导致 dǎo zhì v4 lead to, cause
+尖叫 jiān jiào v4 shriek, screech; a screech
+水管工 shuǐ guǎn gōng n4 plumber #位,个 @work,people
+市政厅 shì zhèng tīng n4 city hall #座 @place
+市议会 shì yì huì n4 city council #个
+议题 yì tí n4 topic for discussion, agenda item #个
+旁听 páng tīng v4 sit in on, attend as a listener
+恶性循环 è xìng xún huán n4 vicious circle
+表情 biǎo qíng n4 (facial) expression #个,种
+开户 kāi hù v4 open an account
+担保 dān bǎo v4 vouch for, guarantee
+担保人 dān bǎo rén n4 guarantor #位,个 @people
+按 àn prep4 according to, in line with (按顺序: in order); press
+搞 gǎo v4 do, handle, get up to
+搞不懂 gǎo bù dǒng v4 can't figure out
+桶 tǒng n4 barrel, bucket #个
+花槽 huā cáo n4 planter, flower box #个
+浇 jiāo v4 water, pour on
+浇花 jiāo huā v4 water the flowers (VO)
+燃气 rán qì n4 (cooking) gas
+雨燕 yǔ yàn n4 swift (the bird) #只 @nature
+雨燕楼 Yǔ yàn lóu name3 the Swift Building (Noa's building) @place
+水电 shuǐ diàn n4 water and electricity (utilities)
+出示 chū shì v4 show, produce (an ID)
+稀客 xī kè n4 rare visitor (稀客啊!: what a surprise!)
+糊涂 hú tu adj4 confused, muddled
+维修 wéi xiū v4 repair, maintain; repair service
+考 kǎo v4 take an exam in; test
+虫害 chóng hài n4 pests, insect damage
+蚜虫 yá chóng n4 aphid #只 @nature
+留言 liú yán v4 leave a message; a message #条
+言 yán n4 word, speech (留个言: leave a message)
+不许 bù xǔ v4 not allowed to, forbid %mod
+遮阴 zhē yīn v4 give shade (VO)
+阴凉 yīn liáng n4 shade, a cool shady spot
+遮阳网 zhē yáng wǎng n4 shade cloth, shade net #张,块
+闹鬼 nào guǐ v4 be haunted (VO)
+随手 suí shǒu adv4 as you go, while you're at it (随手关灯)
+知了 zhī liǎo n3 cicada #只 @nature
+驱鸟喇叭 qū niǎo lǎ ba n4 bird-scarer (a horn) #个
+驱鸟器 qū niǎo qì n4 bird-scarer (a device) #个
+太太 tài tai n3 Mrs., madam; wife #位 @people
+好让 hǎo ràng conj4 so that, in order that %conj
+花摊 huā tān n4 flower stall #个
+花店 huā diàn n3 flower shop #家,个 @place
+花草 huā cǎo n4 flowers and plants
+语音信箱 yǔ yīn xìn xiāng n4 voicemail #个
+提示音 tí shì yīn n4 beep, prompt tone
+提示 tí shì v4 hint, prompt, tip; a prompt
+合用 hé yòng v4 share (use together)
+光临 guāng lín v4 honor with a visit (欢迎光临: welcome)
+省电 shěng diàn v4 save electricity (VO)
+用电 yòng diàn v4 use electricity (VO)
+由此 yóu cǐ adv4 from this; hereby
+私人 sī rén adj4 private, personal %ng
+入内 rù nèi v4 enter, go inside (禁止入内: no entry)
+有意 yǒu yì v4 be interested in, intend (有意者: those interested)
+者 zhě n4 (suffix) one who, -er (有意者)
+则 zé conj4 then, as for (formal)
+特此 tè cǐ adv4 hereby (formal)
+碟子 dié zi n4 small plate, saucer #个
+期间 qī jiān n4 period, while, during
+至 zhì prep4 to, until (formal)
+应付#adj yīng fù adj4 payable, due (应付: 840) %ng
+应付#v yìng fu v4 cope with, deal with
+截止 jié zhǐ v4 end, close, cut off (截止: 15 May: due date)
+团 tuán cl4 lump, clump, patch (一团蓝色) %part
+挨 āi v4 be next to, lean against
+叫声 jiào shēng n4 cry, call (of an animal) #声
+一字不差 yī zì bù chā phrase4 word for word
+欧亨尼娅 Ōu hēng ní yà name3 Eugenia (the landlady) @people
+塞莱斯蒂诺 Sài lái sī dì nuò name3 Celestino (an old man of Meridiana, the echo-bird egg's keeper) @people
+帕斯夸尔 Pà sī kuā ěr name3 Pascual (the plumber) @people
+艾瑞丝 Ài ruì sī name3 Iris (the rooftop volunteer) @people
+卡梅莉娅 Kǎ méi lì yà name3 Camelia (the flower seller) @people
+马丁 Mǎ dīng name3 Martin (Noa's guarantor, Dad) @people
+奥尔莫斯 Ào ěr mò sī name3 Olmos (the bank clerk) @people
+`);
   // @@ (more word chunks go above this line)
 })();

@@ -62,7 +62,11 @@ const REG = (() => {
   // ------------------------------------------------------------ reading a text
   function readES(text) {
     const t = ' ' + toks(text).join(' ') + ' ', w = toks(text), f = [], c = [];
-    for (const x of w) { if (has(ES.fPron, x)) f.push(x); else if (has(ES.fVerb, x)) f.push(x); else if (has(ES.cPron, x)) c.push(x); else if (has(ES.cWord, x)) c.push(x); }
+    // («oye» / «mira» are casual as a call, «¡Oye!», not as a verb: «se oye una voz», «nadie lo mira» (wave 3a))
+    const verbish = (x, i) => /^(oye|mira)$/.test(x) && i > 0 && /^(se|lo|la|le|les|los|las|no|que|nadie|quien|el|ella|usted|me|nos|ya|tambien|nunca|casi|bien)$/.test(w[i - 1]);
+    // (and a formal imperative's form after «que» is a subjunctive, not an order: «alguien que firme por ti», «para que tome…»)
+    const subjunctive = i => i > 0 && /^(que|quien|cuando|ojala)$/.test(w[i - 1]);
+    w.forEach((x, i) => { if (has(ES.fPron, x)) f.push(x); else if (has(ES.fVerb, x) && !subjunctive(i)) f.push(x); else if (has(ES.cPron, x)) c.push(x); else if (has(ES.cWord, x) && !verbish(x, i)) c.push(x); });
     // («te» is always the casual you; «tu» as a word is the possessive or «tú»: both casual)
     for (const x of w) if (has(ES.cObj, x)) c.push(x);
     if (ES.fAsk.test(nrm(text))) f.push('3sg-request');
@@ -76,10 +80,10 @@ const REG = (() => {
           // (a noun that looks like a tú verb: «Buenas tardes», «las ganas»: a determiner or an adjective before it)
           if (x.pos === 'v' && F.person === 2 && F.number === 's' && !F.formal && !/^(oye|mira)$/.test(nrm(x.t)) && !ES.notVerb.includes(nrm(x.t)) && !/^(buenas|buenos|las|los|unas|unos|mis|sus|tus|muchas|muchos|tantas|todas|todos|esas|estas|otras|pocas|dos|tres)$/.test(prev)) c.push(nrm(x.t));
         });
-        for (const x of a.words || []) {
+        W.forEach((x, i) => {
           const F = x.f || {};
-          if (x.pos === 'v' && F.mood === 'imp' && F.formal) f.push(nrm(x.t));
-        }
+          if (x.pos === 'v' && F.mood === 'imp' && F.formal && !(i && /^(que|quien|cuando|ojala)$/.test(nrm(W[i - 1].t)))) f.push(nrm(x.t));
+        });
       }
     } catch (e) { /* (no pack: the word lists alone) */ }
     return { f: [...new Set(f)], c: [...new Set(c)] };

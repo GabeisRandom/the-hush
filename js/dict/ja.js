@@ -4578,5 +4578,86 @@
 伝染 でんせん n4 contagion, infection @health
 蜂 はち n3 bee, wasp @animal
 `);
+  // (DX-CH5 W3a) Chapter 5, wave 3a: Noa's room, the bank, the rooftop gardens
+  W.push(`
+アスファルト n3 asphalt
+コンクリート n4 concrete
+コラム n4 (newspaper) column
+スイッチ n3 switch (スイッチを切る: switch off)
+タンク n4 tank, barrel (雨水タンク, 給水タンク) #台
+プランター n4 planter #個
+ポイント n3 point
+ポタポタ adv4 drip, drip
+オッケー int3 OK
+ダメ an3 no good, not allowed (今はダメ)
+ガス n3 gas
+仕方 しかた n4 way, means (仕方がない: it can't be helped)
+仕方ない しかたない ai4 it can't be helped, nothing to be done
+電気代 でんきだい n3 electricity bill (the cost) @home
+代 だい n4 charge, cost (電気代, 家賃代)
+光熱費 こうねつひ n4 utilities (cost) @home
+件 けん n4 matter, case (〜の件で: regarding)
+住人 じゅうにん n4 resident, occupant #人 @people
+保証 ほしょう n4 guarantee
+保証人 ほしょうにん n4 guarantor #人 @people
+入居者 にゅうきょしゃ n4 tenant, occupant #人 @home,people
+全体 ぜんたい n4 the whole, all of it
+共用 きょうよう n4 shared use (共用の台所)
+友人 ゆうじん n3 friend (formal) #人 @people
+一言一句 いちごんいっく phrase4 word for word
+婦人 ふじん n4 woman, lady (formal)
+ご婦人 ごふじん n4 lady (polite) #人 @people
+完了 かんりょう n4 done, completed
+害虫 がいちゅう n4 pest, harmful insect @nature
+日差し ひざし n4 sunlight, the sun's rays
+条項 じょうこう n4 clause, article (of a contract)
+第七条 だいななじょう n4 clause seven, article seven
+満点 まんてん n4 full marks
+一滴 いってき n4 one drop
+片方 かたほう n4 one (of a pair), the other one
+用件 ようけん n4 business, what you need
+ご用件 ごようけん n4 business, what you need (polite)
+留守電 るすでん n4 voicemail
+手短 てみじか an4 brief, short (手短にお願い)
+給水 きゅうすい n4 water supply (給水タンク: water tank)
+者 もの n3 person (humble or formal: 5Bの者です)
+職人 しょくにん n4 craftsman, workman #人 @work,people
+身分証 みぶんしょう n4 ID, identification
+請求書 せいきゅうしょ n4 bill, invoice #枚
+録音 ろくおん n4 recording
+際 さい n4 occasion, when (お降りの際)
+そっくり an4 exactly like, spitting image
+ぐるぐる adv4 round and round
+おしゃべり an3 chatty; chatter (おしゃべりする: to chat)
+むだ an3 waste, wasteful (むだにする: to waste)
+無駄 むだ an3 waste, wasteful (the kanji spelling of むだ)
+あつあつ an4 piping hot
+ああ int3 oh, ah (a sigh); that way
+そっか int3 I see, oh (casual for そうか)
+去る さる vg4 leave, go away %vt
+残す のこす vg3 leave (behind), save %vt
+溜まる たまる vg4 collect, pile up, fill up
+漏れる もれる vi4 leak, escape
+申す もうす vg4 say (humble) %vt
+追い払う おいはらう vg4 drive away, scare off %vt
+こんがらがる こんがらがる vg4 get tangled, get confused
+だらけ part4 full of, covered in (アスファルトだらけ)
+鳴きっぱなし なきっぱなし phrase4 never stops singing, buzzing
+小鳥 ことり n3 small bird, little bird #羽 @nature
+アマツバメ n4 swift (the bird) #羽 @nature
+荘 そう n4 (in a name) lodge, villa (アマツバメ荘)
+アマツバメ荘 あまつばめそう name3 Swift Lodge (Noa's building) @place
+大王 だいおう n4 great king; (a boss's title)
+鳥よけ とりよけ n4 bird-scarer
+こだま鳥 こだまどり n4 echo-bird (the game's creature) @hush
+エウヘニア name3 Eugenia (the landlady) @people
+カメリア name3 Camelia (the flower seller) @people
+イリス name3 Iris (the rooftop volunteer) @people
+オルモス name3 Olmos (the bank clerk) @people
+パスクアル name3 Pascual (the plumber) @people
+セレスティーノ name3 Celestino (an old man of Meridiana, the echo-bird egg's keeper) @people
+サンティ name3 Santi (a boy of 8) @people
+アイタナ name3 Aitana (Noa's flatmate) @people
+`);
   // @@ (more word chunks go above this line)
 })();

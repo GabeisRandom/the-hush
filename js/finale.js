@@ -117,6 +117,8 @@ const FIN = (() => {
     if (p === 'baton') k.rod([R[0], R[1], R[2]], [R[0] + 0.05, R[1] + 0.35, R[2] + 0.2], 0.012, '#fdf8ee', 0);
     if (p === 'basket') { k.add(KG.cyl, Lh[0], Lh[1] - 0.06, Lh[2] + 0.05, 0.2, 0.16, 0.2, '#b8864f'); for (let i = 0; i < 4; i++) k.add(KG.ball6, Lh[0] + (i % 2 - 0.5) * 0.14, Lh[1] + 0.05, Lh[2] + 0.05 + (i > 1 ? 0.07 : -0.05), 0.075, 0.075, 0.075, '#d8402f', { ink: 0.006 }); }
     if (p === 'book') k.box(R[0] - 0.12, R[1] + 0.02, R[2] + 0.08, 0.26, 0.04, 0.2, '#a9784a', { ink: 0.006, rz: 0.15 });
+    // (a phone held to the ear: Meridiana's busy landlady, js/ch5)
+    if (p === 'phone') { k.add(KG.ball6, 0.27, hy - 0.1, 0.1, 0.075, 0.075, 0.075, o.skin, { ink: 0.008 }); k.box(0.29, hy - 0.01, 0.06, 0.06, 0.17, 0.05, '#2b2b35', { ink: 0.006, rz: -0.25 }); }
     return hy + 0.36;
   }
   // one person of their own (a group you can move): { id, g, body, api (x, y, z, top, name, talking, yaw), o, h, ph, hop, cap?, grin? }

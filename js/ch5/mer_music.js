@@ -23,9 +23,16 @@
 //                   wide pads, vowel stabs, the hospital's flute hook sped up and pushed into D.
 //   'mer_boss_tel'  «Word of Mouth» (el Teléfono Descompuesto): big beat at 132 in G minor: a fat kick, a slamming snare, open hats, a squelchy
 //                   acid riff climbing a minor third every other phrase, fuzz bass, scratches, the newsroom's typewriter bell bent out of shape.
+// (wave 3a, CH5-W3a)
+//   'mer_flat'      «Top Floor» (Noa's room in El Vencejo): neo-soul with a drunk, Dilla-style swing at 86 in A♭: the kick a hair early, the
+//                   snare late, a Wurlitzer's sevenths, a sub bass, vinyl crackle, a flute hook, the radiator's clank now and then.
+//   'mer_roofs'     «Early Bloom» (the old center: the plaza and the rooftop gardens): Brazilian jazz-funk at 118 in A mixolydian: a surdo,
+//                   tamborim and pandeiro, an agogô, the cuíca's whoops, a finger bass, Rhodes comping, a Moog hook, birdsong in the breaks.
+//   'mer_boss_ahuy' «Scare Tactics» (el Ahuyentador): 2-step garage at 134 in F minor: a skipping kick, rimshots and claps on 2 and 4, a
+//                   gliding sub, chord stabs, a hawk's screech chopped into the groove, and every eighth bar a car alarm's wee-oo.
 const MERMUSIC = (() => {
   const TITLES = { mer_train: 'Window Seat', mer_centro: 'Noon Avenue', mer_home: 'The Flat Upstairs', mer_uni: 'Office Hours', mer_market: 'Harbor Haggle', mer_battle: 'Talk Over', mer_boss: 'Feedback',
-    mer_hosp: 'Bedside Manner', mer_press: 'Above the Fold', mer_boss_cura: 'Side Effects', mer_boss_tel: 'Word of Mouth' };
+    mer_hosp: 'Bedside Manner', mer_press: 'Above the Fold', mer_boss_cura: 'Side Effects', mer_boss_tel: 'Word of Mouth', mer_flat: 'Top Floor', mer_roofs: 'Early Bloom', mer_boss_ahuy: 'Scare Tactics' };
   const out = { TITLES, songs: [] };
   if (typeof Sound === 'undefined' || !Sound.addSong || !Sound.kit) return out;
   const K = Sound.kit;
@@ -211,6 +218,61 @@ const MERMUSIC = (() => {
       if (b16 >= 8 && st % 8 === 6) K.vox(67 + up, t, s16 * 0.7, 0.35, 'e', 'a');
       if (b16 === 15 && st === 0) safe(K.swell, t, s16 * 16, 0.5);
       if (st === 0 && (bar & 7) === 0) K.crash(t, 0.6);
+    } });
+  }
+  // ---------------------------------------------------------------- «Top Floor» (wave 3a: Noa's room)
+  {
+    const CH = K.CH('Ab1: C4 Eb4 G4 Bb4, F1: Ab3 C4 Eb4 G4, Db2: F3 Ab3 C4 Eb4, Eb2: G3 Bb3 Db4 F4');
+    const HK = K.mel('Eb5/3 F5/1 Ab5/4 G5/2 F5/2 Eb5/4 | C5/6 Eb5/2 F5/8 | Ab5/3 Bb5/1 C6/4 Bb5/2 Ab5/2 G5/4 | F5/4 Eb5/12', 0);
+    add('mer_flat', { bpm: 86, len: 128, swing: 0.22, vol: 0.33, verb: 0.22, echo: 0.1, echoSteps: 3, tone: 6800, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, ch = CH[bar & 3], b8 = bar & 7, late = s16 * 0.12, early = -s16 * 0.06;
+      // a drunk kit: the kick a hair early, the snare late, the hats loose
+      if (st === 0 || st === 7 || (st === 10 && (bar & 1))) safe(K.dustkick, t + (st ? early : 0), 0.8);
+      if (st === 4 || st === 12) safe(K.dustsnare, t + late, 0.6);
+      if (st % 2 === 0) safe(K.dusthat, t + (st % 4 === 2 ? late * 0.6 : 0), st % 4 === 2 ? 0.6 : 0.35);
+      if (st === 12 && (bar & 1)) K.claps(t + late, 0.25);
+      safe(K.crackle, t, s16, 0.7);
+      if (st === 0 || st === 8) ch.slice(1).forEach((m, k) => K.epiano(m, t + k * 0.018 + (st ? late : 0), s16 * (st ? 5 : 7), 0.34, 0.7));
+      if (st === 0) safe(K.sub808, ch[0] + 12, t, s16 * 6, 0.62); if (st === 10) safe(K.sub808, ch[0] + 19, t + late, s16 * 3, 0.45);
+      const n = HK[i % 64]; if (n && b8 >= 2) K.lead(n[0], t + late * 0.5, n[1] * s16 * 0.9, 'flute', 0.3);
+      if ((b8 === 7 && st === 14) || (b8 === 3 && st === 15)) safe(K.clank, t, b8 === 7 ? 0.5 : 0.35);          // (the radiator)
+    } });
+  }
+  // ---------------------------------------------------------------- «Early Bloom» (wave 3a: the old center, the rooftop gardens)
+  {
+    const CH = K.CH('A1: C#4 E4 G4 B4, D2: C4 E4 F#4 A4, B1: A3 D4 F#4 C#5, E2: D4 A4 B4 E5');
+    const MG = K.mel('E5/2 F#5/2 A5/4 B5/2 A5/2 F#5/4 | E5/2 C#5/2 E5/12 | A5/2 B5/2 C#6/4 E6/2 C#6/2 B5/4 | A5/4 F#5/4 E5/8', 0);
+    add('mer_roofs', { bpm: 118, len: 256, swing: 0.08, vol: 0.34, verb: 0.18, echo: 0.08, echoSteps: 3, tone: 8800, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, ch = CH[bar & 3], b16 = bar & 15;
+      if (st === 0 || st === 7 || st === 10) K.funkkick(t, 0.7);
+      if (st === 4 || st === 12) { safe(K.surdo, t, true, 0.8); K.snare(t, 0.28); } if (st === 0 || st === 8) safe(K.surdo, t, false, 0.55);
+      if ([0, 3, 6, 8, 10, 12, 14].includes(st)) safe(K.tamborim, t, st % 4 === 0 ? 0.7 : 0.45);
+      safe(K.pandeiro, t, st % 8 === 0 ? 'tum' : st % 8 === 4 ? 'tak' : 'jingle', st % 2 ? 0.3 : 0.5);
+      if ([0, 2, 8, 10].includes(st) && b16 >= 2) safe(K.agogo, t, st % 8 === 0, 0.45);
+      if ((st === 6 || st === 14) && (bar & 1)) safe(K.cuica, t, st === 6, 0.6, s16 * 1.6);
+      if ([0, 3, 6, 10, 13].includes(st)) K.fbass(ch[0] + 12 + (st === 6 ? 12 : st === 13 ? 7 : 0), t, s16 * 1.3, 0.62);
+      if (st === 2 || st === 7 || st === 11) ch.slice(1).forEach((m, k) => K.epiano(m, t + k * 0.012, s16 * 2.2, 0.3, 0.9));
+      const n = MG[i % 64]; if (n && b16 >= 4) K.lead(n[0], t, n[1] * s16 * 0.9, 'moog', 0.32);
+      if (b16 % 4 === 1 && st === 9) safe(K.canary, 96, 100, t, 3, 0.35);                                  // (birdsong in the breaks)
+      if (st === 0 && (bar & 7) === 0) K.crash(t, 0.4);
+    } });
+  }
+  // ---------------------------------------------------------------- «Scare Tactics» (wave 3a: el Ahuyentador)
+  {
+    const CH = K.CH('F1: Ab3 C4 Eb4 G4, Db2: F3 Ab3 C4 Eb4, Bb1: Db4 F4 Ab4 C5, C2: E3 G3 Bb3 D4');
+    add('mer_boss_ahuy', { bpm: 134, len: 256, swing: 0.1, vol: 0.31, verb: 0.14, echo: 0.1, echoSteps: 3, tone: 9200, play(i, t, s16) {
+      const bar = i >> 4, st = i & 15, ch = CH[bar & 3], b16 = bar & 15;
+      // the 2-step: a kick that skips, the snare's rimshot and claps on 2 and 4, shuffled hats
+      if (st === 0 || st === 7 || (st === 10 && (bar & 1))) K.k909(t, 0.85);
+      if (st === 4 || st === 12) { safe(K.rimcrack, t, 0.6); K.claps(t, 0.45); }
+      if (st % 2 === 1) safe(K.dusthat, t, st % 4 === 3 ? 0.7 : 0.4); if (st === 14) K.oh909(t, 0.3);
+      if (st === 0 || st === 6 || st === 11) safe(K.subglide, ch[0] + 12, t, s16 * (st === 11 ? 2 : 3), 0.6);
+      if ((st === 2 || st === 10) && b16 >= 2) K.stab(ch.slice(1).map(m => m + 12), t, s16 * 0.9, 0.38);
+      if (b16 >= 4 && (st === 3 || st === 9) && (bar & 1)) safe(K.zap, t, 0.5, 3400, 1600);                // (a hawk's screech, chopped)
+      if (b16 >= 8 && st % 8 === 5) K.vox(ch[2] + 24, t, s16 * 0.6, 0.32, 'i', 'a');
+      if ((bar & 7) === 7 && st % 2 === 0) K.lead(st % 4 < 2 ? 84 : 79, t, s16 * 1.8, 'square', 0.18);    // (the car alarm: wee-oo)
+      if (st === 0 && (bar & 7) === 0) K.crash(t, 0.55);
+      if (b16 === 15 && st === 8) safe(K.swell, t, s16 * 8, 0.5);
     } });
   }
   // previews (the dev server's /shot saves them as .png: rename to .wav)

@@ -4611,9 +4611,52 @@ matricular|v|enroll, register
 degustación|f|tasting
 licuadora|f|blender
 `);
+  // (DX-CH5 W3a) Noa's room, the bank, the rooftop gardens
+  LISTS.push(`
+@4 home,money
+arrendamiento|m|lease, rental (contrato de arrendamiento)
+aval|m|guarantor (ser el aval de alguien); backing, guarantee
+fiador|m~|guarantor|per
+casero#n|m~|landlord, landlady (the adjective casero is «homemade»)|per
+pagadero|a|payable (pagadero por adelantado: payable in advance)
+constancia|f|certificate, written proof (constancia de ingresos)
+ropero|m|wardrobe
+@3 home
+tono|m|tone; (phone) beep (después del tono)
+@4 town
+empedrado|m|cobblestones, cobbled paving
+tinaco|m|rooftop water tank (Mexico)
+tambo|m|barrel, drum (Mexico: tambo de lluvia)
+malla|f|mesh, net (malla sombra: shade cloth)
+@3 town
+asfalto|m|asphalt
+caluroso|a|hot (weather), warm
+plaga|f|pest, plague (of insects)
+@4 nature
+cascarón|m|(empty) eggshell
+pulgón|m|aphid
+vencejo|m|swift (the bird)
+espantar|v|scare (away); (Mexico) to haunt (ahí espantan: it’s haunted)
+zumbar|v|buzz
+zumbido|m|buzz, buzzing
+@4 people
+mijo|m~|dear, honey (Mexico, from «mi hijo / mi hija»)
+platicador|a|chatty, talkative (Mexico)
+`);
   const spec = {
     lang: 'es', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'llamarse',
-    context: (W, P) => ROM.context(W, P, R),
+    context: (W, P) => {
+      // a capitalized «El» inside a sentence, right before another capitalized word, is part of a name («Vivo en El Salvador»,
+      // «el Edificio El Vencejo»): not the pronoun «él» without its accent
+      for (let i = 1; i < W.length - 1; i++) {
+        const w = W[i], n = W[i + 1];
+        if (w.punct || w.t !== 'El' || n.punct || !/^[A-ZÁÉÍÓÚÑÜ]/.test(n.t)) continue;
+        let k = i - 1; while (k >= 0 && W[k].punct && /^['’\-]$/.test(W[k].t)) k--;
+        if (k < 0 || (W[k].punct && /[.!?¡¿]/.test(W[k].t))) continue;      // (the first word of a sentence stays as it was)
+        w._r = null; w.name = true; w.pos = 'name';
+      }
+      return ROM.context(W, P, R);
+    },
     summary: (a, W, P) => ROM.summary(a, W, P, R),
     check: (a, opts, P) => ROM.check(a, opts, P, R),
     describe, enGloss, inflect, numbers,
