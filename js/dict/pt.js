@@ -4305,6 +4305,46 @@ conversador|a|chatty, talkative
 @3 school
 círculo|m|circle
 `);
+  // (DX-CH5 W3b) the council session, the dome, the finale
+  LISTS.push(`
+@4 town,work
+sessão|f|session (of a council)
+pauta|f|agenda (a pauta de hoje; em pauta: on the agenda)
+abertura|f|opening (of a session)
+votação|f|vote, voting
+unanimidade|f|unanimity (por unanimidade: unanimously)
+plenário|m|council chamber, plenary hall
+câmara|f|chamber; Câmara Municipal: the city council
+paço|m|palace; Paço Municipal: city hall
+ata|f|minutes, the record (fica registrado na ata)
+registrar|v|record, register (fica registrado em ata)
+conceder|v|concede, grant (concedido)
+carimbar|v|stamp (a permit: carimbada)
+carimbo|m|stamp (rubber stamp)
+atendimento|m|service (balcão de atendimento: service desk)
+alvará|m|permit, license
+mirante|m|lookout, viewpoint
+meridiano|a|meridian (linha meridiana: the meridian line)
+respeitosamente|adv|respectfully
+formal|a=|formal
+@3 town
+guindaste|m|crane
+decibel|m|decibel (pl. decibéis)
+acima|adv|above (48 metros acima da praça)
+cúpula|f|dome
+metro|m|meter (48 metros acima da praça)
+degrau|m|step, stair (214 degraus)
+vaia|f|boo, jeer, booing
+@4 nature
+pardal|m|sparrow
+horta|f|vegetable garden
+barril|m|barrel
+@4 feeling
+desfazer|v|undo; desfazer-se: come apart
+alimentar|v|feed (se alimenta de erros: it feeds on mistakes)
+quão|adv|how (quão longe?: how far?)
+blá|int|blah (blá-blá-blá)
+`);
   const spec = {
     lang: 'pt', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'chamar-se',
     context: (W, P) => ROM.context(W, P, R),

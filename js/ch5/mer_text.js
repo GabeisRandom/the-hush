@@ -336,7 +336,8 @@ const MERTXT = (() => {
   const NEED = {
     passive: { es: /\b(fue|fueron|ha sido|han sido|habia sido|había sido|será|sera)\s+\w+(ado|ido|ada|ida|ados|idos|adas|idas|to|ta|cho|cha|so|sa)\b|\bse\s+(envi|entreg|mand|perdi|encontr|recibi|hall|dej|llev|pus|mand)\w*/i },
     seq: { es: /\b(primero|luego|después|despues|al final|por último|por ultimo|finalmente|entonces)\b/i },
-    cond: { es: /\b(podría|podria|quisiera|querría|querria|le importaría|le importaria|sería|seria|me gustaría|me gustaria|tendría|tendria)\b/i },
+    // ((wave 3b) and to a group, «ustedes»: «¿podrían…?», «les importaría…», «nos gustaría…»)
+    cond: { es: /\b(podrían?|podrian?|podríamos|podriamos|quisiera|quisiéramos|quisieramos|querría|querria|(?:le|les) importaría|(?:le|les) importaria|sería|seria|(?:me|nos) gustaría|(?:me|nos) gustaria|tendría|tendria)\b/i },
     report: { es: /\b(dice que|dijo que|quiere decir|lo que (ella|él|el|la señora|el señor|mi papá|mi papa) (quiere decir|dice)|o sea|según (ella|él|el))\b/i },
   };
   const NEED_TIP = {
@@ -880,8 +881,12 @@ const MERTXT = (() => {
       for (const h of hits.sort((x, y) => x.at - y.at)) {
         const w = verbAfter(a, h.at); if (!w || errs.some(e => e[1] === w)) continue;
         const f = w.f || {};
-        // (wave 3: a purpose, «para que» / «para que», wants the subjunctive too; a cause, «porque…», takes no mood check)
-        if (kind === 'adv' || kind === 'doubt' || kind === 'purp') { if (f.mood === 'subj') continue; if (f.mood === 'ind' || f.mood === 'cond') errs.push([h.trig, w, 'subj']); }
+        // (wave 3: a purpose, «para que» / «para que», wants the subjunctive too; a cause, «porque…», takes no mood check; wave 3b: a
+        // concession in pt, «embora» / «mesmo que», wants the subjunctive; es «aunque» takes either mood)
+        // ((wave 3b) a word that is also the subjunctive, read as an accentless preterite: «para que se calle» is «callé» to the pack;
+        // when the verb's own subjunctive is the same word, it's right)
+        const same = mood => { const fx = moodForm(w, mood, t); return !!fx && fx.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() === String(w.t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
+        if (kind === 'adv' || kind === 'doubt' || kind === 'purp' || (kind === 'conc' && l === 'pt')) { if (f.mood === 'subj') continue; if ((f.mood === 'ind' || f.mood === 'cond') && !same('subj')) errs.push([h.trig, w, 'subj']); }
         else if (kind === 'fact') { if (f.mood === 'subj') errs.push([h.trig, w, 'ind']); }
         else if (kind === 'said') { if ((f.mood === 'ind' || !f.mood) && (f.tense === 'pres' || f.tense === 'fut')) return { sev: 'note', tip: (D.notes || {}).said }; }
       }

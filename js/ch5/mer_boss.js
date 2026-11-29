@@ -23,22 +23,34 @@ const MERBOSS = (() => {
   //     a B with the tip; the indicative after «para que» is a real slip. At half its hearts it falls quiet and asks why the birds left,
   //     then why everything bloomed so early: you answer with a cause (MERTXT.NEED.cause: «porque…», «como…», «por eso…»; de: the verb
   //     at the end of a «weil» clause). Two answers and it's calm.
+  //   el Orador Eterno (din_orador, the council chamber; wave 3b): every speech ever given in the hall, never finished. It talks over a plain
+  //     order (×½); conceding first lands ×2: «Aunque hable mucho, salta sobre él» (mer_noise.js concOf: es «aunque», pt «embora» + the
+  //     subjunctive, de «obwohl», zh 虽然, ja 〜ても). «…, pero…» is natural (×1, a B with the tip). At half its hearts its papers run out
+  //     and it argues back twice («¡Los pájaros solo hacen ruido!», «¡Nadie tiene tiempo para escuchar!»): you concede and counter
+  //     (MERTXT.NEED.conc, its topic's words). Two answers and it yields the floor.
+  //   la Tormenta de Ecos (din_tormenta, the dome; wave 3b): each turn it speaks with one district's voice, in turn: the university's
+  //     («¿Puedes…?»), the hospital's («Te recomiendo que…»), the newsroom's («Noa dice que…»), the rooftops' («…para que…»), city hall's
+  //     («Aunque…, …»); an order said in that voice lands ×2. Its echoes (mer_noise.js din_eco) throw a repeat back. At half its hearts the
+  //     storm thins out: in its middle, the blue bird, echoing «¡No tengo tiempo!», «¿Hay alguien?», «¿Por qué nadie me contesta?». {mimo}
+  //     won't attack it (orders bounce); you answer it kindly, in your own words (any understood answer counts; its topic's words make it
+  //     an S). Three answers and it's calm: the storm is gone.
   const _ = BATTLE._;
-  const BOSS = ['din_cura', 'din_tel', 'din_ahuy'];
+  const BOSS = ['din_cura', 'din_tel', 'din_ahuy', 'din_orador', 'din_tormenta'];
   const isCl = l => l === 'zh' || l === 'ja';
   const plain = (s, l) => (isCl(l) && typeof CJK !== 'undefined' ? CJK.plain(String(s || ''), { lang: l }) : String(s || ''));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const line = (k, l) => { const x = MERTXT.line(k, l); return { t: plain(x.t, l) || x.en, en: x.en }; };
-  const tipOf = (k, l) => MERTXT.en(k, l);
+  // (a tip's {mimo}: your companion's name; the weave keeps it in the lines, but a tip is shown as it is)
+  const tipOf = (k, l) => String(MERTXT.en(k, l)).replace(/\{mimo\}/g, (typeof UI !== 'undefined' && UI.mimoName) || 'Mimo');
   const BG = () => (_.api && _.api.G) || {};
   // the fight's state: the boss, its phase (1 fighting · 2 hoarse / playing back rumors · 3 calm), the asks answered, the floor
   const FX = { cur: null };
   const floorK = () => { const c = FX.cur; if (!c) return 0; return c.phase >= 3 ? 0 : c.phase === 2 ? (c.answered >= 1 ? 0.25 : 0.5) : 0.5; };
   // ------------------------------------------------------------ the slips' names, the notes, the why's (the battle language's tables)
   const SLIP = { dinPlain: 'Advice, but not the structure', dinQuote: 'A quote, not passed on', dinAnsMood: 'Mood slip', dinAnsPlain: 'Good, but not the structure', dinWrong: 'That’s the rumor',
-    dinPlainP: 'A reason, but not the structure', dinAnsOrder: 'Word order' };
+    dinPlainP: 'A reason, but not the structure', dinAnsOrder: 'Word order', dinPlainC: 'A concession, but not the structure' };
   // (the tense note only comes up where the subjunctive has a past: es / pt)
-  const SOFT = { dinTense: 'With «dijo», the subjunctive goes back too: «golpearas»' };
+  const SOFT = { dinTense: 'With «dijo», the subjunctive goes back too: «golpearas»', dinBirdOff: 'Kind! Now answer what it says' };
   const SOFT_L = { pt: { dinTense: 'With «pediu», the subjunctive goes back too: «batesse»' } };
   function merge() {
     for (const [id, L] of Object.entries(_.LANGS || {})) { if (!L) continue; L.slip = Object.assign({}, SLIP, L.slip || {}); L.soft = Object.assign({}, SOFT, L.soft || {}, SOFT_L[id] || {}); }
@@ -66,6 +78,28 @@ const MERBOSS = (() => {
     if (l === 'de') return `${body}, damit er still ist!`;
     if (l === 'zh') return `${body} ， 好让 它 安静 。`;
     if (l === 'ja') return `静か に なる よう に 、 ${body} 。`;
+    return s;
+  }
+  // (wave 3b) a plain command, conceding first (el Orador's rung; the storm's city-hall voice): «Aunque hable mucho, ¡golpea al rojo!»
+  function concedeOf(cmd, l) {
+    const s = String(cmd || '').trim(), body0 = s.replace(/^[¡¿]+/, '').replace(/[!！.。?？]+$/, '').trim();
+    // (the command goes on after the comma, so its verb is lowercase: «…, ¡golpea al rojo!», «…, schlag den Roten!»)
+    const body = /^(es|pt|de)$/.test(l) ? body0.charAt(0).toLowerCase() + body0.slice(1) : body0;
+    if (l === 'es') return `Aunque hable mucho, ¡${body}!`;
+    if (l === 'pt') return `Embora fale muito, ${body}!`;     // (no pronoun: o orador is «ele», a tempestade «ela»)
+    if (l === 'de') return `Obwohl er viel redet, ${body}!`;
+    if (l === 'zh') return `虽然 它 话 很 多 ， 还是 ${body} ！`;
+    if (l === 'ja') return `よく しゃべって も 、 ${body} ！`;
+    return s;
+  }
+  // (wave 3b) a plain command as a question (the storm's university voice): «¿Puedes golpear al rojo?»
+  function askOf(cmd, l) {
+    const s = String(cmd || '').trim(), { v, rest } = split(s), vi = vinfo(v), lem = vi && vi.lemma ? String(vi.lemma).replace(/^[a-z]{2}:/, '') : '';
+    if (l === 'es') return lem ? `¿Puedes ${lem}${rest ? ' ' + rest : ''}?` : s;
+    if (l === 'pt') return lem ? `Você pode ${lem}${rest ? ' ' + rest : ''}?` : s;
+    if (l === 'de') return lem ? `Kannst du ${rest ? rest + ' ' : ''}${lem}?` : s;
+    if (l === 'zh') return `你 能不能 ${s.replace(/[!！。]+$/, '').trim()} ？`;
+    if (l === 'ja') { const t = s.replace(/[!！。]+$/, '').trim(); return /[てで]$/.test(t) ? `${t} くれる ？` : s; }
     return s;
   }
   function relayOf(cmd, l, who) {
@@ -118,6 +152,19 @@ const MERBOSS = (() => {
         if (d && d.sev === 'err') { errors.push({ kind: 'dinAnsMood' }); if (d.fixed) canon = d.fixed; tip = d.tip || (MERTXT.NEED_TIP.doubt || {})[l] || ''; }
         else if (d && d.sev === 'miss' && f !== null) { errors.push({ kind: 'dinAnsPlain' }); tip = (MERTXT.NEED_TIP.doubt || {})[l] || ''; }
       }
+    } else if (kind === 'din_orador') {
+      // (wave 3b: its argument's topic must be there; then a concession, MERTXT.NEED.conc: in German, an «obwohl» clause ends with its verb)
+      const words = BQ[ask] || []; let met = false;
+      try { const m = TALK.judge(t, { lemmas: words }, { band: 4, bridge: false }); met = !!(m && m.understood && m.met); } catch (e) { met = false; }
+      if (!met) return null;
+      let v = null; try { v = ((MERTXT.NEED.conc || {})[l] || (() => null))(t); } catch (e) { v = null; }
+      if (v && v.sev === 'err') { errors.push({ kind: l === 'de' ? 'dinAnsOrder' : 'dinAnsMood' }); if (v.fixed) canon = v.fixed; tip = v.tip || (MERTXT.NEED_TIP.conc || {})[l] || ''; }
+      else if (v && v.sev === 'miss') { errors.push({ kind: 'dinAnsPlain' }); tip = (MERTXT.NEED_TIP.conc || {})[l] || (MERTXT.NEED_TIP.conc || {}).es || ''; }
+    } else if (kind === 'din_tormenta') {
+      // (wave 3b: the bird. Any kind answer it understands counts; its call's words make it an S, otherwise an A with a nudge)
+      const words = BQ[ask] || []; let met = false;
+      try { const m = TALK.judge(t, { lemmas: words }, { band: 4, bridge: false }); met = !!(m && m.understood && m.met); } catch (e) { met = false; }
+      if (!met) { soft.push('dinBirdOff'); tip = tipOf('bird.tipOff', l); }
     }
     const letter = wrong ? 'C' : errors.length ? 'B' : soft.length ? 'A' : 'S';
     return { letter, errors, soft, canon, wrong, tip };
@@ -153,18 +200,29 @@ const MERBOSS = (() => {
       F.UI.pop(p.clone().add(new THREE.Vector3(0.45, 0.35, 0)), c.tacSub || 'BOUNCE!', F.G.t, { color: '#f1e3b0', size: 32, dx: 0.25 });
       F.showGrade(f); F.squashFoe(f, 1.06, 0.96); F.setMood(F.A.mimo, 'confused', 1.2);
       F.tween(F.A.mimo, { lean: 0 }, 0.3, 'back');
-      if (cur && !cur.bounceTold) { cur.bounceTold = true; await sayBoss(cur.kind === 'din_cura' ? (cur.phase >= 2 ? 'cura.huh' : 'cura.bounce') : cur.kind === 'din_ahuy' ? (cur.phase >= 2 ? 'ahuy.huh' : 'ahuy.bounce') : 'tel.garble', 2.2); }
+      if (cur && !cur.bounceTold) { cur.bounceTold = true; await sayBoss(cur.kind === 'din_cura' ? (cur.phase >= 2 ? 'cura.huh' : 'cura.bounce') : cur.kind === 'din_ahuy' ? (cur.phase >= 2 ? 'ahuy.huh' : 'ahuy.bounce') : cur.kind === 'din_orador' ? 'orador.huh' : cur.kind === 'din_tormenta' ? 'bird.huh' : 'tel.garble', 2.2); }
     } catch (e) { console.error('[merboss] bounce', e); }
     await F.wait(0.3);
   }
   const ASKS = { din_cura: [['throat', 'cura.hoarse', 'cura.tip2', 'cura.m1'], ['sleep', 'cura.hoarse2', 'cura.tip3', 'cura.m2']], din_tel: [['r1', 'tel.r1', 'tel.tip1', 'tel.m1'], ['r2', 'tel.r2', 'tel.tip1', 'tel.m2']],
-    din_ahuy: [['a1', 'ahuy.q1', 'ahuy.tip1', 'ahuy.m1'], ['a2', 'ahuy.q2', 'ahuy.tip2', 'ahuy.m2']] };
+    din_ahuy: [['a1', 'ahuy.q1', 'ahuy.tip1', 'ahuy.m1'], ['a2', 'ahuy.q2', 'ahuy.tip2', 'ahuy.m2']],
+    din_orador: [['o1', 'orador.q1', 'orador.tip1', 'orador.m1'], ['o2', 'orador.q2', 'orador.tip2', 'orador.m2']],
+    din_tormenta: [['b1', 'bird.q1', 'bird.tip1', 'bird.m1'], ['b2', 'bird.q2', 'bird.tip2', 'bird.m2'], ['b3', 'bird.q3', 'bird.tip3', 'bird.m3']] };
+  // (wave 3b) the storm's voices, one per turn, in turn; which structure a command was said in (mer_noise.js frameOf's frame and din)
+  const VOICES = ['ask', 'adv', 'said', 'purp', 'conc'];
+  function voiceOf(r) {
+    const fr = r.dinFr || {}, base = String(r.frame || 'imp').split('+').pop().split(':')[0], k = String(fr.kind || '');
+    return { ask: ['ask', 'need', 'pol', 'help'].includes(base) ? 'ask' : null, adv: /^adv/.test(k) ? k : null, said: /^said/.test(k) ? k : null, purp: fr.purp || null, conc: fr.conc || null };
+  }
+  const inVoice = (ex, v, l) => (v === 'ask' ? askOf(ex, l) : v === 'adv' ? adviceOf(ex, l) : v === 'said' ? relayOf(ex, l) : v === 'purp' ? purposeOf(ex, l) : v === 'conc' ? concedeOf(ex, l) : ex);
   const askNow = () => { const c = FX.cur; return c && c.phase === 2 ? (ASKS[c.kind] || [])[c.answered] || null : null; };
   // the answer, in the box: a whole-turn sentence (battle/tactics.js 'tac': graded by gradeOf from its slips, carried out by tacPerform)
   function answerResult(text, a, ask) {
     const l = L0(), c = FX.cur;
     let key = ''; try { key = _.P.tokenize(text).map(t => t.n).join(' '); } catch (e) { key = text; }
-    const what = c.kind === 'din_cura' ? 'advice for its ' + (ask[0] === 'throat' ? 'throat' : 'sleep') : c.kind === 'din_ahuy' ? 'the cause: ' + (ask[0] === 'a1' ? 'why the birds left' : 'why it all bloomed early') : 'the truth about the rumor';
+    const what = c.kind === 'din_cura' ? 'advice for its ' + (ask[0] === 'throat' ? 'throat' : 'sleep') : c.kind === 'din_ahuy' ? 'the cause: ' + (ask[0] === 'a1' ? 'why the birds left' : 'why it all bloomed early')
+      : c.kind === 'din_orador' ? 'concede and counter: ' + (ask[0] === 'o1' ? 'the birds’ noise' : 'nobody has time') : c.kind === 'din_tormenta' ? 'a kind answer' : 'the truth about the rumor';
+    const need = (ASKS[c.kind] || []).length || 2;
     return { ok: true, kind: 'tac', tac: 'din', raw: text, canon: a.canon, errors: a.errors, fixes: [], soft: a.soft, clauses: [], words: [], untaught: [], patterns: ['din-answer'], key,
       recast: a.canon !== text, tacPreview: a.wrong ? `${what} <span class="warn">that’s the rumor, not the facts</span>` : `${what} <span class="bonus">it’s listening</span>`,
       tacPerform: async r => {
@@ -178,15 +236,15 @@ const MERBOSS = (() => {
         }
         c.answered++;
         try { F.ST.S.fx.sparkle(f.x, 2, f.z, 24, ['#fff3a0', '#7ff7ea', '#ffffff']); F.ST.star(F.ST.worldOf(f, 'top'), '#fff3a0', 1.4); } catch (e) { /* */ }
-        if (c.answered >= 2) {
-          c.phase = 3; await sayBoss(c.kind === 'din_cura' ? 'cura.calm' : c.kind === 'din_ahuy' ? 'ahuy.calm' : 'tel.calm', 3.6);
+        if (c.answered >= need) {
+          c.phase = 3; await sayBoss(c.kind === 'din_cura' ? 'cura.calm' : c.kind === 'din_ahuy' ? 'ahuy.calm' : c.kind === 'din_orador' ? 'orador.calm' : c.kind === 'din_tormenta' ? 'bird.calm' : 'tel.calm', 3.6);
           F.hurtFoe(f, f.hp); F.refreshLabels();
           if (f.hp <= 0) await F.defeat(f);
           return;
         }
         const to = Math.ceil(f.maxHp * floorK()); if (f.hp > to) F.hurtFoe(f, f.hp - to);
         F.refreshLabels();
-        await sayBoss(c.kind === 'din_cura' ? 'cura.better' : c.kind === 'din_ahuy' ? 'ahuy.better' : 'tel.better', 2.6);
+        await sayBoss(c.kind === 'din_cura' ? 'cura.better' : c.kind === 'din_ahuy' ? 'ahuy.better' : c.kind === 'din_orador' ? 'orador.better' : c.kind === 'din_tormenta' ? 'bird.better' : 'tel.better', 2.6);
         if (a.tip) try { _.UI.tip(esc(a.tip)); } catch (e) { /* */ }
       } };
   }
@@ -200,7 +258,7 @@ const MERBOSS = (() => {
       const fr = r.dinFr || {}, k = fr.kind || '';
       for (const cl of r.clauses || []) {
         if (!cl.target || cl.target.species !== c.kind) continue;
-        if (c.phase >= 2) { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = c.kind === 'din_cura' ? 'IT’S HOARSE: ADVICE' : c.kind === 'din_ahuy' ? 'IT ASKS WHY: ANSWER' : 'ANSWER THE RUMOR'; continue; }
+        if (c.phase >= 2) { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = c.kind === 'din_cura' ? 'IT’S HOARSE: ADVICE' : c.kind === 'din_ahuy' ? 'IT ASKS WHY: ANSWER' : c.kind === 'din_orador' ? 'IT ARGUES: ANSWER' : c.kind === 'din_tormenta' ? 'MIMO WON’T ATTACK IT' : 'ANSWER THE RUMOR'; continue; }
         if (c.kind === 'din_cura') {
           if (k === 'adv') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'GOOD ADVICE ×2'; }
           else if (k === 'advInd') { cl.tacSub = 'ADVICE (MOOD SLIP)'; }
@@ -213,6 +271,19 @@ const MERBOSS = (() => {
           else if (pk === 'purpInd') { cl.tacSub = 'A REASON (MOOD SLIP)'; }
           else if (pk === 'purpN') { cl.errors.push({ kind: 'dinPlainP' }); cl.tacSub = 'A REASON ×1'; }
           else { cl.tacRun = bounceRun; cl.dinBounce = true; cl.tacSub = 'NO REASON: IT WON’T MOVE'; }
+        } else if (c.kind === 'din_orador') {
+          // (wave 3b: conceding first; mer_noise.js frameOf: din.conc)
+          const ck = fr.conc || '';
+          if (ck === 'conc') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'CONCEDED FIRST ×2'; c.hit2 = true; }
+          else if (ck === 'concInd') { cl.tacSub = 'A CONCESSION (MOOD SLIP)'; }
+          else if (ck === 'concN') { cl.errors.push({ kind: 'dinPlainC' }); cl.tacSub = 'A CONCESSION ×1'; }
+          else { cl.tacMult = (cl.tacMult || 1) * 0.5; cl.tacSub = 'TALKED OVER ½'; c.over = true; }
+        } else if (c.kind === 'din_tormenta') {
+          // (wave 3b: this turn's voice; any other way of saying it lands as usual)
+          const got = voiceOf(r)[c.voice || 'ask'];
+          if (got && !/(Ind|N)$/.test(got)) { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'IN ITS VOICE ×2'; c.hit2 = true; }
+          else if (got && /Ind$/.test(got)) cl.tacSub = 'ITS VOICE (MOOD SLIP)';
+          else if (got) cl.tacSub = 'ITS VOICE ×1';
         } else {
           if (k === 'said') { cl.tacMult = (cl.tacMult || 1) * 2; cl.tacSub = 'PASSED ON ×2'; if (fr.soft === 'tense') (cl.soft = cl.soft || []).push('dinTense'); }
           else if (k === 'saidInd') { cl.tacSub = 'PASSED ON (MOOD SLIP)'; }
@@ -234,8 +305,22 @@ const MERBOSS = (() => {
       const G0 = BG(); c.turn++;
       if (!c.f) c.f = (G0.foes || []).find(f => f.species === c.kind) || null;
       if (!c.f) return;
-      if (c.turn === 1) tip(c.kind === 'din_cura' ? 'cura.tip' : c.kind === 'din_ahuy' ? 'ahuy.tip' : 'tel.tip');
-      if (c.phase === 1 && c.f.alive && c.f.hp <= Math.ceil(c.f.maxHp * 0.5)) { await toPhase2(); if (c.kind === 'din_ahuy') await sayBoss('ahuy.quiet', 3.0); }
+      if (c.turn === 1 && c.kind !== 'din_tormenta') tip(c.kind === 'din_cura' ? 'cura.tip' : c.kind === 'din_ahuy' ? 'ahuy.tip' : c.kind === 'din_orador' ? 'orador.tip' : 'tel.tip');
+      if (c.phase === 1 && c.f.alive && c.f.hp <= Math.ceil(c.f.maxHp * 0.5)) {
+        await toPhase2();
+        if (c.kind === 'din_ahuy') await sayBoss('ahuy.quiet', 3.0);
+        if (c.kind === 'din_orador') await sayBoss('orador.quiet', 3.0);
+        // (the storm thins out: the bird in its middle, its own little song)
+        if (c.kind === 'din_tormenta') { try { if (Sound.songs && Sound.songs.includes('mer_bird')) Sound.setSong('mer_bird'); } catch (e) { /* */ } await sayBoss('tor.clear', 3.0); }
+      }
+      // (wave 3b) the storm's voice for this turn, said out loud, and the tip for it
+      if (c.kind === 'din_tormenta' && c.phase === 1) {
+        c.voice = VOICES[(c.turn - 1) % VOICES.length];
+        // (the rung's example again, in this turn's voice)
+        try { if (DIN.FX && DIN.FX.rungRaw) _.UI.rung(DIN.FX.rungRaw); } catch (e) { /* */ }
+        await sayBoss('tor.v.' + c.voice, 2.6);
+        try { _.UI.tip(esc((c.turn === 1 ? tipOf('tor.tip', L0()) + ' ' : '') + tipOf('tor.tipV.' + c.voice, L0()))); } catch (e) { /* */ }
+      }
       const ask = askNow();
       if (ask) {
         await sayBoss(ask[1], 3.4);
@@ -246,13 +331,23 @@ const MERBOSS = (() => {
     preview(html, r) {
       const c = FX.cur; if (!c) return html;
       const atBoss = r && r.kind === 'command' && (r.clauses || []).some(cl => cl.target && cl.target.species === c.kind);
-      if (atBoss && (r.clauses || []).some(cl => cl.dinBounce)) html += ` <span class="warn">· ${c.phase >= 2 ? (c.kind === 'din_cura' ? 'it’s hoarse: give it advice for what’s wrong, not an order' : c.kind === 'din_ahuy' ? 'it asks why: answer with a cause, not an order' : 'answer the rumor: true or not?') : c.kind === 'din_ahuy' ? 'it won’t move without a reason: add a purpose, ' + esc(MERTXT.q('{purpEx}', L0())) : 'orders bounce off it: say it as advice, ' + esc(MERTXT.q('{adviceEx}', L0()))}</span>`;
+      if (atBoss && (r.clauses || []).some(cl => cl.dinBounce)) html += ` <span class="warn">· ${c.phase >= 2 ? (c.kind === 'din_cura' ? 'it’s hoarse: give it advice for what’s wrong, not an order' : c.kind === 'din_ahuy' ? 'it asks why: answer with a cause, not an order' : c.kind === 'din_orador' ? 'it argues: concede, then counter, not an order' : c.kind === 'din_tormenta' ? 'Mimo won’t attack the bird: answer it kindly' : 'answer the rumor: true or not?') : c.kind === 'din_ahuy' ? 'it won’t move without a reason: add a purpose, ' + esc(MERTXT.q('{purpEx}', L0())) : 'orders bounce off it: say it as advice, ' + esc(MERTXT.q('{adviceEx}', L0()))}</span>`;
       if (c.kind === 'din_tel' && c.phase === 1 && atBoss && !/^said/.test((r.dinFr || {}).kind || '')) html += ` <span class="warn">· garbled ½: pass it on, ${esc(MERTXT.q('{msgEx}', L0()))}</span>`;
+      // (wave 3b)
+      if (c.kind === 'din_orador' && c.phase === 1 && atBoss && !(r.dinFr || {}).conc) html += ` <span class="warn">· talked over ½: concede first, ${esc(MERTXT.q('{concEx}', L0()))}</span>`;
+      if (c.kind === 'din_tormenta' && c.phase === 1 && atBoss) { const got = voiceOf(r)[c.voice || 'ask']; html += got && !/(Ind|N)$/.test(got) ? ' <span class="bonus">· in its voice ×2</span>' : ` <span class="warn">· say it in this turn’s voice for ×2</span>`; }
       return html;
     },
     rung(html) {
       const c = FX.cur; if (!c || c.phase >= 2) return html;
-      return String(html).replace(/«([^»]+)»/, (all, ex) => `«${esc(c.kind === 'din_cura' ? adviceOf(ex, L0()) : c.kind === 'din_ahuy' ? purposeOf(ex, L0()) : relayOf(ex, L0()))}»`);
+      return String(html).replace(/«([^»]+)»/, (all, ex) => `«${esc(c.kind === 'din_cura' ? adviceOf(ex, L0()) : c.kind === 'din_ahuy' ? purposeOf(ex, L0()) : c.kind === 'din_orador' ? concedeOf(ex, L0()) : c.kind === 'din_tormenta' ? inVoice(ex, c.voice || 'ask', L0()) : relayOf(ex, L0()))}»`);
+    },
+    // (wave 3b) after their turn: the first time it talks over you, it says so; the first ×2, it feels it
+    async after() {
+      const c = FX.cur; if (!c || c.phase >= 2) return;
+      if (c.over && !c.overTold && c.kind === 'din_orador') { c.overTold = true; await sayBoss('orador.over', 2.2); }
+      if (c.hit2 && !c.hit2Told && (c.kind === 'din_orador' || c.kind === 'din_tormenta')) { c.hit2Told = true; await sayBoss(c.kind === 'din_orador' ? 'orador.ouch' : 'tor.ouch', 2.2); }
+      c.over = false; c.hit2 = false;
     },
   };
   // the floors (the plug-in seam: setup and floor only; battleMain runs the fight)
@@ -280,5 +375,5 @@ const MERBOSS = (() => {
     } finally { if (typeof LEX !== 'undefined' && was) LEX.lang = was; }
     return out;
   }
-  return { FX, RULE, adviceOf, relayOf, purposeOf, answer, tests, ASKS, floorK };
+  return { FX, RULE, adviceOf, relayOf, purposeOf, concedeOf, askOf, answer, tests, ASKS, VOICES, voiceOf, floorK };
 })();

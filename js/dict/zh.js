@@ -4685,5 +4685,92 @@
 马丁 Mǎ dīng name3 Martin (Noa's guarantor, Dad) @people
 奥尔莫斯 Ào ěr mò sī name3 Olmos (the bank clerk) @people
 `);
+  // (DX-CH5 W3b) Chapter 5, wave 3b: the council session, the dome, the finale
+  W.push(`
+尊敬 zūn jìng v4 respect, esteem; 尊敬的…: Dear … (opening a formal letter)
+此致 cǐ zhì v4 (letter closing) hereby convey, with this (此致敬礼)
+敬礼 jìng lǐ v4 salute; (letter closing) respectfully
+此致敬礼 cǐ zhì jìng lǐ phrase4 respectfully yours (closing a formal letter)
+各位 gè wèi pron3 everyone, all of you (formal: 各位议员) @people %p2,pl,formal
+议员 yì yuán n4 council member, councilman, legislator #位,个 @people
+恳请 kěn qǐng v4 earnestly request
+唯一 wéi yī adj4 only, sole %ng
+市民 shì mín n3 citizen, resident (of a city) #位,个 @people
+市长 shì zhǎng n3 mayor #位,个 @people
+议会 yì huì n3 council, parliament #个
+恕 shù v4 excuse, forgive (恕我直言: if I may speak frankly)
+直言 zhí yán v4 speak frankly, speak plainly
+恕我直言 shù wǒ zhí yán phrase4 if I may speak frankly, with respect
+测 cè v4 measure, test (测量)
+麦克风 mài kè fēng n4 microphone #个,支
+表决 biǎo jué v4 vote (on), put to a vote
+问候 wèn hòu v4 greet, send regards to
+等候 děng hòu v3 wait (for), await (formal: 请排队等候)
+偏方 piān fāng n4 folk remedy #个
+档案 dàng àn n4 file, records, archive #份
+荣幸 róng xìng adj4 honored (很荣幸)
+许可 xǔ kě v4 permit, allow; permission
+许可证 xǔ kě zhèng n4 permit, license #张
+调度 diào dù v4 dispatch, schedule (港口调度处: the port operations office)
+处 chù n4 office, department; place (调度处, 到处)
+功劳 gōng láo n4 credit, merit
+在案 zài àn phrase4 on record (记录在案)
+巴拉巴拉 bā lā bā lā int4 blah blah
+巴拉 bā lā int4 blah (巴拉巴拉: blah blah)
+讲稿 jiǎng gǎo n4 speech notes, script #份
+此外 cǐ wài conj4 besides, in addition %conn
+发言权 fā yán quán n4 the floor, the right to speak
+权 quán n4 right, power (发言权)
+说谎 shuō huǎng v4 lie, tell a lie (VO)
+设立 shè lì v4 set up, establish
+盖章 gài zhāng v4 stamp, put a seal on (VO)
+章 zhāng n4 stamp, seal; chapter #个,枚
+议事厅 yì shì tīng n4 council chamber #个,座 @place
+公众 gōng zhòng n4 the public
+子午线 zǐ wǔ xiàn n4 meridian (line) #条
+级 jí cl4 step (of stairs); grade, level (214级台阶)
+台阶 tái jiē n4 step, stairs #级,个
+步 bù cl3 step, pace; stage (一步, 让一步)
+观景廊 guān jǐng láng n4 viewing gallery #个
+观景 guān jǐng v4 view the scenery (VO)
+廊 láng n4 gallery, corridor
+议程 yì chéng n4 agenda #个
+分贝 fēn bèi cl4 decibel (70分贝)
+马达 mǎ dá n4 motor, engine #个,台
+喇叭 lǎ ba n4 horn (a car's), loudspeaker #个
+决议 jué yì n4 resolution #项,个
+足球赛 zú qiú sài n4 football match #场
+赛 sài n4 match, race, competition (足球赛)
+清洁 qīng jié adj4 clean, sanitary (保持清洁)
+嘘声 xū shēng n4 booing, jeers
+嘘 xū int4 shh, boo
+同 tóng adj4 same (同一句话)
+话 huà n2 speech, words, what is said (说话, 一句话) #句
+原封不动 yuán fēng bù dòng phrase4 untouched, exactly as it was
+让步 ràng bù v4 give way, concede (VO)
+绕 rào v4 go around, circle, wind around
+话痨 huà láo n4 chatterbox, someone who talks too much #个
+喊 hǎn v3 shout, call out
+线 xiàn n3 line, thread #条
+装 zhuāng v4 install, put in, fit; pack
+噪音 zào yīn n3 noise #种
+吊车 diào chē n4 crane (the machine) #台,辆
+请求 qǐng qiú v4 request, ask for; a request #个
+警报 jǐng bào n4 alarm, alert #个
+麻雀 má què n4 sparrow #只 @nature
+温柔 wēn róu adj3 gentle, tender
+水壶 shuǐ hú n3 kettle, water bottle #个,把
+风暴 fēng bào n4 storm #场
+种子 zhǒng zi n3 seed #颗,粒
+海鸥 hǎi ōu n3 seagull #只 @nature
+提案 tí àn n4 proposal, motion #个
+话痨王 Huà láo wáng name3 the Chatterbox King (el Orador Eterno, the council hall's boss) @hush
+回声风暴 Huí shēng fēng bào name3 the Storm of Echoes (a boss of Meridiana) @hush
+加尔萨 Jiā ěr sà name3 Garza (the mayor) @people
+阿里亚加 Ā lǐ yà jiā name3 Arriaga (the councilman) @people
+金塔尼利亚 Jīn tǎ ní lì yà name3 Quintanilla (the city hall secretary) @people
+伊巴拉 Yī bā lā name3 Ibarra (the professor who runs the choir) @people
+贝纳维德斯 Bèi nà wéi dé sī name3 Benavides (the port engineer) @people
+`);
   // @@ (more word chunks go above this line)
 })();

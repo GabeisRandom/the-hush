@@ -141,6 +141,7 @@ graben|gräb|grub|gegraben|h
 greifen||griff|gegriffen|h
 haben|*|hatte|gehabt|h
 halten|hält|hielt|gehalten|h
+hinterlassen|hinterläss|hinterließ|hinterlassen|h
 hängen||hing|gehangen|h
 heben||hob|gehoben|h
 heißen||hieß|geheißen|h
@@ -361,9 +362,11 @@ zwingen||zwang|gezwungen|h`;
     } else e.pos = 'phrase';
     if (e.pos === 'det') e.det = true;
     if (ex.lex) e.lex = ex.lex;
+    if (ex.skip) e.skip = new Set(String(ex.skip).split(','));
   }
   function forms(e, add, P) {
     if (P && !P._vset) { P._vset = true; VSET = new Set([...P.entries.values()].filter(x => x.pos === 'v').map(x => x.lemma)); CJ.clear(); }
+    if (e.skip) { const add0 = add; add = (w, k) => { if (!e.skip.has(w)) add0(w, k); }; }   // forms a headword never claims (achten's «acht» is the number)
     if (e.forms) {
       if (/^(DER|DIES|EIN1?)(:|$)/.test(e.forms)) detForms(e.forms).forEach(([w, k]) => add(w, k));
       else e.forms.split(',').forEach(x => { const q = x.indexOf('='); if (q < 0) add(x, ''); else add(x.slice(0, q), x.slice(q + 1)); });
@@ -449,6 +452,19 @@ zwingen||zwang|gezwungen|h`;
     if (e.pos === 'v' && f.form === 'inf' && pv && key(pv.w) === 'zu') s += 2;
     // (DX-B2) right before a finite modal or «werden», a verb is the infinitive of the cluster: «…, weil … und ich helfen will»
     if (e.pos === 'v' && f.form === 'inf' && nx.some(n => n.e.pos === 'v' && finite(n.f) && n.exact && (MODALS.has(n.e.lemma) || n.e.lemma === 'werden'))) s += 3;
+    // «Könnten Sie bitte zuhören?», «Kannst du bitte helfen?»: «bitte» right after the subject, in a clause that already has its finite verb, is «please»
+    if (key(w.t) === 'bitte' && i > 0 && !W[i - 1].punct && subjAt(W, i - 1) && W.slice(cs0, i).some(x => x._r && x._r.e.pos === 'v' && finite(x._r.f) && key(x.t) !== 'bitte')) {
+      if (e.pos === 'int') s += 4; else if (e.pos === 'v') s -= 4;
+    }
+    // «Bitte warten Sie.»: «bitte» opening a sentence, with a verb next (and no «ich» after it), is the particle
+    if (key(w.t) === 'bitte' && first && nx.some(n => n.e.pos === 'v' && finite(n.f)) && !nx.some(n => n.e.pos === 'pron' || n.e.det)) {
+      if (e.pos === 'int') s += 4; else if (e.pos === 'v') s -= 4;
+    }
+    // «Das macht acht Münzen»: after «das», a lowercase word that is a 3rd-person-singular verb form is the verb, not a lowercase noun («Macht»)
+    if (!capd && i > 0 && !W[i - 1].punct && key(W[i - 1].t) === 'das' && w._c.some(x => x.e.pos === 'n') && w._c.some(x => x.e.pos === 'v' && finite(x.f) && x.f.person === 3 && x.f.number === 's' && x.f.mood !== 'imp' && low(x.w) === low(w.t))) {
+      if (e.pos === 'v' && finite(f) && f.person === 3 && f.number === 's') s += 4;
+      else if (e.pos === 'n') s -= 2;
+    }
     // der / die / das before a verb at the start of a clause: a pronoun («das ist…», «die kommt»)
     if ((e.det || e.art) && nx.length && !nx.some(n => n.e.pos === 'n' || n.e.pos === 'adj' || n.e.pos === 'num' || n.e.det)) s -= 1.5;
     return s;
@@ -741,6 +757,8 @@ zwingen||zwang|gezwungen|h`;
       const w = W[v], c = w._r; if (c.f.mood === 'imp') continue;
       const si = [pvi(W, v), nxi(W, v)].find(i => { const S = subjAt(W, i); const sc = rd(W, i); return S && !(sc && sc.e.det) && !(W[i - 1] && W[i - 1]._r && W[i - 1]._r.e.pos === 'prep') && !coordSubj(W, i); });
       if (si == null || si < 0) continue;
+      // «Könnten Sie bitte zuhören?», «Kannst du bitte helfen?»: «bitte» next to the subject, in a clause with its own finite verb, is the particle «please»
+      if (key(w.t) === 'bitte') { const cl0 = clauseOf(W, v); let own = false; for (let i = cl0.s; i <= cl0.e; i++) { const r = W[i] && W[i]._r; if (i !== v && r && r.e.pos === 'v' && finite(r.f) && key(W[i].t) !== 'bitte') own = true; } if (own) continue; }
       const S = subjAt(W, si);
       if (w._c.some(x => x.e.pos === 'v' && finite(x.f) && x.f.person && S.pns.includes(x.f.person + x.f.number))) continue;
       // «Es sind zwanzig Grad», «Es kommen viele Leute»: es only holds the place; the real subject comes later
@@ -1686,7 +1704,7 @@ Schweigling|m-e|hushling (a small Hush creature)
 Riesenschweigling|m-e|big hushling
 Stille|f0|silence; the Hush (die Stille)
 Mimo|name|Mimo (your friend)
-Noa|name|Noa
+Noa|name|Noa|alt:Noas
 Alba|name|Alba (the town)
 Molinar|name|Molinar (the windmill village)
 Remanso|name|Remanso (the lake village)
@@ -4741,7 +4759,7 @@ mit+spielen|v|play (along, with others)
 zu+schauen|v|watch
 ab+schaffen|v|abolish, get rid of
 aus+trocknen|v.s|dry up
-achten|v|pay attention (auf … achten)
+achten|v|pay attention (auf … achten)|skip:acht
 lauwarm|a|lukewarm|noCmp
 dringend|a|urgent|noCmp
 etwa|adv|about, approximately
@@ -4804,6 +4822,77 @@ meinerseits|adv|on my part (ganz meinerseits: the pleasure is mine)
 wenig|adv|little, not much
 wenige|det:wenige=p.nom,wenige=p.acc,wenigen=p.dat,weniger=p.gen|few|quant
 gesprächig|a|chatty, talkative
+`);
+  // (DX-CH5 W3b) the council session, the dome, the finale
+  LISTS.push(`
+@4 town,work
+Sitzung|f-en|session, meeting
+Ratssitzung|f-en|council session
+Tagesordnung|f-en|agenda
+Tagesordnungspunkt|m-e|agenda item
+Öffentlichkeit|f0|the public, the general public
+Anhörung|f-en|(public) hearing
+Protokoll|n-e|minutes, the record (zu Protokoll nehmen)
+Beschluss|m¨e|resolution, decision
+Einwand|m¨e|objection
+Nutzung|f-en|use (die Nutzung des Platzes)
+Hafenbetrieb|m-e|port operations (office)
+Galerie|f-n|gallery (Aussichtsgalerie: viewing gallery)
+Saal|m¨e|hall
+Ratssaal|m¨e|council chamber
+eröffnen|v|open (a session)
+ab+stimmen|v|vote
+berücksichtigen|v|take into account
+stempeln|v|stamp
+hinterlassen|v|leave (behind)
+auf+stellen|v|put up, set up
+förmlich|a|formal|noCmp
+berechtigt|a|justified, legitimate (ein berechtigter Einwand)|noCmp
+einstimmig|a|unanimous, unanimously|noCmp
+heutig|a|today’s (das heutige Thema)|noCmp
+worum|adv|what about, about what (Worum bitten Sie?)|q
+hinweg|adv|over, away (über jeden Befehl hinweg)
+@3 town
+Kran|m¨e|crane
+Motor|m:Motoren|engine, motor
+Alarm|m-e|alarm
+Hupe|f-n|horn (a car’s)
+Dezibel|n-|decibel
+Livemusik|f0|live music
+@3 feeling
+Vergnügen|n-|pleasure (Es war mir ein Vergnügen)
+Eile|f0|hurry (keine Eile)
+Ausrutscher|m-|slip, mistake
+berühren|v|touch
+Zuhören#n|n0|listening (die Minute des Zuhörens)
+@4 feeling
+zurück+werfen|v|throw back
+inne+halten|v|pause, stop (hält inne)
+zu+gestehen|v|concede, grant
+wirbeln|v|whirl, swirl
+Echosturm|m¨e|storm of echoes (the game’s creature)
+Dauerredner|m-|nonstop talker, filibusterer (der Dauerredner: the council hall’s boss)
+Buhruf|m-e|boo, jeer (the game’s creature)
+@4 town
+Kuppel|f-n|dome
+Eröffnung|f-en|opening (of a session)
+Schalter|m-|counter, window (Bürgerschalter: citizens’ service window)
+Bürgerschalter|m-|citizens’ service window
+Abenddämmerung|f0|dusk, twilight
+Vogelhäuschen|n-|birdhouse
+@4 nature
+Spatz|m:Spatzen|sparrow
+@4 feeling
+na|int|well, so (na ja: oh well)
+bla|int|blah (bla, bla, bla)
+@4 people
+Garza|name|Garza (the mayor)
+Arriaga|name|Arriaga (the councilman)
+Quintanilla|name|Quintanilla (the secretary at city hall)
+Benavides|name|Benavides (at the port)
+Ollie|name|Ollie (your younger sibling)
+Eugenia|name|Eugenia (the landlady)
+Meridiana|name|Meridiana (the city of Chapter 5)
 `);
   const spec = {
     lang: 'de', lists: LISTS, entry, forms, expand: expandAll, prior, score, capNouns: true, callVerb: 'heißen',

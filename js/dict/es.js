@@ -4643,6 +4643,52 @@ zumbido|m|buzz, buzzing
 mijo|m~|dear, honey (Mexico, from «mi hijo / mi hija»)
 platicador|a|chatty, talkative (Mexico)
 `);
+  // (DX-CH5 W3b) the council session, the dome, the finale
+  LISTS.push(`
+@4 town,work
+acta|f*|minutes, the record (queda en el acta); (official) certificate
+apertura|f|opening (of a session)
+cabildo|m|city council; a council session
+concejal|mf|councilman, councilwoman, city councilor|per
+concejala|f|councilwoman|per
+sesión|f|session (of a council)
+unanimidad|f|unanimity (por unanimidad: unanimously)
+votación|f|vote, voting
+ceder|v|yield, give up (cedo la palabra: I yield the floor)
+conceder|v|concede, grant (concedido)
+cortesía|f|courtesy, politeness
+atentamente|adv|sincerely, yours sincerely (closing a letter); attentively
+respetuosamente|adv|respectfully
+estimado|a|dear (opening a formal letter: Estimados miembros…), esteemed
+cordial|a=|cordial (un saludo cordial)
+formal|a=|formal
+meridiano|a|meridian (línea meridiana: the meridian line)
+mirador|m|lookout, viewpoint
+@3 town
+bocina|f|horn (of a car, a crane)
+claxon|m|(car) horn|alt:cláxon
+grúa|f|crane
+motor|m|engine, motor
+decibel|m|decibel (pl. decibeles)
+@3 health
+remedio|m|remedy, cure
+placer|m|pleasure (un placer)
+deshacer|v|undo; deshacerse: come apart, break up
+@3 media
+plana|f|page of a newspaper (primera plana: front page)
+@4 feeling
+ahuyentar|v|scare away, drive off
+ahuyentador|m|bird-scarer, scarer (el Ahuyentador: the rooftops’ boss)
+@4 town
+cúpula|f|dome
+escalón|m|step, stair (214 escalones)
+sello|m|stamp, seal
+sellar|v|stamp, seal (sellado)
+@4 nature
+gorrión|m|sparrow
+@4 feeling
+bla|int|blah (¡bla, bla, bla!)
+`);
   const spec = {
     lang: 'es', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'llamarse',
     context: (W, P) => {

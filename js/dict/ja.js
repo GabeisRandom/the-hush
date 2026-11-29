@@ -730,6 +730,8 @@
         if (t.cands[0].e.pos === 'v' && t.cands[0].f.form === 'dict' && nr && nr.e.fl.cop && /^(です|でした)$/.test(nr.s) && t.cands.some(r => r.e.pos === 'n')) { pickR(t, r => r.e.pos === 'n'); continue; }
         // (and a volitional never comes before です: 二倍だそうです is だそう, not 出そう です)
         if (t.cands[0].f.mood === 'vol' && nr && nr.e.fl.cop && /^(です|でした)$/.test(nr.s) && t.cands.some(r => r.f.mood !== 'vol')) { pickR(t, r => r.f.mood !== 'vol'); continue; }
+        // an imperative never comes right before a copula (ではない / です / だ) or の: «納得したわけではない» is the noun わけ, not 沸け
+        if (t.cands[0].e.pos === 'v' && t.cands[0].f.mood === 'imp' && nr && (nr.e.fl.cop || /^(の|では|じゃ|で)$/.test(nr.s)) && t.cands.some(r => r.e.pos === 'n')) { pickR(t, r => r.e.pos === 'n'); continue; }
         // a noun right before な, when the same reading is a な-adjective, is the adjective: «shinchou na» is 慎重な, not 身長な
         if (t.cands[0].e.pos === 'n' && nr && nr.s === 'な' && t.cands.some(r => r.e.cls === 'na-adj')) { pickR(t, r => r.e.cls === 'na-adj'); continue; }
         // a verb's form right before を / が (or は, but not 〜ては) is a noun that reads the same: «shita wo» is 下を, not したを;
@@ -4658,6 +4660,118 @@
 セレスティーノ name3 Celestino (an old man of Meridiana, the echo-bird egg's keeper) @people
 サンティ name3 Santi (a boy of 8) @people
 アイタナ name3 Aitana (Noa's flatmate) @people
+`);
+  // (DX-CH5 W3b) Chapter 5, wave 3b: the council session, the dome, the finale
+  W.push(`
+市議会 しぎかい n4 city council @town
+拝啓 はいけい phrase4 Dear … (opening a formal letter)
+敬具 けいぐ phrase4 Sincerely (closing a formal letter)
+正体 しょうたい n4 true identity, what something really is
+大声 おおごえ n3 loud voice (大声で叫ぶ)
+開会 かいかい n4 opening (of a session)
+閉会 へいかい n4 closing (of a session)
+議題 ぎだい n4 agenda item, topic
+議員 ぎいん n4 council member, assemblyman #人 @people
+市長 しちょう n3 mayor #人 @people
+書記 しょき n4 secretary, clerk (of a council) #人 @people
+採決 さいけつ n4 vote (on a motion)
+澄ます すます vg4 listen closely, clear (耳を澄ます: to listen closely) %vt
+完全 かんぜん an4 complete, perfect (完全に: completely)
+全会一致 ぜんかいいっち n4 unanimity, unanimous
+可決 かけつ n4 passing (a motion) (可決された)
+ケトル n4 kettle #個
+民間療法 みんかんりょうほう n4 folk remedy @health
+贈り物 おくりもの n3 gift, present #個
+満室 まんしつ n4 full (no vacancy)
+菜園 さいえん n4 vegetable garden
+当行 とうこう n4 our bank (formal)
+保管 ほかん n4 safekeeping, storage
+光栄 こうえい an4 honored, a privilege (光栄です)
+自己紹介 じこしょうかい n3 self-introduction
+自身 じしん n4 oneself, itself (わたし自身)
+許可 きょか n4 permission, approval
+許可証 きょかしょう n4 permit #枚
+港湾 こうわん n4 port, harbor
+運営 うんえい n4 operation, management
+課 か n4 section, department (港湾運営課)
+公聴会 こうちょうかい n4 public hearing #回
+議事録 ぎじろく n4 minutes (of a meeting)
+ご用 ごよう n4 business, what you need (何かご用?)
+ペラペラ adv4 blah blah, chattering on; fluently
+うむ int4 hm, indeed (thinking)
+ふむ int4 hm, I see
+認める みとめる vi4 admit, concede; recognize %vt
+演説 えんぜつ n4 speech, address
+演説家 えんぜつか n4 speaker, orator #人
+最中 さいちゅう n4 in the middle of (討論の最中)
+新聞社 しんぶんしゃ n3 newspaper company
+ほどける vi4 come undone, come loose
+検討 けんとう n4 consideration, examination (検討いたします)
+市#m いち n4 market (市が立つ: a market is held)
+判子 はんこ n4 seal, stamp (a personal seal) #個
+作業 さぎょう n4 work, operations
+テーマ n3 theme, topic
+生演奏 なまえんそう n4 live music (a live performance)
+妥当 だとう an4 reasonable, appropriate, valid
+議場 ぎじょう n4 council chamber, assembly hall
+傍聴 ぼうちょう n4 sitting in on a session as the public
+子午線 しごせん n4 meridian (line)
+免許 めんきょ n4 license
+段 だん cl4 step (of stairs); level, rank (214段)
+段差 だんさ n4 step, a change in level (段差に注意)
+展望 てんぼう n4 view, outlook
+回廊 かいろう n4 gallery, corridor, cloister
+メートル cl3 meter (48メートル)
+対策 たいさく n4 measures, countermeasure
+議事 ぎじ n4 proceedings (of a council)
+日程 にってい n4 schedule, agenda
+議事日程 ぎじにってい n4 agenda (of a session)
+デシベル cl4 decibel (70デシベル)
+エンジン n3 engine #台
+クラクション n4 (car) horn
+第 だい n4 (ordinal prefix) No. … (第12号)
+号 ごう cl4 number, issue (第12号)
+決議 けつぎ n4 resolution
+押印 おういん n4 seal, stamp(ed)
+輪 わ n4 ring, circle (音の輪)
+長話 ながばなし n4 long talk, a lengthy chat
+行う おこなう vg4 hold, carry out, perform %vt
+一理 いちり n4 a point, some truth (一理ある: has a point)
+伺う うかがう vg4 ask, hear, visit (humble) (ご意見を伺います) %vt
+渦巻く うずまく vg4 swirl, whirl
+かき消す かきけす vg4 drown out (声をかき消す) %vt
+跳ね返す はねかえす vg4 bounce back, throw back %vt
+はね返す はねかえす vg4 bounce back, throw back %vt
+わけ n3 reason, meaning (〜わけではない: it's not that …)
+もっとも an4 reasonable, natural (もっともなご意見)
+あんまり adv3 not very, not much; too much
+さえ part4 even (自分のための時間さえ)
+そしたら conj3 then, and then (casual) %conn
+やあ int3 hi, hey
+じゃ part3 (casual) for では: じゃない, じゃありません
+ただ adv3 just, only; free (of charge)
+繰り返す くりかえす vg3 repeat, do again %vt
+空かせる すかせる vi4 make empty (おなかをすかせる: to get hungry) %vt
+静けさ しずけさ n4 quiet, stillness
+屋上 おくじょう n3 rooftop @town
+ドーム n3 dome
+クレーン n4 crane (the machine) #台
+皆様 みなさま pron4 everyone (very polite) %p3,pl @people
+すべて n3 all, everything (すべての…)
+スズメ n4 sparrow #羽 @nature
+カモメ n4 seagull #羽 @nature
+警報 けいほう n4 alarm, warning #回
+アイデア n3 idea #個
+嘘 うそ n3 lie, falsehood (うそをつく: to lie)
+友だち ともだち n1 friend @people
+こだま n4 echo (こだまの嵐: the Storm of Echoes)
+ブーイング n4 booing, jeers
+ブー int4 boo
+エコー n3 echo
+ガルサ name3 Garza (the mayor) @people
+アリアガ name3 Arriaga (the councilman) @people
+キンタニージャ name3 Quintanilla (the city hall secretary) @people
+ベナビデス name3 Benavides (the port engineer) @people
 `);
   // @@ (more word chunks go above this line)
 })();

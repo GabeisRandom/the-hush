@@ -46,8 +46,9 @@ const MER = (() => {
   }
   // ------------------------------------------------------------ the ground and the walls (only while you're in the city)
   function groundY(x, z) { const p = P(), b = p && BUILT[cur]; if (!b) return null; const lx = x - p.x, lz = z - p.z; if (Math.abs(lx) > p.w / 2 + 6 || Math.abs(lz) > p.d / 2 + 6) return null; return p.y + (b.ground ? b.ground(lx, lz) : 0); }
-  // (wave 3, CH5-W3a: a third row of pads at z −150, the old center: the box reaches z −200)
-  WORLD.addPlatforms([{ box: [-470, -200, -200, 62], top: Y0, fn: (x, z) => (inside ? groundY(x, z) : null) }]);
+  // (wave 3, CH5-W3a: a third row of pads at z −150, the old center: the box reaches z −200; CH5-W3b: a fourth row at z −240, city hall's
+  // chamber and its dome: the box reaches z −300)
+  WORLD.addPlatforms([{ box: [-470, -200, -300, 62], top: Y0, fn: (x, z) => (inside ? groundY(x, z) : null) }]);
   function pushOne(c, x, z, r) {
     if (c.obox) {
       const cs = Math.cos(c.rot || 0), sn = Math.sin(c.rot || 0);
@@ -288,7 +289,7 @@ const MER = (() => {
     },
   };
   // ------------------------------------------------------------ init: the steps, the hooks, a load inside the city, the test seeds
-  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done3a|done2|done|call3|call|hosp|sala|doctor|cura|pharm|ollie2|paper|press|aitana|editor|tel|article|room|view|lease|bank|night|roof|para|ahuy|dusk|celes)\b/) || [])[1]) || null;
+  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ch5=(start|news|tix|city|street|home|uni|enroll|lecture|market|done3a|done2|done|call3|call|hosp|sala|doctor|cura|pharm|ollie2|paper|press|aitana|editor|tel|article|room|view|lease|bank|night|roof|para|ahuy|dusk|celes|hall|letter|mom3|debate|orador|vote|eugenia|noon|eco|bird|finale|done3)\b/) || [])[1]) || null;
   const OUTER = {
     // (outside: a save made in the city reopens there; the seeds)
     tick() {

@@ -17,8 +17,10 @@ const DIN = (() => {
   // folded gossip that changes color every turn; two bosses with a rule of their own, mer_boss.js: el Curalotodo, el Teléfono Descompuesto)
   // (wave 3a, CH5-W3a: the rooftops' «chicharras», cicadas whose buzzing drowns out every order at the others; their boss, el Ahuyentador,
   // a bird-scarer on a pole that won't move without a reason: mer_boss.js)
-  const _ = BATTLE._, KINDS = ['din', 'din_meg', 'din_preg', 'din_est', 'din_chis', 'din_cura', 'din_tel', 'din_chich', 'din_ahuy'], INK = '#2b2235';
-  const BOSSES = ['din_meg', 'din_preg', 'din_cura', 'din_tel', 'din_ahuy'], MINOR = ['din', 'din_est', 'din_chis', 'din_chich'];
+  // (wave 3b, CH5-W3b: city hall's «abucheos», boos that your slips heal; the dome's «ecos», rings of sound that throw a repeat back at you;
+  // two bosses with a rule of their own, mer_boss.js: el Orador Eterno, la Tormenta de Ecos)
+  const _ = BATTLE._, KINDS = ['din', 'din_meg', 'din_preg', 'din_est', 'din_chis', 'din_cura', 'din_tel', 'din_chich', 'din_ahuy', 'din_abu', 'din_eco', 'din_orador', 'din_tormenta'], INK = '#2b2235';
+  const BOSSES = ['din_meg', 'din_preg', 'din_cura', 'din_tel', 'din_ahuy', 'din_orador', 'din_tormenta'], MINOR = ['din', 'din_est', 'din_chis', 'din_chich', 'din_abu', 'din_eco'];
   const COL = { red: '#ff5a6a', blue: '#4f8fff', green: '#3ee08a', yellow: '#ffd23f', white: '#efeaff' };
   let G = null;
   const FX = { on: false, last: null, lastKey: null, cache: {}, LASTR: null, echoNext: null };
@@ -114,6 +116,48 @@ const DIN = (() => {
       add(BALL(), M4(0, 2.95, -0.25, 0.1, 0.1, 0.1), '#ff3b3b', false);
       return P;
     }
+    // (wave 3b)
+    if (kind === 'din_abu') {      // a boo: a squat balloon in its color, a big round mouth going «BOOO», frowning brows, two hands cupped around the mouth
+      add(geo('abuBody', () => burstGeo(0.46, 0.6, 8, 0.46, 77)), M4(0, 0.82, 0, 1.05, 0.85, 1), c);
+      add(DISC(), M4(0, 0.74, 0.28, 0.17, 0.21, 1), INK, false);
+      for (const e of [-1, 1]) { add(BALL(), M4(e * 0.17, 1.0, 0.22, 0.09, 0.1, 0.05), '#ffffff', false); add(BALL(), M4(e * 0.17, 0.99, 0.26, 0.04, 0.05, 0.03), INK, false); add(geo('abuBrow', () => new THREE.BoxGeometry(1, 1, 1)), M4(e * 0.17, 1.13, 0.25, 0.17, 0.035, 0.03, 0, 0, -e * 0.45), INK, false); }
+      for (const e of [-1, 1]) add(BALL(), M4(e * 0.3, 0.74, 0.3, 0.1, 0.13, 0.08), '#f0c9a2');
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.18, 0.08, 0, 0.12, 0.08, 0.16), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_eco') {      // an echo: three rings of sound one inside the other (its color, white, its color), a little face in the middle
+      [[0.62, 0.11, 0], [0.44, 0.09, 0.06], [0.27, 0.08, 0.12]].forEach(([r, t, z], i) => add(geo('ecoRing' + i, () => new THREE.TorusGeometry(r, t, 8, 22)), M4(0, 0.95, z, 1, 1, 1), i === 1 ? '#ffffff' : c));
+      add(BALL(), M4(0, 0.95, 0.12, 0.2, 0.2, 0.12), c);
+      for (const e of [-1, 1]) { add(BALL(), M4(e * 0.08, 1.0, 0.24, 0.05, 0.06, 0.03), '#ffffff', false); add(BALL(), M4(e * 0.08, 0.995, 0.26, 0.025, 0.03, 0.02), INK, false); }
+      add(DISC(), M4(0, 0.89, 0.25, 0.05, 0.035, 1), INK, false);
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.18, 0.08, 0, 0.12, 0.08, 0.16), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_orador') {   // el Orador Eterno: a lectern on little legs, its speech an endless paper scroll down its front, a gooseneck microphone,
+      // a shouting balloon for a head (in its color: «el blanco»), little arms waving
+      const BX = () => geo('oraBox', () => new THREE.BoxGeometry(1, 1, 1));
+      add(BX(), M4(0, 1.15, 0, 1.5, 1.7, 1.0), '#7a4b2c');
+      add(BX(), M4(0, 2.06, 0.06, 1.7, 0.14, 1.2, 0, -0.18, 0), '#c9a46a');
+      add(BX(), M4(0, 0.95, 0.52, 1.0, 1.8, 0.04), '#f4ecd8');
+      for (let i = 0; i < 6; i++) add(BX(), M4(-0.08, 1.65 - i * 0.26, 0.55, 0.72 - (i % 2) * 0.22, 0.05, 0.02), INK, false);
+      add(geo('oraRoll', () => new THREE.CylinderGeometry(0.13, 0.13, 1.06, 10).rotateZ(Math.PI / 2)), M4(0, 0.05, 0.62, 1, 1, 1), '#f4ecd8');
+      add(geo('oraNeck', () => new THREE.CylinderGeometry(0.05, 0.05, 1.0, 6)), M4(0.32, 2.55, 0.28, 1, 1, 1, 0, 0.35, -0.2), '#3a3440');
+      add(BALL(), M4(0.44, 3.0, 0.45, 0.13, 0.17, 0.13), '#3a3440');
+      add(geo('burstOra', () => burstGeo(0.62, 0.84, 9, 0.5, 61)), M4(-0.15, 3.1, 0, 0.95, 0.95, 0.95), c);
+      add(CONE(), M4(-0.12, 2.98, 0.44, 0.24, 0.24, 0.5), '#3a3440'); add(DISC(), M4(-0.12, 2.98, 0.7, 0.23, 0.23, 1), INK, false);
+      for (const e of [-1, 1]) { add(BALL(), M4(-0.15 + e * 0.25, 3.34, 0.33, 0.11, 0.13, 0.06), '#ffffff', false); add(BALL(), M4(-0.15 + e * 0.26, 3.33, 0.38, 0.05, 0.07, 0.03), INK, false); }
+      for (const s of [-1, 1]) { add(geo('oraArm', () => new THREE.CylinderGeometry(0.08, 0.08, 0.8, 6)), M4(s * 0.98, 1.95, 0.1, 1, 1, 1, 0, 0, s * 1.1), '#7a4b2c'); add(BALL(), M4(s * 1.34, 2.2, 0.15, 0.15, 0.15, 0.15), '#f0c9a2'); }
+      for (const s of [-1, 1]) add(BALL(), M4(s * 0.5, 0.12, 0.05, 0.3, 0.14, 0.4), '#3a3440');
+      return P;
+    }
+    if (kind === 'din_tormenta') { // la Tormenta de Ecos: a whirl of the city's words (its shards spin around it: model's ring) round a cloud, one puff in its
+      // color (what «la azul» finds); in its middle, small, the blue bird with its gold gem
+      [[0, 2.2, -0.3, 1.25, 0], [-1.0, 1.9, -0.4, 0.9, 1], [1.0, 1.95, -0.35, 0.95, 0], [-0.5, 2.9, -0.5, 0.85, 0], [0.6, 2.85, -0.5, 0.9, 1], [0, 1.3, -0.2, 0.8, 0]].forEach(([x, y, z, r, k2]) => add(BALL(), M4(x, y, z, r, r * 0.86, r), k2 ? c : '#d6dcec'));
+      add(BALL(), M4(0, 2.05, 0.95, 0.32, 0.3, 0.3), '#7fb0ea'); add(BALL(), M4(0, 2.42, 1.05, 0.22, 0.22, 0.22), '#7fb0ea');
+      add(BALL(), M4(0, 2.6, 1.16, 0.07, 0.07, 0.05), '#f2c94c'); add(CONE(), M4(0, 2.38, 1.3, 0.05, 0.05, 0.12), '#ffc48a');
+      for (const e of [-1, 1]) { add(BALL(), M4(e * 0.09, 2.47, 1.23, 0.04, 0.05, 0.02), INK, false); add(BALL(), M4(e * 0.3, 2.1, 0.92, 0.08, 0.18, 0.22), '#cfe4ff'); }
+      return P;
+    }
     if (kind === 'din_chis') {     // gossip folded into a tent of newspaper (the pages in its color, the print in ink), eyes, a little megaphone
       for (const s of [-1, 1]) {
         add(geo('chisPage', () => new THREE.BoxGeometry(1, 1, 1)), M4(s * 0.22, 0.92, 0, 0.62, 0.05, 0.72, 0, 0, -s * 0.62), c);
@@ -134,7 +178,7 @@ const DIN = (() => {
   }
   function mesh(kind, color, size) {
     // (the bosses are built at their own size, a little smaller than life so they never climb into the top of the screen)
-    const k = MINOR.includes(kind) ? (size === 'big' ? 1.35 : 1) : kind === 'din_meg' || kind === 'din_tel' ? 0.8 : kind === 'din_cura' ? 0.82 : kind === 'din_ahuy' ? 0.78 : 0.86, P = pieces(kind, color, k), m = TK.M4(0, 0, 0, k, k, k);
+    const k = MINOR.includes(kind) ? (size === 'big' ? 1.35 : 1) : kind === 'din_meg' || kind === 'din_tel' || kind === 'din_orador' ? 0.8 : kind === 'din_cura' || kind === 'din_tormenta' ? 0.82 : kind === 'din_ahuy' ? 0.78 : 0.86, P = pieces(kind, color, k), m = TK.M4(0, 0, 0, k, k, k);
     const solid = TK.merge(P.map(p => ({ geo: p.g, m: m.clone().multiply(p.m), color: p.col })));
     const hull = TK.merge(P.filter(p => p.ink).map(p => ({ geo: p.g, m: m.clone().multiply(p.m).multiply(TK.M4(0, 0, 0, 1.07, 1.07, 1.07)), color: INK })));
     const g = new THREE.Group();
@@ -150,11 +194,18 @@ const DIN = (() => {
     const kind = o.kind, size = o.size === 'big' ? 'big' : 'small', k = size === 'big' ? 1.35 : 1;
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     body.add(mesh(kind, o.color, size));
-    const boss = BOSSES.includes(kind), H = boss ? ({ din_meg: 2.9, din_preg: 3.5, din_cura: 3.0, din_tel: 3.0, din_ahuy: 3.1 }[kind] || 3) : (kind === 'din_est' ? 1.4 : kind === 'din_chis' ? 1.25 : kind === 'din_chich' ? 1.2 : 1.45) * k;
+    const boss = BOSSES.includes(kind), H = boss ? ({ din_meg: 2.9, din_preg: 3.5, din_cura: 3.0, din_tel: 3.0, din_ahuy: 3.1, din_orador: 3.0, din_tormenta: 3.1 }[kind] || 3) : (kind === 'din_est' ? 1.4 : kind === 'din_chis' ? 1.25 : kind === 'din_chich' ? 1.2 : kind === 'din_abu' ? 1.25 : kind === 'din_eco' ? 1.4 : 1.45) * k;
     const scraps = [];
     for (let i = 0; i < (boss ? 6 : 3); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: scrapTex(i), transparent: true, depthWrite: false })); s.scale.set(0.5 * k, 0.25 * k, 1); root.add(s); scraps.push({ s, ph: i * 2.1, r: (boss ? 1.9 : 0.85) * k }); }
+    // (wave 3b) the storm's shards of the districts' words, spinning around it (they settle when it calms down: pose)
+    let ring = null;
+    if (kind === 'din_tormenta') {
+      ring = new THREE.Group(); body.add(ring);
+      const cols = ['#3f7fc4', '#3fa8a0', '#c9643f', '#5aa84a', '#c9a46a', '#ff5aa0', '#ffd23f', '#9b7bff'];
+      for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(geo('stormShard', () => burstGeo(0.17, 0.25, 7, 0.12, 5)), TK.toon(cols[i % cols.length])); const a = i / 12 * Math.PI * 2, r = 1.6 + (i % 3) * 0.3; m.position.set(Math.cos(a) * r, 1.1 + (i % 4) * 0.5, Math.sin(a) * r); m.rotation.y = -a; ring.add(m); }
+    }
     const anchors = anchorsOf(body, [['top', [0, H + 0.1, 0]], ['mid', [0, H * 0.55, 0.3 * k]], ['head', [0, H * 0.75, 0.25]], ['face', [0, H * 0.72, 0.4 * k]], ['feet', [0, 0.05, 0]]]);
-    return { root, body, scraps, anchors, kind, scale: 1, radius: boss ? 1.6 : 0.55 * k, height: H, parts: [], labelH: H + 0.5, hover: boss ? 0 : 0.3, L: {} };
+    return { root, body, scraps, anchors, kind, scale: 1, radius: boss ? 1.6 : 0.55 * k, height: H, parts: [], labelH: H + 0.5, hover: boss ? 0 : 0.3, L: {}, ring, ringK: 1 };
   }
   function pose(h, F, t) {
     const sd = F.seed || 0, loud = 1 + (F.dinLoud || 0) * 0.12;
@@ -166,6 +217,9 @@ const DIN = (() => {
     if (F.dinSwell) { const s0 = 1 + F.dinSwell * 0.22; h.body.scale.multiplyScalar(s0); }
     // (a buzzing cicada shivers, wings a blur: mer_noise.js buzz)
     if (F.dinBuzz) { h.body.rotation.z += Math.sin(t * 60 + sd) * 0.06; h.body.position.x = Math.sin(t * 47 + sd) * 0.03; } else if (h.kind === 'din_chich') h.body.position.x = 0;
+    // (wave 3b) an echo's rings pulse; the storm's shards whirl, and settle once it's calm (the bird inside it shows)
+    if (h.kind === 'din_eco') h.body.scale.multiplyScalar(1 + Math.sin(t * 4 + sd) * 0.05);
+    if (h.ring) { h.ringK += ((F.dinQuiet ? 0.35 : 1) - h.ringK) * 0.04; h.ring.rotation.y = t * (0.6 + 1.2 * h.ringK); h.ring.scale.setScalar(h.ringK); h.ring.position.y = (1 - h.ringK) * 0.6; }
     h.scraps.forEach(p => { const a = t * 1.4 + p.ph; p.s.position.set(Math.cos(a) * p.r, h.height * 0.6 + Math.sin(t * 2 + p.ph) * 0.2, Math.sin(a) * p.r * 0.7); p.s.visible = (F.dinHeard || 0) > (h.scraps.indexOf(p)) || !minor; });
   }
   // ------------------------------------------------------------ the battle's hooks: species, models, icons, lore, voices, arenas, the boss songs
@@ -180,7 +234,12 @@ const DIN = (() => {
     din_tel: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="10" y="44" width="44" height="16" rx="3" fill="#d9554a" stroke="#2b2235" stroke-width="3"/><rect x="14" y="30" width="36" height="14" rx="3" fill="#f2c94c" stroke="#2b2235" stroke-width="3"/><rect x="18" y="17" width="28" height="13" rx="3" fill="#2f8f8a" stroke="#2b2235" stroke-width="3"/><path d="M26 10 L40 4 L40 16 Z" fill="#ff7a3c" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="52" r="5" fill="#fdf6ea" stroke="#2b2235" stroke-width="2"/><circle cx="32" cy="37" r="4" fill="#fdf6ea" stroke="#2b2235" stroke-width="2"/></svg>',
     // (wave 3a)
     din_chich: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><ellipse cx="20" cy="30" rx="16" ry="7" fill="#d8f0ff" stroke="#2b2235" stroke-width="2.5" transform="rotate(-25 20 30)"/><ellipse cx="44" cy="30" rx="16" ry="7" fill="#d8f0ff" stroke="#2b2235" stroke-width="2.5" transform="rotate(25 44 30)"/><ellipse cx="32" cy="38" rx="11" ry="15" fill="#3ee08a" stroke="#2b2235" stroke-width="3"/><circle cx="32" cy="24" r="8" fill="#6b4a32" stroke="#2b2235" stroke-width="2.5"/><circle cx="27" cy="22" r="3" fill="#e2453a"/><circle cx="37" cy="22" r="3" fill="#e2453a"/></svg>',
-    din_ahuy: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="29" y="30" width="6" height="30" fill="#3a3440" stroke="#2b2235" stroke-width="2"/><path d="M10 30 L26 24 L26 40 Z M54 30 L38 24 L38 40 Z" fill="#efeaff" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="16" rx="9" ry="11" fill="#8a5f3e" stroke="#2b2235" stroke-width="2.5"/><circle cx="28" cy="13" r="3.5" fill="#ffd23f" stroke="#2b2235" stroke-width="1.5"/><circle cx="36" cy="13" r="3.5" fill="#ffd23f" stroke="#2b2235" stroke-width="1.5"/><path d="M30 19 L34 19 L32 23 Z" fill="#e8a33a"/></svg>' };
+    din_ahuy: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="29" y="30" width="6" height="30" fill="#3a3440" stroke="#2b2235" stroke-width="2"/><path d="M10 30 L26 24 L26 40 Z M54 30 L38 24 L38 40 Z" fill="#efeaff" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="16" rx="9" ry="11" fill="#8a5f3e" stroke="#2b2235" stroke-width="2.5"/><circle cx="28" cy="13" r="3.5" fill="#ffd23f" stroke="#2b2235" stroke-width="1.5"/><circle cx="36" cy="13" r="3.5" fill="#ffd23f" stroke="#2b2235" stroke-width="1.5"/><path d="M30 19 L34 19 L32 23 Z" fill="#e8a33a"/></svg>',
+    // (wave 3b)
+    din_abu: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="' + burstD(32, 34, 17, 23, 8) + '" fill="#ff5a6a" stroke="#2b2235" stroke-width="3" stroke-linejoin="round"/><ellipse cx="32" cy="39" rx="6" ry="8" fill="#2b2235"/><circle cx="25" cy="28" r="3" fill="#fff"/><circle cx="39" cy="28" r="3" fill="#fff"/><path d="M20 22 L29 25 M44 22 L35 25" stroke="#2b2235" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="39" r="4" fill="#f0c9a2" stroke="#2b2235" stroke-width="2"/><circle cx="45" cy="39" r="4" fill="#f0c9a2" stroke="#2b2235" stroke-width="2"/></svg>',
+    din_eco: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="#2b2235" stroke-width="10"/><circle cx="32" cy="32" r="25" fill="none" stroke="#9fd8ff" stroke-width="6"/><circle cx="32" cy="32" r="16" fill="none" stroke="#2b2235" stroke-width="8"/><circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" stroke-width="4"/><circle cx="32" cy="32" r="8" fill="#9fd8ff" stroke="#2b2235" stroke-width="2.5"/><circle cx="29" cy="31" r="1.6" fill="#2b2235"/><circle cx="35" cy="31" r="1.6" fill="#2b2235"/></svg>',
+    din_orador: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="18" y="30" width="26" height="28" rx="2" fill="#7a4b2c" stroke="#2b2235" stroke-width="3"/><rect x="23" y="34" width="16" height="24" fill="#f4ecd8" stroke="#2b2235" stroke-width="2"/><path d="M26 39 h10 M26 44 h8 M26 49 h10" stroke="#2b2235" stroke-width="2"/><path d="' + burstD(28, 17, 10, 14, 8) + '" fill="#efeaff" stroke="#2b2235" stroke-width="2.5" stroke-linejoin="round"/><circle cx="25" cy="15" r="2" fill="#2b2235"/><circle cx="31" cy="15" r="2" fill="#2b2235"/><path d="M40 30 Q46 22 46 14" fill="none" stroke="#3a3440" stroke-width="3"/><circle cx="46" cy="12" r="4" fill="#3a3440"/></svg>',
+    din_tormenta: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#d6dcec" stroke="#2b2235" stroke-width="3"><circle cx="20" cy="34" r="12"/><circle cx="44" cy="34" r="12"/><circle cx="32" cy="26" r="15"/></g><path d="' + burstD(10, 14, 4, 6, 6) + '" fill="#ff5aa0" stroke="#2b2235" stroke-width="1.5"/><path d="' + burstD(54, 16, 4, 6, 6) + '" fill="#ffd23f" stroke="#2b2235" stroke-width="1.5"/><path d="' + burstD(52, 52, 4, 6, 6) + '" fill="#5aa84a" stroke="#2b2235" stroke-width="1.5"/><ellipse cx="32" cy="36" rx="7" ry="6" fill="#7fb0ea" stroke="#2b2235" stroke-width="2"/><circle cx="32" cy="29" r="5" fill="#7fb0ea" stroke="#2b2235" stroke-width="2"/><circle cx="32" cy="25.5" r="1.8" fill="#f2c94c"/></svg>' };
   const LORE = { din: { en: 'A bullicio: a scrap of the city’s noise that took a shape. It shouts back whatever it hears. Say it another way and it loses its voice.', es: 'Un bullicio: un pedazo del ruido de la ciudad que tomó forma. Repite a gritos lo que oye. Si lo dices de otra manera, se queda sin voz.' },
     din_meg: { en: 'The Megáfono: a lecture hall’s worth of talking over each other. Only words it hasn’t heard get through.', es: 'El Megáfono: todo un auditorio hablando a la vez. Solo le llegan las palabras que no ha oído.' },
     din_preg: { en: 'The Gran Pregón: every price shouted in the market at once, stacked into a tower. Nobody asks; everybody shouts.', es: 'El Gran Pregón: todos los precios del mercado gritados a la vez, en una torre. Nadie pregunta; todos gritan.' },
@@ -190,7 +249,12 @@ const DIN = (() => {
     din_tel: { en: 'The Teléfono Descompuesto: every rumor passed from mouth to mouth until nobody knows who said what. Said straight to it, words get garbled; passed on, they arrive.', es: 'El Teléfono Descompuesto: todos los rumores pasados de boca en boca, hasta que nadie sabe quién dijo qué. Lo que le dices directo, se enreda; lo que le pasas, llega.' },
     // (wave 3a)
     din_chich: { en: 'A cicada: the heat of the rooftops turned into a buzz. While one buzzes, nobody hears the orders you give about the others: quiet it first.', es: 'Una chicharra: el calor de las azoteas hecho zumbido. Mientras una zumba, nadie oye las órdenes que das sobre las demás: cállala primero.' },
-    din_ahuy: { en: 'The Ahuyentador: a bird-scarer that shouts every alarm in the city at once. It scared away every bird on the rooftops, and it won’t move without a reason.', es: 'El Ahuyentador: un aparato para espantar pájaros que grita todas las alarmas de la ciudad a la vez. Espantó a todos los pájaros de las azoteas, y sin una razón no se mueve.' } };
+    din_ahuy: { en: 'The Ahuyentador: a bird-scarer that shouts every alarm in the city at once. It scared away every bird on the rooftops, and it won’t move without a reason.', es: 'El Ahuyentador: un aparato para espantar pájaros que grita todas las alarmas de la ciudad a la vez. Espantó a todos los pájaros de las azoteas, y sin una razón no se mueve.' },
+    // (wave 3b)
+    din_abu: { en: 'A boo: every jeer ever shouted in a council chamber. It feeds on mistakes: each slip you make heals it. Say it right, and it goes hungry.', es: 'Un abucheo: todos los «¡buuu!» que se han gritado en un salón de cabildo. Se alimenta de los errores: cada desliz tuyo lo cura. Si lo dices bien, se queda con hambre.' },
+    din_eco: { en: 'An echo: rings of sound that bounce back whatever they hear. Say the same thing twice and it throws it right back at you.', es: 'Un eco: anillos de sonido que devuelven todo lo que oyen. Si dices lo mismo dos veces, te lo regresa directo.' },
+    din_orador: { en: 'The Orador Eterno: every speech ever given in the council chamber, all at once, never finished. It talks over every order; it only stops to listen when you concede first.', es: 'El Orador Eterno: todos los discursos que se han dado en el salón de cabildo, a la vez y sin terminar nunca. Habla encima de todas las órdenes; solo se calla a escuchar si primero le concedes algo.' },
+    din_tormenta: { en: 'The Storm of Echoes: every word the city shouted without listening, whirling around the dome. In its middle, a small blue bird that only knew those words. It was never the noise: it was alone.', es: 'La Tormenta de Ecos: todas las palabras que la ciudad gritó sin escuchar, girando alrededor de la cúpula. En medio, un pajarito azul que solo conocía esas palabras. Nunca fue el ruido: estaba solo.' } };
   function hookBattle() {
     for (const [lg, Lg] of Object.entries(_.LANGS || {})) {
       const W = (MERTXT.DIN_WORDS || {})[lg] || MERTXT.DIN_WORDS.es; if (!Lg || !Lg.species || !W) continue;
@@ -230,8 +294,13 @@ const DIN = (() => {
       // (wave 3a)
       if (!ICONS.keys.includes('din_chich')) ICONS.add('din_chich', (c, p) => { for (const s of [-1, 1]) h.shape(c, p, h.ell(s * 14, -4, 16, 7), '#d8f0ff'); h.shape(c, p, h.ell(0, 6, 11, 16), '#3ee08a'); h.shape(c, p, h.ell(0, -12, 8, 8), '#6b4a32'); if (p) h.eyes(c, -4, 4, -13, 0.5); });
       if (!ICONS.keys.includes('din_ahuy')) ICONS.add('din_ahuy', (c, p) => { h.shape(c, p, h.rr(-3, -4, 6, 30, 1), '#3a3440'); h.shape(c, p, h.poly([[-22, 0], [-6, -6], [-6, 8]]), '#efeaff'); h.shape(c, p, h.poly([[22, 0], [6, -6], [6, 8]]), '#efeaff'); h.shape(c, p, h.ell(0, -16, 9, 11), '#8a5f3e'); if (p) h.eyes(c, -4, 4, -18, 0.6); });
+      // (wave 3b)
+      if (!ICONS.keys.includes('din_abu')) ICONS.add('din_abu', (c, p) => { burst(c, p, '#ff5a6a', 20, 28, 8); h.shape(c, p, h.ell(0, 8, 6, 8), h.INK); h.shape(c, p, h.ell(-15, 8, 4, 5), '#f0c9a2'); h.shape(c, p, h.ell(15, 8, 4, 5), '#f0c9a2'); if (p) h.eyes(c, -7, 7, -6, 0.6); });
+      if (!ICONS.keys.includes('din_eco')) ICONS.add('din_eco', (c, p) => { h.shape(c, p, h.ell(0, 0, 28, 28), '#9fd8ff'); h.shape(c, p, h.ell(0, 0, 19, 19), '#ffffff'); h.shape(c, p, h.ell(0, 0, 10, 10), '#9fd8ff'); if (p) h.eyes(c, -4, 4, -1, 0.45); });
+      if (!ICONS.keys.includes('din_orador')) ICONS.add('din_orador', (c, p) => { h.shape(c, p, h.rr(-14, -2, 28, 30, 2), '#7a4b2c'); h.shape(c, p, h.rr(-8, 2, 16, 26, 0), '#f4ecd8'); c.save(); c.translate(-4, -16); burst(c, p, '#efeaff', 10, 15, 8); c.restore(); if (p) h.eyes(c, -8, 0, -17, 0.5); });
+      if (!ICONS.keys.includes('din_tormenta')) ICONS.add('din_tormenta', (c, p) => { for (const [x, y, r] of [[-14, 4, 13], [14, 4, 13], [0, -6, 17]]) h.shape(c, p, h.ell(x, y, r, r * 0.9), '#d6dcec'); h.shape(c, p, h.ell(0, 6, 7, 6), '#7fb0ea'); h.shape(c, p, h.ell(0, -2, 5, 5), '#7fb0ea'); h.shape(c, p, h.ell(0, -6, 2, 2), '#f2c94c'); });
     }
-    if (_.RW && _.RW.KIND_EN) Object.assign(_.RW.KIND_EN, { din: 'noise-maker', din_meg: 'Megaphone', din_preg: 'Grand Crier', din_est: 'sneeze', din_chis: 'bit of gossip', din_cura: 'Cure-All', din_tel: 'Broken Telephone', din_chich: 'cicada', din_ahuy: 'Bird-Scarer' });
+    if (_.RW && _.RW.KIND_EN) Object.assign(_.RW.KIND_EN, { din: 'noise-maker', din_meg: 'Megaphone', din_preg: 'Grand Crier', din_est: 'sneeze', din_chis: 'bit of gossip', din_cura: 'Cure-All', din_tel: 'Broken Telephone', din_chich: 'cicada', din_ahuy: 'Bird-Scarer', din_abu: 'boo', din_eco: 'echo', din_orador: 'Endless Speaker', din_tormenta: 'Storm of Echoes' });
     // (the noise stole no words: «Words the Hush let go» is the Hush's, battle/rewards.js pick)
     if (_.RW && _.RW.pick && !_.RW.pick._mer) { const pk0 = _.RW.pick; _.RW.pick = function (f) { return f && KINDS.includes(f.species) ? null : pk0.apply(this, arguments); }; _.RW.pick._mer = true; }
     // (the bestiary's lore: es here, the others from their packs, MERTXT.LORE; never Spanish in another save, English instead)
@@ -244,9 +313,12 @@ const DIN = (() => {
     try { if (typeof BFX !== 'undefined' && BFX.VOICES) { BFX.VOICES.din = BFX.VOICES.din || { m: 70, vow: ['a', 'e', 'a'], len: 0.06, gap: 0.02 }; BFX.VOICES.din_meg = BFX.VOICES.din_meg || { m: 46, vow: ['o', 'a'], len: 0.14, gap: 0.04 }; BFX.VOICES.din_preg = BFX.VOICES.din_preg || { m: 58, vow: ['a', 'o', 'e'], len: 0.1, gap: 0.03 };
       BFX.VOICES.din_est = BFX.VOICES.din_est || { m: 76, vow: ['a', 'i', 'u'], len: 0.05, gap: 0.03 }; BFX.VOICES.din_chis = BFX.VOICES.din_chis || { m: 72, vow: ['i', 'e', 'i'], len: 0.05, gap: 0.015 };
       BFX.VOICES.din_cura = BFX.VOICES.din_cura || { m: 52, vow: ['o', 'u', 'a'], len: 0.12, gap: 0.04 }; BFX.VOICES.din_tel = BFX.VOICES.din_tel || { m: 62, vow: ['i', 'a', 'o'], len: 0.08, gap: 0.02 };
-      BFX.VOICES.din_chich = BFX.VOICES.din_chich || { m: 84, vow: ['i', 'i', 'e'], len: 0.04, gap: 0.01 }; BFX.VOICES.din_ahuy = BFX.VOICES.din_ahuy || { m: 66, vow: ['i', 'u', 'a'], len: 0.1, gap: 0.02 }; } } catch (e) { /* */ }
+      BFX.VOICES.din_chich = BFX.VOICES.din_chich || { m: 84, vow: ['i', 'i', 'e'], len: 0.04, gap: 0.01 }; BFX.VOICES.din_ahuy = BFX.VOICES.din_ahuy || { m: 66, vow: ['i', 'u', 'a'], len: 0.1, gap: 0.02 };
+      BFX.VOICES.din_abu = BFX.VOICES.din_abu || { m: 50, vow: ['u', 'u', 'o'], len: 0.14, gap: 0.03 }; BFX.VOICES.din_eco = BFX.VOICES.din_eco || { m: 74, vow: ['e', 'o', 'e'], len: 0.09, gap: 0.05 };
+      BFX.VOICES.din_orador = BFX.VOICES.din_orador || { m: 48, vow: ['a', 'e', 'o', 'a'], len: 0.07, gap: 0.01 }; BFX.VOICES.din_tormenta = BFX.VOICES.din_tormenta || { m: 70, vow: ['o', 'e', 'i'], len: 0.12, gap: 0.04 }; } } catch (e) { /* */ }
     try { if (typeof BOSS_MUSIC !== 'undefined' && BOSS_MUSIC.SONG) { BOSS_MUSIC.SONG.din_meg = BOSS_MUSIC.SONG.din_meg || 'mer_boss'; BOSS_MUSIC.SONG.din_preg = BOSS_MUSIC.SONG.din_preg || 'mer_boss';
-      BOSS_MUSIC.SONG.din_cura = BOSS_MUSIC.SONG.din_cura || 'mer_boss_cura'; BOSS_MUSIC.SONG.din_tel = BOSS_MUSIC.SONG.din_tel || 'mer_boss_tel'; BOSS_MUSIC.SONG.din_ahuy = BOSS_MUSIC.SONG.din_ahuy || 'mer_boss_ahuy'; } } catch (e) { /* */ }
+      BOSS_MUSIC.SONG.din_cura = BOSS_MUSIC.SONG.din_cura || 'mer_boss_cura'; BOSS_MUSIC.SONG.din_tel = BOSS_MUSIC.SONG.din_tel || 'mer_boss_tel'; BOSS_MUSIC.SONG.din_ahuy = BOSS_MUSIC.SONG.din_ahuy || 'mer_boss_ahuy';
+      BOSS_MUSIC.SONG.din_orador = BOSS_MUSIC.SONG.din_orador || 'mer_boss_orador'; BOSS_MUSIC.SONG.din_tormenta = BOSS_MUSIC.SONG.din_tormenta || 'mer_boss_eco'; } } catch (e) { /* */ }
     _.arenaBuilders = _.arenaBuilders || {};
     for (const [id, pal] of Object.entries(ARENA)) if (!_.arenaBuilders[id]) _.arenaBuilders[id] = K => arena(K, pal);
     hookRule();
@@ -262,6 +334,10 @@ const DIN = (() => {
     // (wave 3a) the old center's plaza (warm cobbles, ochre and stone), the rooftops (terracotta tiles, planters, the dome's green)
     mer_old: { fog: '#efe3cc', skyTop: [0.36, 0.64, 0.9], skyHor: [0.97, 0.88, 0.72], floor: ['#d8c8a8', '#c9b593'], walls: ['#e8b066', '#eadfc8', '#d9c6b0', '#c9d6e0'] },
     mer_roofs: { fog: '#e6ead8', skyTop: [0.34, 0.62, 0.9], skyHor: [0.95, 0.92, 0.78], floor: ['#c98a5a', '#b9a58a'], walls: ['#5aa84a', '#e9d7c2', '#7fa99a', '#e8b066'] },
+    // (wave 3b) the council chamber (stone and pale marble, cream walls, the wooden bench: a hall: tall walls all round, a warm ceiling's
+    // haze above), the dome's gallery (the stone ring, the balustrade, the old center far below, the open sky)
+    mer_hall: { fog: '#e8dcc4', skyTop: [0.78, 0.66, 0.5], skyHor: [0.93, 0.86, 0.74], floor: ['#ece2cc', '#d9c6a6'], walls: ['#efe2c8', '#e4d4b4', '#8a5f3e', '#efe2c8'], hall: true },
+    mer_dome: { fog: '#e2ecf0', skyTop: [0.3, 0.58, 0.92], skyHor: [0.93, 0.95, 0.92], floor: ['#d9c6a6', '#c9b593'], walls: ['#e9d7c2', '#d9c6b0', '#c9d2dc', '#e8b066'], open: true },
   };
   function arena(K, pal) {
     const scene = new THREE.Scene(); scene.fog = new THREE.Fog(pal.fog, 24, 110); scene.background = new THREE.Color(pal.fog);
@@ -272,9 +348,19 @@ const DIN = (() => {
     scene.add(sun, sun.target);
     if (K && K.makeSky) scene.add(K.makeSky({ skyTop: pal.skyTop, skyHor: pal.skyHor }));
     const R = rng(808), Bt = MERB.Batch();
-    for (let x = -30; x < 30; x += 2) for (let z = -24; z < 16; z += 2) Bt.box(x + 1, -0.06, z + 1, 1.96, 0.12, 1.96, pal.floor[((x + z) / 2 & 1)], { ink: 0 });
-    for (let i = 0; i < 11; i++) { const x = -26 + i * 5.2 + R() * 1.4, h = 6 + R() * 9; Bt.box(x, h / 2, -19 - R() * 3, 5, h, 4, pal.walls[i % pal.walls.length], { ink: 0.05 }); for (let f = 1; f < h / 3; f++) for (const dx of [-1.3, 0, 1.3]) Bt.box(x + dx, f * 3 - 0.6, -16.9 - 0, 0.8, 1.2, 0.12, '#4f6d8f', { ink: 0 }); }
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = 5 + R() * 7; Bt.box(s * (24 + R() * 3), h / 2, -12 + i * 7, 4, h, 6, pal.walls[(i + 2) % pal.walls.length], { ink: 0.05 }); }
+    for (let x = pal.open ? -26 : -30; x < (pal.open ? 26 : 30); x += 2) for (let z = pal.open ? -16 : -24; z < 16; z += 2) Bt.box(x + 1, -0.06, z + 1, 1.96, 0.12, 1.96, pal.floor[((x + z) / 2 & 1)], { ink: 0 });
+    if (pal.open) {
+      // (the dome's gallery: a balustrade at the back and sides, the old center's roofs and the city far below, the sky)
+      for (let x = -26; x <= 26; x += 1.3) Bt.cyl(x, 0.5, -15, 0.08, 1.0, '#eadfc8', { ink: 0.01 }); Bt.box(0, 1.04, -15, 54, 0.14, 0.3, '#eadfc8', { ink: 0.02 });
+      for (const s of [-1, 1]) { for (let z = -15; z <= 12; z += 1.3) Bt.cyl(s * 26, 0.5, z, 0.08, 1.0, '#eadfc8', { ink: 0.01 }); Bt.box(s * 26, 1.04, -1.5, 0.3, 0.14, 27, '#eadfc8', { ink: 0.02 }); }
+      Bt.box(0, -0.3, -0.5, 60, 0.4, 32, '#7fa99a', { ink: 0 });
+      for (let i = 0; i < 28; i++) { const x = -60 + i * 4.6 + R() * 2, h = 4 + R() * 10; Bt.box(x, -26 + h / 2, -40 - R() * 30, 4 + R() * 3, h, 4 + R() * 3, pal.walls[i % pal.walls.length], { ink: 0.03 }); Bt.box(x, -26 + h + 0.2, -40 - R() * 30, 3, 0.4, 3, '#5aa84a', { ink: 0 }); }
+    } else {
+      for (let i = 0; i < 11; i++) { const x = -26 + i * 5.2 + R() * 1.4, h = (pal.hall ? 12 : 6) + R() * (pal.hall ? 3 : 9); Bt.box(x, h / 2, -19 - R() * (pal.hall ? 0.4 : 3), 5, h, 4, pal.walls[i % pal.walls.length], { ink: 0.05 }); for (let f = 1; f < h / 3; f++) for (const dx of [-1.3, 0, 1.3]) Bt.box(x + dx, f * 3 - 0.6, -16.9 - 0, 0.8, 1.2, 0.12, pal.hall && f > 1 ? '#c9a46a' : '#4f6d8f', { ink: 0 }); }
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const h = (pal.hall ? 12 : 5) + R() * (pal.hall ? 2 : 7); Bt.box(s * (24 + R() * (pal.hall ? 0.5 : 3)), h / 2, -12 + i * 7, 4, h, 6, pal.walls[(i + 2) % pal.walls.length], { ink: 0.05 }); }
+      // (the hall: the emblem's sun over the bench, high on the back wall)
+      if (pal.hall) { Bt.cyl(0, 10, -16.7, 2.4, 0.12, '#e8c34a', { ink: 0.03, rx: Math.PI / 2 }); Bt.box(0, 1.0, -16.2, 22, 2.0, 1.2, '#7a4b2c', { ink: 0.03 }).box(0, 2.05, -16.2, 22.4, 0.1, 1.4, '#c9a46a', { ink: 0.02 }); }
+    }
     Bt.build(scene, { fade: false });
     const clouds = []; for (let i = 0; i < 10; i++) { const n = MERB.noiseCloud(scene, -18 + i * 4, -10 - (i % 3) * 3, 3); n.on = 0.7; clouds.push(n); }
     return { scene, sun, uni, update(dt, t) { uni.uTime.value = t; clouds.forEach(c => c.anim(t)); }, P: pal };
@@ -348,7 +434,12 @@ const DIN = (() => {
     let a = null; try { a = DICT.analyze(String(s || '')); } catch (e) { a = null; }
     const v = ((a && a.words) || []).find(w => !w.punct && w.pos === 'v' && w.f && !w.f.form && (w.f.mood || w.f.tense));
     if (!v) return { kind: 'purp' };
-    if (v.f.mood === 'ind' || v.f.mood === 'cond') return { kind: 'purpInd', word: v.t, fix: inflect(v.id, { tense: 'pres', mood: 'subj', person: v.f.person || 3, number: v.f.number || 's' }) };
+    if (v.f.mood === 'ind' || v.f.mood === 'cond') {
+      const fix = inflect(v.id, { tense: 'pres', mood: 'subj', person: v.f.person || 3, number: v.f.number || 's' });
+      // ((wave 3b) the same word as its own subjunctive: «se calle» read as the accentless «callé». Right, not a slip)
+      if (fix && fold(fix) === fold(v.t)) return { kind: 'purp' };
+      return { kind: 'purpInd', word: v.t, fix };
+    }
     return { kind: 'purp' };
   }
   function purposeOf(t, l, L) {
@@ -390,10 +481,57 @@ const DIN = (() => {
     }
     return null;
   }
+  // (wave 3b) a concession said with the command: «Aunque hable mucho, salta sobre él», «Salta sobre él, aunque hable mucho»: the command
+  // is read on its own (in its own frame, a purpose too, if it has one), and din.conc says how the concession was said: 'conc' (the target:
+  // es «aunque» (either mood: a fact you accept, or «even if»), pt «embora» / «mesmo que» + the subjunctive or «apesar de» + the infinitive,
+  // de «obwohl» / «auch wenn» / «zwar…, aber…», zh 虽然 / 尽管 / 即使, ja 〜ても / 〜けど / 〜のに), 'concInd' (pt: the indicative after
+  // «embora»: a real slip, the fix in concFix) or 'concN' (natural: «…, pero…», «mas», «aber», 但是 / 可是, 「。でも、」). El Orador Eterno's rule
+  // reads it (mer_boss.js); in any noise fight a concession is a frame of its own.
+  function withConc(inner, kind, word, fix) {
+    const din = Object.assign({}, inner.din || {}, { conc: kind, concWord: word || '', concFix: fix || '' });
+    if (!inner.din) din.kind = kind;
+    return Object.assign({}, inner, { frame: 'conc+' + (inner.frame || 'imp'), din });
+  }
+  // (the part after «pero» is the command only when it starts like one: a battle verb, or one of the frames)
+  const FRAME_START = { es: /^(?:puedes|podr[ií]as|necesito\s+que|te\s+recomiendo|es\s+mejor\s+que|hay\s+que|tienes\s+que|vamos\s+a|deber[ií]as|\S+\s+dice\s+que)/i,
+    pt: /^(?:voc[eê]\s+pode|pode|preciso\s+que|recomendo|[eé]\s+melhor|tem\s+que|vamos|voc[eê]\s+deveria|a\s+\S+\s+disse)/i, de: /^(?:kannst\s+du|du\s+musst|lass\s+uns|du\s+solltest|\S+\s+sagt)/i };
+  const cmdLike = (s, l, V) => { const s0 = String(s || '').replace(/^[¡¿"«“\s]+/, ''), w0 = s0.split(/\s+/)[0] || ''; return !!(V && imperOf(w0, {}, l, V)) || !!(FRAME_START[l] && FRAME_START[l].test(s0)); };
+  const CONC_ES = 'aunque|a\\s+pesar\\s+de\\s+que|si\\s+bien|aun\\s+cuando|por\\s+m[aá]s\\s+que|pese\\s+a\\s+que', CONC_PT = 'embora|mesmo\\s+que|ainda\\s+que|se\\s+bem\\s+que|apesar\\s+de\\s+que|por\\s+mais\\s+que', CONC_DE = 'obwohl|obgleich|obschon|auch\\s+wenn|selbst\\s+wenn|wenn\\s+auch';
+  function concOf(t, l, L, V) {
+    let m;
+    if (l === 'es') {
+      if ((m = t.match(new RegExp(`^(?:${CONC_ES})\\s+([^,]+),\\s*(.+)$`, 'i')))) return withConc(frameOf(m[2], l, L), 'conc');
+      if ((m = t.match(new RegExp(`^(.+?)\\s*,?\\s+(?:${CONC_ES})\\s+(.+)$`, 'i')))) return withConc(frameOf(m[1], l, L), 'conc');
+      if ((m = t.match(/^(.+?)\s*,?\s+pero\s+(.+)$/i)) && cmdLike(m[2], l, V)) return withConc(frameOf(m[2], l, L), 'concN');
+    } else if (l === 'pt') {
+      const mk = (k, inner) => withConc(inner, k.kind === 'purpInd' ? 'concInd' : 'conc', k.word, k.fix);
+      if ((m = t.match(new RegExp(`^(?:${CONC_PT})\\s+([^,]+),\\s*(.+)$`, 'i')))) return mk(moodIn(m[1]), frameOf(m[2], l, L));
+      if ((m = t.match(/^apesar\s+d[eoa]s?\s+([^,]+),\s*(.+)$/i))) return withConc(frameOf(m[2], l, L), 'conc');          // («apesar de» + the infinitive)
+      if ((m = t.match(new RegExp(`^(.+?)\\s*,?\\s+(?:${CONC_PT})\\s+(.+)$`, 'i')))) return mk(moodIn(m[2]), frameOf(m[1], l, L));
+      if ((m = t.match(/^(.+?)\s*,?\s+mas\s+(.+)$/i)) && cmdLike(m[2], l, V)) return withConc(frameOf(m[2], l, L), 'concN');
+    } else if (l === 'de') {
+      if ((m = t.match(new RegExp(`^(?:${CONC_DE})\\s+([^,]+),\\s*(.+)$`, 'i')))) return withConc(frameOf(m[2], l, L), 'conc');
+      if ((m = t.match(new RegExp(`^(.+?)\\s*,\\s*(?:${CONC_DE})\\s+(.+)$`, 'i')))) return withConc(frameOf(m[1], l, L), 'conc');
+      if ((m = t.match(/^(.+?)\s*,?\s+aber\s+(.+)$/i)) && (/\bzwar\b/i.test(m[1]) || cmdLike(m[2], l, V))) return withConc(frameOf(m[2], l, L), /\bzwar\b/i.test(m[1]) ? 'conc' : 'concN');
+    } else if (l === 'zh') {
+      const tl = fold(t), rest = s => s.replace(/^(?:你\s*)?(?:还是|也)\s*/, '').replace(/^(?:ni\s+)?(?:hai\s*shi|ye)\s+/i, '');
+      if ((m = t.match(/^(虽然|尽管|即使|就算|哪怕)\s*(.+?)\s*[，,]\s*(?:但是|可是|不过|但)?\s*(.+)$/))) return withConc(frameOf(rest(m[3]), l, L), 'conc');
+      if ((m = tl.match(/^(sui\s*ran|jin\s*guan|ji\s*shi|jiu\s*suan|na\s*pa)\s+(.+?)\s*,\s*(?:(?:dan\s*shi|ke\s*shi|bu\s*guo|dan)\s+)?(.+)$/i))) return withConc(frameOf(rest(m[3]), l, L), 'conc');
+      if ((m = t.match(/^(.+?)\s*[，,。]\s*(?:但是|可是|不过)\s*[，,]?\s*(.+)$/))) return withConc(frameOf(rest(m[2]), l, L), 'concN');
+      if ((m = tl.match(/^(.+?)\s*[,.]\s*(?:dan\s*shi|ke\s*shi|bu\s*guo)\s*,?\s*(.+)$/i))) return withConc(frameOf(rest(m[2]), l, L), 'concN');
+    } else if (l === 'ja') {
+      // (a «but» that starts the next sentence is natural; 〜ても / 〜けど / 〜のに before a comma is the concession)
+      if ((m = t.match(/^(.+?)\s*[。.!！]\s*(?:でも|だけど|しかし)\s*[、,]?\s*(.+)$/)) || (m = t.match(/^(.+?)\s*[.!]\s*(?:demo|dakedo|shikashi)\s*,?\s*(.+)$/i))) return withConc(frameOf(m[2], l, L), 'concN');
+      if ((m = t.match(/^(.+?[^\s。、！？!?,.「」](?:て|で)\s*も|.+?(?:けど|けれど|けれども|のに))\s*[、,]\s*(.+)$/))) return withConc(frameOf(m[2], l, L), 'conc');
+      if ((m = t.match(/^(.+?[a-z](?:te|de)\s*mo|.+?\s+(?:kedo|keredo|keredomo|noni))\s*,\s*(.+)$/i))) return withConc(frameOf(m[2], l, L), 'conc');
+    }
+    return null;
+  }
   function frameOf(text, l, L) {
     const raw = String(text || '').trim(), V = L ? verbMaps(L) : { inf: {}, subj: {}, pres: {} };
-    // (wave 3a) a purpose comes off first; what's left is read as usual
+    // (wave 3a) a purpose comes off first; (wave 3b) a concession before it; what's left is read as usual
     { const t0 = l === 'es' ? raw.replace(/^[¡¿]+/, '').replace(/[?!.]+$/, '').trim() : l === 'pt' || l === 'de' ? raw.replace(/[?!.]+$/, '').trim() : raw;
+      const cc = concOf(t0, l, L, V); if (cc) return cc;
       const pr = purposeOf(t0, l, L); if (pr) return pr; }
     const swap = (frame, w, rest, map) => { const im = imperOf(w, map, l, V); return im ? { frame, text: (l === 'es' ? '¡' : '') + im + (rest || '') } : null; };
     // (es / pt) a verb after «que»: its mood decides; the command is the verb's imperative
@@ -403,8 +541,10 @@ const DIN = (() => {
       if (vi.mood === 'subj') { if (o.past !== undefined && (o.past ? vi.tense !== 'impf' : vi.tense !== 'pres')) r.din.soft = 'tense'; return r; }
       if (vi.mood === 'ind' || vi.mood === 'cond' || vi.form === 'inf') {
         if (vi.form === 'inf') return r;                                   // (pt «disse pra você bater»: the infinitive, right)
+        const fx = inflect(vi.id, { tense: o.past ? 'impf' : 'pres', mood: 'subj', person: vi.person || (l === 'pt' ? 3 : 2), number: vi.number || 's' });
+        if (fx && fold(fx) === fold(w)) return r;                           // ((wave 3b) its own subjunctive, read as an accentless preterite)
         r.din.kind = kind + 'Ind'; r.frame = kind + 'Ind:' + key;
-        r.din.fix = inflect(vi.id, { tense: o.past ? 'impf' : 'pres', mood: 'subj', person: vi.person || (l === 'pt' ? 3 : 2), number: vi.number || 's' });
+        r.din.fix = fx;
         return r;
       }
       return r;
@@ -639,14 +779,14 @@ const DIN = (() => {
     slip: { dinMood: 'Mood slip' },
     why: { dinMood: 'After «te recomiendo que…», «dice que…» (asking for something) or «para que…» (a purpose), the verb goes in the subjunctive: «golpees», «se calle», not «golpeas», «se calla».' },
     // (only es / pt have the mood slip; de / zh / ja never raise it)
-    whyL: { pt: { dinMood: 'After «recomendo que…», «pediu que…» (asking for something) or «para que…» (a purpose), the verb goes in the subjunctive: «bata», «se cale», not «bate», «se cala».' } },
+    whyL: { pt: { dinMood: 'After «recomendo que…», «pediu que…» (asking for something), «para que…» (a purpose) or «embora…» (a concession), the verb goes in the subjunctive: «bata», «se cale», «fale», not «bate», «se cala», «fala».' } },
   };
   function mergeSlips() { for (const [id, L] of Object.entries(_.LANGS || {})) { if (!L) continue; L.slip = Object.assign({}, SLIPS.slip, L.slip || {}); L.why = Object.assign({}, SLIPS.why, L.why || {}, SLIPS.whyL[id] || {}); } }
   function hookRule() {
     const T = _.tac; if (!T || T.merHooked) return; T.merHooked = true;
     const BG = () => (_.api && _.api.G) || {};
     mergeSlips();
-    T.beginHooks.push(opts => { FX.on = (opts && opts.foes || []).some(f => KINDS.includes(String(f && f.kind))); FX.last = null; FX.lastKey = null; FX.cache = {}; FX.echoNext = null; FX.swapTold = false; FX.chisTold = false; FX.sneezeN = 0; FX.buzzN = 0; FX.buzzTold = false; if (FX.on) { bossBack(); each('begin', opts); } });
+    T.beginHooks.push(opts => { FX.on = (opts && opts.foes || []).some(f => KINDS.includes(String(f && f.kind))); FX.last = null; FX.lastKey = null; FX.cache = {}; FX.echoNext = null; FX.swapTold = false; FX.chisTold = false; FX.sneezeN = 0; FX.buzzN = 0; FX.buzzTold = false; FX.lastCmd = null; FX.thrown = false; FX.ecoTold = false; FX.booTold = false; FX.rungRaw = null; if (FX.on) { bossBack(); each('begin', opts); } });
     const sync0 = _.UI.sync;
     _.UI.sync = function () { const r = sync0.apply(this, arguments); if (FX.on) { try { unpile(); untip(); } catch (e) { console.error('[din] labels', e); } } else untip(true); return r; };
     T.judgeHooks.push(r => {
@@ -665,6 +805,9 @@ const DIN = (() => {
       }
       // (wave 3a) a cicada buzzing drowns out every order about the others: ×½, until it's quiet
       if ((G0.foes || []).some(x => x.alive && !x.gone && x.species === 'din_chich' && x.dinBuzz)) for (const c of r.clauses || []) { if (!c.target || c.target.species === 'din_chich') continue; c.tacMult = (c.tacMult || 1) * 0.5; c.tacSub = 'DROWNED OUT ½'; }
+      // (wave 3b) while an echo is here, a repeat (no facet changed: ECHO) is thrown straight back: it does nothing at all
+      if (r.din && r.din.n === 0 && (G0.foes || []).some(x => x.alive && !x.gone && x.species === 'din_eco')) for (const c of r.clauses || []) { if (!c.target || !KINDS.includes(c.target.species)) continue; c.tacRun = throwBack; c.dinBounce = true; c.tacSub = 'THROWN BACK!'; FX.thrown = true; }
+      FX.lastCmd = r;
       each('judge', r);
     });
     // after their turn: a creature that just echoed you shouts your words back; each one wears the words it has heard; (wave 2) a sneeze
@@ -675,12 +818,15 @@ const DIN = (() => {
       try { await sneeze(G0); } catch (e) { console.error('[din] sneeze', e); }
       try { await gossip(G0); } catch (e) { console.error('[din] gossip', e); }
       try { await buzz(G0); } catch (e) { console.error('[din] buzz', e); }
+      try { await boo(G0); } catch (e) { console.error('[din] boo', e); }
       for (const x of EXT) if (x.after) { try { await x.after(); } catch (e) { console.error('[din] ext after', e); } }
       const kd = G0.lastKey && FX.keyDin && FX.keyDin[G0.lastKey];
       if (!kd || kd.n !== 0 || FX.shoutKey === G0.lastKey + ':' + G0.turn) return;
       FX.shoutKey = G0.lastKey + ':' + G0.turn;
       const r = kd.raw;
-      const f = (G0.foes || []).find(x => x.alive && KINDS.includes(x.species)); if (!f) return;
+      // ((wave 3b) an echo, if one is here, is the one that shouts it back)
+      const f = (G0.foes || []).find(x => x.alive && x.species === 'din_eco') || (G0.foes || []).find(x => x.alive && KINDS.includes(x.species)); if (!f) return;
+      if (f.species === 'din_eco' && FX.thrown && !FX.ecoTold) { FX.ecoTold = true; try { _.flow.UI.tip(MERTXT.en('din.ecoTip', G0.lang)); } catch (e) { /* */ } }
       try { _.UI.say(f, echoShout(r, G0.lang || 'es'), { cls: 'foe shout', dur: 2.0 }); } catch (e) { /* */ }
       f.dinLoud = Math.min(3, (f.dinLoud || 0) + 1);
     });
@@ -701,11 +847,13 @@ const DIN = (() => {
         r.frame = fr.frame; if (fr.text !== text) r.raw = text;
         r.dinFr = fr.din || null;
         // (a mood slip in the frame, «te recomiendo que golpeas», or in a purpose, «para que se calla» (wave 3a): the fix said back)
-        const ind = fr.din ? (/Ind$/.test(fr.din.kind || '') && fr.din.kind !== 'purpInd' ? 'k' : /Ind$/.test(fr.din.purp || '') ? 'p' : '') : '';
+        // ((wave 3b) or in a concession, «embora ele fala…»: pt's)
+        const dk = fr.din ? String(fr.din.kind || '') : '';
+        const ind = fr.din ? (/Ind$/.test(dk) && dk !== 'purpInd' && dk !== 'concInd' ? 'k' : /Ind$/.test(fr.din.purp || '') ? 'p' : /Ind$/.test(fr.din.conc || '') ? 'c' : '') : '';
         if (ind && r.kind === 'command' && r.clauses && r.clauses[0]) {
           r.clauses[0].errors.push({ kind: 'dinMood' });
           r.errors = r.clauses.flatMap(c => c.errors);
-          const word = ind === 'p' ? fr.din.purpWord : fr.din.word, fx = ind === 'p' ? fr.din.purpFix : fr.din.fix;
+          const word = ind === 'p' ? fr.din.purpWord : ind === 'c' ? fr.din.concWord : fr.din.word, fx = ind === 'p' ? fr.din.purpFix : ind === 'c' ? fr.din.concFix : fr.din.fix;
           const fix = (ind === 'k' && fr.din.canon) || (fx && word ? String(text).replace(word, fx) : null);
           if (fix) r.canon = fix;
           r.recast = true;
@@ -728,7 +876,8 @@ const DIN = (() => {
     };
     // the rung box's example (a boss that only listens to advice gets an example in advice)
     const rung0 = U.rung;
-    if (rung0 && !rung0._din) { U.rung = function (html) { if (FX.on && html) for (const x of EXT) if (x.rung) { try { html = x.rung(html) || html; } catch (e) { /* */ } } return rung0.call(this, html); }; U.rung._din = true; }
+    // ((wave 3b) the battle's own example is kept, so a rule can show it again in another voice: the storm's, each turn)
+    if (rung0 && !rung0._din) { U.rung = function (html) { if (FX.on && html) { FX.rungRaw = html; for (const x of EXT) if (x.rung) { try { html = x.rung(html) || html; } catch (e) { /* */ } } } return rung0.call(this, html); }; U.rung._din = true; }
   }
   // ------------------------------------------------------------ (wave 2) the hospital's sneezes and the newsroom's gossip
   // A sneeze cloud swells and sneezes after their turn: two of the others (not a boss) trade places, so «el de la izquierda» is another one
@@ -784,6 +933,37 @@ const DIN = (() => {
     if (!FX.buzzTold) { FX.buzzTold = true; try { F.UI.tip(MERTXT.en('din.buzzTip', G0.lang)); } catch (e) { /* */ } }
     await F.wait(0.3);
   }
+  // (wave 3b) the boos: after their turn, if your last order had a slip (a B or worse), every boo heals 2 hearts and jeers; the first time,
+  // a tip says why. Said right, they can't heal.
+  const BOO = { es: '¡BUUU!', pt: 'UUUH!', de: 'BUUUH!', zh: '嘘——！', ja: 'ブーー！' };
+  async function boo(G0) {
+    const F = _.flow, r = FX.lastCmd; FX.lastCmd = null; if (!F) return;
+    const bs = (G0.foes || []).filter(f => f.alive && !f.calmed && !f.gone && f.species === 'din_abu'); if (!bs.length) return;
+    const g = r && r.grade && r.grade.letter; if (!g || !'BCD'.includes(g)) return;
+    for (const f of bs) {
+      const was = f.hp; f.hp = Math.min(f.maxHp || f.hp + 2, f.hp + 2);
+      try { F.say(f, BOO[G0.lang] || BOO.es, { cls: 'foe shout', dur: 1.1 }); } catch (e) { /* */ }
+      try { if (f.hp > was) F.UI.pop(F.ST.worldOf(f, 'top'), '+' + (f.hp - was), F.G.t, { color: '#7be05a', size: 28 }); } catch (e) { /* */ }
+    }
+    F.refreshLabels();
+    if (!FX.booTold) { FX.booTold = true; try { F.UI.tip(MERTXT.en('din.booTip', G0.lang)); } catch (e) { /* */ } }
+    await F.wait(0.35);
+  }
+  // (wave 3b) an echo throws a repeat back: Mimo goes, the words bounce off its rings (no harm to anyone), it shouts them back after
+  // their turn (the after hook above)
+  async function throwBack(c) {
+    const F = _.flow, f = c.target; if (!F || !f) return;
+    try {
+      F.setMood(F.A.mimo, 'go'); F.turnTo(F.A.mimo, F.yawTo(F.A.mimo, f.x, f.z), 0.1);
+      await F.tween(F.A.mimo, { lean: 0.35 }, 0.14, 'in');
+      const p = F.ST.worldOf(f, 'mid');
+      try { F.ST.S.fx.puff(p.x, p.y, p.z, 8, 0.2, '#c8f4ff'); F.ST.shake(0.15, 0.2); } catch (e) { /* */ }
+      F.UI.pop(p.clone().add(new THREE.Vector3(0.45, 0.35, 0)), c.tacSub || 'THROWN BACK!', F.G.t, { color: '#c8f4ff', size: 30, dx: 0.25 });
+      F.showGrade(f); F.setMood(F.A.mimo, 'confused', 1.2);
+      F.tween(F.A.mimo, { lean: 0 }, 0.3, 'back');
+    } catch (e) { console.error('[din] throw back', e); }
+    await F.wait(0.3);
+  }
   // a foe's color, changed: its traits (what «el rojo» finds), its label, and its body (the model rebuilt in the new color)
   function recolor(f, c) {
     f.color = c;                                   // (the parser reads a foe's color off f.color: battle/parser.js hasTrait)
@@ -799,7 +979,7 @@ const DIN = (() => {
     Sound.setSong = function (n) { if (fighting && (n === 'battle' || /^boss_(es|pt|de|zh|ja)$/.test(String(n))) && Sound.songs && Sound.songs.includes('mer_battle')) n = 'mer_battle'; return s0.call(this, n); };
     Sound.setSong._mer = true;
   }
-  const BIOME = { centro: 'mer_street', casa: 'mer_street', uni: 'mer_campus', puerto: 'mer_market', hosp: 'mer_hosp', prensa: 'mer_press', viejo: 'mer_old', piso: 'mer_old', azoteas: 'mer_roofs' };
+  const BIOME = { centro: 'mer_street', casa: 'mer_street', uni: 'mer_campus', puerto: 'mer_market', hosp: 'mer_hosp', prensa: 'mer_press', viejo: 'mer_old', piso: 'mer_old', azoteas: 'mer_roofs', salon: 'mer_hall', cupula: 'mer_dome' };
   async function fight(specs, o = {}) {
     const Y = G.sim.you;
     fighting = true;
@@ -907,6 +1087,15 @@ const DIN = (() => {
     ja: [['[赤|あか]い の を [打|う]って ！', '[静|しず]か に なる よう に 、 [赤|あか]い の を [打|う]って ！', 1]],
   };
   for (const [l, list] of Object.entries(CASES_W3)) CASES[l] = (CASES[l] || []).concat(list);
+  // (wave 3b) a concession is a frame of its own too: the same order, conceding first, is «said another way»
+  const CASES_W3B = {
+    es: [['Golpea al rojo', 'Aunque grite mucho, golpea al rojo', 1], ['Golpea al rojo', 'Golpea al rojo, aunque grite mucho', 1], ['Golpea al rojo', 'Grita mucho, pero golpea al rojo', 1], ['Aunque grite mucho, golpea al rojo', 'Aunque grite mucho, golpea al rojo', 0]],
+    pt: [['Bate no vermelho', 'Embora ele grite muito, bate no vermelho', 1], ['Bate no vermelho', 'Ele grita muito, mas bate no vermelho', 1]],
+    de: [['Schlag den Roten!', 'Obwohl er laut ist, schlag den Roten!', 1], ['Schlag den Roten!', 'Er ist laut, aber schlag den Roten!', 1]],
+    zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[虽然|suī rán] [它|tā] [很|hěn] [吵|chǎo] ， [还是|hái shi] [打|dǎ] [红色|hóng sè] [的|de] ！', 1]],
+    ja: [['[赤|あか]い の を [打|う]って ！', '[煩|うるさ]くて も 、 [赤|あか]い の を [打|う]って ！', 1]],
+  };
+  for (const [l, list] of Object.entries(CASES_W3B)) CASES[l] = (CASES[l] || []).concat(list);
   function tests() {
     const G0 = (_.api && _.api.G) || {}, l = G0.lang || 'es', out = { lang: l, pass: 0, fail: 0, fails: [] };
     if (!G0.running || !FX.on) return Object.assign(out, { fail: 1, fails: ['no noise fight running'] });
@@ -927,6 +1116,6 @@ const DIN = (() => {
   function init(game) { G = game; hookBattle(); hookMusic(); MER.tick(tick); }
   MER.INITS.push(init);
   return { fight, battle, group, GROUPS, dots, model, mesh, KINDS, BOSSES, MINOR, FX, tests, CASES, ext, EXT, recolor, sneeze, gossip,
-    rule: { frameOf, facets, compare, verbMaps, MULT, vinfo, jaTe },
+    rule: { frameOf, facets, compare, verbMaps, MULT, vinfo, jaTe, concOf, purposeOf },
     get fighting() { return fighting; } };
 })();
