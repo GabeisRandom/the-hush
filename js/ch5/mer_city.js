@@ -171,7 +171,7 @@ const MER = (() => {
     const body = isCl(l) && typeof CJK !== 'undefined' ? (enOnly ? enCJHTML(T0.en, l, esc) : CJK.html(X().pick(T0, l), { lang: l })) : esc(txt);
     snd('page');
     // (its English names the city's places in the save's language: {hosp}, {vencejo}…, like the lines)
-    await UI.card(`<div class="tag">${esc(plainT(X().pick(T0.tag || {}, l)))}</div><div class="caption">${body}</div><div class="row"><button data-act="say" data-text="${esc(txt)}">🔊</button><button data-act="en">EN</button></div><div class="en">${esc(X().q(T0.en || '', l))}</div><div class="sub">E to close</div>`, { kind: 'page' });
+    await UI.card(`<div class="tag">${esc(plainT(X().q(X().pick(T0.tag || {}, l), l)))}</div><div class="caption">${body}</div><div class="row"><button data-act="say" data-text="${esc(txt)}">🔊</button><button data-act="en">EN</button></div><div class="en">${esc(X().q(T0.en || '', l))}</div><div class="sub">E to close</div>`, { kind: 'page' });
     try { if (typeof DICT !== 'undefined' && DICT.log) DICT.log('read', 4, 1); } catch (e) { /* */ }
   }
   // a TALK scene (mer_text.js MERTXT.scene) with one of the cast; the register chip under their name; resolves TALK.play's result
@@ -201,7 +201,7 @@ const MER = (() => {
   function interactables() {
     if (!inside || !cur || busy || STORY.busy) return [];
     const p = P(), b = BUILT[cur], out = [];
-    const W = (it) => { const gy = it.y !== undefined ? it.y : (b.ground ? b.ground(it.x, it.z) : 0); out.push(Object.assign({}, it, { x: p.x + it.x, z: p.z + it.z, y: p.y + gy })); };
+    const W = (it) => { const gy = it.y !== undefined ? it.y : (b.ground ? b.ground(it.x, it.z) : 0); out.push(Object.assign({}, it, { x: p.x + it.x, z: p.z + it.z, y: p.y + gy, label: typeof it.label === 'string' ? X().q(it.label, lang()) : it.label })); };
     for (const s of b.signs || []) W({ x: s.x, z: s.z, r: 1.7, label: 'Read', run: () => readSign(s.k) });
     for (const fn of ITEMS[cur] || []) { try { for (const it of fn() || []) if (it) W(it); } catch (e) { console.error('[mer] items', e); } }
     return out;
@@ -210,7 +210,22 @@ const MER = (() => {
   // ------------------------------------------------------------ every frame, inside
   const TICKS = [];
   let atT = 0;
+  // (Chapter 5 starts after the main ending: Chapter 4's loose end, Noa's report at the pond crack («¡Lo oí!…», alba_past.js), never plays over its
+  // scenes. Once the ending is done the report counts as made.)
+  let settleT = 0;
+  function settleCh4(dt) {
+    if ((settleT -= dt) > 0) return; settleT = 1;
+    try {
+      const st = G && G.state; if (!st) return;
+      if (!((st.ch4 && st.ch4.fin && st.ch4.fin.credits) || (st.fb && st.fb.stage === 'done') || (st.ch5 && st.ch5.news))) return;
+      const ap = typeof TIME !== 'undefined' && TIME.state ? TIME.state('alba', 'past') : null; let ch = false;
+      if (ap && !ap.report) { ap.report = true; ch = true; }
+      if (typeof TIME !== 'undefined' && TIME.seen && !TIME.seen('ch4.open')) { TIME.seen('ch4.open', true); ch = true; }       // (and the opening at the same crack, for a save that skipped it)
+      if (ch && G.save) G.save();
+    } catch (e) { /* */ }
+  }
   function update(dt, t) {
+    settleCh4(dt);
     if (!inside || !cur) return;
     const p = P(), b = BUILT[cur], Y = G.sim.you;
     if (G.sim.lock && !STORY.busy && !busy) { G.sim.lock = 0; G.cam.override = null; }      // (a scene that broke off never leaves you frozen)

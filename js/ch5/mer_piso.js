@@ -56,7 +56,7 @@ const MERW3A = (() => {
   async function message() {
     const s = w3(); if (s.msg) return;
     MER.lock(true); snd('chime');
-    await MER.card(enCard('📱 A message from Noa', 'msg.noa3'));
+    await MER.card(enCard('📱 A message from {noa}', 'msg.noa3'));
     s.msg = true; MER.save(); tickQ();
     MER.lock(false); MER.think('think.msg3', 5);
   }
@@ -306,7 +306,7 @@ const MERW3A = (() => {
   MER.items('viejo', () => {
     const s = w3(), b = MER.BUILT.viejo, sp = b.spots, out = [], p0 = MER.PADS.viejo, at = p => ({ x: p.api.x - p0.x, z: p.api.z - p0.z });
     out.push({ x: sp.stop.x, z: sp.stop.z, r: 2.4, label: 'Take the tram (line 2)', run: () => run(MERS.takeTram) });
-    out.push({ x: sp.vencejo.x, z: sp.vencejo.z, r: 1.9, label: !s.view ? `Ring the bell: ${place('vencejo')}` : `Go in: ${place('vencejo')} (Noa’s room)`, run: () => run(ring) });
+    out.push({ x: sp.vencejo.x, z: sp.vencejo.z, r: 1.9, label: !s.view ? `Ring the bell: ${place('vencejo')}` : `Go in: ${place('vencejo')} ({noa}’s room)`, run: () => run(ring) });
     const ol = P['viejo:olmos']; if (ol && ol.g.visible) out.push({ x: sp.bank.x, z: sp.bank.z, r: 2.0, label: s.clause && !s.bank ? 'Talk (the bank: Dad’s letter)' : 'Talk', run: () => run(bank) });
     const eu = P['viejo:eugeniaPlaza']; if (eu && eu.g.visible && s.bank && !s.sign) out.push(Object.assign(at(eu), { r: 2.0, label: 'Sign the lease', run: () => run(sign) }));
     for (let i = 0; i < 3; i++) { const p = P['viejo:pass' + i]; if (p && p.g.visible) out.push(Object.assign(at(p), { r: 1.4, label: 'Talk', run: () => run(async () => { MER.lock(true); await MER.say(p, 'vc.' + (1 + ((i + (s.ahuy ? 3 : 0)) % 6))); MER.lock(false); }) })); }

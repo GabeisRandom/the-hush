@@ -121,7 +121,7 @@ const RUPTXT = (() => {
     'fermin.chat': L('When I grow up I’ll dig every day. Every single day!', '¡De grande voy a cavar todos los días! ¡Todos!', 'Quando eu crescer, vou cavar todo dia! Todo dia!', 'Wenn ich groß bin, grabe ich jeden Tag. Jeden einzelnen Tag!',
       '[我|wǒ] [长大|zhǎng dà] [以后|yǐ hòu] [要|yào] [天天|tiān tiān] [挖|wā] ！ [天天|tiān tiān] ！', '[大|おお]きく なったら 、 [毎日|まいにち] [掘|ほ]る ん だ ！ [毎日|まいにち] ！'),
     // the photographer and the potter (they talk in turn)
-    'photo.1': L('Smile! … No? Then hold still. A glass {w.rup_plate} takes a whole minute.', '¡Sonrían! … ¿No? Entonces quietos. Una placa de vidrio tarda un minuto entero.', 'Sorriam! … Não? Então fiquem parados. Uma chapa de vidro leva um minuto inteiro.',
+    'photo.1': L('Smile! … No? Then hold still. A {w.rup_plate} takes a whole minute.', '¡Sonrían! … ¿No? Entonces quietos. Una placa de vidrio tarda un minuto entero.', 'Sorriam! … Não? Então fiquem parados. Uma chapa de vidro leva um minuto inteiro.',
       'Lächeln! … Nein? Dann stillhalten. Eine Glasplatte braucht eine ganze Minute.', '[笑|xiào] [一个|yī gè] ！ … [不|bù] [笑|xiào] ？ [那|nà] [就|jiù] [别|bié] [动|dòng] 。 [一|yī] [张|zhāng] [玻璃|bō li] [底片|dǐ piàn] [要|yào] [整整|zhěng zhěng] [一|yī] [分钟|fēn zhōng] 。',
       'はい 、 [笑|わら]って ！ … だめ ？ じゃあ 、 [動|うご]かないで 。 [乾板|かんぱん] は まるまる [一分|いっぷん] かかる ん だ 。'),
     'photo.2': L('The light here in the morning! Gold on red stone. I could take pictures all day.', '¡Qué luz por la mañana! Oro sobre piedra roja. Podría hacer fotos todo el día.', 'Que luz de manhã! Ouro na pedra vermelha. Eu podia tirar fotos o dia inteiro.',

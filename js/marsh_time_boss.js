@@ -278,14 +278,17 @@ const MHBOSS = (() => {
   // given to the battle as that verb's plain command (each verb one clause: a «y» chain stays two)
   const VSTEM = {
     // (es: only for an ordinary fight's what-if, ifAct below: the bosses read es through the battle's own parser)
-    es: { 'v.hit': /\bgolpe/, 'v.jump': /\bsalt/, 'v.blow': /\bsopl/, 'v.push': /\bempuj/, 'v.throw': /\b(lanz|tir|arroj)/, 'v.dig': /\b(cav|excav)/, 'v.light': /\b(ilumin|alumbr)/, 'v.swim': /\bnad/, 'v.climb': /\b(trep|sub|escal)/, 'v.sing': /\bcant/ },
-    pt: { 'v.hit': /\b(bat|soc)/, 'v.jump': /\b(pul|salt)/, 'v.blow': /\b(sopr|assopr)/, 'v.push': /\bempurr/, 'v.throw': /\b(jog|arremess|lanc)/, 'v.dig': /\b(cav|escav)/, 'v.light': /\b(ilumin|acend)/, 'v.swim': /\bnad/, 'v.climb': /\b(subi|sobe|escal)/, 'v.sing': /\bcant/ },
+    // (a kick is a hit too, in every language: es «patea / pateó / una patada», pt «chuta / chutou», de «tritt / trat / getreten»)
+    es: { 'v.hit': /\b(golpe|pate[aeo]|patad)/, 'v.jump': /\bsalt/, 'v.blow': /\bsopl/, 'v.push': /\bempuj/, 'v.throw': /\b(lanz|tir|arroj)/, 'v.dig': /\b(cav|excav)/, 'v.light': /\b(ilumin|alumbr)/, 'v.swim': /\bnad/, 'v.climb': /\b(trep|sub|escal)/, 'v.sing': /\bcant/ },
+    pt: { 'v.hit': /\b(bat|soc|chut)/, 'v.jump': /\b(pul|salt)/, 'v.blow': /\b(sopr|assopr)/, 'v.push': /\bempurr/, 'v.throw': /\b(jog|arremess|lanc)/, 'v.dig': /\b(cav|escav)/, 'v.light': /\b(ilumin|acend)/, 'v.swim': /\bnad/, 'v.climb': /\b(subi|sobe|escal)/, 'v.sing': /\bcant/ },
     // (German verbs may carry a separable particle: «wegpusten», «umgeschoben»)
     de: Object.fromEntries(Object.entries({ 'v.hit': 'schlag|schlug|geschlagen|hau(?!s)|gehauen', 'v.jump': 'spring|sprang|gesprungen|hupf|gehupft', 'v.blow': 'pust|gepustet|blas|blies|geblasen', 'v.push': 'schieb|schob|geschoben', 'v.throw': 'wirf|werf|warf|geworfen',
       'v.dig': 'grab|grub|gegraben|buddel', 'v.light': 'leucht|beleucht|geleuchtet', 'v.swim': 'schwimm|schwamm|geschwommen', 'v.climb': 'kletter|geklettert', 'v.sing': 'sing|sang|gesungen' }).map(([k, v]) => [k, new RegExp('\\b(?:weg|um|hoch|an|ab|auf|aus|los|zu|nieder|runter|rauf|drauf|ein|kaputt)?(' + v + ')')])),
     zh: { 'v.hit': /打|揍|敲|踢/, 'v.jump': /跳|蹦|踩/, 'v.blow': /吹/, 'v.push': /推/, 'v.throw': /扔|丢|投/, 'v.dig': /挖/, 'v.light': /照|点亮/, 'v.swim': /游/, 'v.climb': /爬/, 'v.sing': /唱/ },
     ja: { 'v.hit': /叩|たた|殴|なぐ|打|うっ|蹴|けって|パンチ/, 'v.jump': /跳|(?<!吹き)飛|とん|(?<!ふき)とび|とぶ|ジャンプ/, 'v.blow': /吹|ふい|ふく|ふけ/, 'v.push': /押|おし|おす|おせ/, 'v.throw': /投|なげ/, 'v.dig': /掘|ほっ|ほる/, 'v.light': /照|てら/, 'v.swim': /泳|およ/, 'v.climb': /登|のぼ/, 'v.sing': /歌|うた/ },
   };
+  // (de: a kick, never with the particles above: «eintreten», «auftreten», «Eintritt», «aufgetreten» aren't kicks)
+  VSTEM.de['v.hit'] = new RegExp(VSTEM.de['v.hit'].source + '|\\b(tritt|trat|getreten|tret)');
   const VROM = {
     zh: { 'v.hit': /\b(da|zou|qiao|ti)\b/, 'v.jump': /\b(tiao|beng|cai)\b/, 'v.blow': /\bchui\b/, 'v.push': /\btui\b/, 'v.throw': /\b(reng|diu|tou)\b/, 'v.dig': /\bwa\b/, 'v.light': /\bzhao\b/, 'v.swim': /\byou yong\b|\byou guo\b/, 'v.climb': /\bpa\b/, 'v.sing': /\bchang\b/ },
     ja: { 'v.hit': /tata|nagu|utte|kett|panchi/, 'v.jump': /ton(de|da)|tobi|tobu|janpu/, 'v.blow': /fui|fuku|fuke/, 'v.push': /oshi|osu\b|ose\b/, 'v.throw': /nage/, 'v.dig': /hott|horu/, 'v.light': /tera/, 'v.swim': /oyo/, 'v.climb': /nobo/, 'v.sing': /uta/ },

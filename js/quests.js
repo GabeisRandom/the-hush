@@ -203,21 +203,33 @@ const QUESTS = (() => {
   function reportDue(who) { const m = mainQ(), st = m && current(m); return st && st.report === who ? st : null; }
 
   // ------------------------------------------------------------ the HUD's moments: the "Task complete" stamp and the tips
-  let quiet = true, tipT = 0, pendingSide = null, stampOn = false;
+  let quiet = true, tipT = 0, pendingSide = null, stampOn = false, stampCur = null, stampTs = [];
   const stampQ = [];
   const el = (id, cls) => { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); } return e; };
   // a main task done: a rubber stamp in the middle of the screen, a chime, and what's next (after any chapter card or fade)
+  // It never draws over a card or a panel (the radio's card, a letter, the journal, a talk: UI.cardUp): it waits for it to close,
+  // and one already up when a card opens steps aside and comes back whole once it closes (without its chime again), the way the
+  // toasts wait for UI.panelUp (polish round 2, 2026-11-29).
   function stamps() {
-    if (!stampQ.length || stampOn) return;
+    let up = false; try { up = typeof UI !== 'undefined' && !!UI.cardUp && UI.cardUp(); } catch (er) { up = false; }
+    if (stampOn) {
+      if (up && stampCur) {
+        const e0 = document.getElementById('qstamp');
+        stampTs.forEach(clearTimeout); stampTs = []; if (e0) e0.classList.remove('on', 'out');
+        stampQ.unshift(Object.assign({}, stampCur, { quiet: true })); stampCur = null; stampOn = false;
+      }
+      return;
+    }
+    if (!stampQ.length || up) return;
     const ch = document.getElementById('chapter'), fd = document.getElementById('fade');
     if ((ch && ch.classList.contains('on')) || (fd && +(fd.style.opacity || 0) > 0.05)) return;
     const it = stampQ.shift(), m = mainQ(), st = m && current(m), e = el('qstamp');
     e.innerHTML = `<div class="st">✓ TASK COMPLETE</div><div class="tx">${esc(it.text)}</div>` + (st ? `<div class="nx"><b>Next</b> ${UI.weave(fill(st.text, st))}</div>` : '');
     e.classList.remove('on', 'out'); void e.offsetWidth; e.classList.add('on');
-    stampOn = true;
-    if (typeof Sound !== 'undefined') { Sound.play('chest'); setTimeout(() => Sound.play('chime'), 420); }
-    setTimeout(() => e.classList.add('out'), 3400);
-    setTimeout(() => { e.classList.remove('on', 'out'); stampOn = false; }, 3900);
+    stampOn = true; stampCur = it;
+    if (!it.quiet && typeof Sound !== 'undefined') { Sound.play('chest'); stampTs.push(setTimeout(() => Sound.play('chime'), 420)); }
+    stampTs.push(setTimeout(() => { e.classList.add('out'); stampCur = null; }, 3400));
+    stampTs.push(setTimeout(() => { e.classList.remove('on', 'out'); stampOn = false; stampTs = []; }, 3900));
   }
   // (it hangs just under the tracker, whatever the tracker's height: placed again every look while it's up)
   function placeTip() { const e = document.getElementById('qtip'), o = document.getElementById('objective'); if (!e || !o) return; const r = o.getBoundingClientRect(); e.style.top = ((o.classList.contains('on') && r.bottom > 0 ? r.bottom : 96) + 12) + 'px'; }

@@ -1381,6 +1381,7 @@ colocar|v|put
 tirar|v|take off, take out
 pular|v|jump|alt:saltar
 bater|v|hit; knock|alt:socar
+chutar|v|kick
 atacar|v|attack
 empurrar|v|push
 subir|v.o|go up, climb
@@ -4382,6 +4383,116 @@ dra|int|Dra. (doutora: a title before a name)
 kwh|int|kWh (kilowatt-hours)
 ave-eco|f|echo-bird (the game’s creature)|pl:aves-eco
 pássaro-eco|m|echo-bird (the game’s creature)|pl:pássaros-eco
+`);
+  // (polish round 2, 2026-11-29) words from Chapter 5's newest reading pieces (the club texts, the radio quiz, the serials, the pocket radio)
+  LISTS.push(`
+@3 nature,animal
+onça|f|jaguar
+onça-pintada|f|jaguar|pl:onças-pintadas
+quati|m|coati (a raccoon-like animal)
+mão-pelada|m|raccoon (the crab-eating raccoon)|pl:mãos-peladas
+jabuti|m|tortoise
+urubu|m|vulture
+cedro|m|cedar
+capim|m|grass
+crina|f|mane
+focinho|m|snout, muzzle
+manjericão|m|basil
+jiló|m|jiló (a bitter green Brazilian vegetable)
+cana|f|sugarcane (caldo de cana: sugarcane juice)
+caldo|m|broth; juice (caldo de cana: sugarcane juice)
+xepa|f|the last bargains of a street market
+fornada|f|batch (of baking)
+@3 town
+viola|f|viola caipira (a Brazilian ten-string guitar); viola
+violeiro|m~|viola player|per
+caçador|m~|hunter|per
+recreio|m|break, recess (at school)
+lavanderia|f|laundry (room or shop)
+lavadeira|f|washerwoman
+chinelo|m|slipper, flip-flop
+retalho|m|scrap (of cloth); colcha de retalhos: patchwork quilt
+colcha|f|bedspread
+trouxa|f|bundle (of clothes)
+baralho|m|deck of cards; card game (jogar baralho: play cards)
+sobrenome|m|surname, last name
+vizinhança|f|neighborhood, the neighbors
+invasão|f|invasion
+garoa|f|drizzle
+sumiço|m|disappearance
+rastro|m|trail, track
+pegada|f|footprint, track
+listra|f|stripe
+disfarce|m|disguise
+causo|m|a tale, a yarn (a folksy story)
+bronca|f|scolding (levar uma bronca: get told off)
+desabafo|m|a vent, getting something off your chest
+cantoria|f|singing (a long singing session)
+verso|m|verse, line of poetry
+anjo|m|angel
+noivo|m~|groom/bride; fiancé/fiancée|per
+moleque|m|kid, rascal (pé de moleque: a peanut candy)
+tataravô|m~|great-great-grandfather/grandmother|per f:tataravó
+influenciador|m~|influencer|per
+companheiro|m~|companion, partner|per
+suspeito|m~|suspect|per
+santo|m~|saint|per
+protetor|m~|protector|per
+pulo|m|jump, leap (aos pulos: racing, leaping)
+moda|f|fashion; a (country) song (moda de viola)
+cururu|m|toad; a folk song and dance
+radinho|m|little radio
+@3 feeling
+danado|a|mischievous, naughty (danadinha: a little rascal)
+genial|a=|brilliant, great
+cheiroso|a|fragrant, sweet-smelling
+crocante|a=|crunchy
+liso|a|smooth, flat
+desonesto|a|dishonest
+cru|a|raw|f:crua
+caprichado|a|made with care (bem caprichada: carefully made)
+gripado|a|with the flu, down with a cold
+inquieto|a|restless
+rouco|a|hoarse
+mudo|a|mute, silent
+gelado|a|icy, ice-cold
+maluco|a|crazy
+louco|a|crazy, mad
+fofo|a|cute, fluffy
+enjoado|a|sick (nauseated, carsick)
+achatado|a|flattened
+surdo|a|deaf
+tal|a=|such (que tal…?: how about…?)
+caipira|a=|country, rural (casamento caipira: a country-style wedding)
+peraí|int|wait a sec (from «espera aí»)
+eca|int|yuck
+fiu|int|whoo (a whistle)
+@3 feeling
+derrubar|v|knock down; spill (derrubei suco: I spilled juice)
+bocejar|v|yawn
+espreguiçar-se|v|stretch
+ronronar|v|purr
+roncar|v|snore
+enxugar|v|dry, wipe
+herdar|v|inherit
+apertar|v|squeeze, press, tighten (a saudade apertar: when longing hits)
+furar|v|pierce, puncture; cut in (furar a fila: jump the line)
+disputar|v|compete for, dispute
+grudar|v|stick, glue
+esfregar|v|rub, scrub
+calçar|v|put on (shoes), wear
+cometer|v|commit, make (a mistake)
+cochichar|v|whisper
+detestar|v|hate, detest
+adiantar|v|help, be of use (não adianta: it’s no use)
+rolar|v|roll
+murchar|v|wilt, droop
+adiar|v|postpone
+arrebentar|v|burst, snap
+fiado|a|on credit (conversa fiada: idle chat)
+prezado|a|dear (in a letter: Prezada Noa)
+certinho|a|just right, spot on (a diminutive of certo)
+gatão|m|big cat (a big, handsome cat)
 `);
   const spec = {
     lang: 'pt', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'chamar-se',

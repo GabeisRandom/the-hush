@@ -88,7 +88,7 @@ const MERTXT = (() => {
   // Ollie on the corner (Spanish with his friends and to test you; English once he knows you speak it)
   T('ollie.hey', 'What’s up?! No way, you’re here!', '¿Qué onda? ¡No manches, ya llegaste!');
   E('ollie.en1', 'Wait. You actually speak it now? Like, for real?');
-  E('ollie.en2', 'This is Noa? Hi! I’m Ollie, the younger, cooler one.');
+  E('ollie.en2', 'This is {noa}? Hi! I’m Ollie, the younger, cooler one.');
   T('noa.ollie', 'Nice to meet you, Ollie! You talk just like the people here.', '¡Mucho gusto, Ollie! Hablas como la gente de aquí.');
   E('ollie.din1', 'Oh no. {Dins}. They’ve been all over the street since spring. They come out of all the shouting.');
   E('ollie.din2', 'Here’s the trick: if you say the same thing twice, they shout it right back at you. Say it another way!');
@@ -96,7 +96,7 @@ const MERTXT = (() => {
   E('ollie.won', 'Okay, that was actually cool. Mom is going to freak out. Come on: number 12, the green door.');
   // home: the family (whole English)
   E('home.mom1', 'Look at you! Come here, come here.');
-  E('home.mom2', 'And you must be Noa. We’ve heard so much about you. Welcome to our little chaos.');
+  E('home.mom2', 'And you must be {noa}. We’ve heard so much about you. Welcome to our little chaos.');
   E('home.dad1', 'Perfect timing. Dinner’s almost ready, if this oven decides to cooperate.');
   E('home.ollie1', 'Dad. They speak it now. Like, actually speak it. They just beat a whole street of {dins}.');
   E('home.dad2', 'Really? Then maybe you could help me with something. I bought a kettle at the harbor market last week, and it died on day two.');
@@ -129,13 +129,13 @@ const MERTXT = (() => {
   T('ibarra.4', 'That’s why noise isn’t louder sound. Noise is sound that nobody listens to…', 'Por eso el ruido no es sonido más fuerte. El ruido es sonido que nadie escucha…');
   T('meg.1', 'BLAH BLAH BLAH! NOBODY LISTENS! EVERYBODY TALKS!', '¡BLA BLA BLA! ¡NADIE ESCUCHA! ¡TODOS HABLAN!');
   T('ibarra.5', 'Thank you. You see? One voice that listens is worth more than a thousand that shout.', 'Gracias. ¿Ven? Una voz que escucha vale más que mil que gritan.');
-  T('ibarra.6', 'Now our new students will introduce themselves. Who’s first? You, Miss Noa?', 'Ahora los nuevos estudiantes se presentan. ¿Quién empieza? ¿Usted, señorita Noa?');
+  T('ibarra.6', 'Now our new students will introduce themselves. Who’s first? You, Miss {noa}?', 'Ahora los nuevos estudiantes se presentan. ¿Quién empieza? ¿Usted, señorita Noa?');
   T('noa.freeze', 'I… it’s just… there are so many people…', 'Yo… es que… hay tanta gente…');
-  E('think.talk', 'In Alba, Noa always spoke up for me. My turn.');
+  E('think.talk', 'In Alba, {noa} always spoke up for me. My turn.');
   T('noa.thanks', 'In Alba, I spoke for you. Today you spoke for me. Thank you.', 'En Alba, yo hablaba por ti. Hoy hablaste tú por mí. Gracias.');
   E('home2.mom', 'So? How did it go?');
   E('home2.noa', 'I’m officially a university student!');
-  E('home2.dad', 'Fantastic! That’s wonderful, Noa. …And the kettle?');
+  E('home2.dad', 'Fantastic! That’s wonderful, {noa}. …And the kettle?');
   E('home2.ollie', 'Dad. Priorities.');
   // the harbor market
   E('mk.dad1', 'This is the place. The stall with the blue awning. That’s the man.');
@@ -221,13 +221,13 @@ const MERTXT = (() => {
   T('ollie.trip.r', 'No way! You speak {langName}!', '¡No manches! ¡Hablas español!');
   // Student Services: Noa's enrollment (formal)
   S('enroll', { who: 'ortega', reg: 'formal', turns: [
-    { id: 'why', goal: 'Explain that your friend Noa was accepted to the Faculty of Science and wants to enroll.', react: [R('r')] },
+    { id: 'why', goal: 'Explain that your friend {noa} was accepted to the Faculty of Science and wants to enroll.', react: [R('r')] },
     { id: 'docs', goal: 'Hand them over and ask whether she needs any other document.', react: [R('r')] },
     { id: 'miss', goal: 'Ask politely where it could be, and what you can do.', react: [R('r')] }] });
   T('enroll.why.a', 'Good morning. How can I help you?', 'Buenos días. ¿En qué le puedo ayudar?');
-  T('enroll.why.s', 'Good morning. My friend Noa ___', 'Buenos días. Mi amiga Noa ___');
+  T('enroll.why.s', 'Good morning. My friend {noa} ___', 'Buenos días. Mi amiga Noa ___');
   T('enroll.why.e', 'My friend was accepted in Science and would like to enroll.', 'Mi amiga fue aceptada en Ciencias y quisiera inscribirse.');
-  T('enroll.why.m', 'Good morning. My friend Noa was accepted to the Faculty of Science, and she would like to enroll.', 'Buenos días. A mi amiga Noa la aceptaron en la Facultad de Ciencias, y quisiera inscribirse.');
+  T('enroll.why.m', 'Good morning. My friend {noa} was accepted to the Faculty of Science, and she would like to enroll.', 'Buenos días. A mi amiga Noa la aceptaron en la Facultad de Ciencias, y quisiera inscribirse.');
   T('enroll.why.r', 'Gladly. May I see the admission letter and your friend’s ID?', 'Con gusto. ¿Me permite la carta de admisión y una identificación de su amiga?');
   T('enroll.docs.a', 'The admission letter and an ID, please.', 'La carta de admisión y una identificación, por favor.');
   T('enroll.docs.s', 'Here you are. ___?', 'Aquí tiene. ¿___?');
@@ -240,11 +240,11 @@ const MERTXT = (() => {
   T('enroll.miss.m', 'I see. Do you know where it could be? What can we do?', 'Entiendo. ¿Sabe dónde podría estar? ¿Qué podemos hacer nosotros?');
   T('enroll.miss.r', 'Ask at the library: the internal mail is delivered there. If you find it, bring it to me and we’ll finish the enrollment.', 'Pregunten en la biblioteca: allí se entrega el correo interno. Si lo encuentran, tráiganmelo y terminamos la inscripción.');
   // the library (formal)
-  S('rocio', { who: 'rocio', reg: 'formal', turns: [{ id: 'env', goal: 'Ask whether an envelope for Noa arrived in the internal mail (her school sent her transcript).', react: [R('r')] }] });
+  S('rocio', { who: 'rocio', reg: 'formal', turns: [{ id: 'env', goal: 'Ask whether an envelope for {noa} arrived in the internal mail (her school sent her transcript).', react: [R('r')] }] });
   T('rocio.env.a', 'Thank you! With that noise, nobody could even think. How can I help you?', '¡Gracias! Con ese ruido no se podía ni pensar. ¿En qué les puedo ayudar?');
   T('rocio.env.s', 'We’re looking for ___', 'Buscamos ___');
-  T('rocio.env.e', 'Did an envelope for Noa arrive? It’s her transcript.', '¿Llegó un sobre para Noa? Es su certificado.');
-  T('rocio.env.m', 'We’re looking for an envelope for Noa. It’s her transcript: it was sent by her school.', 'Buscamos un sobre para Noa. Es su certificado de estudios: fue enviado por su escuela.');
+  T('rocio.env.e', 'Did an envelope for {noa} arrive? It’s her transcript.', '¿Llegó un sobre para Noa? Es su certificado.');
+  T('rocio.env.m', 'We’re looking for an envelope for {noa}. It’s her transcript: it was sent by her school.', 'Buscamos un sobre para Noa. Es su certificado de estudios: fue enviado por su escuela.');
   T('rocio.env.r', 'Oh, yes! It came here by mistake. Here it is.', '¡Ah, sí! Llegó aquí por error. Aquí está.');
   // telling Student Services what happened (formal; the passive)
   S('report', { who: 'ortega', reg: 'formal', band: 4, turns: [{ id: 'what', goal: 'Tell her what happened to it, in the passive (it was sent…, it was delivered…).', need: ['passive'], react: [R('r')] }] });
@@ -252,7 +252,7 @@ const MERTXT = (() => {
   T('report.what.s', 'The transcript was ___', 'El certificado fue ___');
   T('report.what.e', 'It was sent on Monday, but it was delivered to the library.', 'Fue enviado el lunes, pero fue entregado en la biblioteca.');
   T('report.what.m', 'Yes. The transcript was sent on Monday, but it was delivered to the library by mistake.', 'Sí. El certificado fue enviado el lunes, pero fue entregado en la biblioteca por error.');
-  T('report.what.r', 'Now I understand. Thank you for explaining. Miss Noa: your enrollment is complete. Welcome to the university!', 'Ahora entiendo. Muchas gracias por explicármelo. Señorita Noa: su inscripción está completa. ¡Bienvenida a la universidad!');
+  T('report.what.r', 'Now I understand. Thank you for explaining. Miss {noa}: your enrollment is complete. Welcome to the university!', 'Ahora entiendo. Muchas gracias por explicármelo. Señorita Noa: su inscripción está completa. ¡Bienvenida a la universidad!');
   // Iván's notebook (casual: a student; the passive)
   S('ivan', { who: 'ivan', reg: 'casual', band: 4, turns: [{ id: 'where', goal: 'Tell him where his notebook was found, in the passive (it was found…).', need: ['passive'], react: [R('r')] }] });
   T('ivan.lost', 'Have you seen a green notebook? It’s my lab notebook… I have an exam tomorrow!', '¿No han visto un cuaderno verde? Es mi cuaderno de laboratorio… ¡Mañana tengo examen!');
@@ -414,16 +414,16 @@ const MERTXT = (() => {
   };
   const CARDS = {
     letter: { tag: { en: 'University of Meridiana · Student Services', es: 'Universidad de Meridiana · Servicios Escolares' },
-      en: 'Dear Noa: We are pleased to inform you that you have been admitted to the Faculty of Science. Enrollment takes place in person at Student Services: please bring this letter and an ID. This letter includes two paid train tickets: one for the student and one for a companion.',
+      en: 'Dear {noa}: We are pleased to inform you that you have been admitted to the Faculty of Science. Enrollment takes place in person at Student Services: please bring this letter and an ID. This letter includes two paid train tickets: one for the student and one for a companion.',
       es: 'Estimada Noa: Nos complace informarle que ha sido admitida en la Facultad de Ciencias. La inscripción se realiza en persona en Servicios Escolares: le rogamos traer esta carta y una identificación. Esta carta incluye dos pasajes de tren pagados: uno para la estudiante y otro para un acompañante.' },
-    envelope: { tag: { en: 'An envelope', es: 'Un sobre' }, en: 'To: Student Services · Re: Noa’s school transcript · Sent: Monday, by the School of Alba · Delivered: the library (by mistake)', es: 'Para: Servicios Escolares · Asunto: certificado de estudios de Noa · Enviado: lunes, por la Escuela de Alba · Entregado: biblioteca (por error)' },
+    envelope: { tag: { en: 'An envelope', es: 'Un sobre' }, en: 'To: Student Services · Re: {noa}’s school transcript · Sent: Monday, by the School of Alba · Delivered: the library (by mistake)', es: 'Para: Servicios Escolares · Asunto: certificado de estudios de Noa · Enviado: lunes, por la Escuela de Alba · Entregado: biblioteca (por error)' },
     turnTicket: { tag: { en: 'Take a number', es: 'Tome su turno' }, en: 'Student Services · Enrollment · Your number: A-42 · Please wait until your number is called.', es: 'Servicios Escolares · Inscripciones · Su turno: A-42 · Espere a que lo llamen.' },
-    talk: { tag: { en: 'Noa’s welcome talk', es: 'La presentación de Noa' }, en: 'Introduce Noa to everyone, in three or four sentences: who she is, where she comes from, what she’ll study and why, and one thing you ask of them.', es: '' },
+    talk: { tag: { en: '{noa}’s welcome talk', es: 'La presentación de Noa' }, en: 'Introduce {noa} to everyone, in three or four sentences: who she is, where she comes from, what she’ll study and why, and one thing you ask of them.', es: '' },
   };
   // the short talk (four points, each a TALK want; graded like a writing task)
   const TALKPTS = { es: [{ want: { lemmas: ['presentar', 'llamar', 'Noa', 'amiga'] }, en: 'who she is' }, { want: { lemmas: ['venir', 'Alba', 'valle', 'pueblo', 'ser'] }, en: 'where she’s from' },
     { want: { lemmas: ['estudiar', 'ciencia', 'ciencias', 'querer', 'entender'] }, en: 'what she’ll study (and why)' }, { want: { lemmas: ['escuchar', 'pedir', 'esperar', 'ojalá', 'ayudar', 'bienvenido', 'bienvenida'] }, en: 'what you ask of them' }] };
-  T('talk.model', 'Let me introduce Noa. She comes from Alba, a village in the valley. She’s going to study science because she wants to understand how the world works. I ask you one thing: listen to her, because she has a lot to say.',
+  T('talk.model', 'Let me introduce {noa}. She comes from Alba, a village in the valley. She’s going to study science because she wants to understand how the world works. I ask you one thing: listen to her, because she has a lot to say.',
     'Les presento a Noa. Viene de Alba, un pueblo del valle. Va a estudiar ciencias porque quiere entender cómo funciona el mundo. Les pido una cosa: escúchenla, porque tiene mucho que decir.');
   T('talk.frame', 'Let me introduce ___. She comes from ___. She’s going to study ___ because ___. I ask you ___.', 'Les presento a ___. Viene de ___. Va a estudiar ___ porque ___. Les pido ___.');
   // the noise creatures in battle (battle/lang.js species shape), per language. en: the plain English gloss (the meet lesson's «Look! A
@@ -480,9 +480,9 @@ const MERTXT = (() => {
     triage: { tag: { en: 'Emergency · Triage', es: 'Urgencias · Triaje' }, en: 'Patient: Oliver · Triage: GREEN (not urgent) · Approximate wait: 40 minutes · Please listen for your name on the loudspeaker.', es: 'Paciente: Oliver · Triaje: VERDE (no urgente) · Espera aproximada: 40 minutos · Por favor, escuche su nombre por el altavoz.' },
     xray: { tag: { en: 'X-ray', es: 'Radiografía' }, en: 'Right ankle · Mild sprain · No fracture', es: 'Tobillo derecho · Esguince leve · Sin fractura' },
     leaflet: { tag: { en: 'Allergy tablets', es: 'Antialérgico' }, en: 'Take one tablet a day, before bed. It may make you sleepy. Do not take more than one a day.', es: 'Tome una pastilla al día, antes de dormir. Puede dar sueño. No tome más de una al día.' },
-    paperBad: { tag: { en: 'El Mediodía · front page', es: 'El Mediodía · portada' }, en: '«THE NOISE IS CONTAGIOUS», SAYS A DOCTOR · According to people in the waiting room at {hosp}, Dr. Valdés said yesterday that the noise “spreads like a cold”. Other residents believe the noise started at the university.', es: '«¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA · Según personas en la sala de espera del Hospital del Mirador, la doctora Valdés dijo ayer que el ruido «se contagia como un resfriado». Otros vecinos creen que el ruido empezó en la universidad.' },
-    noaData: { tag: { en: 'Noise measurements · Faculty of Science', es: 'Mediciones de ruido · Facultad de Ciencias' }, en: 'Prof. Ibarra’s first-year students · Since March, the noise has gone up every month · Loudest: around the rooftops of the old center · At the university and the hospital: average · No measurement shows any “contagion”', es: 'Alumnos de primer año del prof. Ibarra · Desde marzo, el ruido sube cada mes · Donde más se oye: alrededor de las azoteas del centro viejo · En la universidad y en el hospital: en la media · Ninguna medición muestra «contagio»' },
-    paperGood: { tag: { en: 'El Mediodía · noon edition', es: 'El Mediodía · edición de mediodía' }, en: 'CORRECTION: Dr. Valdés said that the noise was not contagious. · SCIENCE: «The noise, in data», by Noa. Measurements from the Faculty of Science show that the noise started in March and is loudest around the rooftops of the old center.', es: 'FE DE ERRATAS: la doctora Valdés dijo que el ruido no era contagioso. · CIENCIA: «El ruido, en datos», por Noa. Las mediciones de la Facultad de Ciencias muestran que el ruido empezó en marzo y que se oye más alrededor de las azoteas del centro viejo.' },
+    paperBad: { tag: { en: 'El Mediodía · front page', es: 'El Mediodía · portada' }, en: '«THE NOISE IS CONTAGIOUS», SAYS A DOCTOR · According to people in the waiting room at {hosp}, {valdes} said yesterday that the noise “spreads like a cold”. Other residents believe the noise started at the university.', es: '«¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA · Según personas en la sala de espera del Hospital del Mirador, la doctora Valdés dijo ayer que el ruido «se contagia como un resfriado». Otros vecinos creen que el ruido empezó en la universidad.' },
+    noaData: { tag: { en: 'Noise measurements · Faculty of Science', es: 'Mediciones de ruido · Facultad de Ciencias' }, en: '{ibarra}’s first-year students · Since March, the noise has gone up every month · Loudest: around the rooftops of the old center · At the university and the hospital: average · No measurement shows any “contagion”', es: 'Alumnos de primer año del prof. Ibarra · Desde marzo, el ruido sube cada mes · Donde más se oye: alrededor de las azoteas del centro viejo · En la universidad y en el hospital: en la media · Ninguna medición muestra «contagio»' },
+    paperGood: { tag: { en: 'El Mediodía · noon edition', es: 'El Mediodía · edición de mediodía' }, en: 'CORRECTION: {valdes} said that the noise was not contagious. · SCIENCE: «The noise, in data», by {noa}. Measurements from the Faculty of Science show that the noise started in March and is loudest around the rooftops of the old center.', es: 'FE DE ERRATAS: la doctora Valdés dijo que el ruido no era contagioso. · CIENCIA: «El ruido, en datos», por Noa. Las mediciones de la Facultad de Ciencias muestran que el ruido empezó en marzo y que se oye más alrededor de las azoteas del centro viejo.' },
     santiDraw: { tag: { en: 'Santi’s drawing', es: 'El dibujo de Santi' }, en: 'The rooftops, at night. Up top, very small, a blue smudge. In colored letters: «THE VOICE THAT REPEATS».', es: 'Las azoteas, de noche. Arriba, chiquita, una mancha azul. Con letras de colores: «LA VOZ QUE REPITE».' },
     kiosk: { tag: { en: 'El Mediodía · today', es: 'El Mediodía · hoy' }, en: 'The tram turns one hundred and will get two new cars · The sea level: the same as always · Mango festival at the Harbor Market', es: 'El tranvía cumple cien años y tendrá dos vagones nuevos · El nivel del mar, igual que siempre · Festival del mango en el Mercado del Puerto' },
   });
@@ -542,7 +542,7 @@ const MERTXT = (() => {
   E('cura.tip3', 'It can’t sleep. Advice again: {adviceExB}.');
   T('val.2', 'The noise isn’t contagious. What spreads is stress: when everyone shouts, we all shout louder. I recommend that you speak more slowly and listen to each other.', 'El ruido no es contagioso. Lo que se contagia es el estrés: cuando todos gritan, todos gritamos más. Les recomiendo que hablen más despacio y que se escuchen.');
   T('hor.thanks', 'Thank you. At last you can hear the names.', 'Gracias. Por fin se oyen los nombres.');
-  E('think.pharm', 'Noa’s still sneezing. The pharmacy is across the plaza.');
+  E('think.pharm', '{noa}’s still sneezing. The pharmacy is across the plaza.');
   // the pharmacy, Noa
   T('noa.h3', 'An allergy? That never happened to me in Alba… What do you recommend?', '¿Alergia? En Alba nunca me pasó esto… ¿Tú qué me recomiendas?');
   E('h.mom10', 'Let’s get this patient home.');
@@ -558,21 +558,21 @@ const MERTXT = (() => {
   // the newspaper (whole English at home)
   E('p.dad1', 'Huh. Front page of {paper}: «A doctor says the noise is contagious», at {hosp}.');
   E('p.mom1', 'That’s not what she said! She said the noise ISN’T contagious. I heard every word, through you.');
-  E('p.noa1', 'And it didn’t start at the university! We’ve been measuring the noise for Professor Ibarra’s class all week. I have the data.');
-  E('p.ollie1', 'Go make them fix it. Take Noa. I’ll be here, coaching my foot.');
+  E('p.noa1', 'And it didn’t start at the university! We’ve been measuring the noise for {ibarra}’s class all week. I have the data.');
+  E('p.ollie1', 'Go make them fix it. Take {noa}. I’ll be here, coaching my foot.');
   E('p.you', '{paper}’s newsroom is on line 2: {prensa}. Let’s go.');
   // the newsroom
   T('nc.1', 'Who’s got the headline?', '¿Quién tiene el titular?'); T('nc.2', 'Somebody told me that somebody saw…!', '¡Me dijeron que alguien vio…!'); T('nc.3', 'The noon deadline!', '¡Cierre a mediodía!');
   T('nc.4', 'Where’s my coffee?', '¿Dónde está mi café?'); T('nc.5', 'Pass it on, pass it on!', '¡Pásalo, pásalo!'); T('nc.6', 'They say that they say…!', '¡Dicen que dicen…!');
   T('noa.p1', 'What a racket! Is this where they make the newspaper?', '¡Qué escándalo! ¿Aquí hacen el periódico?');
   E('think.redac', 'The newsroom is full of {dins}… and gossip folded into paper. Say it another way.');
-  T('ait.hi', 'Noa? You’re in my lab class, right? I’m an intern here.', '¿Noa? Vas en mi clase de laboratorio, ¿no? Hago prácticas aquí.');
+  T('ait.hi', '{noa}? You’re in my lab class, right? I’m an intern here.', '¿Noa? Vas en mi clase de laboratorio, ¿no? Hago prácticas aquí.');
   T('noa.p2', 'Aitana! Did you write the article about the hospital?', '¡Aitana! ¿Tú escribiste la nota del hospital?');
   T('ait.2', 'Yes… a man in the waiting room told me. Why?', 'Sí… Me lo contó un señor en la sala de espera. ¿Por qué?');
   T('sol.1', 'A correction? And who are you? And the young lady?', '¿Una corrección? ¿Y usted quién es? ¿Y la señorita?');
   T('noa.p3', 'I’m… a first-year student… I have data…', 'Soy… estudiante de primer año… tengo datos…');
   T('sol.2', 'A first-year student. I need sources, not opinions.', 'Una estudiante de primer año. Necesito fuentes, no opiniones.');
-  E('think.solis', 'Noa has the facts, and nobody here listens to her yet. Open the door: say what’s a fact and what isn’t.');
+  E('think.solis', '{noa} has the facts, and nobody here listens to her yet. Open the door: say what’s a fact and what isn’t.');
   T('tel.1', 'THEY SAY THAT THEY SAID THAT SHE SAID! NOBODY KNOWS WHO! PASS IT ON, PASS IT ON!', '¡DICEN QUE DIJERON QUE DIJO! ¡NADIE SABE QUIÉN! ¡PÁSALO, PÁSALO!');
   E('think.tel', 'It garbles whatever you say straight to it. Pass the order on through someone: {msgEx}.');
   T('tel.garble', 'WHAT? SALSA? SALUTE? SALAD?', '¿QUÉ? ¿SALSA? ¿SALUDA? ¿SALADO?');
@@ -583,16 +583,16 @@ const MERTXT = (() => {
   T('tel.wrong', 'THAT’S WHAT I SAID! PASS IT ON!', '¡ESO DIJE YO! ¡PÁSALO!');
   T('tel.calm', 'At last… someone who checks before passing it on…', 'Por fin… alguien que revisa antes de pasarlo…');
   E('tel.tip', 'Direct orders get garbled. Pass them on: {msgEx}{msgMood} lands ×2.');
-  E('tel.tip1', 'True or not? Check Noa’s data, then say it: {factEx} or {doubtEx}.');
+  E('tel.tip1', 'True or not? Check {noa}’s data, then say it: {factEx} or {doubtEx}.');
   T('sol.3', 'Quick: the correction for the noon edition. Three things: what the doctor said, one fact, and one rumor that isn’t true.', 'Rápido: la corrección para la edición de mediodía. Tres cosas: lo que dijo la doctora, un hecho y un rumor que no es cierto.');
-  T('sol.4', 'It’s going in. And, Miss Noa: the science section needs someone who measures before giving an opinion. Interested?', 'Se publica. Y, señorita Noa: la sección de ciencia necesita a alguien que mida antes de opinar. ¿Le interesa?');
+  T('sol.4', 'It’s going in. And, Miss {noa}: the science section needs someone who measures before giving an opinion. Interested?', 'Se publica. Y, señorita Noa: la sección de ciencia necesita a alguien que mida antes de opinar. ¿Le interesa?');
   T('noa.p4', 'Me? …Yes! Yes, I’m interested.', '¿Yo? …¡Sí! Sí me interesa.');
   T('noa.p5', 'In Alba, I spoke for you. Here you opened the door for me… and today I spoke for myself.', 'En Alba, yo hablaba por ti. Aquí me abriste la puerta… y hoy hablé yo.');
   E('w.write.title', 'The correction · {paper}, noon edition');
   // home: the noon edition (whole English)
   E('r.dad', '«{L:w.write.head}.» Our kid fixed the newspaper.');
-  E('r.ollie', 'Noa’s got a column? Noa, you’re famous. Can I be in your next article?');
-  E('r.mom', 'Noa, your name is in the paper. The city’s paper.');
+  E('r.ollie', '{noa}’s got a column? {noa}, you’re famous. Can I be in your next article?');
+  E('r.mom', '{noa}, your name is in the paper. The city’s paper.');
   E('r.noa', '…The rooftops, though. Why is it loudest around the rooftops?');
   E('think.more2', 'The rooftops of the old center… {mimo} is staring out the window.');
   // the side quests
@@ -615,14 +615,14 @@ const MERTXT = (() => {
   T('car.chat', 'Today’s paper! Facts only. Well… mostly.', '¡El periódico del día! Puros hechos. Bueno… casi.');
   // the correction for the noon edition (mer_prensa.js: the reporter job's writing view) and the corresponsal's shifts
   T('w.write.head', 'Correction', 'Fe de erratas');
-  T('art.board', 'Yesterday’s article: «THE NOISE IS CONTAGIOUS», SAYS A DOCTOR. What she said: «The noise isn’t contagious. What spreads is stress.» Noa’s data: since March; loudest around the rooftops downtown; no “contagion”.', 'La nota de ayer: «¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA. Lo que dijo: «El ruido no es contagioso. Lo que se contagia es el estrés.» Los datos de Noa: desde marzo; más fuerte alrededor de las azoteas del centro; ningún «contagio».');
+  T('art.board', 'Yesterday’s article: «THE NOISE IS CONTAGIOUS», SAYS A DOCTOR. What she said: «The noise isn’t contagious. What spreads is stress.» {noa}’s data: since March; loudest around the rooftops downtown; no “contagion”.', 'La nota de ayer: «¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA. Lo que dijo: «El ruido no es contagioso. Lo que se contagia es el estrés.» Los datos de Noa: desde marzo; más fuerte alrededor de las azoteas del centro; ningún «contagio».');
   E('art.goal', 'Write the correction for the noon edition (30–130 words): what the doctor said, one fact, one rumor that isn’t true.');
   // (the English names each language's own structure: {saidEx}, {factEx}…)
   T('art.said.t', 'What the doctor said, reported{saidHow} ({saidEx}).', 'Lo que dijo la doctora, en estilo indirecto («dijo que…»).');
-  T('art.fact.t', 'One fact from Noa’s data ({factEx}{factMood}).', 'Un hecho de los datos de Noa («es cierto que…»).');
+  T('art.fact.t', 'One fact from {noa}’s data ({factEx}{factMood}).', 'Un hecho de los datos de Noa («es cierto que…»).');
   T('art.rumor.t', 'One rumor that isn’t true ({notTrueEx}{doubtMood}).', 'Un rumor que no es cierto («no es cierto que…»).');
   T('art.s1', 'The doctor said that ___', 'La doctora dijo que ___'); T('art.s2', 'It’s true that ___', 'Es cierto que ___'); T('art.s3', 'It’s not true that ___', 'No es cierto que ___');
-  T('art.model', 'Correction. Yesterday we published that a doctor said the noise is contagious. That’s not so: Dr. Valdés said that the noise wasn’t contagious and that what spread was stress. It’s true that the noise started in March, according to measurements by the Faculty of Science. It’s not true that the noise comes from the university.',
+  T('art.model', 'Correction. Yesterday we published that a doctor said the noise is contagious. That’s not so: {valdes} said that the noise wasn’t contagious and that what spread was stress. It’s true that the noise started in March, according to measurements by the Faculty of Science. It’s not true that the noise comes from the university.',
     'Fe de erratas. Ayer publicamos que una médica dijo que el ruido es contagioso. No es así: la doctora Valdés dijo que el ruido no era contagioso y que lo que se contagiaba era el estrés. Es cierto que el ruido empezó en marzo, según las mediciones de la Facultad de Ciencias. No es cierto que el ruido venga de la universidad.');
   T('art.title', 'Correction: the noise is not contagious', 'Fe de erratas: el ruido no es contagioso');
   E('think.fix', 'The correction has to make the noon edition. {solis} is waiting in her office.');
@@ -715,7 +715,7 @@ const MERTXT = (() => {
   T('doctor.ask.r', 'To school, yes, on crutches. But I recommend that he rest for three days, that he ice it every two hours and that he not play football for two weeks. It’s important that he use the crutches.', 'A la escuela, sí, con muletas. Pero le recomiendo que descanse tres días, que se ponga hielo cada dos horas y que no juegue fútbol en dos semanas. Es importante que use las muletas.');
   // the pharmacy (formal): Noa's symptoms
   S('pharm', { who: 'cirilo', reg: 'formal', band: 4, turns: [
-    { id: 'sym', goal: 'Tell him Noa’s symptoms: she sneezes all day, her eyes itch, and it started when she came to the city.', react: [R('r')] }] });
+    { id: 'sym', goal: 'Tell him {noa}’s symptoms: she sneezes all day, her eyes itch, and it started when she came to the city.', react: [R('r')] }] });
   T('pharm.sym.a', 'Good afternoon, young people! How can I help you?', '¡Buenas tardes, jóvenes! ¿En qué les puedo servir?');
   T('pharm.sym.s', 'My friend ___', 'Mi amiga ___');
   T('pharm.sym.e', 'My friend sneezes all day and her eyes itch.', 'Mi amiga estornuda todo el día y le pican los ojos.');
@@ -723,7 +723,7 @@ const MERTXT = (() => {
   T('pharm.sym.r', 'That sounds like a pollen allergy. This year the rooftop gardens downtown bloomed early. Here: one tablet a day, before bed.', 'Eso suena a alergia al polen. Este año las azoteas del centro florecieron antes de tiempo. Tenga: una pastilla al día, antes de dormir.');
   // Noa (casual): your advice
   S('noaAdv', { who: 'noa', reg: 'casual', band: 4, turns: [
-    { id: 'adv', goal: 'Give Noa two pieces of advice ({adviceEx}{advMood}): something to do, and something not to do.', need: ['advice'], react: [R('r')] }] });
+    { id: 'adv', goal: 'Give {noa} two pieces of advice ({adviceEx}{advMood}): something to do, and something not to do.', need: ['advice'], react: [R('r')] }] });
   T('noaAdv.adv.a', 'What do you recommend?', '¿Tú qué me recomiendas?');
   T('noaAdv.adv.s', 'I recommend that you ___', 'Te recomiendo que ___');
   T('noaAdv.adv.e', 'I recommend that you take the tablet before bed.', 'Te recomiendo que tomes la pastilla antes de dormir.');
@@ -753,7 +753,7 @@ const MERTXT = (() => {
   T('aitana.said.r', 'Oops… then I got it wrong. But the boss only prints corrections with facts, not opinions.', 'Uy… entonces me equivoqué. Pero la jefa solo publica correcciones con datos, no con opiniones.');
   // Lic. Solís (formal): fact, then doubt
   S('solis', { who: 'solis', reg: 'formal', band: 4, turns: [
-    { id: 'fact', goal: 'Tell her two facts from Noa’s data, as facts ({factEx}{factMood}).', need: ['fact'], react: [R('r')] },
+    { id: 'fact', goal: 'Tell her two facts from {noa}’s data, as facts ({factEx}{factMood}).', need: ['fact'], react: [R('r')] },
     { id: 'doubt', goal: 'Tell her what you don’t believe in the article ({doubtEx}{doubtMood}).', need: ['doubt'], react: [R('r')] }] });
   T('solis.fact.a', 'Let’s see. What’s a fact here?', 'A ver. ¿Qué es un hecho aquí?');
   T('solis.fact.s', 'It’s true that ___', 'Es cierto que ___');
@@ -958,7 +958,7 @@ const MERTXT = (() => {
         return { id: tn.id, ask: ln(b + '.a'), goal: q(tn.goal, lang), want: (W[b] || {})[lang] || { any: true }, starter: ln(b + '.s'), example: ln(b + '.e'), model: ln(b + '.m'),
           react: (tn.react || [{ k: 'r' }]).map(r => Object.assign({ say: ln(`${b}.${r.k}`) }, r.if ? { if: r.if } : {})),
           tips: Object.fromEntries((tn.need || []).map(n => [n, (NEED_TIP[n] || {})[lang] || (NEED_TIP[n] || {}).es || ''])),
-          check(r) { needCheck(r, tn.need || [], lang); if (reg && typeof REG !== 'undefined') REG.apply(r, reg, lang); } };
+          check(r) { needCheck(r, tn.need || [], lang); if (reg && typeof REG !== 'undefined') REG.apply(r, reg, lang); if (tn.read) { try { tn.read(String(r.text), lang); } catch (e) { /* */ } } } };
       }) };
   }
   // a structure the turn needs (the passive, the steps in order, the softening conditional, reported speech): missing, it's a real mistake

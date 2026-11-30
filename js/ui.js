@@ -400,6 +400,11 @@ const UI = (() => {
   const PANEL_UP = /(^|\s)(qz|ex|lf)-open(\s|$)/, heldToasts = [];
   let heldT = 0;
   const panelUp = () => PANEL_UP.test(document.body.className);
+  // (any card or panel over the scene: the panels above, a talk, the phone and the full-screen games (flashcards, dominoes, the
+  // family album, the festivals), the reader and the radio (#rd), Noa's letters, the journal, a card in the middle, a menu to choose
+  // from. quests.js's "✓ TASK COMPLETE" stamp waits for them to close instead of drawing over them; polish round 2, 2026-11-29)
+  const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];
+  const cardUp = () => panelUp() || CARD_UP.test(document.body.className) || CARDS.some(id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); });
   function holdToast(text) { if (!heldToasts.includes(text) && heldToasts.push(text) > 8) heldToasts.shift(); if (!heldT) heldT = setInterval(flushToasts, 400); }
   function flushToasts() {
     if (panelUp()) return;
@@ -631,7 +636,7 @@ const UI = (() => {
   { const st = document.createElement('style'); st.textContent = '.settings .seg { display: flex; gap: 6px; } .settings .seg button { min-width: 0; } .settings .seg button.on { background: var(--ink); color: var(--paper); }'; document.head.appendChild(st); }
   return {
     get lang() { return lang; }, set lang(l) { lang = l; },
-    words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, reveal, page, letter, toast, panelUp, fade, chapter, objective, compass, counters, journal, helpBar,
+    words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, reveal, page, letter, toast, panelUp, cardUp, fade, chapter, objective, compass, counters, journal, helpBar,
     weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, enCJ,
     sayText, speak, lineFor, LANGNAME,           // (zh / ja: what to speak, saying it with the right voice, lines that never fall back to Spanish)
     onSay: null, onWrong: null, onJournalClose: null, onQuitToTitle: null, onSaveNow: null, _lineKey: '', mimoName: 'Mimo',

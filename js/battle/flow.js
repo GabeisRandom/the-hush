@@ -772,6 +772,23 @@
     }
     return G.L.examples[need];
   }
+  // The «say who» tip (lang.js tips.target) made from a foe in this fight: its color, its size, its name (polish round 2,
+  // 2026-11-29). The fixed tip talks about red moths and frogs, and a noise fight in Meridiana has none. f: the one to talk about
+  // (the one you just aimed at); else the rung pill's, else the first one that isn't shy or a boss with a name of its own. Words
+  // Mimo knows come first: a foe whose color it knows, and its size only when it knows that word.
+  function targetTip(f) {
+    const L0 = G.L, fixed = L0 && L0.tips ? L0.tips.target : null;
+    if (!L0 || typeof L0.sayWho !== 'function') return fixed;
+    const all = targetable().filter(x => !x.shy && !x.noAuto && L0.species[x.species] && L0.adjs[x.color]);
+    const foes = all.filter(x => knows('a.' + x.color)).concat(all.filter(x => !knows('a.' + x.color)));
+    f = (f && foes.includes(f) && f) || (G.rungFoe && foes.includes(G.rungFoe) && G.rungFoe) || foes.find(x => !L0.species[x.species].name) || foes[0];
+    if (!f) return fixed;
+    const sp = L0.species[f.species], size = (f.size === 'big' || f.size === 'small') && L0.adjs[f.size] && knows('a.' + f.size) ? f.size : null;
+    const g = all.find(x => x.color === 'green');
+    try {
+      return L0.sayWho({ f, sp, color: f.color, size, green: g ? L0.species[g.species] : null, say: (v, o) => P.sayClause(L0, v, f, o), act: (v, o) => P.sayAction(L0, v, f, o) }) || fixed;
+    } catch (e) { console.error('[battle] sayWho', e); return fixed; }
+  }
   function rungPill() {
     if (G.tutorial) return;
     const need = effectiveNeed(), ex = rungExample(need);
@@ -786,7 +803,7 @@
     // the generic frames say «el ___» / «den ___»: only for masculine foes (moths have their own frame, so do armadillos in German: «das ___ Gürteltier»)
     // (the colonel behind his closed cape isn't one to aim at)
     const anyM = foes.filter(f => !f.shy && !f.noAuto).some(f => genderOf(f) === 'm');
-    if (need === 2) { if (anyM) { if (verbs.includes('jump')) keys.push('jumpT'); if (verbs.includes('hit')) keys.push('hitT'); } tips.push(G.L.tips.target); }
+    if (need === 2) { if (anyM) { if (verbs.includes('jump')) keys.push('jumpT'); if (verbs.includes('hit')) keys.push('hitT'); } tips.push(targetTip()); }
     if (need === 3) { keys.push('partT'); tips.push(G.L.tips.parts + ' The glowing part is the weak spot (×2); it moves after each weak hit.'); }
     if (G.lang === 'es' && foes.some(f => f.states.has('asleep')) && knows('a.asleep')) { keys.push('rel'); tips.unshift(G.L.tips.twist); }
     if (G.lang === 'pt' && verbs.includes('throw')) { keys.push('pebble', 'boulder'); tips.unshift(G.L.tips.twist); }
@@ -2161,7 +2178,7 @@
     ST.shot('wide');
     await coachSay('sayWho');
     setFrames(['jumpT', 'hitT']);
-    UI.tip(G.L.tips.target);
+    UI.tip(targetTip(red));
     G.winLine = 'winTargets';
     return fightLoop({ tutorial: true });
   }
@@ -2774,7 +2791,7 @@
     const better = r.recast ? r.canon : (cl.find(c => c.suggest) || {}).suggest || null;
     const why = r.recast ? whyOf({ kind: 'grammar', errors: [...new Set((r.errors || []).map(e => e.kind).concat(r.fixes || []))], about: nounsOf(r) }) : [];
     if (cl.some(c => c.ambiguous && !c.ambiguous.untaught) && W.which) why.push(UI.esc(W.which));
-    else if (cl.some(c => c.need && c.said === 1 && c.said < c.need)) why.push(G.L.tips.target);
+    else if (cl.some(c => c.need && c.said === 1 && c.said < c.need)) why.push(targetTip((cl.find(c => c.need && c.said === 1 && c.said < c.need) || {}).target));
     UI.tip(`${head}<br><span class="gc g${g}">${g}</span> ${UI.esc(r.grade.reason)}${better ? ` · for an S: <b>«${UI.esc(better)}»</b>` : ''}${why.length ? '<br>' + why.slice(0, 2).join(' ') : ''}`);
   }
   async function practiceFoePhase() {
@@ -3883,7 +3900,7 @@
   // for tests and tools
   _.api = {
     G, A, submit, press: pressTiming, next: () => { if (G.coachNext) G.coachNext(); else if (G.resultNext) G.resultNext(); }, knows, judge, ctx, targetable,
-    autoCommand, uniqueDesc, descOpts, maxRung, needOf, showWord, gradeOf, GRADES, theWord, results,
+    autoCommand, uniqueDesc, descOpts, maxRung, needOf, showWord, gradeOf, GRADES, theWord, results, targetTip,
     eatSentence, pushExample, bestFood, bagFoods, attackVerbs, COINS,
     // where they stand: the word that tells a look-alike apart, the words the Coach would teach now, an example, the swap
     posNeeded, posKeysDue, posExample, frogsHop, order: P.order,

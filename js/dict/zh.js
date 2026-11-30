@@ -4858,6 +4858,88 @@
 热量 rè liàng n4 heat, (heat) energy
 大一 dà yī n3 first-year college student; freshman year
 顺 shùn adj3 smooth, favorable, going well (一路顺风: have a good trip)
+// ---- polish round 2 (2026-11-29): words from Chapter 5's newest reading pieces (the club texts, the radio quiz, the pocket radio)
+粽子 zòng zi n3 zongzi (a leaf-wrapped sticky rice dumpling) #个 @food
+戏台 xì tái n3 stage (for opera), theater stage #个
+黄瓜 huáng guā n3 cucumber #根 @food
+少许 shǎo xǔ adv4 a little, a bit (少许盐: a little salt)
+禾苗 hé miáo n4 seedlings (of rice or grain), young crops
+适量 shì liàng adj4 an appropriate amount (盐适量: salt as needed)
+糯米 nuò mǐ n3 glutinous rice, sticky rice @food
+大年初一 dà nián chū yī n3 the first day of the Lunar New Year
+三角形 sān jiǎo xíng n3 triangle #个
+骏马 jùn mǎ n4 fine horse, steed #匹
+茄子 qié zi n3 eggplant #个 @food
+招领 zhāo lǐng v4 announce found items (失物招领: lost and found)
+皮影 pí yǐng n4 shadow puppet
+皮影戏 pí yǐng xì n4 shadow puppet show #场
+天帝 tiān dì n4 the Heavenly Emperor (in legends)
+打仗 dǎ zhàng v3 fight a war, go to war
+日子 rì zi n3 day, days, life (好日子: good days) #个
+红枣 hóng zǎo n3 red date, jujube @food
+合影 hé yǐng v3 take a group photo; group photo
+揠苗助长 yà miáo zhù zhǎng phrase4 pull the seedlings to help them grow (a fable: spoil things by hurrying)
+外语 wài yǔ n3 foreign language #门
+速成 sù chéng v4 learn quickly (速成班: a crash course)
+模子 mú zi n4 mold, model
+预报 yù bào n3 forecast (天气预报: the weather forecast)
+连续 lián xù adv3 in a row, continuously (连续三天: three days in a row)
+忠实 zhōng shí adj4 loyal, faithful
+快讯 kuài xùn n4 news flash, bulletin
+掩耳盗铃 yǎn ěr dào líng phrase4 cover your ears to steal a bell (a fable: fooling yourself)
+戏班 xì bān n4 opera troupe, theater troupe
+铃声 líng shēng n3 ringing, the sound of a bell
+非要 fēi yào adv4 insist on, must (非要…不可)
+调皮 tiáo pí adj3 naughty, mischievous
+书目 shū mù n4 book list, reading list
+守株待兔 shǒu zhū dài tù phrase4 wait by a stump for a rabbit (a fable: wait for luck instead of working)
+起码 qǐ mǎ adv4 at least
+咚咚 dōng dōng int3 thump thump, knock knock
+全身 quán shēn n3 the whole body, all over
+官兵 guān bīng n4 officers and soldiers
+挨家挨户 āi jiā āi hù phrase4 from house to house, door to door
+平平安安 píng píng ān ān adj4 safe and sound
+马鞍 mǎ ān n4 saddle
+武侠 wǔ xiá n4 martial arts (武侠小说: martial arts novels)
+夫妻 fū qī n3 husband and wife, a couple #对
+考卷 kǎo juàn n3 test paper, exam paper #张 @school
+伟大 wěi dà adj3 great, grand
+服气 fú qì v4 be convinced, accept (不服气: not convinced)
+出自 chū zì v4 come from (a source)
+厘米 lí mǐ cl3 centimeter
+捷径 jié jìng n4 shortcut
+恍然大悟 huǎng rán dà wù phrase4 suddenly understand, have a sudden realization
+年年有余 nián nián yǒu yú phrase4 may there be a surplus every year (a New Year wish)
+守岁 shǒu suì v4 stay up on New Year's Eve
+碎片 suì piàn n3 fragment, shard #块
+小贩 xiǎo fàn n3 street vendor #个
+脸色 liǎn sè n3 complexion, the look on a face
+化开 huà kāi v3 dissolve, melt away
+炸鱼 zhá yú n3 fried fish @food
+呆呆 dāi dāi adv4 blankly, in a daze
+说不定 shuō bu dìng adv3 maybe, perhaps
+家伙 jiā huo n3 guy, fellow #个
+母鸡 mǔ jī n3 hen #只 @animal
+木屋 mù wū n3 wooden cabin, wooden house #间
+表哥 biǎo gē n3 older male cousin @family
+照常 zhào cháng adv4 as usual
+好受 hǎo shòu adj4 comfortable (不好受: feel awful)
+轮流 lún liú v3 take turns
+黑乎乎 hēi hū hū adj4 dark, blackish
+差点儿 chà diǎn r adv3 almost, nearly
+入门 rù mén v3 get started; a beginner's course
+诗集 shī jí n3 poetry collection #本
+听力 tīng lì n3 listening comprehension; hearing @school
+凉菜 liáng cài n3 cold dish, cold appetizer @food
+调料 tiáo liào n3 seasoning, condiments @food
+投篮 tóu lán v3 shoot a basket @sport
+统一 tǒng yī v4 unify; unified
+艺人 yì rén n4 performer, entertainer #位
+牛皮 niú pí n4 cowhide
+人物 rén wù n3 character (in a story), figure #个
+子子孙孙 zǐ zǐ sūn sūn n4 generation after generation, all the descendants
+忽然 hū rán adv4 suddenly
+弯弯曲曲 wān wān qū qū adj4 winding, twisting
 `);
   // @@ (more word chunks go above this line)
 })();

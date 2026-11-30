@@ -22,6 +22,10 @@
 // -ing («stopped [venir]»), a ja て-form only stands for a command it really is («[聞|き]いて ください» "Listen!", never "Let's
 // [聞いて]"), and a few senses a word only has in other sentences are left out (zh 还 is never "even"). MIX._.ON switches each one
 // off for the measurements (mix-test.js compare()).
+// Polish round 2 (2026-11-29): the modal "have to" never takes the verb "have" («tengo» que, ある); a phrasal verb ("come back",
+// "give up", "Come in!") is woven whole or not at all; an adjective and its noun show in the line's order ("the [cuarto] [nuevo]");
+// "a" / "an" fits the woven word's sound in every reading mode ("an [ichi]"); in zh / ja characters, two woven words that are next to
+// each other in the line are written together («很好», not «很 好»).
 
 const MIX = (() => {
   const L = () => (typeof LEX !== 'undefined' ? LEX.lang : 'es');
@@ -31,7 +35,10 @@ const MIX = (() => {
   // the polish pass's rules (all on; the tests switch one off to count what it changes): phrase (a fixed expression in the line, whole
   // or not at all), enSet (a greeting or set phrase in the English, the same), ingInf (no infinitive for an English -ing), jaTe (a て-form
   // only for a command), cjMerge (zh / ja expressions and helpers over several chunks), drop (senses a word never has here: zh 还 "even")
-  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true };
+  // Polish round 2: haveTo (the modal "have to" is never the verb "have"), phrasal (a phrasal verb whole or not at all), order (an
+  // adjective and its noun in the line's order), article (a / an by the woven word's sound, zh / ja too), cjJoin (zh / ja in
+  // characters: two woven words that are next to each other in the line are written together, 很好)
+  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true };
   function ok() {
     try { return typeof UI !== 'undefined' && typeof UI.partsHTML === 'function' && typeof UI.fullLine === 'function' && typeof LEX !== 'undefined' && typeof LEX.weave === 'function' && typeof DICT !== 'undefined' && DICT.ready(); } catch (e) { return false; }
   }
@@ -491,6 +498,51 @@ const MIX = (() => {
   // the sentence the verb at token i is in, up to it (for "Go and train": does it start with a subject?)
   function sentenceOf(T, i, s) { let j = i; while (j > 0 && !T[j].start) j--; return s.slice(T[j].s, T[i].s); }
 
+  // ------------------------------------------------------------ "have to" and phrasal verbs (polish round 2, 2026-11-29)
+  // "have to / has to / had to" is a modal (must): its "have" is never a verb of having or being there. «tengo» (que), «tenho»
+  // (que), «haben», ある, 有 never take it ("And you [ある] to tell me", "I [tengo] to go"); a word whose own English is the whole
+  // modal takes both words ("you [müsst] tell me").
+  const haveTo = (T, i) => /^(have|has|had|having)$/.test(T[i].low) && !!T[i + 1] && T[i + 1].low === 'to' && !T[i + 1].brk && !T[i + 1].guard;
+  // A phrasal verb ("come back", "give up", "find out", "sit down", "Come in!") is one verb: woven whole, by one word whose own
+  // English is all of it (volver "come back", 戻る "come back"), or by its verb and its particle's own words in the line's order
+  // («mira atrás», "[mira] [atrás]"), or not at all; never its verb alone ("we need the birds to [くる] back", "[Irasshai] in,
+  // dear") nor its particle alone ("Nobody looks [atrás]"). parts() sees to it once the words have their places, like the set
+  // phrases. back / away / out / apart / aside / ahead / forward are always a particle after a verb ("say it out loud" isn't);
+  // up / down / off / on / in / over / around / along are when nothing comes after them ("Come in!", "Sit down."), or a word that
+  // can't start what they'd be a preposition of: another particle or a preposition ("Come on in", "sing along with you", "light up
+  // by themselves"), "and", an adverb ("go on again"). Before a noun, its article, a pronoun, a number or a place word they're
+  // prepositions ("climb up the vine", "buried in snow", "came on foot", "down below": the verb is woven), but in a phrasal verb
+  // that takes an object ("pick up the key", "write down what she knew"). An object pronoun may come between: "give it back".
+  const PRT1 = new Set(['back', 'away', 'out', 'apart', 'aside', 'ahead', 'forward', 'forwards']);
+  const PRT2 = new Set(['up', 'down', 'off', 'on', 'in', 'over', 'around', 'round', 'along']);
+  const PRT_NEXT = new Set(['to', 'with', 'from', 'at', 'into', 'onto', 'for', 'of', 'by', 'through', 'toward', 'towards', 'about', 'against', 'without',
+    'and', 'or', 'but', 'so', 'then', 'because', 'when', 'if', 'while', 'until', 'till', 'again', 'now', 'too', 'already', 'quickly', 'slowly', 'soon',
+    'anymore', 'yet', 'please', ...PRT1, ...PRT2]);
+  const PHRASAL = ('give up|pick up|look up|set up|make up|fill up|clean up|use up|cheer up|tidy up|wake up|turn up|hang up|warm up|turn off|take off|'
+    + 'put off|switch off|cut off|call off|shake off|turn on|put on|switch on|try on|take on|write down|put down|turn down|cut down|let down|'
+    + 'calm down|knock down|hand in|fill in|turn in|turn over|hand over|knock over|take over|look over|show around|turn around').split('|');
+  let prBase = null;
+  function phrasalBase(w) {         // (an English verb form → its base, for the phrasal verbs above: "picked" → "pick")
+    if (!prBase) { prBase = new Map(); for (const ph of PHRASAL) { const b = ph.split(' ')[0], F = vForms(b); for (const k of ['base', 's', 'past', 'pp', 'ing']) for (const f of F[k]) prBase.set(f, b); } }
+    return prBase.get(w) || w;
+  }
+  const PHR = new Set(PHRASAL);
+  // the particle that makes the verb at token i phrasal, as a token index ("come back", "give it back"), or -1
+  // (s: the English, when there is one: a blank after it, "live in ___", is what it's a preposition of; so is a name or a «…» fact)
+  function particleOf(T, i, s) {
+    let j = i + 1;
+    if (T[j] && !T[j].brk && !T[j].guard && /^(it|them|him|her|me|us)$/.test(T[j].low) && T[j + 1] && !T[j + 1].brk && (PRT1.has(T[j + 1].low) || PRT2.has(T[j + 1].low))) j++;
+    const p = T[j]; if (!p || p.guard || p.brk) return -1;
+    const nx = T[j + 1], blank = s != null && /_/.test(String(s).slice(p.e, nx ? nx.s : undefined));
+    const open = !blank && (!nx || (nx.brk && !nx.guard));
+    if (p.low === 'out' && nx && !open && nx.low === 'loud') return -1;        // ("say it out loud": an adverb)
+    if (PRT1.has(p.low)) return j;
+    if (!PRT2.has(p.low)) return -1;
+    if (open || (!blank && !nx.guard && PRT_NEXT.has(nx.low))) return j;
+    if (!blank && !nx.guard && /^(here|there|home|below|above)$/.test(nx.low)) return -1;          // ("look up there": where, not "look up")
+    return j === i + 1 && PHR.has(phrasalBase(T[i].low) + ' ' + p.low) ? j : -1;
+  }
+
   // ------------------------------------------------------------ fixed expressions (the polish pass, 2026-11-29)
   // A fixed expression in the line (es / pt / de: DICT's phrases, «buenos días», «por favor», «hasta luego», «un poco», «sin
   // embargo», «medio ambiente») whose meaning the English has ("good morning") is one word for the weave: whole, or not at all. Its
@@ -522,7 +574,7 @@ const MIX = (() => {
         const content = mem.filter(x => x.e && CP.includes(x.pos) && x.pos !== 'phrase' && !isBe(x.e)), ms = content.map(x => (force.has(x.id) ? 'new' : mode(x.e, w)));
         if (content.length && !ms.includes('en')) md = ms.includes('new') ? 'new' : 'tl';
       }
-      if (md !== 'en') out.push({ md, t: P.t, id: P.id, pos: 'phrase', f: {}, e: P.e, name: false, k: P.i, s: P.s, end: P.end, via: '', sep: false, prev: '' });
+      if (md !== 'en') out.push({ md, t: P.t, id: P.id, pos: 'phrase', f: {}, e: P.e, name: false, k: P.i, kn: P.j - P.i + 1, s: P.s, end: P.end, via: '', sep: false, prev: '' });
     }
     return { out, skip };
   }
@@ -579,6 +631,9 @@ const MIX = (() => {
     // where each candidate's word could be in the English: every place that fits that form itself (two forms of one verb in a
     // line, «Digo … diría», each need a place that fits them: the 1st person present isn't "says", the conditional is nobody's)
     const hits = new Map();            // id → { tl: [cands], at: [{ i, n, ok: Map(cand index → k) }] }
+    // (the English tokens that are a form of one of the line's verbs, woven or not: "looks" in "Nobody looks back", for its particle)
+    const vTok = new Set();
+    if (ON.phrasal) for (const x of TL) if (x.pos === 'v' && x.e) for (const F of formsOf(x.e)) for (let i = first; i <= last; i++) if (T[i].low === F.ws[0] && !T[i].guard && !STOP.has(T[i].low)) vTok.add(i);
     for (const c of cands) {
       let g = hits.get(c.id);
       if (!g) { g = { tl: [], at: [] }; hits.set(c.id, g); }
@@ -588,6 +643,7 @@ const MIX = (() => {
           if (T.slice(i, i + F.ws.length).some((x, j) => x.guard || x.low !== F.ws[j] || (j > 0 && x.brk))) continue;
           if (F.ws.length === 1 && STOP.has(T[i].low)) continue;
           if (HAVE.has(T[i].low) && F.ws[0] === 'have' && T[i + 1] && /(ed|en)$/.test(T[i + 1].low)) continue;       // (have + a participle: a helper)
+          if (ON.haveTo && F.ws.length === 1 && haveTo(T, i)) continue;                 // (the modal "have to": never «tengo», ある)
           if (c.pos === 'v' && !verbOK(F.k, c, T, i, t, full)) continue;
           if (c.pos === 'n' && !numberOK(F, c)) continue;
           const n = F.ws.length;
@@ -649,7 +705,25 @@ const MIX = (() => {
       if (all && cs.every((c, j) => !j || at0(cs[j - 1]) < at0(c))) continue;
       for (let q = a; q <= b; q++) { const v = claim.get(q); if (v && v !== 'x') claim.set(q, 'x'); }
     }
-    const out = [], tokPart = new Map(), glossed = new Set(); let at = off;
+    // A phrasal verb ("come back", "Come in!", "sing along"): whole, by one word whose English is all of it («vuelve», "come back"),
+    // or by its verb and its particle's own words in the line's order ("Nobody [mira] [atrás]"), or not at all: a verb woven without
+    // its particle, or a particle woven without its verb, goes back to English (above particleOf; polish round 2)
+    if (ON.phrasal) {
+      const wv = q => { const v = claim.get(q); return v && v !== 'x' ? v : null; }, at0 = c => (c.src ? c.k : c.s);
+      for (let q = first; q <= last; q++) {
+        const v = wv(q);
+        if ((!vTok.has(q) && !(v && v.c.pos === 'v')) || PRT1.has(T[q].low) || PRT2.has(T[q].low)) continue;     // ("go back down": "back" isn't a verb)
+        const pj = particleOf(T, q, full); if (pj < 0) continue;
+        const pv = wv(pj);
+        if (v && pv && pv.c === v.c) continue;                                          // (one word for all of it)
+        if (v && pv && v.c.pos === 'v' && pv.c.pos !== 'v' && at0(pv.c) > at0(v.c)) continue;     // (its verb and its particle, each woven)
+        if (v && v.c.pos === 'v') claim.set(q, 'x');
+        if (pv) claim.set(pj, 'x');
+      }
+    }
+    // (meta: each woven part's place in the line, k and kn words or chunks from there, its part of speech and its English tokens,
+    // for putting an adjective and its noun in the line's order, and for writing zh / ja words together)
+    let out = []; const tokPart = new Map(), glossed = new Set(), meta = new Map(); let at = off;
     for (let i = first; i <= last; i++) {
       const v = claim.get(i);
       if (!v || v === 'x' || !v.first) continue;
@@ -657,16 +731,32 @@ const MIX = (() => {
       const tok = T[i], end = T[i + v.n - 1].e;
       const p = partOf(v.c, full.slice(tok.s, end), tok.start);
       let gap = tok.s > at ? full.slice(at, tok.s) : '';
-      // (English "a" / "an" goes with the word that follows now: "an [viejos]" → "a [viejos]", "a [ojo]" → "an [ojo]")
-      if (!p.src) gap = gap.replace(/\b(a|an|A|An)(\s+)$/, (m, a, sp) => ((/^[aeiouáéíóúàâêôãõäöü]/i.test(p.s.replace(/^[¿¡]/, '')) ? 'an' : 'a').replace(/^a/, a[0]) + sp));
+      // (English "a" / "an" goes with the word that follows now: "an [viejos]" → "a [viejos]", "a [ojo]" → "an [ojo]". With ON.article
+      // articles() does it below, for every woven word, once each is in its place)
+      if (!ON.article && !p.src) gap = gap.replace(/\b(a|an|A|An)(\s+)$/, (m, a, sp) => ((/^[aeiouáéíóúàâêôãõäöü]/i.test(p.s.replace(/^[¿¡]/, '')) ? 'an' : 'a').replace(/^a/, a[0]) + sp));
       if (gap) out.push({ s: gap });
       if (p.gl) { if (glossed.has(p.id)) delete p.gl; else glossed.add(p.id); }      // (glossed once a line)
       out.push(p); for (let d = 0; d < v.n; d++) tokPart.set(i + d, p);
+      meta.set(p, { c: v.c, k: v.c.k, kn: v.c.kn || v.c.n || 1, pos: v.c.pos, t0: i, tn: v.n, start: !!tok.start, en: full.slice(tok.s, end) });
       at = end; i += v.n - 1;
     }
     if (at < end0) out.push({ s: full.slice(at, end0) });
+    if (ON.order && (L() === 'es' || L() === 'pt')) out = lineOrder(out, meta, tokPart);       // (de, zh, ja: adjective first, like English)
+    if (ON.cjJoin) out = cjJoin(out, meta);
+    if (ON.article) articles(out);
     if (L() === 'es' && tokPart.size) openers(T, tokPart, full);
+    // (plain stretches next to each other, after a word went back to English, as one)
+    out = out.reduce((a, p) => { const b = a[a.length - 1]; if (b && !b.tl && !p.tl && Object.keys(b).length === 1 && Object.keys(p).length === 1) b.s += p.s; else a.push(p); return a; }, []);
     return out.length ? out : [{ s: en }];
+  }
+  // a word as it shows in a line: as written in the line (a German noun or a name keeps its capital; a shout, «HOLA», stays as it is),
+  // with a capital at a sentence's start
+  function shown(c, start) {
+    let s = c.t;
+    const keepCap = c.pos === 'name' || (L() === 'de' && c.pos === 'n') || /^\p{Lu}{2,}$/u.test(s.replace(/[^\p{L}]/gu, ''));
+    if (!keepCap) s = s.charAt(0).toLowerCase() + s.slice(1);
+    if (start) s = s.charAt(0).toUpperCase() + s.slice(1);
+    return s;
   }
   function partOf(c, enText, start) {
     const lx = lexOf(c.e), p = { id: lx || c.id, tl: true, en: enText.replace(/\s+/g, ' ') };
@@ -674,15 +764,84 @@ const MIX = (() => {
     if (c.src) {
       p.src = c.src; p.cap = !!start;
       p.s = CJK.plain(c.src, { lang: L(), cap: p.cap }); p.len = CJK.len(c.src, { lang: L(), cap: p.cap });
-    } else {
-      let s = c.t;
-      const keepCap = c.pos === 'name' || (L() === 'de' && c.pos === 'n') || /^\p{Lu}{2,}$/u.test(s.replace(/[^\p{L}]/gu, ''));     // (a shout, «HOLA», stays as it is)
-      if (!keepCap) s = s.charAt(0).toLowerCase() + s.slice(1);
-      if (start) s = s.charAt(0).toUpperCase() + s.slice(1);
-      p.s = s;
-    }
+    } else p.s = shown(c, start);
     if (c.md === 'new' && wvOf(p) < 3) p.gl = p.en;
     return p;
+  }
+  // (a part moved to or from a sentence's start: its capital again)
+  function recap(p, start, m) {
+    if (p.src) { p.cap = !!start; p.s = CJK.plain(p.src, { lang: L(), cap: p.cap }); p.len = CJK.len(p.src, { lang: L(), cap: p.cap }); }
+    else p.s = shown(m.c, start);
+  }
+  // An adjective and its noun, both woven, show in the line's order: "the new room" is «el cuarto nuevo», so "the [cuarto] [nuevo]",
+  // never "the [nuevo] [cuarto]" (likewise «el rey rana», "the [rey] [rana]"). That's a run of woven nouns and adjectives with only
+  // spaces between them in the English, in another order in the line. When the line has them side by side they swap; when it has
+  // other words between them («el tambo de lluvia» for "the rain barrel"), only the last one (the English head) stays woven: "the
+  // rain [tambo]". Only es / pt: de, zh and ja put the adjective first, like English, and their compounds are head-last too; two
+  // words side by side the other way round there are something else (zh time words are nouns: "the room today", «今天…房间»).
+  // (A run is what English puts before its noun: adjectives and nouns, ending in a noun, "the [nuevo] [cuarto]", "the [lluvia]
+  // [tambo]", "[chino] [nuevo] [año]" (Chinese New Year, «Año Nuevo chino»). One that ends in an adjective isn't: "the colonel
+  // first" is a noun and an adverb. When the whole run isn't side by side in the line, a noun before an adjective may be where two
+  // of them meet ("Ask the [marineros] [buenas] [preguntas]"): each half is looked at on its own)
+  const NPOS = new Set(['n', 'adj']);
+  function lineOrder(out, meta, tokPart) {
+    const look = run => {
+      run = run.slice(); while (run.length && meta.get(out[run[run.length - 1]]).pos !== 'n') run.pop();     // (adjectives after the noun: not its own)
+      if (run.length < 2) return;
+      const ps = run.map(q => out[q]), ms = ps.map(p => meta.get(p));
+      if (ms.every((m, j) => !j || ms[j - 1].k < m.k)) return;
+      const sorted = ps.slice().sort((x, y) => meta.get(x).k - meta.get(y).k);
+      if (sorted.every((p, j) => !j || meta.get(p).k === meta.get(sorted[j - 1]).k + meta.get(sorted[j - 1]).kn)) {
+        run.forEach((q, j) => { out[q] = sorted[j]; recap(sorted[j], j === 0 && ms[0].start, meta.get(sorted[j])); });
+        tokPart.set(ms[0].t0, sorted[0]);               // (es: a sentence all woven gets its ¿ / ¡ on the one that's first now)
+        return;
+      }
+      const cut = run.findIndex((q, j) => j > 0 && ms[j - 1].pos === 'n' && ms[j].pos === 'adj');
+      if (cut > 0) {
+        look(run.slice(0, cut)); look(run.slice(cut));
+        // (where the halves meet, a noun that still comes after the other half's noun in the line was an adjective there: «um suco
+        // verde e doce», "a sweet green juice", «doce» read as the noun «doce» (candy); it goes back to English: "a sweet [suco] [verde]")
+        const lm = meta.get(out[run[cut - 1]]), rm = meta.get(out[run[cut]]), right = run.slice(cut).map(q => meta.get(out[q])).filter(Boolean);
+        if (lm && rm && lm.pos === 'n' && rm.pos === 'n' && right.length && lm.k > Math.min(...right.map(m => m.k))) {
+          run.slice(0, cut).forEach(q => { const m = meta.get(out[q]); if (!m) return; out[q] = { s: m.en }; for (let d = 0; d < m.tn; d++) tokPart.delete(m.t0 + d); });
+        }
+        return;
+      }
+      run.slice(0, -1).forEach(q => { const m = meta.get(out[q]); out[q] = { s: m.en }; for (let d = 0; d < m.tn; d++) tokPart.delete(m.t0 + d); });
+    };
+    for (let a = 0; a < out.length; a++) {
+      const m0 = meta.get(out[a]); if (!m0 || !NPOS.has(m0.pos)) continue;
+      const run = [a];
+      for (let b = a; b + 2 < out.length; b += 2) { const g = out[b + 1], m = meta.get(out[b + 2]); if (g.tl || /\S/.test(g.s) || !m || !NPOS.has(m.pos)) break; run.push(b + 2); }
+      a = run[run.length - 1];
+      look(run);
+    }
+    return out.filter(p => p.tl || p.s);
+  }
+  // zh / ja in characters: two woven words that are next to each other in the line too are written together, the way the line
+  // writes them («很好», never «很 好»). Pinyin and rōmaji keep their spaces (that's how the notation reads there), and so does a
+  // word with its gloss after it: «很 (very) 好».
+  function cjJoin(out, meta) {
+    if (!isC() || CJK.mode(L()) !== 'chars') return out;
+    for (let q = 2; q < out.length; q++) {
+      const a = out[q - 2], g = out[q - 1], b = out[q];
+      if (!a.src || !b.src || g.tl || /\S/.test(g.s) || a.gl) continue;
+      const ma = meta.get(a), mb = meta.get(b);
+      if (ma && mb && mb.k === ma.k + ma.kn) g.s = '';
+    }
+    return out.filter(p => p.tl || p.s);
+  }
+  // English "a" / "an" goes with the woven word after it, by how that word sounds: "an [ojo]", "a [viejos]", "an [ichi]", "a [yī]".
+  // zh / ja go by their reading in every mode, so characters take their pinyin's or rōmaji's article: "an 一" (ichi), "a 鸭子" (yāzi).
+  const VOWEL = /^[aeiouáéíóúàèìòùâêîôûãõäëïöüāēīōūǎěǐǒǔ]/i;
+  function articles(out) {
+    for (let q = 1; q < out.length; q++) {
+      const p = out[q], g = out[q - 1];
+      if (!p.tl || g.tl || !g.s || !/\b(a|an|A|An)\s+$/.test(g.s)) continue;
+      let read = p.s; if (p.src) { try { read = CJK.roman(p.src, { lang: L() }); } catch (e) { read = p.s; } }
+      const an = VOWEL.test(String(read).replace(/^[\s¿¡«“"'(]+/, ''));
+      g.s = g.s.replace(/\b(a|an|A|An)(\s+)$/, (m, a, sp) => (an ? 'an' : 'a').replace(/^a/, a[0]) + sp);
+    }
   }
   // es: a question or exclamation that came out all in Spanish gets its ¿ / ¡ («¡Hola, hola!», «¿Pan?»)
   function openers(T, tokPart, en) {
@@ -778,6 +937,7 @@ const MIX = (() => {
     for (const F of formsOf(x.e)) for (let i = 0; i + F.ws.length <= T.length; i++) {
       if (T.slice(i, i + F.ws.length).some((y, j) => y.guard || y.low !== F.ws[j] || (j > 0 && y.brk))) continue;
       if (F.ws.length === 1 && STOP.has(T[i].low)) continue;
+      if (ON.haveTo && F.ws.length === 1 && haveTo(T, i)) continue;          // (ある is never the "have" of "have to")
       found.add(en.slice(T[i].s, T[i + F.ws.length - 1].e).toLowerCase());
     }
     return found.size === 1 ? [...found][0] : '';
@@ -788,7 +948,9 @@ const MIX = (() => {
     let g = null;
     try { g = DICT.gloss(isC() ? CJK.chars(x.src || x.t, { lang: L() }) : x.t, { text: isC() ? CJK.chars(t, { lang: L() }) : t }); } catch (e) { g = null; }
     const form = g && g.form ? String(g.form) : '';
-    const m = form.match(/^[^:]+:\s*([^(]+?)\s*(\(|$)/);
+    // (the pack's reading of the form, «comiste: you ate (comer…)» → "you ate"; one that starts with a bracket, «comiste: (you) ate
+    // (comer…)», skips it → "ate"; one that's only a bracket, «comiste: (you)», falls back to the gloss, never a blank; polish round 2)
+    const m = form.match(/^[^:]+:\s*(?:\([^)]*\)\s*)?([^(\s][^(]*?)\s*(\(|$)/);
     const s = (m && m[1]) || (g && g.en) || (x.e && x.e.en) || '';
     return String(s).replace(/\([^)]*\)/g, '').split(/[;,]/)[0].trim();
   }
@@ -821,6 +983,7 @@ const MIX = (() => {
   return {
     ok, line, html, parts, tlHTML, note, words, ids, newWords, known, mode, taught, isTaught, iconOf, glossIn, isBe, baseline,
     _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS,
-      units, phraseCands, enSets, EN_SET, DROP, ON, clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); } },
+      units, phraseCands, enSets, EN_SET, DROP, ON, haveTo, particleOf, PHRASAL, PRT1, PRT2, VOWEL,
+      clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); } },
   };
 })();

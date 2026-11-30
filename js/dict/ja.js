@@ -180,7 +180,8 @@
     [['いる', { tense: 'pres' }], ['います', { tense: 'pres', polite: true }], ['いた', { tense: 'past' }], ['いました', { tense: 'past', polite: true }],
       ['いない', { tense: 'pres', neg: true }], ['いません', { tense: 'pres', polite: true, neg: true }], ['いなかった', { tense: 'past', neg: true }],
       ['いませんでした', { tense: 'past', polite: true, neg: true }], ['る', { tense: 'pres' }], ['た', { tense: 'past' }], ['ない', { tense: 'pres', neg: true }],
-      ['ます', { tense: 'pres', polite: true }]]
+      ['ます', { tense: 'pres', polite: true }], ['ました', { tense: 'past', polite: true }], ['ません', { tense: 'pres', polite: true, neg: true }],
+      ['ませんでした', { tense: 'past', polite: true, neg: true }]]            // (the polite contractions: 聞いてます / 聞いてました)
       .forEach(([x, f]) => V('te', x, Object.assign({ asp: 'prog' }, f)));
     [['たい', { tense: 'pres' }], ['たくない', { tense: 'pres', neg: true }], ['たかった', { tense: 'past' }], ['たくなかった', { tense: 'past', neg: true }],
       ['たいです', { tense: 'pres', polite: true }], ['たかったです', { tense: 'past', polite: true }], ['たくないです', { tense: 'pres', neg: true, polite: true }]]
@@ -905,15 +906,24 @@
     function mergeContr(T, X) {
       for (let k = 0; k + 1 < T.length; k++) {
         const t = T[k], n = T[k + 1];
-        if (t.t !== 'w' || !n || n.t !== 'unk' || !X[n.i].hard || n.j - n.i > 1) continue;
-        const tail = X[n.i].ch;
-        if (tail !== 'る' && tail !== 'た') continue;
-        const key = looseKey(X.slice(t.i, n.j).map(u => u.ch).join('')), list = F.get(key);
+        if (t.t !== 'w' || !n || !X[n.i].hard) continue;
+        // the tail: a single る / た, or the polite ます / ました / ません / ませんでした in 2–4 pieces («て ま した», «て ます»)
+        let end = -1, tail = '';
+        if (n.t === 'unk' && n.j - n.i === 1 && (X[n.i].ch === 'る' || X[n.i].ch === 'た')) { end = n.j; tail = X[n.i].ch; }
+        else {
+          for (let m = k + 1; m < T.length && m <= k + 4; m++) {
+            const s = X.slice(n.i, T[m].j).map(u => u.ch).join('');
+            if (!['ます', 'ました', 'ません', 'ませんでした'].some(x => x.startsWith(s))) break;
+            if (/^(ます|ました|ません|ませんでした)$/.test(s)) { end = T[m].j; tail = s; }              // (the longest wins: ません + でした)
+          }
+        }
+        if (end < 0) continue;
+        const joined = X.slice(t.i, end).map(u => u.ch).join(''), key = looseKey(joined), list = F.get(key);
         if (!list) continue;
-        const es = new Set(t.cands.filter(r => r.f.form === 'te').map(r => r.e));
-        const all = list.filter(r => es.has(r.e) && r.f.asp === 'prog' && !r.f.polite && !r.f.neg), joined = X.slice(t.i, n.j).map(u => u.ch).join('');
+        const polite = tail[0] === 'ま', es = new Set(t.cands.filter(r => r.f.form === 'te').map(r => r.e));
+        const all = list.filter(r => es.has(r.e) && r.f.asp === 'prog' && !!r.f.polite === polite && (polite || !r.f.neg));
         const recs = all.filter(r => toHira(r.s) === joined || toHira(r.r) === joined);          // (は / いる share a key with る: the spelling as written wins)
-        if (all.length) T.splice(k, 2, { t: 'w', i: t.i, j: n.j, cands: recs.length ? recs : all });
+        if (all.length) { const cnt = T.findIndex((x, q) => q > k && x.j >= end) - k + 1; T.splice(k, cnt, { t: 'w', i: t.i, j: end, cands: recs.length ? recs : all }); }
       }
     }
     function analyze(text, opts = {}) {
@@ -1057,6 +1067,14 @@
           if (w.f.err === 'na') {
             const e = E.get(w.id), fx = e && (notate(e.s + w.f.right, e.r + w.f.right) || e.s + w.f.right);
             if (fx) { add('adj.na', 'major', sen[q], sen[q], w.src && !hasHan(w.src) ? e.r + w.f.right : fx, `${Q(e.lemma)} is a な-adjective: ${Q(w.src && !hasHan(w.src) ? e.r + w.f.right : fx)}.`); continue; }
+          }
+          // 〜たほうがいい / 〜ないほうがいい: a verb's plain past or negative goes straight into ほう, no の (行かないのほうがいい → 行かないほうがいい).
+          // After a noun it's fine (犬のほうが好き), and so is 〜のほうが after a dictionary form (泳ぐのほうが楽しい: swimming is more fun)
+          if (w.pos === 'v' && w.cls && !w.f.polite && (w.f.neg || w.f.tense === 'past') && isPart(next, 'の') && next2 && next2.id === 'ja:方' && isPart(at(q + 3), 'が', 'は')
+            && sen[q + 1] === sen[q] + 1 && at(q + 4) && /^(いい|よい|良い)$/.test(at(q + 4).form || at(q + 4).t)) {
+            // (a past + の can be a real «the one I …» comparison, 昨日食べたのほうがいい: only a minor hint there; a negative + の is a slip)
+            add('particle.no', w.f.neg ? 'major' : 'minor', sen[q], sen[q + 1], w.src, `${w.f.neg ? 'Before' : 'For advice, before'} ${Q(next2.src)} a verb's plain form goes straight in, with no ${Q('の')}: ${Q(w.src + ' ' + next2.src + ' が ' + at(q + 4).src)}.`);
+            continue;
           }
           // polite: a plain verb + です (行くです → 行きます; not a word in quotes: 「話す」です)
           if (w.pos === 'v' && w.cls && !w.f.polite && (w.f.form === 'dict' || w.f.tense) && !w.f.want && next && FL(next, 'cop') && /^(です|でした)$/.test(next.form) && !(next2 && isPart(next2, 'か') && false) && sen[q + 1] === sen[q] + 1) {
@@ -4947,6 +4965,131 @@
 折りたたむ おりたたむ vg4 fold up %vt
 重なる かさなる vg3 pile up, overlap
 積み重なる つみかさなる vg4 pile up, be stacked
+// ---- polish round 2 (2026-11-29): words from Chapter 5's newest reading pieces (the club texts, the radio quiz, the pocket radio)
+お礼 おれい n3 thanks, a thank-you (お礼の手紙: a thank-you letter)
+制服 せいふく n3 uniform @school
+味噌 みそ n3 miso @food
+バトン n3 baton (in a relay)
+リレー n3 relay (race)
+ペンネーム n3 pen name
+玉 たま n3 ball, bead, drop (火の玉: a ball of fire)
+玉入れ たまいれ n3 tama-ire (a sports-day game: throwing balls into a basket)
+赤組 あかぐみ n3 the red team @school
+白組 しろぐみ n3 the white team @school
+和菓子屋 わがしや n3 Japanese sweets shop @shop
+深夜 しんや n3 late at night, midnight
+クスノキ n3 camphor tree @nature
+小判 こばん n3 koban (an old oval gold coin)
+にっこり adv3 with a smile (にっこり笑う: smile warmly)
+パーソナリティ n4 radio host, personality
+リスナー n3 listener
+全問 ぜんもん n4 all the questions
+連続 れんぞく n4 in a row, a series (3日連続: three days in a row)
+蔵 くら n3 storehouse
+ディベート n4 debate
+選手 せんしゅ n3 player, athlete @sport
+カーブ n3 curve, bend
+あちこち adv3 here and there, everywhere
+文句 もんく n3 complaint (文句を言う: to complain)
+縫う ぬう vg3 sew %vt
+チリン int3 ting-a-ling (a small bell)
+型 かた n3 mold, model, type
+金属 きんぞく n3 metal
+ぶり n3 after (a time): 何週間ぶり, for the first time in weeks
+チビ name3 Chibi (a dog's name) @animal
+ラッパ n3 trumpet, horn @music
+プー int3 toot (a horn)
+ホットライン n4 hotline
+お話会 おはなしかい n3 storytelling event
+ゲスト n3 guest
+記憶 きおく vs4 memory, remember
+最終回 さいしゅうかい n4 the last episode
+煩い うるさい ai3 noisy, annoying (also written うるさい)
+感想 かんそう n4 thoughts, impressions
+惜しい おしい ai3 so close, a pity (惜しい！: so close!)
+終える おえる vi3 finish %vt
+読み終える よみおえる vi4 finish reading %vt
+ぬらす vg3 wet, moisten %vt
+片目 かため n4 one eye
+アヒル n3 duck @animal
+ニャーオ int3 meow
+真っ暗 まっくら an3 pitch dark
+編む あむ vg3 knit, braid %vt
+小学 しょうがく n3 elementary school (小学三年生: a third grader) @school
+ラップ n3 plastic wrap; rap
+二位 にい n3 second place
+何位 なんい n3 what place
+自慢 じまん vs4 boast, pride %vt
+飛ばす とばす vg3 make fly, blow off %vt
+そっと adv3 quietly, gently
+身近 みぢか an4 close to you, familiar
+むすっと adv4 sulkily, with a scowl
+感覚 かんかく n4 sense, feeling
+訳す やくす vg4 translate %vt
+ソーリー int3 sorry (the English word)
+ゴム n3 rubber
+輪ゴム わごむ n3 rubber band
+束 たば n3 bundle
+一行 いちぎょう n3 one line
+贈る おくる vg4 give (as a gift), present %vt
+抱える かかえる vi4 hold in your arms, carry %vt
+姿 すがた n3 figure, form, appearance
+公民館 こうみんかん n4 community center @town
+ポトン int3 plop
+競争 きょうそう vs3 compete, competition
+パズル n3 puzzle
+粉屋 こなや n3 miller
+銅 どう n4 copper
+ガラン int3 clang
+土地 とち n3 land, the local area @place
+寄る よる vg3 drop by, stop by
+持ち寄る もちよる vg4 bring (to share) %vt
+丸 まる n3 circle, round
+意気 いき n4 spirit (その意気です: that's the spirit)
+ひそひそ adv4 in whispers
+ヘッドホン n3 headphones @tech
+予報 よほう n4 forecast (天気予報: the weather forecast)
+マイナス n3 minus
+定番 ていばん n4 standard, staple
+冷や奴 ひややっこ n3 chilled tofu @food
+給食 きゅうしょく n3 school lunch @school
+調理員 ちょうりいん n4 cook, kitchen staff @work
+大勢 おおぜい n3 a crowd, many people
+お稲荷さん おいなりさん n3 inari sushi (rice in a sweet tofu pouch) @food
+伸びる のびる vi3 stretch, grow
+拍子木 ひょうしぎ n4 wooden clappers
+カチカチ int3 click-clack, ticking
+礼儀 れいぎ n4 manners, etiquette
+読書会 どくしょかい n3 book club
+局 きょく n3 station, bureau (ラジオ局: radio station)
+式 しき n3 ceremony (結婚式: wedding)
+具 ぐ n3 filling, ingredients (おにぎりの具: the filling of a rice ball)
+聞き返す ききかえす vg4 ask again, ask someone to repeat %vt
+書き直す かきなおす vg4 rewrite %vt
+書きかけ かきかけ n4 half-written, unfinished
+聞き手 ききて n4 listener
+交わす かわす vg4 exchange (言葉を交わす: exchange words) %vt
+限る かぎる vg4 limit, be limited to
+くちばし n3 beak @animal
+ずきん n3 hood
+ぽつり adv4 in a low murmur, one drop at a time
+リクエスト n3 request (a song request)
+そりゃ int3 well, of course (casual それは)
+のり巻き のりまき n3 nori roll, sushi roll @food
+トン int3 knock (a sound)
+ミチル name3 Michiru @people
+タマ name3 Tama (a cat's name) @animal
+しらたま name3 Shiratama (a cat's name) @animal
+マツオ name3 Matsuo @people
+ヒナ name3 Hina @people
+ヤスコ name3 Yasuko @people
+ノエル name3 Noel @people
+コウタ name3 Kota @people
+親戚 しんせき n3 relative, relatives @family
+以来 いらい n4 since (then)
+以前 いぜん n4 before, previously
+ドスン int3 thud
+くず n3 crumbs, scraps (パンくず: breadcrumbs)
 `);
   // @@ (more word chunks go above this line)
 })();

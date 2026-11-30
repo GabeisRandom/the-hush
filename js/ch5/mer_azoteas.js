@@ -320,7 +320,7 @@ const MERW3B = (() => {
   MER.items('azoteas', () => {
     const w = w3(), b = MER.BUILT.azoteas, sp = b.spots, out = [], p0 = MER.PADS.azoteas, at = p => ({ x: p.api.x - p0.x, z: p.api.z - p0.z });
     out.push({ x: sp.hut.x, z: sp.hut.z, r: 1.8, label: 'Go down to the plaza', run: () => run(downToPlaza) });
-    const N = MERS.noa(); if (N && w.roof && !w.cause) out.push(Object.assign(at(N), { r: 2.2, label: 'Talk (explain it to Noa)', run: () => run(causes) }));
+    const N = MERS.noa(); if (N && w.roof && !w.cause) out.push(Object.assign(at(N), { r: 2.2, label: 'Talk (explain it to {noa})', run: () => run(causes) }));
     if (w.cause && !w.cicadas) out.push({ x: -20, z: 12.6, r: 3.2, label: 'Face the cicadas', run: () => run(cicadas) });
     if (w.cicadas) for (const k of JOBS3) if (!(w.jobs || {})[k]) out.push({ x: sp[k].x, z: sp[k].z, r: 2.0, label: JOBL[k], run: () => run(() => job(k)) });
     if (jobsDone() && !w.ahuy) out.push({ x: sp.ahuyFace.x, z: sp.ahuyFace.z, r: 3.2, label: 'Face ' + plainT(X().pick(X().NAMES.ahuy, lang())), run: () => run(ahuyScene) });
@@ -333,7 +333,7 @@ const MERW3B = (() => {
   });
   MER.items('piso', () => {
     const w = w3(), b = MER.BUILT.piso, sp = b.spots;
-    return w.ahuy && !w3s().col ? [{ x: sp.desk.x, z: sp.desk.z, r: 1.8, label: 'Write Noa’s column (her desk)', run: () => run(column) }] : [];
+    return w.ahuy && !w3s().col ? [{ x: sp.desk.x, z: sp.desk.z, r: 1.8, label: 'Write {noa}’s column (her desk)', run: () => run(column) }] : [];
   });
   // ------------------------------------------------------------ every frame: the roofs' things move
   let wasPad = null;
@@ -350,15 +350,15 @@ const MERW3B = (() => {
   });
   // ------------------------------------------------------------ the steps (after wave 2's last, «Meridiana is yours (for now)»)
   const STEPS = [
-    { c5: 'w3msg', text: 'Go home: Noa found a room', why: 'Noa’s message: she found a room for rent in {viejo}, and she wants you to make the call.', done: s => !!W3(s).home, target: T3('casa', 0, 0, '{mimo} heads for home.') },
+    { c5: 'w3msg', text: 'Go home: {noa} found a room', why: '{noa}’s message: she found a room for rent in {viejo}, and she wants you to make the call.', done: s => !!W3(s).home, target: T3('casa', 0, 0, '{mimo} heads for home.') },
     { c5: 'w3call', text: 'Call the landlady (formally, on the phone)', why: 'The ad says: call {eugenia}. She’s always in a hurry, so be clear and polite: «{usted}».', done: s => !!W3(s).call, target: T3('casa', -6.5, -5.6, '{mimo} looks at the phone.') },
     { c5: 'w3view', text: 'The viewing: {vencejo}, in {viejo} (tram line 2)', why: 'Five o’clock sharp. Ring the bell at {vencejo}, on the west side of the plaza.', done: s => !!W3(s).view, target: T3('viejo', -24.6, -4, '{mimo} trots to {vencejo}’s door.') },
-    { c5: 'w3lease', text: 'The lease: explain it to Noa, and fix what doesn’t match the ad', why: 'Deposit, guarantor, utilities… and one clause that doesn’t match the ad. Ask {eugenia} to change it, politely: {condEx}.', done: s => !!W3(s).clause, target: T3('piso', 1.2, -2.6, '{mimo} looks at {eugenia} and her papers.') },
-    { c5: 'w3bank', text: 'The bank on the plaza: interpret for Dad, Noa’s guarantor', why: 'Dad has had an account at {bank} for twelve years. He’ll be Noa’s guarantor («{guarantor}»), if you do the talking.', done: s => !!W3(s).bank, target: T3('viejo', 23.6, -4.8, '{mimo} points at the bank’s counter.') },
+    { c5: 'w3lease', text: 'The lease: explain it to {noa}, and fix what doesn’t match the ad', why: 'Deposit, guarantor, utilities… and one clause that doesn’t match the ad. Ask {eugenia} to change it, politely: {condEx}.', done: s => !!W3(s).clause, target: T3('piso', 1.2, -2.6, '{mimo} looks at {eugenia} and her papers.') },
+    { c5: 'w3bank', text: 'The bank on the plaza: interpret for Dad, {noa}’s guarantor', why: 'Dad has had an account at {bank} for twelve years. He’ll be {noa}’s guarantor («{guarantor}»), if you do the talking.', done: s => !!W3(s).bank, target: T3('viejo', 23.6, -4.8, '{mimo} points at the bank’s counter.') },
     { c5: 'w3sign', text: 'Sign the lease with {eugenia}, on the plaza', why: 'The bank’s letter is ready. {eugenia} is waiting by the bandstand, on the phone as usual.', done: s => !!W3(s).sign, target: T3('viejo', -12, -8, '{mimo} points at {eugenia} by the bandstand.') },
-    { c5: 'w3night', text: 'Noa’s first night at {vencejo}', why: 'Noa has her keys. Go up to her room: five floors, no elevator.', done: s => !!W3(s).morning, target: T3('piso', -1, -1, '{mimo} trots up the stairs to Noa’s room.') },
+    { c5: 'w3night', text: '{noa}’s first night at {vencejo}', why: '{noa} has her keys. Go up to her room: five floors, no elevator.', done: s => !!W3(s).morning, target: T3('piso', -1, -1, '{mimo} trots up the stairs to {noa}’s room.') },
     { c5: 'w3key', text: 'The roof key: {camelia}’s flower stall, on the plaza', why: '{eugenia} left the roof key with {camelia}. Ask her for it, formally, and say why you want to go up.', done: s => !!W3(s).key, target: T3('viejo', -19.4, 6.0, '{mimo} sniffs the flowers at the stall.') },
-    { c5: 'w3roof', text: 'The rooftop gardens: why did everything bloom early?', why: 'Noa thinks the noise did it. {camelia} says no. Explain it to Noa, in order: {causeEx}.', done: s => !!W3(s).cause, target: T3('azoteas', -16.4, 16.4, '{mimo} looks at Noa between the planters.') },
+    { c5: 'w3roof', text: 'The rooftop gardens: why did everything bloom early?', why: '{noa} thinks the noise did it. {camelia} says no. Explain it to {noa}, in order: {causeEx}.', done: s => !!W3(s).cause, target: T3('azoteas', -16.4, 16.4, '{mimo} looks at {noa} between the planters.') },
     { c5: 'w3chich', text: 'The cicadas in the planters: say it another way', why: '{iris} says the cicadas never shut up in this heat. While one buzzes, nobody hears your orders about the others: quiet it first.', done: s => !!W3(s).cicadas, target: T3('azoteas', -20, 12.6, '{mimo} growls at the buzzing planters.') },
     { c5: 'w3jobs', text: 'Help {iris}: three jobs, and what each one is for', why: 'The birdhouses, the shade cloth, the rain barrel. For each one, say what it’s for: {purpEx}{purpMood}.', done: s => jobsDone(W3(s)),
       target: () => { const w = w3(), k = JOBS3.find(j => !(w.jobs || {})[j]) || 'nest', b = MER.BUILT.azoteas, sp = b && b.spots; return sp ? T3('azoteas', sp[k].x, sp[k].z, '{mimo} points at the next job.')() : T3('azoteas', 0, 0, '')(); } },
@@ -366,11 +366,11 @@ const MERW3B = (() => {
     { c5: 'w3green', text: '{eugenia}’s greenhouse: what’s inside?', why: 'The door is open for the first time in months.', done: s => !!W3(s).green, target: T3('azoteas', -26, -17.4, '{mimo} sniffs at the greenhouse door.') },
     { c5: 'w3dusk', text: 'Wait for dusk by the water tank', why: '{camelia}: «If it’s a bird, it comes out at dusk.» From the water tank’s deck you can see the whole center.', done: s => !!W3(s).dusk, target: T3('azoteas', 27.6, -23.4, '{mimo} climbs to the water tank’s deck.') },
     { c5: 'w3celes', text: 'Tell {celes} what you saw ({pet})', why: 'A small blue bird, just like {mimo}, that repeats everything. {celes} said there were two eggs…', done: s => !!W3(s).celes, target: T3('centro', -7.4, -4.0, '{mimo} pulls you toward the old pet shop.') },
-    { c5: 'more3', text: 'Meridiana is yours (for now)', why: 'The voice that repeats is {mimo}’s sibling, born in the dome of the {cityhall}. {eugenia} took its egg and never had time to talk to it. Soon the city council meets about «the rooftop ghost»… Until then: help on the roofs, look in on Noa’s new room, and listen.', done: () => false, target: () => null, hint: '{mimo} looks up at the dome.' },
+    { c5: 'more3', text: 'Meridiana is yours (for now)', why: 'The voice that repeats is {mimo}’s sibling, born in the dome of the {cityhall}. {eugenia} took its egg and never had time to talk to it. Soon the city council meets about «the rooftop ghost»… Until then: help on the roofs, look in on {noa}’s new room, and listen.', done: () => false, target: () => null, hint: '{mimo} looks up at the dome.' },
   ];
   const STORY_L = [
-    { when: s => !!W3(s).sign, text: 'Noa found a room at the top of {vencejo}, in the old center. You called the landlady, read the lease, and interpreted for Dad at the bank: he’s Noa’s guarantor now, and he said his first words in {langName}.' },
-    { when: s => !!W3(s).dusk, text: 'On the rooftop gardens you explained to Noa why everything bloomed early, quieted {ahuy}, and found a nest and a blue eggshell in {eugenia}’s greenhouse. At dusk, a small blue bird flew out of a whirl of echoes: just like {mimo}.' },
+    { when: s => !!W3(s).sign, text: '{noa} found a room at the top of {vencejo}, in the old center. You called the landlady, read the lease, and interpreted for Dad at the bank: he’s {noa}’s guarantor now, and he said his first words in {langName}.' },
+    { when: s => !!W3(s).dusk, text: 'On the rooftop gardens you explained to {noa} why everything bloomed early, quieted {ahuy}, and found a nest and a blue eggshell in {eugenia}’s greenhouse. At dusk, a small blue bird flew out of a whirl of echoes: just like {mimo}.' },
     { when: s => !!W3(s).celes, text: '{celes} told you the truth: both eggs came from the last echo-bird nest, in the dome of the {cityhall}. The other one went to {eugenia}, who never had time to talk to it. It has been calling from the dome ever since.' },
   ];
   const SIDES = [
@@ -380,8 +380,8 @@ const MERW3B = (() => {
       steps: [{ text: 'Split the bill with {aitana}, and propose a way to save', why: 'Half each, then one idea so that the next bill is lower: {purpEx}.', done: s => !!W3S(s).bill, target: T3('piso', 5.2, -1.4, '{mimo} looks at {aitana} by the kitchen.') }] },
     { id: 'mer.ivan2', kind: 'side', title: 'Tutoring {ivan}: the heat island', giver: '{ivan}, Meridiana', started: s => !!(W3(s).cause && st(s).tutor),
       steps: [{ text: 'Explain to {ivan} why cities are hotter (cause, then effect)', why: 'His environment exam is tomorrow: {causeEx}.', done: s => !!W3S(s).ivan2, target: T3('uni', 18.2, -23.6, '{mimo} points at the science building.') }] },
-    { id: 'mer.col', kind: 'side', title: 'Noa’s column: the rooftops', giver: 'Noa, Meridiana', started: s => !!W3(s).ahuy,
-      steps: [{ text: 'Write Noa’s column with her (her desk)', why: 'Why did the rooftops bloom early? The real cause, what the noise did, and what the gardeners are doing ({purpEx}).', done: s => !!W3S(s).col, target: T3('piso', -5.0, 3.2, '{mimo} looks at Noa’s desk.') }] },
+    { id: 'mer.col', kind: 'side', title: '{noa}’s column: the rooftops', giver: '{noa}, Meridiana', started: s => !!W3(s).ahuy,
+      steps: [{ text: 'Write {noa}’s column with her (her desk)', why: 'Why did the rooftops bloom early? The real cause, what the noise did, and what the gardeners are doing ({purpEx}).', done: s => !!W3S(s).col, target: T3('piso', -5.0, 3.2, '{mimo} looks at {noa}’s desk.') }] },
     { id: 'mer.santi2', kind: 'side', title: '{santi}’s second drawing', giver: '{santi}, Meridiana', started: s => !!W3(s).dusk,
       steps: [{ text: 'Look at {santi}’s new drawing on the roofs', why: 'He wants to know why the voice repeats everything: {causeEx}.', done: s => !!W3S(s).santi2, target: T3('azoteas', -19, 14.6, '{mimo} spots {santi} by the planters.') }] },
   ];

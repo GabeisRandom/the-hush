@@ -550,7 +550,7 @@ const JOBS = (() => {
     });
     // the news item
     const Pt = sh.points || {}, Sx = Object.assign({}, sh.starters || {}, o.starters || {});      // (o.starters: another desk's «Esta semana en Meridiana, ___»)
-    const pts = [{ id: 'what', t: Pt.what, starter: Sx.what, want: { lemmas: L2.lemmas || [], time: 'past' } }, { id: 'said', t: b >= 4 ? (Pt.reported || Pt.said) : Pt.said, starter: Sx.said, want: { lemmas: sh.said || [] } }]
+    const pts = [{ id: 'what', t: Pt.what, starter: Sx.what, want: Object.assign({ lemmas: L2.lemmas || [] }, sh.whatTime === null ? {} : { time: sh.whatTime || 'past' }) }, { id: 'said', t: b >= 4 ? (Pt.reported || Pt.said) : Pt.said, starter: Sx.said, want: { lemmas: sh.said || [] } }]
       .concat(b >= 4 ? [{ id: 'next', t: Pt.next, starter: Sx.next, want: sh.nextWant || { any: true, time: 'future' } }] : []);      // (zh marks the future with a word: its content gives the words)
     const [min, max] = (sh.len || {})[b] || (b >= 4 ? [45, 130] : [25, 90]);
     const lt = { band: b, min, max, points: pts.map(p => ({ want: p.want })) };

@@ -100,9 +100,10 @@ const LATIN = (() => {
       if (f.form === 'part') return pp(head) + rest;
       if (f.mood === 'imp') return capF(v) + '!';
       if (f.mood === 'subj') {
-        if (f.tense === 'impf') return '(if) ' + S + ' ' + (be ? 'were' : past(head)) + rest;
-        if (f.tense === 'fut') return '(when, if) ' + S + ' ' + (be ? (pn === '1s' ? 'am' : pn === '3s' ? 'is' : 'are') : pn === '3s' ? s3(head) : head) + rest;
-        return '(that) ' + S + ' ' + (be ? 'be' : head) + rest;
+        // (the marker goes after the words: a form that began with «(» gave the weave's gloss reader an empty gloss)
+        if (f.tense === 'impf') return S + ' ' + (be ? 'were' : past(head)) + rest + ' (if)';
+        if (f.tense === 'fut') return S + ' ' + (be ? (pn === '1s' ? 'am' : pn === '3s' ? 'is' : 'are') : pn === '3s' ? s3(head) : head) + rest + ' (when, if)';
+        return S + ' ' + (be ? 'be' : head) + rest + ' (that)';
       }
       if (f.tense === 'past') return S + ' ' + (be ? (BE.past[pn] || 'were') : past(head)) + rest;
       if (f.tense === 'impf') return S + ' ' + (be ? (BE.past[pn] || 'were') : 'used to ' + head) + rest;
@@ -243,7 +244,11 @@ const LATIN = (() => {
     'marcos fiona vo vovo ' +
     // (the people and places of Chapter 5, so a name at the start of a line, a «¡Ollie!», is a name and not an unknown word)
     'ollie oli olli aitana lupita mari rosales valdes faustino lisandro carmela camelia pascual celestino anselmo cirilo haldane santi santis kit cuca cucas meridianas ' +
-    'horacio ortega ibarra solis olmos quintanilla benavides garza arriaga iris eugenia').split(' ').filter(Boolean));
+    'horacio ortega ibarra solis olmos quintanilla benavides garza arriaga iris eugenia ' +
+    // (polish round 2: the people and places of the newest reading pieces)
+    'bastiao tavinho celina joca taina bia valdir rosangela edite tuca biu memo chabela leonel pancho tonita florencio eloisa rolando rigo chucho martina perez toto tobias melisa emil chema ciro ' +
+    'brosel klaasen marianne bodo gisela pia fink lotte willibald hauke lina lindemann merle paulina norbert emmi petersen schulte thea hannes kramer weber hollerbach grimm elfriede timo mila erwin henrike hanna luttje bruckner vogt lene karin vera rudi jule ayla fabian tilda mattes harms schulze lohmann grete heinrich punktchen pio ' +
+    'ingrids martas bremen bremer munchen allgau schilda').split(' ').filter(Boolean));
 
   // ------------------------------------------------------------ distance (suggestions)
   const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
@@ -403,6 +408,7 @@ const LATIN = (() => {
     const spec = P.spec, L = P.lang;
     // candidates for one token: [{ e, f, w, exact, via? }]
     function cands(tk) {
+      if (tk.look) tk = Object.assign({}, tk, { t: tk.look });
       const k = key(tk.t), lw = low(tk.t);
       const rs = P.IX.get(k);
       let out = rs ? rs.map(r => ({ e: r.e, f: r.f, w: r.w, exact: low(r.w) === lw })) : [];
@@ -453,10 +459,32 @@ const LATIN = (() => {
           numbers: [], connectors: [], clauses: 0, subject: null, unknown: words.filter(w => w.unknown).map(w => w.i), phrases: [] };
       }
     }
+    // a hyphenated token that isn't a headword or a form (the list has «pássaro-eco», «marzo-abril» as entries; «mesa-redonda» isn't one): German
+    // reads it like its parts joined (E-Mail-Verkehr → Emailverkehr, shown as typed); the others read each part, and the hyphen is a mark between them
+    // (only when every part is a word or a capitalized name; else it stays one unknown token)
+    function hyphens(toks) {
+      const out = [];
+      for (const tk of toks) {
+        if (!tk.word || tk.num != null || tk.abbr || !/[\p{L}\p{M}]-[\p{L}\p{M}]/u.test(tk.t) || cands(tk).length) { out.push(tk); continue; }
+        const parts = tk.t.split('-');
+        if (L === 'de') {
+          const j = parts[0] + parts.slice(1).join('').toLowerCase();
+          if (cands({ t: j, s: tk.s, e: tk.e, word: true }).length) { out.push(Object.assign({}, tk, { look: j })); continue; }
+        }
+        const ok = parts.every(p => cands({ t: p, s: 0, e: p.length, word: true }).length || (isCap(p) && p.length > 1));
+        if (!ok) { out.push(tk); continue; }
+        let at = tk.s;
+        parts.forEach((p, n) => {
+          if (n) { out.push({ t: '-', s: at, e: at + 1, word: false, punct: true }); at++; }
+          out.push({ t: p, s: at, e: at + p.length, word: true }); at += p.length;
+        });
+      }
+      return out;
+    }
     function analyze0(text, opts) {
       if (P.lexN >= 0 && typeof LEX !== 'undefined' && LEX.ids().length !== P.lexN) P.relink();
       text = String(text == null ? '' : text);
-      const toks = tokenize(text);
+      const toks = hyphens(tokenize(text));
       const W = toks.map((tk, i) => {
         const w = { t: tk.t, i, s: tk.s, e: tk.e, id: null, lemma: null, pos: null, en: null, tags: [], band: 0, f: {}, unknown: false, sugg: [], punct: !!tk.punct, name: false };
         Object.defineProperty(w, '_c', { value: tk.punct || tk.abbr ? [] : tk.num != null ? [] : cands(tk), writable: true, enumerable: false });

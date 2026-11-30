@@ -53,9 +53,9 @@
   });
   Object.assign(X.CARDS, {
     agenda: { tag: { en: 'Council session · Agenda', es: 'Sesión de cabildo · Orden del día' },
-      en: '1. Opening of the session. 2. Councilman Arriaga’s motion: a bird-scarer on every roof in the old center, «against the rooftop ghost». 3. Comments from the public. 4. The vote.',
+      en: '1. Opening of the session. 2. {arriaga}’s motion: a bird-scarer on every roof in the old center, «against the rooftop ghost». 3. Comments from the public. 4. The vote.',
       es: '1. Apertura de la sesión. 2. Propuesta del concejal Arriaga: instalar un ahuyentador en cada azotea del centro, «contra el fantasma de las azoteas». 3. Comentarios del público. 4. Votación.' },
-    noaData3: { tag: { en: 'Noa’s measurements · The rooftops, two weeks', es: 'Las mediciones de Noa · Las azoteas, dos semanas' },
+    noaData3: { tag: { en: '{noa}’s measurements · The rooftops, two weeks', es: 'Las mediciones de Noa · Las azoteas, dos semanas' },
       en: 'The bird: 70 decibels, only at dusk. The bird-scarer: 95 decibels, every ten minutes, day and night. When the bird-scarer was switched off, the sparrows came back in one afternoon.',
       es: 'El pájaro: 70 decibeles, solo al atardecer. El ahuyentador: 95 decibeles, cada diez minutos, de día y de noche. Cuando se apagó el ahuyentador, los gorriones regresaron en una sola tarde.' },
     acuerdo: { tag: { en: 'City council · Resolution 12', es: 'Cabildo de Meridiana · Acuerdo número 12' },
@@ -68,7 +68,7 @@
 
   // ------------------------------------------------------------ the story (es; English)
   // Noa's message; home (the family: whole English)
-  E('msg.noa4', 'Noa: Bad news. Councilman Arriaga wants a bird-scarer on EVERY roof in the old center, «against the ghost». The council votes tomorrow at ten, at the {cityhall}, and the public can speak. Can your family come? We need everyone.');
+  E('msg.noa4', '{noa}: Bad news. {arriaga} wants a bird-scarer on EVERY roof in the old center, «against the ghost». The council votes tomorrow at ten, at the {cityhall}, and the public can speak. Can your family come? We need everyone.');
   E('think.msg4', 'A bird-scarer on every roof… The bird would never come down again. Home first: {home}.');
   E('b3.noa1', 'If they put up those poles everywhere, the bird will never stop calling. And nobody will ever answer it.');
   E('b3.ollie1', 'I already wrote a letter to the council! It’s really good. Read it!');
@@ -102,7 +102,7 @@
   // the doors of the Palacio Municipal; the session
   E('think.doors', 'The doors of the {cityhall} are open. Inside: the council chamber, and the brass line on the floor.');
   T('q.open', 'The council session is open. The only item on the agenda: the noise on the rooftops of the old center.', 'Se abre la sesión de cabildo. Único punto del orden del día: el ruido en las azoteas del centro.');
-  T('garza.1', 'Thank you, secretary. Councilman Arriaga has the floor.', 'Gracias, secretaria. Tiene la palabra el concejal Arriaga.');
+  T('garza.1', 'Thank you, secretary. {arriaga} has the floor.', 'Gracias, secretaria. Tiene la palabra el concejal Arriaga.');
   T('arri.1', 'Madam Mayor: since March, my neighbors in the center haven’t slept. I propose a bird-scarer on every roof. It is fast, and it is cheap.', 'Señora alcaldesa: desde marzo, mis vecinos del centro no duermen. Propongo instalar un ahuyentador en cada azotea. Es rápido y es barato.');
   T('garza.2', 'Now, comments from the public. Secretary, are there any letters?', 'Pasamos a los comentarios del público. Secretaria, ¿hay cartas?');
   T('q.letter', 'There is one letter, from a very young neighbor. It ends: «…We respectfully ask you to listen to it first. Yours sincerely, Ollie.»', 'Hay una carta, de un vecino muy joven. Termina así: «…Les pedimos respetuosamente que primero lo escuchen. Atentamente, Ollie.»');
@@ -114,11 +114,11 @@
   T('garza.mom', 'On the contrary, ma’am: thank you for coming.', 'Al contrario, señora: gracias a usted por venir.');
   E('mom3.after', 'I said it. Out loud. In a council chamber. I need to sit down.');
   T('arri.2', 'With all due respect: they are birds, and birds make noise. We need data, not feelings.', 'Con todo respeto: son pájaros, y los pájaros hacen ruido. Necesitamos datos, no sentimientos.');
-  E('think.noaUp', 'Noa stands up. Her hands are shaking. Her voice isn’t.');
+  E('think.noaUp', '{noa} stands up. Her hands are shaking. Her voice isn’t.');
   T('noa.data1', 'I have data. I measured it myself, on the rooftops, for two weeks.', 'Yo tengo datos. Los medí yo misma, en las azoteas, durante dos semanas.');
   T('noa.data2', 'The bird-scarer is louder than the bird. And when it was switched off, the sparrows came back.', 'El ahuyentador hace más ruido que el pájaro. Y cuando lo apagaron, los gorriones regresaron.');
   T('garza.data', 'Very interesting, miss. The public has the floor again: go ahead.', 'Muy interesante, señorita. El público tiene otra vez la palabra: adelante.');
-  E('think.debate', 'He has a point: the noise is real. Concede it first ({concEx}), then answer with Noa’s data.');
+  E('think.debate', 'He has a point: the noise is real. Concede it first ({concEx}), then answer with {noa}’s data.');
   T('arri.3', 'You may be partly right… but my neighbors want to sleep! This doesn’t end here!', 'Aunque usted tenga algo de razón… ¡mis vecinos quieren dormir! ¡Esto no se acaba aquí!');
   T('q.noise', 'Order, please! …What is that noise? It’s coming from the microphone!', '¡Orden, por favor! …¿Qué es ese ruido? ¡Sale del micrófono!');
   E('think.orador', 'Every speech ever given in this hall, all at once: {orador}. It talks over everything. Concede first, then the order: {concEx}.');
@@ -156,9 +156,9 @@
   E('mom3.fin', 'That was the most beautiful minute of my life.');
   E('dad3.fin', 'Ollie was quiet for a whole minute. That’s the real miracle.');
   E('ol3.fin', 'Hey! …Okay, fair.');
-  E('w3b.end', 'That afternoon, the birds came back to the rooftops of the old center. {bird} chose a spot by Noa’s window.');
+  E('w3b.end', 'That afternoon, the birds came back to the rooftops of the old center. {bird} chose a spot by {noa}’s window.');
   // the next morning: Noa's window
-  E('w3b.morning', 'The next morning. Noa’s window was open, and someone was on the sill.');
+  E('w3b.morning', 'The next morning. {noa}’s window was open, and someone was on the sill.');
   T('noa.w1', 'Hello, hello! What did you hear today?', '¡Hola, hola! ¿Qué escuchaste hoy?');
   T('bird.w1', 'I heard the tram, the market… and you.', 'Escuché el tranvía, el mercado… y a ti.');
   T('noa.w2', 'Every morning I talk to it. And it answers: with words of its own.', 'Todas las mañanas le hablo. Y me contesta: con sus propias palabras.');
@@ -168,7 +168,7 @@
   T('bird.s2', '{eugenia} brought me seeds. And she stayed to talk.', 'Doña Eugenia me trajo semillas. Y se quedó a platicar.');
   T('bird.s3', 'I listen to the city. It doesn’t shout so much anymore.', 'Escucho la ciudad. Ya no grita tanto.');
   T('bird.s4', 'At noon, everyone listens. I like noon.', 'Al mediodía, todos escuchan. Me gusta el mediodía.');
-  T('bird.s5', 'Noa says the moon is far. How far is far?', 'Noa dice que la luna está lejos. ¿Qué tan lejos es lejos?');
+  T('bird.s5', '{noa} says the moon is far. How far is far?', 'Noa dice que la luna está lejos. ¿Qué tan lejos es lejos?');
   // the party on the plaza: goodbyes (the people of waves 1, 2 and 3)
   E('w3b.party', 'That evening, the plaza of the old center filled with lights, music and people. Everyone you had helped was there.');
   T('bye.ramon', 'That kettle still works! Say hello to your dad for me.', '¡Esa tetera sigue funcionando! Salúdame a tu papá.');
@@ -180,7 +180,7 @@
   T('bye.camelia', 'The rooftops are full of birds again. Just like when I was a girl.', 'Las azoteas están llenas de pájaros otra vez. Como cuando yo era niña.');
   T('bye.iris', 'The rain barrel is full and the birdhouses are taken. Come back and see the garden!', '¡El tambo está lleno y las casitas, ocupadas! ¡Vuelve a ver el jardín!');
   T('bye.santi', 'I’m going to draw the bird with you. Every day, if I can!', '¡Voy a dibujar al pájaro contigo! ¡Todos los días, si puedo!');
-  T('bye.aitana', 'Don’t worry about Noa: I’ll make sure she eats. And she’ll make sure I sleep.', 'No te preocupes por Noa: yo me aseguro de que coma. Y ella, de que yo duerma.');
+  T('bye.aitana', 'Don’t worry about {noa}: I’ll make sure she eats. And she’ll make sure I sleep.', 'No te preocupes por Noa: yo me aseguro de que coma. Y ella, de que yo duerma.');
   T('bye.olmos', 'Your father’s letter is still in our files. A pleasure, really.', 'La constancia de su papá sigue en nuestro archivo. Un placer, de verdad.');
   E('think.bye', 'Goodbyes on the plaza: {n} of {all}.');
   E('think.byeDone', 'Everyone said goodbye in their own way. One more thing: Mom and Dad’s first class with {ivan}, at the university.');
@@ -205,7 +205,7 @@
   T('noa.t2', 'Next time you come, I’ll show you the city. In my own words.', 'La próxima vez que vengas, yo te enseño la ciudad. Con mis propias palabras.');
   E('ride.bye1', 'Back on the line. The city got smaller in the window.');
   E('ride.bye2', 'A small blue bird flew beside the window for a long while…');
-  E('ride.bye3', '…then it turned back, toward the dome. Toward Noa’s window.');
+  E('ride.bye3', '…then it turned back, toward the dome. Toward {noa}’s window.');
   E('ride.bye4', 'Meridiana: as noisy as ever. But now it listens.');
   // the side quests
   T('quin.hi', 'The permits window is open. Next, please.', 'La ventanilla está abierta. Siguiente, por favor.');
@@ -259,7 +259,7 @@
   T('bird.q2', '…IS ANYONE THERE?… IS ANYONE THERE?…', '…¿HAY ALGUIEN?… ¿HAY ALGUIEN?…');
   T('bird.q3', '…WHY DOES NOBODY ANSWER ME?…', '…¿POR QUÉ NADIE ME CONTESTA?…');
   E('bird.tip1', '{mimo} won’t attack it: it only knows the words it heard. Answer it kindly, in your own words: you do have time.');
-  E('bird.tip2', 'Tell it someone is here: you, {mimo}, Noa…');
+  E('bird.tip2', 'Tell it someone is here: you, {mimo}, {noa}…');
   E('bird.tip3', 'Tell it why nobody answered, and that now somebody will.');
   E('bird.tipOff', 'It’s listening… Tell it about time, about being here, about answering it.');
   T('bird.m1', 'I do have time. I’m here.', 'Yo sí tengo tiempo. Aquí estoy.');
@@ -288,12 +288,12 @@
   T('mama3.ask.r', 'We will take it into account. Thank you, both of you.', 'Lo tomaremos en cuenta. Muchas gracias a ustedes.');
   // the debate with Arriaga (formal)
   S('debate', { who: 'arriaga', reg: 'formal', turns: [
-    { id: 'concede', goal: 'Concede Arriaga’s point and counter it ({concEx}): the noise is real, but Noa’s data says the bird-scarers are louder than the bird.', need: ['conc'], react: [R('r')] },
+    { id: 'concede', goal: 'Concede {arriaga}’s point and counter it ({concEx}): the noise is real, but {noa}’s data says the bird-scarers are louder than the bird.', need: ['conc'], react: [R('r')] },
     { id: 'propose', goal: 'Propose the Listening Minute: every day at noon, one minute of quiet in the whole city, so that we can finally hear the bird ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] }] });
   T('debate.concede.a', 'Birds make noise. That is a fact. What do you say to that?', 'Los pájaros hacen ruido. Eso es un hecho. ¿Qué me dice a eso?');
   T('debate.concede.s', 'Even if ___, the data says that ___', 'Aunque ___, los datos dicen que ___');
   T('debate.concede.e', 'Even if the birds make noise, the bird-scarers make more noise.', 'Aunque los pájaros hagan ruido, los ahuyentadores hacen más ruido.');
-  T('debate.concede.m', 'Councilman, even if you are right that there is noise, Noa’s data says that the bird-scarers make more noise than the bird.', 'Concejal, aunque usted tenga razón en que hay ruido, los datos de Noa dicen que los ahuyentadores hacen más ruido que el pájaro.');
+  T('debate.concede.m', 'Councilman, even if you are right that there is noise, {noa}’s data says that the bird-scarers make more noise than the bird.', 'Concejal, aunque usted tenga razón en que hay ruido, los datos de Noa dicen que los ahuyentadores hacen más ruido que el pájaro.');
   T('debate.concede.r', 'Hmm… numbers don’t lie. So what do you propose?', 'Mmm… los números no mienten. ¿Y qué propone entonces?');
   T('debate.propose.a', 'So what do you propose?', '¿Y qué propone entonces?');
   T('debate.propose.s', 'I propose ___ so that ___', 'Propongo ___ para que ___');
@@ -316,18 +316,18 @@
   T('eugenia3.come.r', '…One minute. All right.', '…Un minuto. Está bien.');
   // the permit for Ollie's team (formal)
   S('permiso', { who: 'quintanilla', reg: 'formal', turns: [
-    { id: 'need', goal: 'Ask her for a permit for Ollie’s football team to play a match on the plaza on Saturday morning ({condEx}).', need: ['cond'], react: [R('r')] },
-    { id: 'but', goal: 'She says there’s a market on Saturdays. Concede it, and propose a time that works ({concEx}).', need: ['conc'], react: [R('r')] }] });
+    { id: 'need', goal: 'Ask her for a permit for Ollie’s football team to play a match on the plaza on Saturday morning ({condEx}).', need: ['cond'], react: [R('r')], read: (t, l) => X.permitRead(t, l) },
+    { id: 'but', goal: 'She says there’s often a market on the plaza. Concede it, and propose a time that works ({concEx}).', need: ['conc'], react: [R('r')], read: (t, l) => X.permitRead(t, l, { notDay: 5 }) }] });
   T('permiso.need.a', 'What do you need?', '¿Qué trámite necesita?');
   T('permiso.need.s', 'I would like ___', 'Quisiera ___');
   T('permiso.need.e', 'I would like a permit to play football on the plaza on Saturday.', 'Quisiera un permiso para jugar fútbol en la plaza el sábado.');
   T('permiso.need.m', 'Good morning. I would like to ask for a permit for my brother’s football team: they want to play a match on the plaza on Saturday morning.', 'Buenos días. Quisiera pedir un permiso para el equipo de fútbol de mi hermano: quieren jugar un partido en la plaza el sábado en la mañana.');
-  T('permiso.need.r', 'On Saturdays there is a market on the plaza… That will be difficult.', 'Los sábados hay mercado en la plaza… Va a estar difícil.');
-  T('permiso.but.a', 'There’s a market on Saturdays. I don’t know…', 'Los sábados hay mercado. No sé…');
+  T('permiso.need.r', 'There is often a market on the plaza… That will be difficult.', 'En la plaza casi siempre hay mercado… Va a estar difícil.');
+  T('permiso.but.a', 'There’s a market on the plaza. I don’t know…', 'Hay mercado en la plaza. No sé…');
   T('permiso.but.s', 'Even if ___, ___', 'Aunque ___, ___');
   T('permiso.but.e', 'Even if there is a market, the match can be early.', 'Aunque haya mercado, el partido puede ser temprano.');
   T('permiso.but.m', 'Even if there is a market on Saturdays, the match would be early, from eight to ten, before they set up the stalls.', 'Aunque los sábados haya mercado, el partido sería temprano, de ocho a diez, antes de que pongan los puestos.');
-  T('permiso.but.r', 'Hmm… from eight to ten. All right: here is your permit, stamped.', 'Mmm… de ocho a diez. Está bien: aquí tiene su permiso, sellado.');
+  T('permiso.but.r', 'Hmm… that early, before the stalls. All right: here is your permit, stamped.', 'Mmm… tan temprano, antes de los puestos. Está bien: aquí tiene su permiso, sellado.');
   // the port: interpreting for Dad (formal)
   S('capitania', { who: 'benavides', reg: 'formal', turns: [
     { id: 'ask', goal: 'Say what Dad asks: during the Listening Minute, at noon, could the cranes switch off their horns? Concede that the cranes need them ({concEx}).', need: ['conc'], react: [R('r')] }] });
@@ -413,6 +413,7 @@
       if (!(X.STRUCT[l] || {}).conc) out.push(`${l}: structure conc`);
       if (!(X.NEED_TIP.conc || {})[l]) out.push(`${l}: structure tip conc`);
       if (!(X.NEEDTWINS[l] || []).some(([k]) => /^(mama3|debate|eugenia3|permiso|capitania|audiencia)\./.test(k))) out.push(`${l}: wave 3b structure twins`);
+      for (const p of PM.fragCheck(l)) out.push(p);
       for (const k of ['o1', 'o2', 'b1', 'b2', 'b3']) if (!(X.BOSS[l] || {})[k]) out.push(`${l}: boss words ${k}`);
       if (!(X.BOSSTESTS[l] || []).some(([k]) => k === 'din_orador')) out.push(`${l}: el Orador's answer tests`);
       if (!(X.BOSSTESTS[l] || []).some(([k]) => k === 'din_tormenta')) out.push(`${l}: the bird's answer tests`);
@@ -423,6 +424,178 @@
     }
     return out;
   }
+  // ------------------------------------------------------------ the permit window follows what you asked for (R2)
+  // Sra. Quintanilla's reply and the stamped card name the day and the hours the player asked for, when the game can read them (a day's name,
+  // «de nueve a once», «from 3 to 5», 十点到十二点…), and fall back to Saturday, 8:00–10:00. The asking turns' `read` hook (mer_text.js scene())
+  // calls X.permitRead; X.permitApply(lang, ask) rewrites the reply and the card from their first-written text.
+  const PM = (() => {
+    const DAYS = {
+      en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      es: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+      pt: ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'],
+      de: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+      zh: [['一', 'yī'], ['二', 'èr'], ['三', 'sān'], ['四', 'sì'], ['五', 'wǔ'], ['六', 'liù'], ['日', 'rì']].map(([c, p]) => `[星期${c}|xīng qī ${p}]`),
+      ja: [['月', 'げつ'], ['火', 'か'], ['水', 'すい'], ['木', 'もく'], ['金', 'きん'], ['土', 'ど'], ['日', 'にち']].map(([c, p]) => `[${c}曜日|${p}ようび]`),
+    };
+    const WORDS = {
+      en: 'one two three four five six seven eight nine ten eleven twelve'.split(' '),
+      es: 'una dos tres cuatro cinco seis siete ocho nueve diez once doce'.split(' '),
+      pt: 'uma duas três quatro cinco seis sete oito nove dez onze doze'.split(' '),
+      de: 'eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf'.split(' '),
+    };
+    const ZH = ['', ['一', 'yī'], ['二', 'èr'], ['三', 'sān'], ['四', 'sì'], ['五', 'wǔ'], ['六', 'liù'], ['七', 'qī'], ['八', 'bā'], ['九', 'jiǔ']];
+    const zhN = n => {
+      if (n <= 9) { const o = n === 2 ? ['两', 'liǎng'] : ZH[n]; return `[${o[0]}|${o[1]}]`; }
+      const a = Math.floor(n / 10), b = n % 10;
+      return `[${(a > 1 ? ZH[a][0] : '') + '十' + (b ? ZH[b][0] : '')}|${(a > 1 ? ZH[a][1] + ' ' : '') + 'shí' + (b ? ' ' + ZH[b][1] : '')}]`;
+    };
+    const JK = ['', ['一', 'いち'], ['二', 'に'], ['三', 'さん'], ['四', 'よ'], ['五', 'ご'], ['六', 'ろく'], ['七', 'しち'], ['八', 'はち'], ['九', 'く']];
+    const jaN = n => {
+      if (n <= 9) return `[${JK[n][0]}時|${JK[n][1]}じ]`;
+      const a = Math.floor(n / 10), b = n % 10;
+      return `[${(a > 1 ? JK[a][0] : '') + '十' + (b ? JK[b][0] : '')}時|${(a > 1 ? JK[a][1] : '') + 'じゅう' + (b ? JK[b][1] : '')}じ]`;
+    };
+    const word = (l, n) => (l === 'zh' ? zhN(n) : l === 'ja' ? jaN(n) : n >= 1 && n <= 12 ? WORDS[l][n - 1] : String(n));
+    const DEF = { day: 5, from: 8, to: 10 };
+    // what each language writes (c: the reply's fragment, k: the card's)
+    const FMT = {
+      en: { c: a => `${DAYS.en[a.day]}, from ${word('en', a.from)} to ${word('en', a.to)}.`, k: a => `${DAYS.en[a.day]}, from ${a.from}:00 to ${a.to}:00.` },
+      es: { c: a => `${DAYS.es[a.day]}, de ${word('es', a.from)} a ${word('es', a.to)}.`, k: a => `${DAYS.es[a.day]}, de ${a.from}:00 a ${a.to}:00.` },
+      pt: { c: a => `${DAYS.pt[a.day]}, ${a.from === 1 ? 'da' : 'das'} ${word('pt', a.from)} ${a.to === 1 ? 'à' : 'às'} ${word('pt', a.to)}.`, k: a => `${DAYS.pt[a.day]}, ${a.from === 1 ? 'da' : 'das'} ${a.from}h ${a.to === 1 ? 'à' : 'às'} ${a.to}h.` },
+      de: { c: a => `${DAYS.de[a.day]}, von ${word('de', a.from)} bis ${word('de', a.to)}.`, k: a => `${DAYS.de[a.day]}, ${a.from}:00 bis ${a.to}:00 Uhr.` },
+      zh: { c: a => `${DAYS.zh[a.day]} ${zhN(a.from)} [点|diǎn] [到|dào] ${zhN(a.to)} [点|diǎn] 。`, k: a => `${DAYS.zh[a.day]} ${a.from}:00 [至|zhì] ${a.to}:00 。` },
+      ja: { c: a => `${DAYS.ja[a.day]} の ${jaN(a.from)} から ${jaN(a.to)} まで 。`, k: a => `${DAYS.ja[a.day]} ${a.from}:00 〜 ${a.to}:00 。` },
+    };
+    // what was typed, in the form to read: es / pt / de lowercased without accents; zh / ja as the typed characters, or (typed in pinyin / rōmaji)
+    // the toneless letters with the spaces gone, so «xīng qī tiān» and «nichiyōbi» read like 星期天 and 日曜日
+    const HAS_CJK = /[぀-ヿ㐀-鿿]/;
+    const norm = (s, l) => {
+      s = String(s || '');
+      if (l === 'zh' || l === 'ja') {
+        if (HAS_CJK.test(s)) return { chars: s.replace(/\s+/g, ''), roman: '' };
+        let c = ''; try { if (typeof CJK !== 'undefined' && CJK.canon) c = CJK.canon(s, l); } catch (e) { /* */ }
+        const raw = s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9:]/g, '');
+        return { chars: '', roman: raw + ' ' + String(c || '') };
+      }
+      return { chars: s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''), roman: '' };
+    };
+    const DAYRE = {
+      es: /lunes|martes|miercoles|jueves|viernes|sabado|domingo/, pt: /segunda|terca|quarta|quinta|sexta|sabado|domingo/,
+      de: /montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag/,
+      zh: /(?:星期|周|礼拜)([一二三四五六日天])/, ja: /([月火水木金土日])曜|(げつ|か|すい|もく|きん|ど|にち)よう/,
+    };
+    const DAYIX = {
+      es: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'], pt: ['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo'],
+      de: ['montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag', 'sonntag'],
+    };
+    const ZHD = { yi: 0, er: 1, san: 2, si: 3, wu: 4, liu: 5, ri: 6, tian: 6 };
+    const JAD = { getsu: 0, ka: 1, sui: 2, moku: 3, kin: 4, do: 5, nichi: 6 };
+    const dayOf = (n, l) => {
+      let m;
+      if (l === 'zh' || l === 'ja') {
+        if (n.chars) {
+          m = DAYRE[l].exec(n.chars); if (!m) return null;
+          return l === 'zh' ? { 一: 0, 二: 1, 三: 2, 四: 3, 五: 4, 六: 5, 日: 6, 天: 6 }[m[1]] : m[1] ? '月火水木金土日'.indexOf(m[1]) : ['げつ', 'か', 'すい', 'もく', 'きん', 'ど', 'にち'].indexOf(m[2]);
+        }
+        if (l === 'zh') { m = /(?:xingqi|zhou|libai)(yi|er|san|si|wu|liu|ri|tian)/.exec(n.roman); return m ? ZHD[m[1]] : null; }
+        m = /(getsu|ka|sui|moku|kin|do|nichi)you?bi/.exec(n.roman); return m ? JAD[m[1]] : null;
+      }
+      m = DAYRE[l].exec(n.chars); if (!m) return null;
+      return DAYIX[l].indexOf(m[0] === 'sonnabend' ? 'samstag' : m[0]);
+    };
+    const NUMW = {
+      es: { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 },
+      pt: { duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 },
+      de: { zwei: 2, drei: 3, vier: 4, funf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwolf: 12 },
+    };
+    const ZHV = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+    const zhVal = s => { const m = /^(二)?十([一二三四五六七八九])?$/.exec(s); if (m) return (m[1] ? 2 : 1) * 10 + (m[2] ? ZHV[m[2]] : 0); return ZHV[s] || 0; };
+    const JAK = { いち: 1, に: 2, さん: 3, よ: 4, ご: 5, ろく: 6, しち: 7, なな: 7, はち: 8, く: 9, じゅういち: 11, じゅうに: 12, じゅう: 10 };
+    const ZHR = { yi: 1, er: 2, liang: 2, san: 3, si: 4, wu: 5, liu: 6, qi: 7, ba: 8, jiu: 9, shi: 10, shiyi: 11, shier: 12 };
+    const JAR = { ichi: 1, ni: 2, san: 3, yo: 4, shi: 4, go: 5, roku: 6, shichi: 7, nana: 7, hachi: 8, ku: 9, ju: 10, juichi: 11, juni: 12 };
+    // a bare digit counts as an hour only with its marker (:00, h, Uhr, 点, 時, a.m.) or beside the «to» between the two times
+    const DIGIT_OK = {
+      es: /(?:\blas?|\ba|\bde|desde|hasta)\s*$|^\s*(?::|h\b|\ba\b|hs\b|am\b|pm\b)/, pt: /(?:\bàs?|\bas?|\bdas?|\bde|\baté|desde)\s*$|^\s*(?::|h\b|\bàs?\b|\bas?\b|\baté\b)/,
+      de: /(?:\bum|\bvon|\bab|\bbis|\bgegen)\s*$|^\s*(?::|uhr|h\b|\bbis\b)/,
+    };
+    const hoursOf = (n, l) => {
+      const out = [], s = n.chars; let re, m;
+      const dur = rest => /^\s*(?:horas?|stunden?|minut|minuten|hours?)/.test(rest);
+      if (l === 'zh' || l === 'ja') {
+        if (s) {
+          re = l === 'zh' ? /(\d{1,2})(?::\d\d)?|((?:二)?十[一二三四五六七八九]?|[一二两三四五六七八九])(?:点|點|时|時)/g
+            : /(\d{1,2})(?::\d\d|時)?|((?:二)?十[一二三四五六七八九]?|[一二三四五六七八九])時|(じゅういち|じゅうに|じゅう|いち|に|さん|よ|ご|ろく|しち|なな|はち|く)じ/g;
+          while ((m = re.exec(s))) {
+            const rest = s.slice(m.index + m[0].length, m.index + m[0].length + 9), before = s.slice(Math.max(0, m.index - 2), m.index);
+            if (m[1] !== undefined) {
+              if (/^(?:个|個|小时|小時|時間|分|年|月|号|號|日|人)/.test(rest)) continue;
+              if (!/[:時点點]/.test(m[0]) && !/^(?:到|至|から|-|~|〜|－)/.test(rest) && !/(?:到|至|から|-|~|〜|－)$/.test(before)) continue;
+            }
+            const v = m[1] !== undefined ? +m[1] : l === 'zh' ? zhVal(m[2]) : m[3] ? JAK[m[3]] : zhVal(m[2]);
+            if (v >= 0 && v <= 24) out.push(v);
+          }
+        } else if (n.roman) {
+          const r = n.roman.split(' ')[0];
+          re = l === 'zh' ? /(\d{1,2})dian|(shiyi|shier|shi|liang|yi|er|san|si|wu|liu|qi|ba|jiu)dian/g : /(\d{1,2})ji|(juichi|juni|ju|ichi|ni|san|yo|shi|go|roku|shichi|nana|hachi|ku)ji/g;
+          while ((m = re.exec(r))) { const v = m[1] !== undefined ? +m[1] : (l === 'zh' ? ZHR : JAR)[m[2]]; if (v >= 0 && v <= 24) out.push(v); }
+        }
+        return out;
+      }
+      re = new RegExp('\\b(\\d{1,2})(?::\\d\\d|h)?\\b|\\b(' + Object.keys(NUMW[l]).join('|') + ')\\b', 'g');
+      while ((m = re.exec(s))) {
+        const rest = s.slice(m.index + m[0].length, m.index + m[0].length + 9), before = s.slice(Math.max(0, m.index - 10), m.index);
+        if (dur(rest)) continue;                                        // («two hours» isn't a time)
+        let v;
+        if (m[1] !== undefined) { if (!/[:h]/.test(m[0]) && !DIGIT_OK[l].test(before) && !DIGIT_OK[l].test(rest)) continue; v = +m[1]; } else v = NUMW[l][m[2]];
+        if (v >= 0 && v <= 24) out.push(v);
+      }
+      return out;
+    };
+    const PMRE = { es: /tarde|noche/, pt: /tarde|noite/, de: /nachmittag|abend/, zh: /下午|晚上|傍晚|xiawu|wanshang/, ja: /午後|夕方|夜|ごご|gogo|yugata/ };
+    // → { day?, from?, to? } (only what could be read); opt.day === false: skip the day (the market day in a concession isn't the request)
+    function read(text, l, opt = {}) {
+      const n = norm(text, l), out = {};
+      if (PMRE[l] && PMRE[l].test(n.chars + ' ' + n.roman)) out.pm = true;
+      const d = dayOf(n, l); if (d != null && d >= 0 && opt.day !== false && !(opt.notDay != null && d === opt.notDay)) out.day = d;
+      let hs = hoursOf(n, l);
+      if (hs.length) {
+        const pm = (PMRE[l] && PMRE[l].test(n.chars + ' ' + n.roman)) || !!opt.pm;      // (opt.pm: the first turn said «de la tarde»; «a las tres» in the next one is still the afternoon)
+        hs = hs.slice(0, 2).map(h => (pm && h >= 1 && h < 12 ? h + 12 : h));
+        out.from = hs[0]; out.to = hs.length > 1 ? hs[1] : hs[0] + 2;
+        if (out.to <= out.from) out.to = Math.min(24, out.from + 2);
+        if (out.from >= 24) { delete out.from; delete out.to; }
+      }
+      return out;
+    }
+    const full = a => Object.assign({}, DEF, a || {});
+    const base = {};          // the reply and the card as first written
+    function apply(l, ask) {
+      const a = full(ask), d = full(null), ch = L['quin.chat'], cd = X.CARDS.permit;
+      if (!base.chat) { base.chat = Object.assign({}, ch); base.card = Object.assign({}, cd); }
+      Object.assign(ch, base.chat); Object.assign(cd, base.card);          // (back to the first-written lines, then this save's language)
+      for (const k of ['en', l]) {
+        if (!FMT[k]) continue;
+        if (base.chat[k] != null) ch[k] = base.chat[k].split(FMT[k].c(d)).join(FMT[k].c(a));
+        if (base.card[k] != null) cd[k] = base.card[k].split(FMT[k].k(d)).join(FMT[k].k(a));
+      }
+    }
+    // the default fragments really are in the written lines (a check: MERTXT.check)
+    function fragCheck(l) {
+      const out = [], d = full(null);
+      if (base.chat) { /* (already rewritten: check against the first-written copies) */ }
+      const ch = base.chat || L['quin.chat'], cd = base.card || X.CARDS.permit;
+      for (const k of ['en', l]) {
+        if (ch[k] != null && !ch[k].includes(FMT[k].c(d))) out.push(`${l}: permit reply (${k}) doesn't hold its default fragment`);
+        if (cd[k] != null && !cd[k].includes(FMT[k].k(d))) out.push(`${l}: permit card (${k}) doesn't hold its default fragment`);
+      }
+      return out;
+    }
+    return { DEF, FMT, read, apply, full, DAYS, base, fragCheck };
+  })();
+  X.PERMIT = PM; X.permitAsk = null;
+  X.permitRead = (text, l, opt) => { const r = PM.read(text, l, Object.assign({ pm: !!(X.permitAsk && X.permitAsk.pm) }, opt)); X.permitAsk = Object.assign(X.permitAsk || {}, r); return r; };
+  X.permitApply = (l, ask) => PM.apply(l, ask);
+
   const c0 = X.check;
   X.check = function (langs) { return c0.call(this, langs).concat(check3b(langs)); };
   X.check3b = check3b; X.needConc = needConc;

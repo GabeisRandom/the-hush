@@ -226,7 +226,13 @@ wissen|*|wusste|gewusst|h
 zeihen||zieh|geziehen|h
 wollen|*|wollte|gewollt|h
 ziehen||zog|gezogen|b
-zwingen||zwang|gezwungen|h`;
+zwingen||zwang|gezwungen|h
+verkneifen||verkniff|verkniffen|h
+erschaffen||erschuf|erschaffen|h
+zerfallen|zerfäll|zerfiel|zerfallen|s
+gleiten||glitt|geglitten|s
+schwören||schwor|geschworen|h
+kneifen||kniff|gekniffen|h`;
   const STRONG = {};
   for (const l of STRONG_TEXT.split('\n')) { const [inf, ps, pr, pp, aux] = l.split('|'); STRONG[inf] = { ps, pr, pp, aux }; }
   const PRES = { sein: 'bin bist ist sind seid sind', haben: 'habe hast hat haben habt haben', werden: 'werde wirst wird werden werdet werden',
@@ -4991,6 +4997,209 @@ prof|int|Prof. (professor, a title)
 tel|int|Tel. (telephone)
 nr|int|Nr. (number)
 kwh|int|kWh (kilowatt-hours)
+`);
+  // (polish round 2, 2026-11-29) words from Chapter 5's newest reading pieces (the club texts, the radio quiz, the serials, the pocket radio)
+  LISTS.push(`
+@3 town,home
+Sattel|m¨|saddle; bike seat
+Pedal|n-e|pedal
+Pflaster|n-|band-aid; paving stones
+Schuhmacher|m-|shoemaker|per
+Leder|n-|leather
+Männchen|n-|little man
+Lumpen|m-|rag
+Kleber|m-|glue
+Lichtstab|m¨e|light stick (a glow stick)
+Soldat|m-en|soldier|wk per
+Schwert|n-er|sword
+Mitschüler|m-|classmate|per f:Mitschülerin
+Schwank|m¨e|farce, a funny old tale
+Berater|m-|adviser|per f:Beraterin
+Strohhalm|m-e|straw
+Hirse|f0|millet
+Schneider|m-|tailor|per f:Schneiderin
+Trillerpfeife|f-n|(referee’s) whistle
+Auflage|f-n|edition, print run
+Füchsin|f-nen|vixen, female fox
+Dialekt|m-e|dialect
+Semmel|f-n|bread roll (southern German)
+Schrippe|f-n|bread roll (Berlin)
+Weckle|n-|bread roll (Swabian)
+Sonnabend|m-e|Saturday (northern German)
+Gott|m¨er|God
+Erdapfel|m¨|potato (southern German, Austrian)
+Postamt|n¨er|post office
+Kleinigkeit|f-en|little thing, trifle
+Beerdigung|f-en|funeral
+Notenständer|m-|music stand
+Kleingartenverein|m-e|allotment garden club
+Drittel|n-|third (a fraction)
+Erdbeerkuchen|m-|strawberry cake
+Bahnübergang|m¨e|level crossing
+Bahnhofsvorsteher|m-|station master|per
+Gewinner|m-|winner|per f:Gewinnerin
+Papierschiffchen|n-|little paper boat
+Flussputzen|n0|river clean-up
+Buchtipp|m-s|book tip
+Grundschulkind|n-er|primary-school child
+Saatguttausch|m0|seed swap
+Patenschaft|f-en|sponsorship, adoption
+Schulstraße|f-n|School Street
+Nordstraße|f-n|North Street
+Rosenkohl|m0|Brussels sprouts
+Ritter|m-|knight|per
+Trompete|f-n|trumpet
+Trompeterin|f-nen|trumpeter (female)|per
+Streifen|m-|stripe, strip
+Töpfchen|n-|little pot
+Hirsebrei|m0|millet porridge
+Gleichung|f-en|equation
+Flößer|m-|raftsman|per
+Scheune|f-n|barn
+Lob|n0|praise
+Zwergenwanderung|f-en|dwarves’ trek
+Schildbürger|m-|citizen of Schilda (the fools of German folk tales)|per
+Schildbürgerstreich|m-e|a Schildbürger prank (a foolish blunder)
+Brösel|m-|crumb
+Kranich|m-e|crane (the bird)
+Kerlchen|n-|little guy
+Puffer|m-|pancake (Kartoffelpuffer: potato pancake)
+Hobel|m-|plane (a woodworking tool)
+Frechdachs|m-e|cheeky rascal
+Mau-Mau|n0|Mau-Mau (a card game)
+@4 feeling
+Sprachwissenschaft|f-en|linguistics
+Standardsprache|f-n|standard language
+Mehrsprachigkeit|f0|multilingualism
+Register|n-|register (a style of speaking); index
+Mischung|f-en|mix, mixture
+Kommilitone|m-n|fellow student|wk per f:Kommilitonin
+Spitzname|m-n|nickname
+schlau|a|clever, sly
+krumm|a|crooked, bent
+wackelig|a|wobbly
+steif|a|stiff
+verstimmt|a|out of tune; annoyed|noCmp
+prächtig|a|splendid, magnificent
+unsinnig|a|nonsensical, foolish
+vorwurfsvoll|a|reproachful
+ausverkauft|a|sold out|noCmp
+anstrengend|a|tiring
+ungebildet|a|uneducated
+geschwätzig|a|talkative, chatty
+vergilbt|a|yellowed|noCmp
+lebensgefährlich|a|life-threatening
+ausführlich|a|detailed
+goldbraun|a|golden brown|noCmp
+spitz|a|pointed, sharp
+treu|a|loyal, faithful
+elfjährig|a|eleven-year-old|noCmp
+handgemacht|a|handmade|noCmp
+meistgelesen|a|most-read|noCmp
+meist|a|most (die meisten: most)|noCmp
+inner|a|inner|noCmp
+ober|a|upper|noCmp
+unter#a|a|lower|noCmp
+mittler|a|middle|noCmp
+vierhändig|a|four-handed (for two people at one piano)|noCmp
+schwäbisch|a|Swabian|noCmp
+vierte|a|fourth|noCmp
+fünfte|a|fifth|noCmp
+sechste|a|sixth|noCmp
+siebte|a|seventh|noCmp
+neunte|a|ninth|noCmp
+zehnte|a|tenth|noCmp
+elfte|a|eleventh|noCmp
+zwölfte|a|twelfth|noCmp
+jener|det:DIES:jen|that, that one (over there)|dem
+dessen|pron:dessen=3s.gen|whose, of which
+vermutlich|adv|probably, presumably
+hinaus|adv|out (away from here)
+wohl|adv|probably, I suppose; well
+quer|adv|across, crosswise
+hintereinander|adv|one after another
+gegeneinander|adv|against each other
+tagelang|adv|for days
+überallhin|adv|everywhere (to everywhere)
+zehnmal|adv|ten times
+siebenmal|adv|seven times
+dreiundsiebzigmal|adv|seventy-three times
+viertens|adv|fourth(ly)|adverbial
+fünftens|adv|fifth(ly)|adverbial
+minus|adv|minus
+ade|int|bye (southern German)
+tschö|int|bye (northern German)
+igitt|int|yuck
+bumm|int|boom, bang
+@3 feeling
+wackeln|v|wobble, shake
+aus+lachen|v|laugh at
+gähnen|v|yawn
+staunen|v|marvel, be amazed
+starren|v|stare
+murmeln|v|murmur
+stolpern|v.s|stumble, trip
+schöpfen|v|scoop, draw (water)
+schimpfen|v|scold, complain
+tauchen|v|dive
+auf+tauchen|v.s|turn up, pop up
+ticken|v|tick
+langweilen|v|bore (sich langweilen: be bored)
+knurren|v|growl, grumble
+frieren|v|freeze, be cold
+greifen|v|grab, reach
+stoppen|v|stop
+lehnen|v|lean
+befürchten|v|fear
+verklären|v|glorify, romanticize
+ertappen|v|catch (someone doing something)
+vermuten|v|assume, suspect
+verrühren|v|stir (together)
+verstummen|v.s|fall silent
+verkneifen|v|hold back (sich das Lachen verkneifen)
+erschaffen|v|create
+zerfallen|v.s|fall apart, decay
+gleiten|v.s|glide, slide
+schwören|v|swear
+ab+reißen|v|tear down
+ein+bauen|v|build in, install
+hin+sehen|v|look (at it)
+hin+legen|v|put down, lay out
+ein+fahren|v.s|pull in, arrive (a train)
+ein+fangen|v|catch
+ein+fallen|v.s|occur to, come to mind
+hinein+gehen|v.s|go in
+hinein+stecken|v|put in, stick in
+hinein+leuchten|v|shine into
+hinein+regnen|v|rain in
+hinein+setzen|v|put in
+hinunter+fahren|v.b|go down, drive down
+hindurch+essen|v|eat one’s way through
+weg+rücken|v.s|move away
+weg+legen|v|put away
+weg+nehmen|v|take away
+weg+ziehen|v.s|move away
+zu+stellen|v|deliver (mail)
+dazu+gehören|v|belong to it
+zurück+drehen|v|turn back
+auf+tun|v|open up
+ab+fallen|v.s|fall off
+ab+steigen|v.s|get off, dismount
+weiter+gehen|v.s|walk on, go on
+her+ziehen|v.s|move here
+her+schieben|v|push along
+heraus+ziehen|v|pull out
+heraus+finden|v|find out
+raus+fahren|v.s|go out, drive out
+herum+erzählen|v|tell around, spread (a story)
+Zwerg|m-e|dwarf, gnome
+Nichtstun|n0|doing nothing
+deutschsprachig|a|German-speaking|noCmp
+flussabwärts|adv|downriver
+all|adv|all (all die Jahre: all those years)
+unrecht|a|wrong (nicht unrecht haben: not be wrong)|noCmp
+bedrücken|v|weigh on, depress
+schwer+fallen|v.s|be hard (for someone)
 `);
   const spec = {
     lang: 'de', lists: LISTS, entry, forms, expand: expandAll, prior, score, capNouns: true, callVerb: 'heißen',

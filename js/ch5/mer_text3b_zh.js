@@ -10,7 +10,7 @@
     NAMES: { salon: '[议事厅|yì shì tīng]', cupula: '[圆顶|yuán dǐng]', orador: '[话痨王|Huà láo wáng]', tormenta: '[回声风暴|Huí shēng fēng bào]', minute: '[倾听|qīng tīng] [一分钟|yī fēn zhōng]' },
     STOPS: { salon: '[市政厅|Shì zhèng tīng] [议事厅|yì shì tīng]', cupula: '[市政厅|Shì zhèng tīng] [圆顶|yuán dǐng]' },
     CAST: { garza: '[加尔萨|Jiā ěr sà] [市长|shì zhǎng]', arriaga: '[阿里亚加|Ā lǐ yà jiā] [议员|yì yuán]', quintanilla: '[金塔尼利亚|Jīn tǎ ní lì yà] [女士|nǚ shì]', benavides: '[贝纳维德斯|Bèi nà wéi dé sī] [女士|nǚ shì]' },
-    QV: { concEx: '«[虽然|suī rán] …… ， [但是|dàn shì] ……»', birdDefault: 'Eco', dearEx: '«[尊敬|zūn jìng] [的|de] ……»', byeEx: '«[此致|cǐ zhì] [敬礼|jìng lǐ]»' },
+    QV: { concEx: '«[虽然|suī rán] …… ， [但是|dàn shì] ……»', birdDefault: '[啾啾|Jiū jiū]', dearEx: '«[尊敬|zūn jìng] [的|de] ……»', byeEx: '«[此致|cǐ zhì] [敬礼|jìng lǐ]»' },
     L: {
       // the letter
       'carta.noa': '[我们|wǒ men] [帮|bāng] [奥利|Ào lì] [改|gǎi] [一下|yī xià] [他|tā] [的|de] [信|xìn] [吧|ba] ？ [市议会|shì yì huì] [只|zhǐ] [看|kàn] [正式|zhèng shì] [的|de] [信|xìn] ： “ [尊敬|zūn jìng] [的|de] …… ” ， “ [此致|cǐ zhì] [敬礼|jìng lǐ] ” 。',
@@ -154,12 +154,12 @@
       'permiso.need.s': '[能不能|néng bù néng] [麻烦|má fan] [您|nín] ___ ？',
       'permiso.need.e': '[能不能|néng bù néng] [给|gěi] [我们|wǒ men] [一个|yī gè] [星期六|xīng qī liù] [在|zài] [广场|guǎng chǎng] [踢|tī] [足球|zú qiú] [的|de] [许可|xǔ kě] ？',
       'permiso.need.m': '[您好|nín hǎo] 。 [能不能|néng bù néng] [麻烦|má fan] [您|nín] [帮|bāng] [我|wǒ] [弟弟|dì di] [的|de] [足球队|zú qiú duì] [申请|shēn qǐng] [一个|yī gè] [许可|xǔ kě] ？ [他们|tā men] [想|xiǎng] [星期六|xīng qī liù] [上午|shàng wǔ] [在|zài] [广场|guǎng chǎng] [上|shàng] [踢|tī] [一场|yī chǎng] [比赛|bǐ sài] 。',
-      'permiso.need.r': '[星期六|xīng qī liù] [广场|guǎng chǎng] [上|shàng] [有|yǒu] [集市|jí shì] …… [不太|bù tài] [好|hǎo] [办|bàn] 。',
-      'permiso.but.a': '[星期六|xīng qī liù] [有|yǒu] [集市|jí shì] 。 [我|wǒ] [不|bù] [知道|zhī dào] ……',
+      'permiso.need.r': '[广场|guǎng chǎng] [上|shàng] [经常|jīng cháng] [有|yǒu] [集市|jí shì] …… [不太|bù tài] [好|hǎo] [办|bàn] 。',
+      'permiso.but.a': '[广场|guǎng chǎng] [上|shàng] [有|yǒu] [集市|jí shì] 。 [我|wǒ] [不|bù] [知道|zhī dào] ……',
       'permiso.but.s': '[虽然|suī rán] ___ ， [但是|dàn shì] ___',
       'permiso.but.e': '[虽然|suī rán] [有|yǒu] [集市|jí shì] ， [但是|dàn shì] [比赛|bǐ sài] [可以|kě yǐ] [早|zǎo] [一点|yī diǎn] 。',
       'permiso.but.m': '[虽然|suī rán] [星期六|xīng qī liù] [有|yǒu] [集市|jí shì] ， [但是|dàn shì] [比赛|bǐ sài] [很|hěn] [早|zǎo] ， [从|cóng] [八|bā] [点|diǎn] [到|dào] [十|shí] [点|diǎn] ， [在|zài] [集市|jí shì] [开始|kāi shǐ] [之前|zhī qián] [就|jiù] [结束|jié shù] 。',
-      'permiso.but.r': '[八|bā] [点|diǎn] [到|dào] [十|shí] [点|diǎn] …… [好|hǎo] [吧|ba] 。 [这|zhè] [是|shì] [您|nín] [的|de] [许可证|xǔ kě zhèng] ， [盖|gài] [好|hǎo] [章|zhāng] [了|le] 。',
+      'permiso.but.r': '[很|hěn] [早|zǎo] …… [好|hǎo] [吧|ba] 。 [这|zhè] [是|shì] [您|nín] [的|de] [许可证|xǔ kě zhèng] ， [盖|gài] [好|hǎo] [章|zhāng] [了|le] 。',
       // the port
       'capitania.ask.a': '[港口|gǎng kǒu] [调度|diào dù] [处|chù] 。 [有|yǒu] [什么|shén me] [可以|kě yǐ] [帮|bāng] [您|nín] [的|de] ？',
       'capitania.ask.s': '[虽然|suī rán] [吊车|diào chē] ___ ， [但是|dàn shì] [能不能|néng bù néng] ___ ？',

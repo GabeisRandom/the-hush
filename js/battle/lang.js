@@ -68,7 +68,8 @@
     },
     verbs: {
       jump: { show: 'salta', forms: ['salta', 'salte', 'brinca', 'brinque'], en: 'jump' },
-      hit: { show: 'golpea', forms: ['golpea', 'golpee', 'golpéalo', 'golpéale', 'pega', 'pégale', 'pegue', 'péguele'], en: 'hit' },
+      // (a kick is a hit too, as zh 踢 and ja 蹴る: «patea al rojo», «patéale al rojo», «patea la cola»; polish round 2)
+      hit: { show: 'golpea', forms: ['golpea', 'golpee', 'golpéalo', 'golpéale', 'pega', 'pégale', 'pegue', 'péguele', 'patea', 'patee', 'patéalo', 'patéala', 'patéale', 'patéele'], en: 'hit' },
       // push: who you push takes «a» like «golpea» («empuja al armadillo»); eat takes the food straight («come la manzana»)
       push: { show: 'empuja', forms: ['empuja', 'empuje', 'empújalo', 'empújale'], en: 'push' },
       eat: { show: 'come', forms: ['come', 'coma', 'cómete'], en: 'eat' },
@@ -136,6 +137,13 @@
       beetle: 'Beetles have a hard shell (½ damage). Aim for the head: «Golpea la cabeza del escarabajo».',
       armadillo: 'Armadillos roll up into a hard ball (⅓ damage). Push one over: «Empuja al armadillo» (with «a», like «golpea al…»). On its back it can’t attack, and its belly takes ×2, for one turn.',
       eat: 'Hungry? Feed {name} from the bag: «Come la manzana», «Come el pan». It heals ♥, and it takes your turn.',
+    },
+    // tips.target with a foe that's in this fight (flow.js targetTip; polish round 2, 2026-11-29): its color and size, in its gender.
+    // x: { sp (its species entry), color, size (null: Mimo doesn't know it), say(verb, o) (the clause, parser.js sayClause) }
+    sayWho({ sp, color, size, say }) {
+      const g = sp.g === 'f' ? 'f' : 'm', art = g === 'f' ? 'la' : 'el', A = k => L.es.adjs[k].forms[0][g];
+      const who = [color].concat(size ? [size] : []).map(k => `«${art} ${A(k)}»`).join(', ');
+      return `Describe who: ${who}. With «golpea», add «a»: ${g === 'f' ? '' : 'a + el = «al» → '}«${say('hit', { adjs: [color] })}».`;
     },
     // why a slip is a slip, for the review after a battle (keys are the parser's error kinds)
     why: {
@@ -362,7 +370,8 @@
     },
     verbs: {
       jump: { show: 'pula', forms: ['pula', 'pule', 'salta', 'salte'], en: 'jump' },
-      hit: { show: 'bate', forms: ['bate', 'bata', 'soca', 'soque'], en: 'hit' },
+      // (a kick is a hit too: «chuta» takes who straight, «chuta o vermelho», like «empurra»; «chuta no vermelho» is fine too)
+      hit: { show: 'bate', forms: ['bate', 'bata', 'soca', 'soque', 'chuta', 'chute'], en: 'hit' },
       throw: { show: 'joga', forms: ['joga', 'jogue', 'atira', 'atire', 'arremessa', 'arremesse', 'lança', 'lance'], en: 'throw' },
       // push and eat take what they act on straight, with no «em»: «empurra o tatu», «come a maçã»
       push: { show: 'empurra', forms: ['empurra', 'empurre'], en: 'push' },
@@ -434,6 +443,12 @@
       beetle: 'Beetles have a hard shell (½ damage). Aim for the head: «Bate na cabeça do besouro». «O pedrão» cracks the shell.',
       armadillo: 'Armadillos («o tatu») roll up into a hard ball (⅓ damage). Push one over: «Empurra o tatu», straight, with no «no». On its back it can’t attack, and its belly takes ×2, for one turn.',
       eat: 'Hungry? Feed {name} from the bag: «Come a maçã», «Come o pão». It heals ♥, and it takes your turn.',
+    },
+    // tips.target with a foe that's in this fight (flow.js targetTip): its color and size, in its gender, with «em»
+    sayWho({ sp, color, size, say }) {
+      const g = sp.g === 'f' ? 'f' : 'm', art = g === 'f' ? 'a' : 'o', A = k => L.pt.adjs[k].forms[0][g];
+      const who = [color].concat(size ? [size] : []).map(k => `«${art} ${A(k)}»`).join(', ');
+      return `Describe who: ${who}. Use «em»: em + o = «no», em + a = «na» → «${say('jump', { adjs: [color] })}», «${say('hit', { adjs: [size || color] })}».`;
     },
     // why a slip is a slip, for the review after a battle (keys are the parser's error kinds)
     why: {
@@ -654,7 +669,8 @@
     },
     verbs: {
       jump: { show: 'spring', forms: ['spring', 'springe', 'hüpf', 'hüpfe'], en: 'jump' },
-      hit: { show: 'schlag', forms: ['schlag', 'schlage', 'hau', 'haue'], en: 'hit' },
+      // (a kick is a hit too: «Tritt den Roten!», «Tritt ihm auf den Kopf!», «Tritt gegen den Roten!»)
+      hit: { show: 'schlag', forms: ['schlag', 'schlage', 'hau', 'haue', 'tritt'], en: 'hit' },
       // a separable verb: the particle has to land at the very end
       greif: { show: 'greif', forms: ['greif', 'greife'], en: 'attack (greif … an)', particle: 'an', as: 'attack' },
       // push and eat take the accusative straight: «Schieb das Gürteltier!», «Iss den Apfel!»
@@ -731,6 +747,12 @@
       beetle: 'Beetles have a hard shell (½ damage). Aim for the head: «Schlag dem Käfer auf den Kopf!» («der Käfer» → «dem Käfer» for whose head).',
       armadillo: '«das Gürteltier» is a das-word (neuter): it stays «das» when you push it: «Schieb das rote Gürteltier!» It rolls up into a hard ball (⅓ damage); pushed over, it lies on its back for one turn: it can’t attack, and its belly takes ×2.',
       eat: 'Hungry? Feed {name} from the bag: «Iss den Apfel!» (der Apfel → den Apfel), «Iss das Brot!». It heals ♥, and it takes your turn.',
+    },
+    // tips.target with a foe that's in this fight (flow.js targetTip): its color and size, with the article its gender takes.
+    // act(verb, o): the whole command (parser.js sayAction)
+    sayWho({ sp, color, size, act }) {
+      const rule = sp.g === 'f' ? '«die» stays «die» and the adjective gets -e' : sp.g === 'n' ? '«das» stays «das» and the adjective gets -e' : '«der» becomes «den» and the adjective gets -en';
+      return `Describe who: for the one you act on, ${rule}: «${act('hit', { adjs: [color] })}», «${act('jump', { adjs: [size || color] })}».`;
     },
     // why a slip is a slip, for the review after a battle (keys are the parser's error kinds)
     why: {
@@ -965,7 +987,8 @@
     N('t.nohurt', 'no te vamos a lastimar', 'não vamos te machucar', 'wir tun dir nichts', 'we won’t hurt you', null, 'talk'),
   ];
   // the teach check also accepts these forms (LEX.check uses item.alt)
-  const alt = { 'v.jump': { es: ['brinca'], pt: ['salta'], de: ['springe', 'hüpf'] }, 'v.hit': { es: ['pega', 'pégale'], pt: ['soca'], de: ['hau', 'schlage'] }, 'a.small': { es: ['chico', 'chiquito'], pt: ['baixinho'] },
+  // (a kick is a hit, as zh 踢 and ja 蹴る: «patea», «chuta», «tritt»; the battle reads them through each language's verbs.hit.forms)
+  const alt = { 'v.jump': { es: ['brinca'], pt: ['salta'], de: ['springe', 'hüpf'] }, 'v.hit': { es: ['pega', 'pégale', 'patea', 'patéale'], pt: ['soca', 'chuta'], de: ['hau', 'schlage', 'tritt'] }, 'a.small': { es: ['chico', 'chiquito'], pt: ['baixinho'] },
     'n.colonel': { de: ['Obersten', 'den Obersten'] }, 'n.kernel': { de: ['Maiskorn'] }, 'a.white': { de: ['weiss'] },
     'n.wing': { es: ['alas', 'las alas'], pt: ['asas', 'as asas'], de: ['die Flügel'] },
     'v.push': { es: ['empuje'], pt: ['empurre'], de: ['schiebe'] }, 'v.eat': { es: ['coma', 'cómete'], pt: ['coma'], de: ['iß'] },
@@ -1089,7 +1112,11 @@
 (() => {
   const _ = window.BATTLE._, L = _.LANGS;
   // measure words and their pinyin (zh)
-  const CLPY = { '只': 'zhī', '个': 'gè', '颗': 'kē', '粒': 'lì', '位': 'wèi', '条': 'tiáo', '块': 'kuài', '罐': 'guàn' };
+  // (polish round 2: every measure word a creature or a food in the game uses, so none shows as «gè»: Chapter 5's 阵 / 瓶 / 场, the
+  // dishes' 碗 / 盘 / 杯 / 份…)
+  const CLPY = { '只': 'zhī', '个': 'gè', '颗': 'kē', '粒': 'lì', '位': 'wèi', '条': 'tiáo', '块': 'kuài', '罐': 'guàn', '碗': 'wǎn', '瓶': 'píng', '笼': 'lóng',
+    '盘': 'pán', '杯': 'bēi', '顶': 'dǐng', '阵': 'zhèn', '片': 'piàn', '枚': 'méi', '朵': 'duǒ', '场': 'chǎng', '份': 'fèn', '盒': 'hé', '斤': 'jīn', '包': 'bāo',
+    '根': 'gēn', '张': 'zhāng', '支': 'zhī', '壶': 'hú', '本': 'běn', '把': 'bǎ', '件': 'jiàn', '头': 'tóu', '棵': 'kē', '串': 'chuàn', '袋': 'dài', '桶': 'tǒng' };
   const cl = c => `[${c}|${CLPY[c] || 'gè'}]`;
   const DE = '[的|de]';
   L.zh = {
@@ -1203,6 +1230,12 @@
       eat: 'Hungry? Feed {name} from the bag: «[吃|chī] [苹果|píng guǒ]», «[吃|chī] [一|yī] [块|kuài] [面包|miàn bāo]». It heals ♥, and it takes your turn.',
       bat: 'Echo bats copy what you say: say the same thing twice in a row and they throw it right back at you! Change the action or the words every time. A song («[唱歌|chàng gē]») leaves them dizzy for a turn.',
       sing: 'Mimo’s song («[唱歌|chàng gē]») reaches every foe at once: a little for each, more for Hushlings, and echo bats get dizzy. It wakes up sleepers, too.',
+    },
+    // tips.target with a foe that's in this fight (flow.js targetTip): its color and its name, with its own measure word
+    sayWho({ sp, color, say }) {
+      const A = L.zh.adjs[color], short = ((A.cj || []).find(c => c[1] === 'short') || [A.forms[0].m])[0];
+      return `Say who: «${say('hit', { adjs: [color], noun: true })}» (the ${A.en} ${sp.en}), or shorter, «[打|dǎ] ${short} ${sp.w}». Without the noun: «${say('hit', { adjs: [color] })}» (the ${A.en} one). `
+        + `With 这 (this) or 那 (that), add the measure word: «[这|zhè] ${cl(sp.cl || '个')} ${sp.w}».`;
     },
     // why a slip is a slip, for the review after a battle (keys are the parser's error kinds)
     why: {
@@ -1497,6 +1530,14 @@
       eat: 'Hungry? Feed {name} from the bag: «りんご を [食|た]べて», «パン を [食|た]べて». It heals ♥, and it takes your turn.',
       bat: 'Echo bats copy what you say: say the same thing twice in a row and they throw it right back at you! Change the action or the words every time. A song («[歌|うた]って») leaves them dizzy for a turn.',
       sing: 'Mimo’s song («[歌|うた]って») reaches every foe at once: a little for each, more for Hushlings, and echo bats get dizzy. It wakes up sleepers, too.',
+    },
+    // tips.target with a foe that's in this fight (flow.js targetTip): its color, its size and its name. 緑 takes の: said only
+    // when a green one is in the fight (green: its species entry)
+    sayWho({ sp, color, size, say, green }) {
+      const A = L.ja.adjs[color], S = size && L.ja.adjs[size];
+      return `Say who: «${say('hit', { adjs: [color], noun: true })}» (hit the ${A.en} ${sp.en}). On its own, add の: «${say('hit', { adjs: [color] })}» (the ${A.en} one).`
+        + (S ? ` い-adjectives go straight before the noun, with nothing between: «${S.forms[0].m} ${sp.w}».` : '')
+        + (green ? ` 緑 is a noun, so it takes の: «[緑|みどり] の ${green.w}».` : '');
     },
     why: {
       spelling: 'Spelling: a sound (or a kanji) was off. Compare the two lines: what changed is underlined.',

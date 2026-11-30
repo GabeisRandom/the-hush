@@ -514,6 +514,7 @@
     c.target = r.target; c.auto = !!r.auto; c.multi = !!r.multi; c.partKey = r.part || null; c.ambiguous = r.ambiguous || null;
     const sg = L.species[c.target.species].g;
     const prepOK = ps => (es ? null : ps.some(p => p === 'em' || p === 'sobre' || p === 'cima' || p === 'contra'));
+    const kick = ptKick(L, c.verbShow);          // (pt «chuta»: who straight, «chuta o vermelho», or with «em», «chuta no vermelho»)
     if (c.part && c.partKey) {
       const pu = c.partU, ps = pu.preps, pg = c.part.g, ppl = !!c.part.pl, pa = pu.art, P = L.parts[c.partKey];
       if (pa && !pa.poss) {
@@ -526,7 +527,7 @@
       if (es) {
         if (c.verb === 'jump' && !ps.some(p => p === 'sobre' || p === 'encima' || p === 'en' || p === 'a')) err(c, 'prep');
         if (c.verb === 'hit' && ps.includes('a')) err(c, 'prep');
-      } else if (!prepOK(ps)) err(c, 'prep');
+      } else if (!kick && !prepOK(ps)) err(c, 'prep');
       if (c.ownerShown) {
         const o = c.owner;
         if (o.art && o.art.g !== 'mf' && o.art.g !== sg) err(c, 'gender');
@@ -553,7 +554,7 @@
           if ((c.verb === 'hit' || c.verb === 'push') && !ps.includes('a')) err(c, 'prep');
           if (c.verb === 'jump' && !ps.some(p => p === 'sobre' || p === 'encima' || p === 'en' || p === 'a')) err(c, 'prep');
           if (np.rel && np.rel.adj && np.rel.adj.known && !!L.adjs[np.rel.adj.key].state !== (np.rel.cop === 'estar')) err(c, 'serestar', true);
-        } else if (c.verb === 'push' ? ps.length > 0 : !prepOK(ps)) err(c, 'prep');   // «empurra o tatu», with no «no»
+        } else if (c.verb === 'push' ? ps.length > 0 : !kick && !prepOK(ps)) err(c, 'prep');   // «empurra o tatu», with no «no»
       }
       if (c.part) c.descAsOwner = true;
       descWords(c, np);
@@ -584,6 +585,8 @@
     if (where) words.push(where);
     return words.length ? `${art} ${words.join(' ')}` : null;
   }
+  // pt «chuta» (kick), a hit that takes who straight: «chuta o vermelho», «chuta o rabo» (polish round 2)
+  const ptKick = (L, v) => L.code === 'pt' && /^chut/.test(nrm(v || ''));
   // pt contractions with em and de: no, na, nos, nas · do, da, dos, das (es: del)
   const PT_ART = /^(os|as|o|a) /;
   const emNP = np => { const m = np.match(PT_ART); return m ? 'n' + m[1] + ' ' + np.slice(m[0].length) : 'em ' + np; };
@@ -612,6 +615,7 @@
         if (c.verb === 'jump') return `${v} ${onto(partNP)}${own}`;
         return /^peg/.test(nrm(v)) ? `${v} en ${partNP}${own}` : `${v} ${partNP}${own}`;
       }
+      if (ptKick(L, v)) return `${v} ${partNP}${own}`;
       return [v, obj, onto(partNP) + own].filter(Boolean).join(' ');
     }
     const np = c.auto ? null : npRomance(L, c.target, c.part ? c.owner : c.desc);
@@ -620,7 +624,7 @@
       if (c.verb === 'hit' || c.verb === 'push') return `${v} ${np.startsWith('el ') ? 'al ' + np.slice(3) : 'a ' + np}`;
       return `${v} ${onto(np)}`;
     }
-    if (c.verb === 'push') return `${v} ${np}`;
+    if (c.verb === 'push' || ptKick(L, v)) return `${v} ${np}`;
     return [v, obj, onto(np)].filter(Boolean).join(' ');
   }
 

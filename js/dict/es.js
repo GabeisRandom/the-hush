@@ -1590,6 +1590,7 @@ poner|v|put
 quitar|v|take away, take off
 saltar|v|jump|alt:brincar
 golpear|v|hit|alt:pegar
+patear|v|kick
 lanzar|v|throw
 lanzarse|v|throw yourself, dive
 atacar|v|attack
@@ -4720,6 +4721,118 @@ prof|int|Prof. (profesor: a title before a name)
 dra|int|Dra. (doctora: a title before a name)
 sra|int|Sra. (señora: Mrs., a title before a name)
 kwh|int|kWh (kilowatt-hours)
+`);
+  // (polish round 2, 2026-11-29) words from Chapter 5's newest reading pieces (the club texts, the radio quiz, the serials, the pocket radio)
+  LISTS.push(`
+@3 nature,animal
+gallo|m|rooster
+cotorra|f|parrot (a small, chatty one)
+urraca|f|magpie
+jaguar|m|jaguar
+yaguareté|m|jaguar (the South American name)
+venado|m|deer
+mandioca|f|cassava, manioc
+yerba|f|herb (yerba mate: the plant for mate)
+mate|m|mate (a South American herbal drink)
+tuna|f|prickly pear (the fruit of the nopal)
+chabacano|m|apricot (Mexico)
+brócoli|m|broccoli
+jamaica|f|hibiscus (agua de jamaica: hibiscus drink)
+huerta|f|vegetable garden
+champurrado|m|champurrado (a warm, thick corn and chocolate drink)
+@3 town
+auditorio|m|auditorium
+conserje|mf|caretaker, concierge|per work
+recreo|m|break, recess (at school)
+ferretería|f|hardware store
+dedal|m|thimble
+listón|m|ribbon
+tapa|f|lid, cap (tapita: a little bottle cap)
+molde|m|mold
+metal|m|metal
+palo|m|stick, pole
+raja|f|slice, stick (una raja de canela: a cinnamon stick)
+cáscara|f|peel, rind, shell
+palma|f|palm; a clap (con las palmas: clapping)
+misa|f|mass (a church service)
+relleno|m|filling, stuffing
+rompecabezas|m|puzzle, jigsaw puzzle
+flecha|f|arrow
+monte|m|hill, wild countryside
+rima|f|rhyme
+tachón|m|crossed-out word, scribble
+terreno|m|ground, land
+fallo|m|mistake, failure
+transmisión|f|broadcast; transmission
+marido|m|husband
+@4 feeling
+elogio|m|praise
+valentía|f|courage
+importancia|f|importance
+casualidad|f|chance, coincidence
+desconfianza|f|distrust
+excepción|f|exception
+hazaña|f|deed, feat
+mérito|m|merit
+héroe|m~|hero|per f:heroína
+experto|m~|expert|per
+cazador|m~|hunter|per
+difunto|m~|the late, the deceased|per
+apicultor|m~|beekeeper|per work
+penicilina|f|penicillin
+platillo|m|dish (a plate of food)
+noroeste|m|northwest
+noreste|m|northeast
+suroeste|m|southwest
+sureste|m|southeast
+desliz|m|slip, slip-up
+@3 feeling
+afortunado|a|lucky, fortunate
+madrugador|a|early-rising (a person who gets up early)
+astuto|a|clever, cunning
+ingenuo|a|naive
+aislado|a|isolated
+atento|a|attentive, alert
+peludo|a|furry, hairy
+quieto|a|still, quiet
+ronco|a|hoarse
+escocés|a|Scottish|nat
+guaraní|a=|Guaraní (a people and language of Paraguay)
+alrededor|adv|around (alrededor de: around)
+colorín colorado|phrase|and that’s the end of the story (the traditional ending)
+miau|int|meow
+crac|int|crack
+tilín|int|ting (a little bell)
+jajaja|int|haha
+buuu|int|boo
+@3 feeling
+enredar|v|tangle, mix up
+arrancar|v|pull out, tear off; start (a car)
+rugir|v|roar
+matar|v|kill
+trabarse|v|get stuck (me trabo: I get tongue-tied)
+resumir|v|summarize
+jurar|v|swear
+pudrir|v|rot|pp:podrido
+podar|v|prune
+remover|v.ue|stir; remove
+armar|v|assemble, put together (armar un rompecabezas: do a puzzle)
+fundir|v|melt; cast (metal)
+enfriar|v.í|cool down
+roncar|v|snore
+desatar|v|untie; unleash (se desató un incendio: a fire broke out)
+arder|v|burn
+horadar|v|bore through, wear a hole in
+morder|v.ue|bite
+aplastar|v|squash, crush
+enviudar|v|become widowed
+rondar|v|hang around, prowl
+rendir|v.i|yield, produce; rendirse: give up
+montar|v|set up; ride
+resbalar|v|slip
+interrumpir|v|interrupt
+fábula|f|fable
+cucaracha|f|cockroach
 `);
   const spec = {
     lang: 'es', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'llamarse',

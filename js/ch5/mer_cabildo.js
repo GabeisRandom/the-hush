@@ -31,7 +31,9 @@ const MERW3C = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // the bird's name (yours to give, at noon); {bird} in the English lines
   const birdDefault = () => ((X().QV[lang()] || {}).birdDefault || X().QV.es.birdDefault || 'Eco');
-  const birdName = () => (G && WB(G.state).bird) || birdDefault();
+  // (zh's default is written in the notation, [啾啾|Jiū jiū]: it shows in the reading mode's script; a name you typed shows as typed)
+  const nice = s => { try { if (typeof CJK !== 'undefined' && CJK.isCJK(lang()) && /\[[^\]]*\|/.test(s)) return CJK.plain(s); } catch (e) { /* */ } return s; };
+  const birdName = () => nice((G && WB(G.state).bird) || birdDefault());
   const enB = k => String(X().en(k, lang()) || k).replace(/\{bird\}/g, birdName()).replace(/\{mimo\}/g, (G && G.state.mimoName) || 'Mimo');
   const thinkB = (k, d) => STORY.think(enB(k), d);
   const famB = (Pp, k) => { const a = Pp && (Pp.api || Pp); if (!a) return Promise.resolve(); a.lines = { en: enB(k) }; return STORY.sayInline(a); };
@@ -154,7 +156,7 @@ const MERW3C = (() => {
   async function message4() {
     const w = wb(); if (w.msg) return;
     MER.lock(true); snd('chime');
-    await MER.card(MERH.enCard('📱 A message from Noa', 'msg.noa4'));
+    await MER.card(MERH.enCard('📱 A message from {noa}', 'msg.noa4'));
     w.msg = true; MER.save(); tickQ();
     MER.lock(false); MER.think('think.msg4', 6);
   }
@@ -385,8 +387,8 @@ const MERW3C = (() => {
     // the name
     MER.shot([sp.perch.x + 2.0, 2.0, sp.perch.z - 2.6], [sp.perch.x, 1.35, sp.perch.z], 0.8);
     thinkB('think.name', 4); await MER.wait(1.2);
-    let nm = ''; try { nm = await UI.ask(enB('ask.name'), birdDefault()); } catch (e) { nm = ''; }
-    w.bird = String(nm || '').trim().slice(0, 14) || birdDefault(); MER.save();
+    let nm = ''; try { nm = await UI.ask(enB('ask.name'), nice(birdDefault())); } catch (e) { nm = ''; }
+    nm = String(nm || '').trim().slice(0, 14); w.bird = !nm || nm === nice(birdDefault()) ? birdDefault() : nm; MER.save();
     // its first words, its own
     await MER.say(bd, 'bird.first', { whole: true }); snd('chirp');
     thinkB('think.first', 5); await MER.wait(1.4);
@@ -516,9 +518,13 @@ const MERW3C = (() => {
   async function permitScene() {
     const s = wbs(), q = P['salon:quinWin']; if (!q) return;
     MER.lock(true); MER.shot([-18.4, 2.4, 14.6], [-23.3, 1.4, 12], 0.8);
-    if (s.permit) { await MER.say(q, 'quin.chat'); MER.lock(false); return; }
+    // (the reply and the card follow the day and the hours you asked for, when the game could read them: mer_text3b.js X.permitRead)
+    if (s.permit) { try { X().permitApply(lang(), s.permitAsk || null); } catch (e) { /* */ } await MER.say(q, 'quin.chat'); MER.lock(false); return; }
     await MER.say(q, 'quin.hi');
+    X().permitAsk = null; try { X().permitApply(lang(), null); } catch (e) { /* */ }
     const r = await MER.talk('permiso', q); if (!r || r.quit) { MER.lock(false); return; }
+    s.permitAsk = X().permitAsk ? Object.assign({}, X().permitAsk) : null;
+    try { X().permitApply(lang(), s.permitAsk); } catch (e) { /* */ }
     MER.lock(true); await MER.card(X().CARDS.permit);
     s.permit = true; coins(12); MER.save(); tickQ(); snd('chest');
     MER.lock(false); STORY.think(enB('ol3.permitDone'), 6);
@@ -571,7 +577,7 @@ const MERW3C = (() => {
   MER.items('salon', () => {
     const w = wb(), b = MER.BUILT.salon, sp = b.spots, out = [], p0 = MER.PADS.salon, at = p => ({ x: p.api.x - p0.x, z: p.api.z - p0.z });
     out.push({ x: sp.door.x, z: sp.door.z + 0.6, r: 2.0, label: 'Go out to the plaza', run: () => run(outToPlaza) });
-    if (w.session && !w.vote) out.push({ x: sp.lectern.x, z: sp.lectern.z, r: 2.2, label: !w.mom ? 'The lectern: speak for Mom' : !w.debate ? 'The lectern: answer Councilman Arriaga' : !w.orador ? 'Face ' + plainT(X().pick(X().NAMES.orador, lang())) : 'The vote', run: () => run(lectern) });
+    if (w.session && !w.vote) out.push({ x: sp.lectern.x, z: sp.lectern.z, r: 2.2, label: !w.mom ? 'The lectern: speak for Mom' : !w.debate ? 'The lectern: answer {arriaga}' : !w.orador ? 'Face ' + plainT(X().pick(X().NAMES.orador, lang())) : 'The vote', run: () => run(lectern) });
     if (w.vote) out.push({ x: 0, z: -10.6, r: 2.4, label: 'Talk (the mayor)', run: () => run(async () => { MER.lock(true); await MER.say(P['salon:garza'], 'garza.chat'); MER.lock(false); }) });
     const qw = P['salon:quinWin']; if (qw && qw.g.visible) out.push({ x: sp.permit.x, z: sp.permit.z, r: 2.0, label: wbs().permit ? 'Talk' : 'Talk (the permits window)', run: () => run(permitScene) });
     const am = P['salon:arrMesa']; if (am && am.g.visible) out.push({ x: sp.hearing.x, z: sp.hearing.z, r: 2.0, label: wbs().hearing ? 'Talk' : 'Talk (public hearing)', run: () => run(hearingScene) });
@@ -636,26 +642,26 @@ const MERW3C = (() => {
     };
   };
   const STEPS = [
-    { c5: 'w3bmsg', text: 'Go home: the council votes tomorrow', why: 'Noa’s message: Councilman Arriaga wants a bird-scarer on every roof in {viejo}. The council votes tomorrow, and the public can speak.', done: s => !!WB(s).home, target: T4('casa', 0, 0, '{mimo} heads for home.') },
+    { c5: 'w3bmsg', text: 'Go home: the council votes tomorrow', why: '{noa}’s message: {arriaga} wants a bird-scarer on every roof in {viejo}. The council votes tomorrow, and the public can speak.', done: s => !!WB(s).home, target: T4('casa', 0, 0, '{mimo} heads for home.') },
     { c5: 'w3bletter', text: 'Rewrite Ollie’s letter to the council (formally)', why: 'Ollie’s letter is sweet, but the council only reads formal letters: «{usted}», a polite request, a formal goodbye. Then Mom has something to ask you.', done: s => !!WB(s).statement, target: T4('casa', 0, -1.0, '{mimo} looks at the letter on the table.') },
     { c5: 'w3bhall', text: 'The council session: the {cityhall} ({viejo})', why: 'Ten o’clock. The doors of the {cityhall} are open: go in, to the council chamber.', done: s => !!WB(s).session, target: T4('salon', 0, -7.4, '{mimo} points at the lectern.') },
     { c5: 'w3bmom', text: 'Say Mom’s statement for her (formally, {concEx})', why: 'At the lectern: the noise is a real problem, but scaring the birds away isn’t the solution. Concede first ({concEx}), then ask politely ({condEx}).', done: s => !!WB(s).mom, target: T4('salon', 0, -7.4, '{mimo} points at the lectern.') },
-    { c5: 'w3bdebate', text: 'The debate: answer {arriaga}', why: 'He wants data, not feelings, and Noa has data. Concede his point first ({concEx}), then propose a better idea, and what it’s for ({purpEx}).', done: s => !!WB(s).debate, target: T4('salon', 0, -7.4, '{mimo} points at the lectern.') },
+    { c5: 'w3bdebate', text: 'The debate: answer {arriaga}', why: 'He wants data, not feelings, and {noa} has data. Concede his point first ({concEx}), then propose a better idea, and what it’s for ({purpEx}).', done: s => !!WB(s).debate, target: T4('salon', 0, -7.4, '{mimo} points at the lectern.') },
     { c5: 'w3borador', text: 'The noise in the chamber: {orador}', why: 'Every speech ever given in this hall, all at once. It talks over every plain order: concede first, {concEx}.', done: s => !!WB(s).orador, target: T4('salon', 0, -7.4, '{mimo} growls at the microphone.') },
     { c5: 'w3bvote', text: 'The vote', why: 'The proposal: {minute}, every day at noon.', done: s => !!WB(s).vote, target: T4('salon', 0, -7.4, '{mimo} looks at the bench.') },
     { c5: 'w3beugenia', text: 'Persuade {eugenia} to come at noon', why: 'The bird hatched from her egg, and she never has time. She’s by the bandstand. Concede it ({concEx}), then ask her politely ({condEx}).', done: s => !!WB(s).eugenia, target: T4('viejo', -12, -8, '{mimo} points at {eugenia} by the bandstand.') },
     { c5: 'w3bnoon', text: 'Noon: the dome of the {cityhall}', why: 'Up the spiral stair in the council chamber: 214 steps. The bird is calling from the dome, and the storm of its echoes is around it.', done: s => !!WB(s).storm, target: T4('cupula', 0, 4.2, '{mimo} looks up at the lantern.') },
     { c5: 'w3bname', text: '{minute}', why: 'Noon. The sun touches the line, and the whole city listens.', done: s => !!WB(s).finale, target: T4('cupula', 1.4, 7.0, '{mimo} looks at the little blue bird on the rail.') },
-    { c5: 'w3bwindow', text: 'The next morning: Noa’s window ({vencejo})', why: 'Noa says she has a new neighbor.', done: s => !!WB(s).window, target: T4('piso', -2.0, -4.0, '{mimo} trots up the stairs to Noa’s room.') },
+    { c5: 'w3bwindow', text: 'The next morning: {noa}’s window ({vencejo})', why: '{noa} says she has a new neighbor.', done: s => !!WB(s).window, target: T4('piso', -2.0, -4.0, '{mimo} trots up the stairs to {noa}’s room.') },
     { c5: 'w3bparty', text: 'The party on the plaza: say goodbye', why: 'Everyone you helped is on the plaza of {viejo} tonight. Talk to them before you go.', done: s => !!WB(s).party, target: T4('viejo', -4, 10, '{mimo} bounces toward the lights around the bandstand.') },
     { c5: 'w3bclass', text: 'Mom and Dad’s first class with {ivan} ({uni})', why: 'Mom and Dad signed up for {ivan}’s class, at the university café. They want you there for the first one.', done: s => !!WB(s).classes, target: T4('uni', 20.4, 18.4, '{mimo} points at the café tables.') },
     { c5: 'w3btrain', text: 'The train home', why: 'Everyone is coming to the station on {street} to see you off.', done: s => !!WB(s).train, target: T4('centro', 1.2, -22.6, '{mimo} trots to the platform.') },
-    { c5: 'more4', text: 'Meridiana listens', why: 'Every day at noon, the city listens for a minute, and a small blue bird talks with Noa at her window. The train goes back any time: everyone is there.', done: () => false, target: () => null, hint: '{mimo} looks back toward the city.' },
+    { c5: 'more4', text: 'Meridiana listens', why: 'Every day at noon, the city listens for a minute, and a small blue bird talks with {noa} at her window. The train goes back any time: everyone is there.', done: () => false, target: () => null, hint: '{mimo} looks back toward the city.' },
   ];
   const STORY_L = [
-    { when: s => !!WB(s).vote, text: 'At the council you rewrote Ollie’s letter, spoke for Mom (and then she said her own first words: «{L:mom.try}»), and answered Councilman Arriaga with Noa’s own data. {orador} yielded the floor, and the council voted for {minute}: every day at noon.' },
+    { when: s => !!WB(s).vote, text: 'At the council you rewrote Ollie’s letter, spoke for Mom (and then she said her own first words: «{L:mom.try}»), and answered {arriaga} with {noa}’s own data. {orador} yielded the floor, and the council voted for {minute}: every day at noon.' },
     { when: s => !!WB(s).finale, text: 'At noon, in the dome, {tormenta} came apart: in its middle was the little blue bird, with only the words it had heard. You answered it kindly, the whole city listened, and you named it {bird}. Its first words were its own.' },
-    { when: s => !!WB(s).train, text: 'You said goodbye on the plaza, sat in on Mom and Dad’s first class with {ivan}, and took the train home. {bird} flew beside the window for a while, then turned back, toward Noa’s window.' },
+    { when: s => !!WB(s).train, text: 'You said goodbye on the plaza, sat in on Mom and Dad’s first class with {ivan}, and took the train home. {bird} flew beside the window for a while, then turned back, toward {noa}’s window.' },
   ];
   const SIDES = [
     { id: 'mer.permit', kind: 'side', title: 'A permit for {oli}’s team', giver: 'Ollie, Meridiana', started: s => !!WB(s).vote,
@@ -663,7 +669,7 @@ const MERW3C = (() => {
     { id: 'mer.port', kind: 'side', title: 'Dad’s crane at noon', giver: 'Dad, Meridiana', started: s => !!WB(s).vote,
       steps: [{ text: '{puerto}: interpret for Dad at the port office', why: 'Dad’s crane horn goes off right at noon, in the middle of {minute}. Ask {benavides}, formally, and concede that the cranes need it ({concEx}).', done: s => !!WBS(s).port, target: T4('puerto', 24.4, -17.8, '{mimo} points at the port office.') }] },
     { id: 'mer.hearing', kind: 'side', title: 'A public hearing', giver: '{arriaga}, Meridiana', started: s => !!WB(s).vote,
-      steps: [{ text: 'Give your opinion at the public hearing ({salon})', why: 'Councilman Arriaga listens to the public now. Today: live music on the plaza on Sundays. Concede the other side’s point ({concEx}), then propose a rule ({purpEx}).', done: s => !!WBS(s).hearing, target: T4('salon', 18.6, 12, '{mimo} points at the public hearings’ table.') }] },
+      steps: [{ text: 'Give your opinion at the public hearing ({salon})', why: '{arriaga} listens to the public now. Today: live music on the plaza on Sundays. Concede the other side’s point ({concEx}), then propose a rule ({purpEx}).', done: s => !!WBS(s).hearing, target: T4('salon', 18.6, 12, '{mimo} points at the public hearings’ table.') }] },
   ];
   // (the slots: MERTXT.q's words, and {bird}, the name you gave it)
   const SLOT = /\{(?!mimo\})[A-Za-z]+(?::[A-Za-z0-9.]+)?\}/;
