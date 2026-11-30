@@ -100,17 +100,46 @@
     }
     return n;
   }
+  // zh / ja (polish round 3): which gaps between the actions have their joining word. Each action's verb is found in the typed units,
+  // in order, and a gap counts as joined when a joining word sits between one verb and the next (with what the first one hits, and
+  // 把 + who for the next). «跳，打，然后推» misses it in the first gap, not the last. null: a verb wasn't found (then: the count)
+  function gapsCJ(text, l, r, L) {
+    const C = CJ(); if (!C) return null;
+    let U; try { U = C.typed(text, l).U || []; } catch (e) { return null; }
+    const pos = []; let from = 0;
+    for (const c of r.clauses) {
+      const V = L.verbs[c.baseVerb] || L.verbs[c.verb];
+      const srcs = [...new Set(((V && V.cj) || []).map(x => x[0]).concat(c.verbShow ? [c.verbShow] : []))];
+      let best = null;
+      for (const s of srcs) {
+        let w; try { w = C.wordOf(s, l); } catch (e) { continue; }
+        for (let i = from; i < U.length; i++) { const m = C.matchAt(w, U, i, l, { homo: true }); if (m) { if (!best || i < best.i || (i === best.i && m.j > best.j)) best = { i, j: m.j }; break; } }
+      }
+      if (!best) return null;
+      pos.push(best); from = best.j;
+    }
+    const words = CJW[l].map(seq => seq.map(s => C.wordOf(s, l)));
+    return pos.slice(1).map((p, a) => {
+      for (let i = pos[a].j; i < p.i; i++) for (const seq of words) {
+        let j = i, ok = true;
+        for (const w of seq) { const m = C.matchAt(w, U, j, l); if (!m) { ok = false; break; } j = m.j; }
+        if (ok && j <= p.i) return true;
+      }
+      return false;
+    });
+  }
   // marks each joining word on the parse: a slip on the action after a missing one; and the sentence said back with «y»
   function markJoins(r, text, ctx, an) {
     const L = ctx.L, l = L.code, n = r.clauses.length;
     let joins;
     if (l === 'zh' || l === 'ja') {
-      let k = countJoinsCJ(text, l);
+      let gaps = null; try { gaps = gapsCJ(text, l, r, L); } catch (e) { gaps = null; }
+      let k = gaps ? 0 : countJoinsCJ(text, l);
       joins = [];
       for (let a = 0; a < n - 1; a++) {
         const c = r.clauses[a];
         if (l === 'ja' && c.cj && c.cj.form === 'te') { joins.push({ ok: true, word: 'て' }); continue; }
-        if (k > 0) { k--; joins.push({ ok: true, word: l === 'zh' ? '然后' : 'それから' }); continue; }
+        if (gaps ? gaps[a] : k > 0) { if (!gaps) k--; joins.push({ ok: true, word: l === 'zh' ? '然后' : 'それから' }); continue; }
         joins.push({ ok: false, word: '' });
       }
     } else {
@@ -150,7 +179,7 @@
   };
 
   // ------------------------------------------------------------ the crits, or the broken chain
-  const api = { last: null, owns: on, analyze, countJoinsCJ, MULT };
+  const api = { last: null, owns: on, analyze, countJoinsCJ, gapsCJ, MULT };
   T.judgeHooks.push(r => {
     if (!on() || r.kind !== 'command' || !r.clauses || r.clauses.length < 2 || r.eat) return;
     const x = X(), n = r.clauses.length;

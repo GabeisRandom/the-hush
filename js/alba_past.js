@@ -106,7 +106,7 @@ const ALBA_PAST = (() => {
   const noa = () => { const c = CRACK(); return { id: 'noa', name: castName('noa'), x: c.x, y: gy(c.x, c.z) + 0.6, z: c.z, top: 1.5, talking: false }; };
   function lookCrack() { const c = CRACK(), Y = G.sim.you, cy = gy(c.x, c.z), dx = Y.x - c.x, dz = Y.z - c.z, d = Math.hypot(dx, dz) || 1; shot(V(Y.x + dx / d * 2.6 + dz / d * 1.6, cy + 2.2, Y.z + dz / d * 2.6 - dx / d * 1.6), V(c.x, cy + 1.4, c.z), 1.0); }
   async function openingScene() {
-    if (TIME.seen('ch4.open')) return;
+    if (TIME.seen('ch4.open') || ch4Over()) return;
     lock(true);
     try {
       G.sim.mimo.tiltT = 1.6; flare(true); lookCrack(); await wait(1.1);
@@ -130,7 +130,11 @@ const ALBA_PAST = (() => {
       de: `Ich habe es gehört! „${E.de}“ So wollte er es an dem Abend sagen.`, zh: `[我|wǒ] [听到|tīng dào] [了|le] ！ “ ${E.zh} ” [那天|nà tiān] [晚上|wǎn shang] [他|tā] [就是|jiù shì] [想|xiǎng] [这样|zhè yàng] [说|shuō] 。`,
       ja: `[聞|き]こえた ！ 「 ${E.ja} 」 あの [夜|よる] 、 そう [言|い]いたかった ん だ ね 。` };
   }
-  const reportDue = () => typeof CH4 !== 'undefined' && !!CH4.got('alba', 'past') && !AP().report;
+  // (Chapter 4 is over once its ending has played, or Chapter 5 has begun with the news (js/ch5/mer_train.js): its loose ends at the
+  // crack, the opening and the report, never play after that, on a seeded save either. js/ch5/mer_city.js settleCh4 also marks them
+  // made, from outside; polish round 3, 2026-11-30)
+  const ch4Over = () => { const st = G && G.state; return !!(st && ((st.ch4 && st.ch4.fin && st.ch4.fin.credits) || (st.fb && st.fb.stage === 'done') || (st.ch5 && st.ch5.news))); };
+  const reportDue = () => typeof CH4 !== 'undefined' && !!CH4.got('alba', 'past') && !AP().report && !ch4Over();
   async function reportScene() {
     if (!reportDue()) return;
     lock(true);
@@ -146,7 +150,7 @@ const ALBA_PAST = (() => {
   // near the pond's crack: the opening (once), the report (when it's due)
   let trigT = 0;
   function triggers(dt) {
-    if (!G || !ch4On() || !TIME.seen('alba.cracks')) return;
+    if (!G || !ch4On() || !TIME.seen('alba.cracks') || ch4Over()) { trigT = 0; return; }
     if (!(!TIME.seen('ch4.open') || reportDue())) { trigT = 0; return; }
     if (STORY.busy || STORY.line || G.sim.lock || G.journalOpen || G.state.teaching || document.body.classList.contains('in-battle') || document.body.classList.contains('on-title') || TIME.busy) { trigT = 0; return; }
     const room = G.indoorMod && G.indoorMod();
@@ -599,7 +603,10 @@ const ALBA_PAST = (() => {
     try { const D = typeof INTERIORS !== 'undefined' && INTERIORS.doors ? INTERIORS.doors(G) : []; const d = D.find(q => q.id === 'alba-house-12'); if (d) return d; } catch (e) { /* */ }
     return { x: -7.7, z: -160.8, yaw: -Math.PI / 2 };
   }
-  function pageFramePos() { const d = libDoor(), yaw = d.yaw !== undefined ? d.yaw : -Math.PI / 2, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); return { x: d.x + rx * 1.35 + fx * 0.12, z: d.z + rz * 1.35 + fz * 0.12, yaw, lx: d.x + rx * 1.35 + fx * 1.2, lz: d.z + rz * 1.35 + fz * 1.2 }; }
+  // (lx, lz: where you stand to Look at it, in front of the window's far half. The library's hanging sign, read/library.js, hangs
+  // between the door and this window: its Read was 1.2 from the Look, so whichever was nearer answered E (DESIGN.md 18.7). Now
+  // they're 1.55 apart, and the Look's reach is 1.2: by the window it's the page, by the sign it's the sign; polish round 3)
+  function pageFramePos() { const d = libDoor(), yaw = d.yaw !== undefined ? d.yaw : -Math.PI / 2, fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); return { x: d.x + rx * 1.35 + fx * 0.12, z: d.z + rz * 1.35 + fz * 0.12, yaw, lx: d.x + rx * 1.95 + fx * 1.15, lz: d.z + rz * 1.95 + fz * 1.15 }; }
   function pageTex(old) {
     const cv = document.createElement('canvas'); cv.width = 192; cv.height = 256; const c = cv.getContext('2d'), l = lang();
     c.fillStyle = old ? '#d9c8a0' : '#efe2bd'; c.fillRect(0, 0, 192, 256);
@@ -646,7 +653,7 @@ const ALBA_PAST = (() => {
   TIME.effect('alba.theaterLock', { region: 'alba', when: () => ch4On(), show: { past: () => makeLock() } });
   TIME.effect('alba.felixPage', { region: 'alba', when: () => TIME.flag('past', 'felixPage') === 'given',
     show: { now: () => makeFrame('now'), future: () => makeFrame('future') },
-    act: { now: () => { const P = pageFramePos(); return { x: P.lx, z: P.lz, r: 1.4, label: 'Look', run: () => pageLook('now') }; }, future: () => { const P = pageFramePos(); return { x: P.lx, z: P.lz, r: 1.4, label: 'Look', run: () => pageLook('future') }; } } });
+    act: { now: () => { const P = pageFramePos(); return { x: P.lx, z: P.lz, r: 1.2, label: 'Look', run: () => pageLook('now') }; }, future: () => { const P = pageFramePos(); return { x: P.lx, z: P.lz, r: 1.2, label: 'Look', run: () => pageLook('future') }; } } });
   TIME.effect('alba.rosaLetter', { region: 'alba', when: () => TIME.flag('past', 'letter') === 'posted', show: { now: () => makeEnvelope() } });
   TIME.spot('alba.theaterDoor', { region: 'alba', world: 'past', x: -13.5, z: -233.9, r: 1.4, label: () => (AP().key ? 'Go down under the stage' : 'Look'), when: () => ch4On(),
     run: () => (AP().key && typeof APSTAGE !== 'undefined' ? APSTAGE.enter('under') : doorLook()) });

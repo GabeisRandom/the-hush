@@ -270,12 +270,16 @@ const FINTXT = (() => {
   };
 
   // ------------------------------------------------------------ credits (the program): its headings in English, the roles
+  // the people the credits list for today, by region (finale_credits.js CASTS): zh / ja give each a name in CREDITS.today
+  const TODAY_NAMES = ['Doña Rosa', 'Bruno', 'Marta', 'Nico', 'Hugo', 'Tina', 'Marga', 'Ciro', 'Tomás', 'Lupe', 'Lalo', 'Marina', 'Bartolo', 'Vicente', 'Cande', 'Pío', 'Efraín', 'Paco', 'Rocío', 'Flora', 'Melisa', 'Tomasa', 'Polo', 'Lía', 'Tobías', 'Rafa', 'Inés', 'Marino', 'Dora', 'Quino', 'Eloy', 'Fermín', 'Elvira', 'Tula', 'Darío', 'Nadia', 'Salomé', 'Lucero', 'Tadeo', 'Ramiro', 'Lolo', 'Mati'];
   const CREDITS = {
     title: 'Toda voz cuenta', sub: 'Chapter 4 · Elio’s words',
     speech: 'The speech', yours: 'Your lines', cast: 'The cast', times: ['Long ago', 'Today', 'Tomorrow'], songs: 'The music', journey: 'Your journey',
     thanks: L('Thank you for playing.', 'Gracias por jugar.'),
     motto: L('Every voice counts.', 'Toda voz cuenta.'),
     end: L('The End', 'Fin'),
+    // (R3) today's cast in zh / ja: each language's file gives { 'Spanish name': its name in the notation }, so the credits show the script
+    today: {},
   };
 
   // ------------------------------------------------------------ the other languages add themselves here
@@ -322,6 +326,12 @@ const FINTXT = (() => {
       if (!SLIP[l]) out.push(`slip: no ${l}`);
       for (const [k, T0] of Object.entries(CAST)) if (!T0[l]) out.push(`cast.${k}: no ${l}`);
       for (const [k, T0] of Object.entries(DAD.lines)) if (!T0[l]) out.push(`dad.${k}: no ${l}`);
+    }
+    // (R3) the credits' « today » names: every one the credits list, in zh and ja
+    for (const l of ['zh', 'ja']) {
+      const T0 = CREDITS.today[l]; if (!T0) { out.push(`credits.today: no ${l}`); continue; }
+      for (const [n, s] of Object.entries(T0)) v(s, l, 'credits.today.' + n);
+      for (const n of TODAY_NAMES) if (!T0[n]) out.push(`credits.today.${n}: no ${l}`);
     }
     return out;
   }

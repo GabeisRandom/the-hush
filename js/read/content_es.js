@@ -347,7 +347,7 @@ READ.add('es', {
       ],
       q: [
         { ask: '¿Qué postre preparan?', en: 'What dessert are they making?', want: { lemmas: ['arroz'] }, starter: 'Preparan ___.', hint: 'Rice, milk, cinnamon…', model: 'Preparan arroz con leche.', simple: '¿Preparan arroz con leche?' },
-        { ask: '¿Cuándo ponen el azúcar? ¿Por qué?', en: 'When do they put in the sugar? Why?', want: { lemmas: ['final', 'después', 'suave', 'duro'] }, starter: 'Al final, porque ___.', hint: 'If you put it in earlier…', model: 'Al final, porque si lo pones antes, el arroz se queda duro.', simple: '¿Lo ponen al final?' },
+        { ask: '¿Cuándo ponen el azúcar? ¿Por qué?', en: 'When do they put in the sugar? Why?', want: { lemmas: ['final', 'después', 'suave', 'duro'], reason: true }, starter: 'Al final, porque ___.', hint: 'If you put it in earlier…', model: 'Al final, porque si lo pones antes, el arroz se queda duro.', simple: '¿Lo ponen al final?' },
       ] },
     { id: 'es.consultorio', band: 3, kind: 'callin', title: 'Dime qué te pasa', en: 'Tell Me What’s Wrong: a call-in advice show',
       gloss: { 'vergüenza': '«me da vergüenza»: I feel embarrassed', 'situación': 'situation', 'chistosa': 'funny (Mexico)', 'orgullo': 'pride' },
@@ -366,7 +366,7 @@ READ.add('es', {
       ],
       q: [
         { ask: '¿Por qué Joaquín casi no habla?', en: 'Why does Joaquín hardly talk?', want: { lemmas: ['vergüenza', 'error', 'errores', 'equivoca', 'equivocarse', 'equivocó', 'rieron', 'reír', 'peras', 'papas', 'miedo'] }, starter: 'Porque ___.', hint: 'Pears… potatoes… and everyone laughed.', model: 'Porque le da vergüenza: se equivocó en el mercado y la gente se rio.', simple: '¿Le da vergüenza hablar?' },
-        { ask: '¿Qué consejo le da Amanda? ¿Estás de acuerdo?', en: 'What advice does Amanda give him? Do you agree?', want: { lemmas: ['hablar', 'hablando', 'habla', 'sigue', 'seguir', 'siga', 'error', 'lección', 'reír', 'ríete'] }, starter: 'Le dice que ___. Yo creo que ___.', hint: 'Keep…? And what do you think, and why?', model: 'Le dice que siga hablando, porque cada error es una lección. Yo creo que tiene razón.', simple: '¿Le dice que siga hablando?' },
+        { ask: '¿Qué consejo le da Amanda? ¿Estás de acuerdo?', en: 'What advice does Amanda give him? Do you agree?', want: { lemmas: ['hablar', 'hablando', 'habla', 'sigue', 'seguir', 'siga', 'error', 'lección', 'reír', 'ríete'], opinion: true }, starter: 'Le dice que ___. Yo creo que ___.', hint: 'Keep…? And what do you think, and why?', model: 'Le dice que siga hablando, porque cada error es una lección. Yo creo que tiene razón.', simple: '¿Le dice que siga hablando?' },
       ] },
   ],
 
@@ -649,7 +649,7 @@ READ.add('es', {
       q: [
         { ask: '¿Qué le dijo Tío Conejo a Tío Tigre para escaparse?', en: 'What did Uncle Rabbit tell Uncle Tiger to get away?', want: { lemmas: ['piedra', 'caer', 'cayendo', 'cae', 'sostener', 'sostenerla', 'aplastar', 'palo'], time: 'past' },
           starter: 'Le dijo que la piedra ___.', hint: 'Something big was about to fall… or was it?', model: 'Le dijo que la piedra se estaba cayendo y que tenía que sostenerla.', simple: '¿Le dijo que la piedra se caía?' },
-        { ask: '¿Qué aprendemos del cuento, según don Evaristo? ¿Estás de acuerdo?', en: 'What do we learn from the tale, according to Don Evaristo? Do you agree?', want: { lemmas: ['cabeza', 'pensar', 'listo', 'inteligente', 'fuerte', 'pequeño', 'fuerza'] },
+        { ask: '¿Qué aprendemos del cuento, según don Evaristo? ¿Estás de acuerdo?', en: 'What do we learn from the tale, according to Don Evaristo? Do you agree?', want: { lemmas: ['cabeza', 'pensar', 'listo', 'inteligente', 'fuerte', 'pequeño', 'fuerza'], opinion: true },
           starter: 'Que ___ es más importante que ___.', hint: 'The tiger was strong, but the rabbit…', model: 'Que pensar es más importante que ser fuerte. Estoy de acuerdo.', simple: '¿Es mejor pensar o ser fuerte?' },
       ] },
   ],

@@ -39,6 +39,15 @@ const PHONE = (() => {
   const w92 = () => { try { return LEX.weave() >= 0.92; } catch (e) { return false; } };
   const wordHTML = w => (w.src && isC() ? CJK.html(w.src, { lang: L(), cap: false }) : E(w.t || ''));
   const iconFor = w => { try { return mixOn() ? MIX.iconOf(DICT.entry(w.id)) : ''; } catch (e) { return ''; } };
+  // The Spanglish bridge's recast (talk/bridge.js, P6a): the English words you used, said back in the language, each one highlighted,
+  // with its English under the line («¡Ah! ¿Tienes un perro?» · perro = dog), as the talk panel shows it (talk_ui.js bridge). Before
+  // polish round 3 the phone had no view.bridge, so the recast was part of their reply, never highlighted (DESIGN.md 19.3). b: { t, words }
+  function bridgeHTML(b) {
+    const ws = (b.words || []).filter(w => w && (w.form || w.lemma)), mark = new Map(ws.filter(w => w.id).map(w => [w.id, w.en || '']));
+    const glo = ws.map(w => `<b>${isC() && w.lemma ? CJK.html(w.lemma, { lang: L(), cap: false }) : E(w.form || '')}</b> = ${E(w.en || '')}`).join(' · ');
+    return `${mixOn() ? MIX.tlHTML(b.t, mark) : txt(b.t)}${glo ? `<span class="brg" style="display:block;font:600 11.5px Segoe UI;color:#a0761a">${glo}</span>` : ''}`;
+  }
+  const bridgeOf = b => ({ t: (b.ah ? b.ah + ' ' : '') + b.echo, words: (b.words || []).map(w => ({ id: w.id, form: w.form, lemma: w.lemma, en: w.en })) });
 
   // ============================================================ the skins (one shell; each language its own original app)
   const SKINS = {
@@ -360,6 +369,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     const en = m.en ? `<span class="enl${mx ? ' ' + enCls(mx) : ''}">${E(m.en)}</span>` : '';
     const gr = me && m.grade ? `<span class="gr g-${E(m.grade)}">${E(m.grade)}</span>` : '';
     const tm = `<span class="tm">${E(m.tm || '')}${me && k.read && m.read ? `<i>${E(k.read)}</i>` : ''}${gr}</span>`;
+    if (m.bridge) return wrap(`<div class="m them bridge">${nm}<div class="tx">${bridgeHTML(m.bridge)}</div>${tm}</div>`);
     if (m.teach) {     // (new words before a question: the sentence that uses them, each highlighted, with its English and a picture)
       const tc = m.teach, ws = tc.words || [], mark = new Map(ws.map(w => [w.id, w.en]));
       const sent = tc.t ? (mixOn() ? MIX.tlHTML(tc.t, mark) : txt(tc.t)) : '';
@@ -590,9 +600,11 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     if (!live && first) {
       snd('pip');
       const who = nmP(first.from), what = first.audio ? '🎤 ' + skin().voice : first.sticker ? '🖼️' : first.gift ? '🧧 ' + skin().gift : plain(first.t).slice(0, 48);
-      try { UI.toast(`📱 ${plain(who)}: ${what}${n > 1 ? ` (+${n - 1})` : ''}`); } catch (e) { /* */ }
+      // (now: with the phone open on another chat, its banner shows on top of it like a real phone's; other toasts wait for the
+      // phone to close, ui.js toast)
+      try { UI.toast(`📱 ${plain(who)}: ${what}${n > 1 ? ` (+${n - 1})` : ''}`, { now: S.open }); } catch (e) { /* */ }
     }
-    if (moWho && !(S.open && S.view === 'moments')) { try { UI.toast(`📱 ${skin().moments || ''}: ${nmP(moWho)}`); } catch (e) { /* */ } chip(); }
+    if (moWho && !(S.open && S.view === 'moments')) { try { UI.toast(`📱 ${skin().moments || ''}: ${nmP(moWho)}`, { now: S.open }); } catch (e) { /* */ } chip(); }
     if (G && G.save) G.save();
     if (run.wait && S.open && S.cur === th.chat && S.view === 'chat') answer(th);
   }
@@ -626,6 +638,14 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
       async mimo(x) { push(id, { mimo: { diff: x.diff || '', tips: x.tips || [], model: x.model ? x.model.t : '' } }); },
       async model(x) { if (S.pending) S.pending.show(3, x); },
       sys(t) { push(id, { sys: t }); },
+      // the Spanglish bridge (talk.js turn): your English words said back in the language, highlighted, in a message of its own
+      async bridge(b) {
+        if (!b || !b.echo) return;
+        const who = mainOf(id), br = bridgeOf(b);
+        if (S.open && S.cur === id) { D.typ.textContent = skin().typing(nmP(who)); await tick(650); D.typ.textContent = ''; }
+        push(id, { from: who, t: br.t, en: '', bridge: br });
+        snd('pip'); await tick(350);
+      },
       // new words before the question (talk.js preteach): who asks shows them in a sentence, then Mimo says them back
       async teach(pre) {
         if (!pre || !pre.words || !pre.words.length) return;
@@ -720,6 +740,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     const can = !p.done && !!momentTurn(p), on = S.commenting && S.mo === i;
     const cms = (p.comments || []).map(c => (c.mimo
       ? `<div class="mimo"><canvas data-mimo="1" width="56" height="56"></canvas><div>${c.mimo.diff ? `<div class="fx">${c.mimo.diff}</div>` : c.mimo.model ? `<div class="fx">${txt(c.mimo.model)}</div>` : ''}${c.mimo.tips && c.mimo.tips.length ? `<ul>${c.mimo.tips.map(t => `<li>${E(t)}</li>`).join('')}</ul>` : ''}</div></div>`
+      : c.bridge ? `<div class="c bridge"><span class="who2">${E(nmP(c.who))}</span>${c.to ? ` ${E(k.reply || '→')} <span class="who2">${E(nmP(c.to))}</span>` : ''}：${bridgeHTML(c.bridge)}</div>`
       : (cx => `<div class="c ${c.miss ? 'miss' : ''}"><span class="who2">${E(nmP(c.who))}</span>${c.to ? ` ${E(k.reply || '→')} <span class="who2">${E(nmP(c.to))}</span>` : ''}：${c.who === 'me' ? E(c.t) : cx.html}`
         + `${c.grade ? `<span class="gr g-${E(c.grade)}">${E(c.grade)}</span>` : ''}${c.en && c.who !== 'me' ? `<span class="enl ${enCls(cx)}">${E(c.en)}</span>` : ''}</div>`)(c.who === 'me' ? null : mix(c.t, c.en)))).join('');
     const px = mix(p.t, p.en);
@@ -759,6 +780,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
       async mimo(x) { add({ mimo: { diff: x.diff || '', tips: x.tips || [], model: x.model ? x.model.t : '' } }); },
       async model(x) { if (S.pending) S.pending.show(3, x); },
       sys() { /* */ },
+      async bridge(b) { if (!b || !b.echo) return; const q = post(), br = bridgeOf(b); add({ who: q && q.who, to: 'me', t: br.t, en: '', bridge: br }); snd('pip'); await tick(260); },
       input(task) { if (!S.open || S.view !== 'moments') return Promise.resolve(null); return new Promise(res => { S.pending = taskOn(task, res); }); },
     };
   }
@@ -917,7 +939,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
   return {
     init, update, open, close, toggle, show, list, check, unread, available, art, SKINS, ART, scanPay, comment, moments,
     get isOpen() { return S.open; }, get busy() { return S.open; },
-    _: { T, fire, advance, answer, whenOK, waitingIn, chatState, threadById, post, push, billOf, splitShares, momentTurn, grab, giftCard,
+    _: { T, fire, advance, answer, whenOK, waitingIn, chatState, threadById, post, push, billOf, splitShares, momentTurn, grab, giftCard, chatView, momentView, bridgeHTML,
       t: {
         get fast() { return T.fast; }, set fast(v) { T.fast = !!v; },
         say: text => (S.pending ? S.pending.submit(text) : false), help: () => (S.pending ? S.pending.help() : false),

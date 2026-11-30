@@ -337,6 +337,8 @@ reunir|p:reúno,reúnes,reúne,reunimos,reunis,reúnem s:reúna,reúnas,reúna,r
     const question = W.some(w => w.punct && /\?/.test(w.t));
     if (e.subj && !c.exact && !e.clitic) s += nxFin && !nxNoun ? 2.5 : -1;
     if (e.q && question && ctx.first && c.exact) s += 2.5;            // (Portuguese question words carry no accent: «Que horas são?»)
+    // (R3) «o pôr do sol» (the sunset): «o» is the article, not «him» before the verb «pôr»
+    if (W[i + 1] && (key(W[i + 1].t) === 'por' || key(W[i + 1].t) === 'nascer') && W[i + 2] && key(W[i + 2].t) === 'do' && W[i + 3] && key(W[i + 3].t) === 'sol' && /^(o|um|este|esse|aquele)$/.test(k)) s += (e.art || e.det) && !e.clitic ? 4 : e.clitic ? -4 : 0;
     if (e.clitic && !c.exact) s -= 2;                                  // («nós» typed with its accent is never «nos»)
     if (e.pos === 'v' && LATIN.finite(f) && !clauseFinite(W, i)) s += 1.2;
     if ((e.det || e.art) && e.pos !== 'prep' && pv && (pv.e.pos === 'n' || pv.e.subj)) s -= 2;
@@ -977,7 +979,7 @@ costureira|f|seamstress|per
 @1 body,health
 corpo|m|body
 cabeça|f|head
-rosto|m|face|alt:cara
+rosto|m|face|alt:cara/mf
 olho|m|eye
 orelha|f|ear
 nariz|m|nose

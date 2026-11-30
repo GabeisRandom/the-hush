@@ -501,6 +501,8 @@
           const dir = !!nx && /^(来|去|到|国|头|家|过)$/.test(nx.ch);
           if (place || dir) { pick(t, e => e.ch === '回'); continue; }
         }
+        // (R3) toneless «shi» after a verb of reading or writing, or the measure word 首, is 诗 (the poem), not 是: «du shi», «yi shou shi»
+        if (!X[t.i].tt && pv && /^(读|写|念|背|朗读|欣赏|首)$/.test(pv.ch) && t.cands.some(e => e.ch === '诗')) { pick(t, e => e.ch === '诗'); continue; }
         if (endAt(k + 1) && t.cands.some(e => e.fl.sfp)) { pick(t, e => e.fl.sfp); continue; }
         if (t.cands.some(e => e.ch === '喝') && t.cands.some(e => e.ch === '和')) {
           pick(t, e => e.ch === ((nx && (nx.tags.includes('drink') || nx.fl.asp)) || endAt(k + 1) ? '喝' : '和')); continue;
@@ -515,6 +517,15 @@
         // «shao le» 少了, not 烧了; «duo chang shijian le» 时间了, not 实践了; and after a number it's the noun: «si shi nian le» 四十年了)
         if (nx && nx.fl.asp && t.cands[0].pos !== 'v' && !(pv && pv.pos === 'v') && !(prev && (prev.t === 'num' || (pv && (pv.pos === 'num' || pv.pos === 'cl')))))
           pick(t, e => e.pos === 'v' && e.band <= t.cands[0].band + (t.cands[0].pos === 'adj' ? 1 : 2));
+      }
+      // (R3) toneless «jianguo guomin» is 坚果 过敏 (allergic to nuts), not 见 过 过敏: «dui jianguo guomin»
+      for (let k = 0; k + 2 < T.length; k++) {
+        const a = T[k], b = T[k + 1], c = E0(T[k + 2]);
+        if (a.t === 'w' && b.t === 'w' && a.py && b.py && c && c.ch === '过敏' && a.j - a.i === 1 && b.j - b.i === 1
+          && X[a.i].syl === 'jian' && X[b.i].syl === 'guo' && !X[a.i].tt && !X[b.i].tt && byCh.get('坚果')) {
+          T.splice(k, 2, { t: 'w', i: a.i, j: b.j, cands: byCh.get('坚果').slice(), py: true, mis: [0], nds: [0] });
+          break;
+        }
       }
       // numbers said in pinyin that sound like a word (shí wǔ: 十五 or 食物?) before a measure word
       for (let k = 0; k + 1 < T.length; k++) {

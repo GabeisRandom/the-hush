@@ -672,3 +672,45 @@ body.in-battle #time-cap, body.on-title #time-cap { display: none; }`;
   T.bandNow = bandNow;
   Object.assign(_, { bandHTML, wrapMeter, fmt, lastInputAt: () => lastInput });
 })();
+
+// ============================================================ the fill-in-the-blank rescue, zh / ja (polish round 3)
+// The region graders (the gardens, the port, the ruins, the marsh) read a short answer as the blank of the task's frame filled in.
+// es / pt / de check the words' order; zh / ja only checked the length, so a fragment with a listed form got an S («会回来» in
+// «希望船都___»: 会 + 回来 is the task's "that's a prediction" miss). TIME.fillCJ(T, text, frame, lg) → false when the rescue
+// mustn't apply: a listed miss of more than one part (pres / fut / past) typed whole and in order (characters by characters,
+// pinyin / rōmaji by its letters). (A check that the fill doesn't repeat the frame's own characters was tried and left out: the
+// marsh's ja frames repeat their verbs on purpose, «もし みんな が 笑ったら、わたし も ___» → «一緒に笑う».)
+(() => {
+  const T = TIME;
+  const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+  const han = s => /[぀-ヿ㐀-鿿]/.test(String(s || ''));
+  const chars = (src, lg) => { try { return CJK.chars(String(src), { lang: lg }).replace(/[\s、。，！？!?.,]+/g, ''); } catch (e) { return ''; } };
+  const roman = (src, lg) => { try { return fold(CJK.roman(String(src), { lang: lg })); } catch (e) { return ''; } };
+  // every part of a listed form, in order, in what was typed
+  function whole(text, parts, lg) {
+    const raw = String(text || '').replace(/[\s、。，！？!?.,]+/g, ''), inChars = han(raw), t = inChars ? raw : fold(text);
+    let at = 0;
+    for (const p of parts) {
+      const w = inChars ? chars(p, lg) : roman(p, lg);
+      if (!w) return false;
+      const k = t.indexOf(w, at);
+      if (k < 0) return false;
+      at = k + w.length;
+    }
+    return true;
+  }
+  // the graders' misses, zh / ja: of the listed misses a text holds, the most specific one (the longest), counting only the ones
+  // typed whole, in order (characters by characters, pinyin / rōmaji by its letters: «huì» in «huílai» doesn't count). ms: [[kind,
+  // item]] in the grader's order → the kind (the first one when none is typed whole)
+  T.cjMiss = (ms, text, lg) => {
+    const size = x => (Array.isArray(x) ? x.join(' ') : String(x || '')).length;
+    const strict = typeof CJK === 'undefined' ? [] : ms.filter(([, m]) => { try { return whole(text, [].concat(m), lg); } catch (e) { return false; } });
+    return (strict.length ? strict.reduce((a, b) => (size(b[1]) > size(a[1]) ? b : a)) : ms[0])[0];
+  };
+  T.cjWhole = whole;
+  T.fillCJ = (T0, text, frame, lg) => {
+    if (typeof CJK === 'undefined' || !(lg === 'zh' || lg === 'ja')) return true;
+    for (const k of ['pres', 'fut', 'past']) for (const x of ((T0 && T0[k]) || {})[lg] || []) if (Array.isArray(x) && x.length > 1 && whole(text, x, lg)) return false;
+    return true;
+  };
+})();

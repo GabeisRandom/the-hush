@@ -481,6 +481,7 @@ const CJK = (() => {
     let n = 0; segs.forEach(g => { const k = g.k || g.s; if (n) bounds.add(n); for (const b of splitAt(k)) bounds.add(n + b); n += k.length; });
     return romaji(kana, { bounds });
   }
+  const NOCAP_JA = new Set(['って', 'と', 'に', 'が', 'を', 'の', 'も', 'は', 'へ', 'から', 'まで', 'より', 'ので', 'のに', 'とか']);
   function romanUnits(toks, l, o) {
     const U = [], sentences = o.cap !== false;          // (sentences start with a capital, in pinyin and rōmaji alike)
     let capNext = o.cap !== false, prevOpen = false;
@@ -497,7 +498,9 @@ const CJK = (() => {
         name = JA_NAMES.has(t.s) || (!HONORIFIC.has(t.s) && !!nx && !!nx.segs && nx.sp && HONORIFIC.has(nx.s));
         if (name) text = text.replace(LETTER, c => c.toUpperCase());
       }
-      if (capNext && !closeP && !openP && LETTER.test(text)) { text = text.replace(LETTER, c => c.toUpperCase()); capNext = false; }
+      // (R3) a line that starts with a particle («って言った», «と言って») carries on from before: no capital (not «Tte itta»)
+      if (capNext && l === 'ja' && t.segs && NOCAP_JA.has(t.s)) { capNext = false; }
+      else if (capNext && !closeP && !openP && LETTER.test(text)) { text = text.replace(LETTER, c => c.toUpperCase()); capNext = false; }
       U.push({ t: text, rt: '', ch: [], w: t.w || null, cjk: false, sp: U.length > 0 && !closeP && !prevOpen, cost: text.length, name });
       prevOpen = openP;
       if (sentences && /[.!?]["”]?$/.test(text)) capNext = true;

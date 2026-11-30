@@ -269,7 +269,18 @@
   }
 
   // ------------------------------------------------------------ speech
+  // (polish round 3) the Coach on the field talks at your level too, like Mimo (js/mixlines.js does Mimo's bubbles): a line that comes
+  // with its English is mixed by the weave (STORY.mixHTML), whole in the language only as the weave rises. Demonstrations
+  // (o.demo), HTML and lines without English stay as they are.
+  function coachBubble(text, en) {
+    try {
+      if (typeof STORY === 'undefined' || !STORY.mixHTML || !hasLEX() || !en) return null;
+      const m = STORY.mixHTML(String(text), String(en), { key: 'coach:' + en });
+      return m && m.html ? m.html : null;
+    } catch (e) { return null; }
+  }
   function say(st, text, o = {}) {
+    if (st && st === A.coach && o.en && !o.html && !o.demo && !o.whole) { const h = coachBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
     UI.say(st, text, G.t, o);
     if (st.kind !== 'you') { st.talk = 1; st.talkUntil = G.t + Math.min(1.3, (o.dur || 2) * 0.6); }
     // a voice: each kind of foe has its own (chirps, grunts, gibberish), a boss a bigger one; Mimo babbles (js/battle_fx.js)
@@ -3348,13 +3359,17 @@
     say(f, txt, { cls: 'foe shout boss', en, dur: readTime(txt) + 2.4 });
     emit('shout', { text: txt, high: first, foe: f, boss: true });
     dodgeHint(true);
-    await wait(readTime(txt) + (two ? 0.5 : 0.15));
-    for (let i = 0; i < moves.length; i++) {
-      emit('windup', { foe: f, high: moves[i], boss: true });
-      await armaRoll(f, tgt, moves[i]);
-      if (G.hearts <= 0) return;
-      if (i + 1 < moves.length) { dodgeHint(true); await wait(0.2); }
-    }
+    // (polish round 3) both moves said in one sentence, «¡Agáchate y salta!», answer both rolls in order, not a counter (battle/react.js)
+    if (_.react && _.react.plan) _.react.plan(two ? moves : null);
+    try {
+      await wait(readTime(txt) + (two ? 0.5 : 0.15));
+      for (let i = 0; i < moves.length; i++) {
+        emit('windup', { foe: f, high: moves[i], boss: true });
+        await armaRoll(f, tgt, moves[i]);
+        if (G.hearts <= 0) return;
+        if (i + 1 < moves.length) { dodgeHint(true); await wait(0.2); }
+      }
+    } finally { if (_.react && _.react.plan) _.react.plan(null); }
     // it crashes into the bell's frame: dizzy, for your next turn
     f.dizzy = 1;
     setMood(f, 'hurt', 1.6);

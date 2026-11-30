@@ -61,6 +61,15 @@ const FINCRED = (() => {
     for (const v of Object.values(T)) { const s = v && typeof v === 'object' ? (v[l] || v.es || v.en) : typeof v === 'string' ? v : ''; if (s && typeof s === 'string') { const p = plain(s, l); if (p && !out.includes(p)) out.push(p); } if (out.length >= n) break; }
     return out;
   }
+  // (R3) zh / ja: today's cast shows its own script (FINTXT.CREDITS.today), and the default Mimo is 米莫 / ミモ, never Latin letters
+  function todayNames(list) {
+    const l = lang(), T0 = (X().CREDITS.today || {})[l];
+    return !isCl(l) || !T0 ? list : list.map(n => (T0[n] ? plain(T0[n], l) : n));
+  }
+  function mimoName() {
+    const n = (G && G.state && G.state.mimoName) || 'Mimo', l = lang();
+    return n === 'Mimo' && isCl(l) ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : n;
+  }
   function programHTML() {
     const l = lang(), S0 = FIN.st(), Sl = X().SLIP[l] || X().SLIP.es;
     const motto = typeof PTXT !== 'undefined' && PTXT.NAMES && PTXT.NAMES.motto ? PTXT.pick(PTXT.NAMES.motto, l) : X().CREDITS.motto.es;
@@ -80,12 +89,12 @@ const FINCRED = (() => {
     // the cast: each place, long ago · today · tomorrow
     h += `<h3>${esc(X().CREDITS.cast)}</h3><div class="cast">`;
     const nm = k => FIN.nameOf(k);
-    h += `<div class="pl">${esc(nm('elio'))} · ${esc(nm('noa'))} · ${esc(G.state.mimoName || 'Mimo')}</div>`;
+    h += `<div class="pl">${esc(nm('elio'))} · ${esc(nm('noa'))} · ${esc(mimoName())}</div>`;
     for (const [r, P0, today, F0] of CASTS()) {
       const pn = (typeof CH4 !== 'undefined' && CH4.NAMES[r]) || r;
       h += `<div class="pl">${esc(pn.replace(/^the /, 'The '))}</div>`;
       X().CREDITS.times.forEach((t, i) => { h += `<div class="hd">${esc(t)}</div>`; });
-      const cols = [names(P0), today, names(F0)], n = Math.max(...cols.map(c => c.length));
+      const cols = [names(P0), todayNames(today || []), names(F0)], n = Math.max(...cols.map(c => c.length));
       for (let i = 0; i < n; i++) ['past', 'now', 'future'].forEach((w, j) => { h += `<div class="cw ${w}">${esc(cols[j][i] || '')}</div>`; });
     }
     h += `</div>`;
@@ -99,7 +108,7 @@ const FINCRED = (() => {
     const bt = ((G.state.bandTime || {})[l]) || {}, fmt = s => { const m = Math.floor((s || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
     const bands = ['A0', 'A1', 'A2', 'B1', 'B2'].filter(b => bt[b]);
     if (bands.length) h += `<div class="row">${bands.map(b => `<b>${b}</b> ${fmt(bt[b])}`).join(' · ')}</div>`;
-    try { const n = typeof LEX !== 'undefined' && LEX.taughtList ? LEX.taughtList().length : 0; if (n) h += `<div class="row">Words ${esc(G.state.mimoName || 'Mimo')} knows: <b>${n}</b></div>`; } catch (e) { /* */ }
+    try { const n = typeof LEX !== 'undefined' && LEX.taughtList ? LEX.taughtList().length : 0; if (n) h += `<div class="row">Words ${esc(mimoName())} knows: <b>${n}</b></div>`; } catch (e) { /* */ }
     const ech = (G.state.ch4 && G.state.ch4.echoes) || {}, el = Object.values(ech);
     if (el.length) h += `<div class="row">Elio’s words: <b>${el.length} / 18</b> · ${el.map(x => esc(x)).join(' ')}</div>`;
     h += `<div class="last">${tH(pick(X().CREDITS.thanks, l), l)}</div><div class="sub">${esc(l === 'en' ? '' : X().CREDITS.thanks.en)}</div>`;

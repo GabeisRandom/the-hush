@@ -313,6 +313,11 @@ kneifen||kniff|gekniffen|h`;
     ENDS.forEach(en => add(pp + en, 'part.att'));
     if (v === 'werden') add('worden', 'part');                       // (DX-B2) the passive's «worden»: «ist gebaut worden»
     add(v, 'inf');
+    // (R3) transitive «hängen» is weak (hängte, gehängt: «Ich hängte das Bild auf»); the strong hing / gehangen stay for «Das Bild hing»
+    if (v === 'hängen') {
+      ['hängte', 'hängtest', 'hängte', 'hängten', 'hängtet', 'hängten'].forEach((w, i) => add(w, 'past.ind.' + PN[i]));
+      add('gehängt', 'part'); ENDS.forEach(en => add('gehängt' + en, 'part.att'));
+    }
     CJ.set(v, out);
     return out;
   }
@@ -3893,6 +3898,8 @@ an+zünden|v|light (a fire, a candle)
 auf+hängen|v|hang up
 auf+bewahren|v|keep, store
 um+fallen|v.s|fall over
+knicken|v|fold, crease, snap
+muntern|v|cheer (up), only in aufmuntern
 überqueren|v|cross
 vorbei+gehen|v.s|go past, pass
 los+lassen|v|let go
@@ -4177,7 +4184,7 @@ respektvoll|a|respectful|+
 bescheiden|a|modest, humble|+
 arrogant|a|arrogant|-
 ehrgeizig|a|ambitious
-treu|a|loyal, faithful|+
+treu|a|loyal, faithful|sup:treuest +
 loyal|a|loyal|+
 verantwortungslos|a|irresponsible|-
 @4
@@ -5092,7 +5099,6 @@ lebensgefährlich|a|life-threatening
 ausführlich|a|detailed
 goldbraun|a|golden brown|noCmp
 spitz|a|pointed, sharp
-treu|a|loyal, faithful
 elfjährig|a|eleven-year-old|noCmp
 handgemacht|a|handmade|noCmp
 meistgelesen|a|most-read|noCmp

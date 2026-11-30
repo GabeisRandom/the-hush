@@ -667,7 +667,7 @@
               const nameKana = r.e.pos === 'name' && !r.e.tags.includes('place') && (rom ? !u.cap && !u.honNext : (hasHan(r.s) && !hasHan(exs)) || (KATA_RE.test(r.s) && !HIRA_RE.test(r.s) && hira)) && !honAt(j + 1);
               // (and «ha» is は, never わ: «harau» is 払う, not 笑う; «wa» may still be は, the particle)
               const hw = rom && /[はをへ]/.test(exs) && hmis(exs, r);
-              sc.push({ r, c: recCost(r) + (same ? -0.1 : 0.7) + (hw ? 0.6 : 0) + gaps * 3 + (kataAll && !KATA_RE.test(r.s) ? 0.6 : 0) + (hira && kata && !(KATA_RE.test(r.s) && HIRA_RE.test(r.s)) ? 1 : 0) + (nameKana ? (rom ? 1 : 2) : 0) - (r.e.pos === 'name' && rom && u.cap && !sentStart(i) ? 0.3 : 0) });
+              sc.push({ r, c: recCost(r) + (!rom && i > 0 && X[i - 1].k === 'han' && u.ch === 'す' && j >= i + 1 && X[i + 1] && X[i + 1].ch === 'ん' && exs.startsWith('すん') ? 1.5 : 0) + (same ? -0.1 : 0.7) + (hw ? 0.6 : 0) + gaps * 3 + (kataAll && !KATA_RE.test(r.s) ? 0.6 : 0) + (hira && kata && !(KATA_RE.test(r.s) && HIRA_RE.test(r.s)) ? 1 : 0) + (nameKana ? (rom ? 1 : 2) : 0) - (r.e.pos === 'name' && rom && u.cap && !sentStart(i) ? 0.3 : 0) });
             }
             if (sc.length) {
               sc.sort((a, z) => a.c - z.c || a.r.e.n - z.r.e.n);
@@ -901,6 +901,23 @@
       });
       return all > 0 && eng > 0 && eng / all >= 0.5;
     }
+    // (R3) two split errors the lattice makes: «きれいにし» (に + し, the する stem; never the noun 西) and «軽いのからだ» (から + だ: «starting with
+    // the light one»; never the noun 体, which would need «軽いからだ»)
+    function fixSplits(T, X) {
+      const recs = (str, f) => (F.get(looseKey(str)) || []).filter(f);
+      for (let k = 0; k + 1 < T.length; k++) {
+        const t = T[k], n = T[k + 1];
+        if (!n || n.t !== 'w' || t.t !== 'w' || X[n.i].rom || X[n.i].hard) continue;
+        const sp = X.slice(n.i, n.j).map(u => u.ch).join('');
+        if (sp === 'にし' && R0(t) && R0(t).e.cls === 'na-adj') {
+          const ni = recs('に', r => r.e.pos === 'part' && r.s === 'に'), si = recs('し', r => r.e.id === 'ja:する');
+          if (ni.length && si.length) T.splice(k + 1, 1, { t: 'w', i: n.i, j: n.i + 1, cands: ni }, { t: 'w', i: n.i + 1, j: n.j, cands: si });
+        } else if (sp === 'からだ' && R0(t) && R0(t).s === 'の' && R0(t).e.pos === 'part' && R0(T[k - 1]) && R0(T[k - 1]).e.cls === 'i-adj') {
+          const ka = recs('から', r => r.e.pos === 'part' && r.s === 'から'), da = recs('だ', r => r.e.fl.cop && r.s === 'だ');
+          if (ka.length && da.length) T.splice(k + 1, 1, { t: 'w', i: n.i, j: n.i + 2, cands: ka }, { t: 'w', i: n.i + 2, j: n.j, cands: da });
+        }
+      }
+    }
     // 〜てる / 〜てた written with a space in the game's notation («住んで る», «言って た», «のせて た»): a て-form and the bit of 〜ている that's left
     // after the い drops are one word, the same word they'd be solid (住んでる)
     function mergeContr(T, X) {
@@ -935,6 +952,7 @@
         if (notation) { const r = unitizeSrc(raw); X = r.X; plain = r.text; } else { plain = raw.normalize('NFC'); X = unitize(plain); }
         const T = cover(X, notation);
         disamb(T, X);
+        fixSplits(T, X);
         if (notation) mergeContr(T, X);
         const ws = mkWords(T, X, plain);
         const english = !notation && englishAnswer(plain, X);
@@ -5090,6 +5108,15 @@
 以前 いぜん n4 before, previously
 ドスン int3 thud
 くず n3 crumbs, scraps (パンくず: breadcrumbs)
+一旦 いったん adv3 once, for now, first (一旦帰る: go home first)
+でかい ai3 huge, big (casual: でかい犬)
+搭乗 とうじょう n3 boarding (a plane or a ship)
+搭乗する とうじょうする vs3 board (a plane or a ship)
+差 さ n3 difference, gap (差が大きい)
+いたずら an3 mischief, a prank, naughty (いたずらをする: play a prank)
+いたずらっ子 いたずらっこ n3 mischievous child, little rascal
+いたずらする vs3 play a prank
+ずら part3 (dialect: Yamanashi / Shizuoka area) sentence ending, like だ / でしょう
 `);
   // @@ (more word chunks go above this line)
 })();

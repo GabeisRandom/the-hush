@@ -404,19 +404,39 @@ const UI = (() => {
   // family album, the festivals), the reader and the radio (#rd), Noa's letters, the journal, a card in the middle, a menu to choose
   // from. quests.js's "✓ TASK COMPLETE" stamp waits for them to close instead of drawing over them; polish round 2, 2026-11-29)
   const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];
-  const cardUp = () => panelUp() || CARD_UP.test(document.body.className) || CARDS.some(id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); });
+  const cardShown = () => CARDS.some(id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); });
+  const cardUp = () => panelUp() || CARD_UP.test(document.body.className) || cardShown();
+  // Toasts wait the same way (polish round 3, 2026-11-30): for everything cardUp() lists (the panels, the radio and the reader (#rd),
+  // a letter, the journal, a card in the middle, a menu, a talk, the phone, the full-screen games), which they'd otherwise draw over;
+  // held ones show in order once it closes, and one already showing when a card opens steps aside and comes back after. A talk
+  // waits too: what comes up mid-conversation (a phone message, a quest, "… has time to talk") can wait until it ends, and the toasts'
+  // strip runs across the talk card's header in a window 1024 wide. Two exceptions show at once:
+  //  - what you just did: a toast within 1.2 s of your own click (or a key typed in a box) answers it (the journal's Track and Save,
+  //    🔊 with no voice on this computer, a talk's Enter), even over the card it came from;
+  //  - toast(text, { now: true }): the phone's own banner for a message in another chat ("📱 Ana: …"), on top of it like a real phone's.
+  const toastWait = () => cardUp();
+  let actAt = -1e9;
+  try {
+    addEventListener('pointerdown', () => { actAt = performance.now(); }, true);
+    addEventListener('keydown', e => { const t = e.target; if (t && /^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(t.tagName || '')) actAt = performance.now(); }, true);
+  } catch (e) { /* (no window: the tests) */ }
+  const yours = () => performance.now() - actAt < 1200;
   function holdToast(text) { if (!heldToasts.includes(text) && heldToasts.push(text) > 8) heldToasts.shift(); if (!heldT) heldT = setInterval(flushToasts, 400); }
   function flushToasts() {
-    if (panelUp()) return;
+    if (toastWait()) return;
     clearInterval(heldT); heldT = 0;
     heldToasts.splice(0).forEach((t, i) => setTimeout(() => toast(t), i * 350));
   }
-  function toast(text) {
-    if (panelUp()) { holdToast(text); return; }
-    const el = document.createElement('div'); el.className = 'toast'; el.textContent = enCJ(text); $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
+  function toast(text, o) {
+    const fb = yours() || !!(o && o.now);
+    if (toastWait() && !fb) { holdToast(text); return; }
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = enCJ(text); if (fb) el.dataset.fb = '1';
+    $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
+    // (a card that opens while it shows: it steps aside, back in line; feedback stays, it's about what you just did)
+    if (!fb) { const chk = setInterval(() => { if (!el.isConnected || el.classList.contains('out')) { clearInterval(chk); return; } if (toastWait()) { clearInterval(chk); holdToast(el.textContent); el.remove(); } }, 200); }
   }
   try {
-    new MutationObserver(() => { const box = $('toasts'); if (!box || !panelUp()) return; for (const el of [...box.children]) { if (!el.classList.contains('out')) holdToast(el.textContent); el.remove(); } })
+    new MutationObserver(() => { const box = $('toasts'); if (!box || !toastWait()) return; for (const el of [...box.children]) { if (el.dataset.fb) continue; if (!el.classList.contains('out')) holdToast(el.textContent); el.remove(); } })
       .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   } catch (e) { /* (no body yet: toasts only wait from the next one on) */ }
   function fade(to, ms = 600) { const el = $('fade'); el.style.transition = `opacity ${ms}ms`; el.style.opacity = to; return sleep(ms + 20); }

@@ -89,7 +89,7 @@ const READ = (() => {
     yes: { es: ['si', 'claro', 'por supuesto', 'sip'], pt: ['sim', 'claro', 'com certeza'], de: ['ja', 'doch', 'klar', 'genau'], zh: ['是', '对', '嗯', '是的', '对的', '有'], ja: ['はい', 'うん', 'ええ', 'そう'] },
     no: { es: ['no', 'nunca', 'nada'], pt: ['nao', 'nunca', 'nada'], de: ['nein', 'nicht', 'kein', 'nie'], zh: ['不', '没', '没有', '不是'], ja: ['いいえ', 'いや', 'ううん', 'ない', 'ません'] },
     reason: { es: ['porque', 'ya que', 'por eso', 'pues', 'como'], pt: ['porque', 'pois', 'ja que', 'por isso', 'como'], de: ['weil', 'denn', 'da', 'deshalb', 'darum', 'deswegen'], zh: ['因为', '所以', '由于'], ja: ['から', 'ので', 'だから'] },
-    opinion: { es: ['creo que', 'pienso que', 'me parece', 'en mi opinion', 'para mi', 'opino que', 'me gusta', 'me encanta'], pt: ['acho que', 'penso que', 'na minha opiniao', 'pra mim', 'para mim', 'me parece', 'eu gosto', 'adoro'], de: ['ich finde', 'ich glaube', 'ich denke', 'meiner meinung', 'fur mich', 'gefallt mir', 'mag ich'], zh: ['我觉得', '我认为', '我想', '我喜欢'], ja: ['と思', 'と おも', 'すき', '好き'] },
+    opinion: { es: ['creo que', 'pienso que', 'me parece', 'en mi opinion', 'para mi', 'opino que', 'me gusta', 'me encanta', 'estoy de acuerdo', 'de acuerdo', 'tiene razon', 'considero que', 'creo', 'pienso'], pt: ['acho que', 'penso que', 'na minha opiniao', 'pra mim', 'para mim', 'me parece', 'eu gosto', 'adoro', 'concordo', 'estou de acordo', 'de acordo', 'tem razao', 'acredito que', 'creio que', 'acho', 'discordo'], de: ['ich finde', 'ich glaube', 'ich denke', 'meiner meinung', 'fur mich', 'gefallt mir', 'mag ich', 'einverstanden', 'ich stimme', 'ich meine', 'finde ich', 'ich halte'], zh: ['我觉得', '我认为', '我想', '我喜欢', '觉得', '认为', '同意', '我看'], ja: ['と思', 'と おも', 'すき', '好き', '思います', '考え', '賛成', '同意'] },
     compare: { es: ['mas', 'menos', 'mejor', 'peor', 'tan', 'igual'], pt: ['mais', 'menos', 'melhor', 'pior', 'tao', 'igual'], de: ['mehr', 'weniger', 'besser', 'schlechter', 'als', 'so'], zh: ['比', '更', '最', '一样'], ja: ['より', 'ほう', 'いちばん', '一番'] },
     connect: { es: ['porque', 'pero', 'cuando', 'entonces', 'despues', 'luego', 'aunque', 'mientras', 'por eso', 'asi que', 'tambien', 'ademas', 'si', 'que'], pt: ['porque', 'mas', 'quando', 'entao', 'depois', 'ai', 'embora', 'enquanto', 'por isso', 'tambem', 'alem disso', 'se', 'que'],
       de: ['weil', 'aber', 'wenn', 'als', 'dann', 'danach', 'obwohl', 'dass', 'deshalb', 'auch', 'ausserdem', 'denn'], zh: ['因为', '所以', '但是', '可是', '然后', '如果', '虽然', '还', '也', '后来'], ja: ['から', 'ので', 'でも', 'けど', 'それから', 'そして', 'たら', 'ながら', 'あと'] },
@@ -97,6 +97,7 @@ const READ = (() => {
   const cjKey = (s, l) => { try { return CJK.canon(fill(s), l); } catch (e) { return NORM(s); } };
   function hasAny(words, ctx) { return (words || []).some(w => hasWord(w, ctx)); }
   function hasWord(w, ctx) {
+    // (zh / ja: the want inside the answer, on purpose: 星期 catches 星期六, 中国 catches 中国人, 日曜 catches 日曜日, as DESIGN §21.4 wants)
     if (ctx.cj) { const k = cjKey(w, ctx.lang); return !!k && ctx.key.includes(k); }
     const n = NORM(w).trim();
     if (!n) return false;

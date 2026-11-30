@@ -185,8 +185,13 @@
     let j = null;
     for (const seq of D.join) { const n = seq.map(P.nrm); if (n.every((w, i) => rest[i] && rest[i].n === w)) { j = n; break; } }
     const after = j ? rest.slice(j.length) : rest, v = after.length ? P.look(I.verbs, after[0].n) : null;
+    // (polish round 3) a second dodge with nothing after it, «¡Agáchate y salta!» / «Spring, duck dich!»: the next move of a double
+    // attack, said in one go (answer() decides: the next window's answer, or, with no attack after this one, the counter as before)
+    const t2 = forms.find(f => f.move !== 'side' && f.seq.length === after.length && f.seq.every((w, i) => after[i].n === w))
+      || (after.length === 1 && after[0].n.length >= 4 ? forms.find(f => f.move !== 'side' && f.seq.length === 1 && f.seq[0].length >= 4 && P.near1(after[0].n, f.seq[0])) : null);
+    if (t2) out.then = { move: t2.move, exact: t2.exact && !t2.half && t2.seq.every((w, i) => after[i].n === w), raw: after.map(t => t.raw).join(' ') };
     if (v && attackVerb(v.key)) out.counter = { joined: !!j, verb: v.key, ok: !!j && !v.typo, raw: after[0].raw };
-    else out.exact = false;              // (something else after it: still the move, not exact)
+    else if (!t2) out.exact = false;     // (something else after it: still the move, not exact)
     return out;
   }
   // zh / ja: no spaces, so each word is found unit by unit (CJK.typed / matchAt, like LEX.heard); fillers around it don't matter
@@ -207,6 +212,16 @@
     for (const [move, list] of [['duck', D.duck.forms], ['jump', D.jump.forms], ['side', D.side]]) { const f = find(list); if (f && (!hit || f.i < hit.i || (f.i === hit.i && f.j > hit.j))) hit = Object.assign({ move }, f); }
     if (!hit) return { kind: 'unknown', word: String(text).trim() };
     const out = { kind: hit.move === 'side' ? 'side' : 'move', move: hit.move, exact: true, counter: null };
+    // (polish round 3) a second dodge that ends the sentence, «蹲下，然后跳» / «しゃがんで、跳んで»: right after the first, or after a
+    // joining word (see readLatin: the next window's answer in a double attack)
+    if (hit.move !== 'side') {
+      let t2 = null;
+      for (const [mv, list] of [['duck', D.duck.forms], ['jump', D.jump.forms]]) { const f2 = find(list, hit.j); if (f2 && f2.j >= U.length && (!t2 || f2.i < t2.i)) t2 = Object.assign({ move: mv }, f2); }
+      if (t2) {
+        const jn = t2.i > hit.j ? find(D.join, hit.j) : null;
+        if (t2.i === hit.j || (jn && jn.i === hit.j && jn.j === t2.i)) out.then = { move: t2.move, exact: true, raw: plainOf(src(t2.f)) };
+      }
+    }
     const verbs = [];
     for (const [k, v] of Object.entries(L.verbs || {})) if (attackVerb(k)) for (const [w] of v.cj || []) verbs.push({ key: k, w });
     let vb = null;
@@ -335,7 +350,7 @@
     S.el.classList.remove('live', 'ok', 'bad'); S.el.hidden = false;
     S.el.querySelector('.rx-tag').textContent = '⚡ Dodge!';
     S.inp.value = ''; S.inp.disabled = false; S.inp.placeholder = `how should ${x.G.name} dodge?`;
-    note(''); bar(1); drawQ(); drawChips();
+    note(S.next ? `Ready: «${String(S.next.text).replace(/[«»<>&]/g, '')}»` : ''); bar(1); drawQ(); drawChips();
     x.UI.dodge(null);
     focus();
     const A = api.auto; S.autoT = A && A.armed ? performance.now() : 0;
@@ -352,6 +367,8 @@
     const x = X(), G = x.G;
     if (S.forced) { S.forced.tbHigh = null; S.forced = null; }
     if (S.res && !S.done) finish('miss', '');
+    if (S.plan) S.planAt++;
+    const next = S.next && S.plan && S.planAt > 0 ? S.next : null; S.next = null;
     const A = api.auto, m = !A && G.auto && (G.auto.dodge || G.auto.timing);       // (the autopilot, or a move foreseen in the Future: on time by itself)
     if (!m && (!S.armed || !S.el || !S.el.isConnected || S.el.hidden)) arm();
     return new Promise(res => {
@@ -366,10 +383,14 @@
       drawQ();
       if (where) { x.UI.ring({ where, T: T0, keyHTML: '' }); S.ring = true; }
       if (A && !A.armed) S.autoT = performance.now();
-      if (S.early) { const e = S.early; S.early = null; answer(e.text, true); }
+      if (next) { S.early = null; answer(next.text, true, next.r); }
+      else if (S.early) { const e = S.early; S.early = null; answer(e.text, true); }
       else focus();
     });
   }
+  // (polish round 3) a double attack (flow.js armaAttack: «primero… y luego…»): the moves its windows will want, in order, then
+  // plan(null) when it's over. A two-move answer then fills both windows, in order (answer(): S.next).
+  function plan(list) { S.plan = list && list.length > 1 ? list.map(m => (m === true ? 'duck' : m === false ? 'jump' : m)) : null; S.planAt = -1; S.next = null; }
   // the move at T - LEAD (so the duck or the jump meets the hit), the result at T, both on the game clock
   function schedule(grade, code, pop) {
     const x = X(), G = x.G, tok = S.res;
@@ -413,13 +434,18 @@
     const row = S.el.querySelector('.rx-row'); row.style.animation = 'none'; void row.offsetWidth; row.style.animation = 'bt-nudge .3s';
     S.inp.select();
   }
-  function answer(text, early) {
+  function answer(text, early, pre) {
     const x = X(), G = x.G;
-    const r = read(text);
+    let r = pre || read(text);
     if (!r || r.kind === 'empty') return;
     if (r.kind === 'unknown') { unknown(r); return; }           // (keep listening: the window goes on)
+    // (polish round 3) a double attack's two moves said in one go: this window takes the first, the next one the second
+    const more = !!(S.plan && S.planAt >= 0 && S.planAt < S.plan.length - 1);
+    if (r.then && more && r.kind === 'move') { S.next = { r: { kind: 'move', move: r.then.move, exact: r.then.exact, typo: false, half: false, counter: null }, text: r.then.raw }; r = Object.assign({}, r, { counter: null }); }
+    else if (r.then && !r.counter) r = Object.assign({}, r, { exact: false });
     const frac = early ? 0 : (G.t - S.t0) / Math.max(0.001, S.T - S.t0);
     const v = verdict(r, S.need, frac <= QUICK, text);
+    if (S.next && more && v.ok) v.note = `${v.note ? v.note + ' · ' : ''}Next: «${String(S.next.text).replace(/[«»<>&]/g, '')}»`;
     x.say(x.A.you, text, { cls: 'you', dur: 1.6 });
     S.inp.value = ''; S.inp.disabled = true;
     S.el.classList.add(v.ok ? 'ok' : 'bad');
@@ -499,13 +525,28 @@
     return `When a foe shouts «${dw.high}» (up high), tell {name} «${D.duck.show}» (duck). «${dw.low}» (down low): «${D.jump.show}» (jump). When it attacks, a box pops up and time slows down: type it there. Quick and exact, and {name} hits back!`;
   };
   let teaching = false;
+  // (polish round 3) the tip box steps aside for a lesson and comes back after it, unless something else was put there meanwhile:
+  // a noise fight's tip in Meridiana used to vanish after «¡Agáchate!» until the next scaffold. The first lesson's dodge tip
+  // («Ducking comes next») comes back with ducking in it.
+  function tipAside() {
+    const x = X(), el = x && x.UI.U && x.UI.U.e ? x.UI.U.e.tip : null, html = el && !el.hidden ? el.innerHTML : '';
+    if (el) x.UI.tip(null);
+    return () => {
+      try {
+        const y = X(); if (!el || !html || !y || !y.G.running || !el.hidden || el.innerHTML) return;
+        if (/Ducking comes next/.test(html)) { const t = tip(); if (t) { y.UI.tip(t); return; } }
+        el.innerHTML = html; el.hidden = false;
+      } catch (e) { /* */ }
+    };
+  }
   async function teachDuck() {
     const x = X(), G = x.G, D = rx(), A = x.A;
     if (teaching || duckKnown()) return;
     teaching = true;
+    let tipBack = null;
     try {
       const coach = A.coach && !A.coach.hidden, foe = x.targetable().find(f => f.alive && !f.gone && !f.shy);
-      x.UI.tip(null); x.UI.dodge(null); close();
+      tipBack = tipAside(); x.UI.dodge(null); close();
       let demo = '';
       if (coach) {
         // Bruno says it, whole in the language, and ducks
@@ -561,7 +602,7 @@
       x.ST.shot('wide');
     } catch (e) {
       if (e && e.flee) S.fleeNext = true; else console.error('[react] teach', e);
-    } finally { teaching = false; }
+    } finally { teaching = false; if (tipBack && !S.fleeNext) tipBack(); }
   }
   // before your turn (fightLoop and the yard's lesson loop): «¡Agáchate!» the first time a fight could need it
   T.turnHooks.push(async () => {
@@ -586,7 +627,7 @@
   };
   T.beginHooks.push(() => {
     const G = X().G;
-    Object.assign(S, { armed: false, live: false, done: true, answered: false, res: null, early: null, slow: 1, extra: 0, forced: null, fleeNext: false, ring: false, el: null, inp: null });
+    Object.assign(S, { armed: false, live: false, done: true, answered: false, res: null, early: null, slow: 1, extra: 0, forced: null, fleeNext: false, ring: false, el: null, inp: null, plan: null, planAt: -1, next: null });
     G.rxHigh = false;
     try { S.band = typeof DICT !== 'undefined' && DICT.bands ? DICT.bands(G.lang).overall : Math.max(0, (G.tier || 1) - 1); } catch (e) { S.band = Math.max(0, (G.tier || 1) - 1); }
   });
@@ -732,7 +773,7 @@
       + `<p class="note">Off: when a foe attacks, a box opens and time slows down; you type the move («duck», «jump») in the language. On: the old timing presses.</p>` });
   }
 
-  const api = { wants: () => verbal() && !!(X() && X().G.running), open, hint, tip, extra, teach: teachDuck, read, verdict, check, RX, S, verbal, counterSrc, swing,
+  const api = { wants: () => verbal() && !!(X() && X().G.running), open, hint, tip, extra, teach: teachDuck, read, verdict, check, RX, S, verbal, counterSrc, swing, plan,
     auto: null, swingDir: null };
   _.react = api;
   window.REACT = api;

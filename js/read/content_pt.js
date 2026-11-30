@@ -394,7 +394,7 @@ READ.add('pt', {
       ],
       q: [
         { ask: 'Por que a Rafaela está triste?', en: 'Why is Rafaela sad?', want: { lemmas: ['saudade', 'amigos', 'amigo', 'sozinha', 'mudou', 'mudar', 'Remanso', 'conversa', 'turma', 'ninguém'] }, starter: 'Porque ela ___.', hint: 'Her friends are far away, and at school…', model: 'Porque ela sente saudade dos amigos de Remanso, e na escola ninguém conversa com ela.', simple: 'Ela sente saudade dos amigos?' },
-        { ask: 'Quais são os conselhos da Marisa? Você concorda?', en: 'What advice does Marisa give? Do you agree?', want: { lemmas: ['áudio', 'mandar', 'manda', 'passo', 'pergunta', 'convidar', 'biblioteca', 'coragem'] }, starter: 'Ela diz para ___. Eu acho que ___.', hint: 'A voice message, and a first step… And what do you think?', model: 'Ela diz para mandar um áudio para os amigos e dar o primeiro passo na escola. Eu acho que ela tem razão.', simple: 'Ela diz para mandar um áudio?' },
+        { ask: 'Quais são os conselhos da Marisa? Você concorda?', en: 'What advice does Marisa give? Do you agree?', want: { lemmas: ['áudio', 'mandar', 'manda', 'passo', 'pergunta', 'convidar', 'biblioteca', 'coragem'], opinion: true }, starter: 'Ela diz para ___. Eu acho que ___.', hint: 'A voice message, and a first step… And what do you think?', model: 'Ela diz para mandar um áudio para os amigos e dar o primeiro passo na escola. Eu acho que ela tem razão.', simple: 'Ela diz para mandar um áudio?' },
       ] },
   ],
 

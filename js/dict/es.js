@@ -472,6 +472,7 @@ ducir|zc pr:duj`;
     if (k === 'si' && e.pos === 'adv' && !c.exact) s += !nx.length ? 3 : -1;
     if (e.q && !c.exact && QW.has(k)) s += question && (ctx.first || (pv && pv.e.pos === 'prep')) ? 4.5 : -1.5;
     if (e.pos === 'v' && LATIN.finite(f) && !clauseFinite(W, i)) s += 1.2;
+    if (k === 'tarde' && W[i + 1] && key(W[i + 1].t) === 'o' && W[i + 2] && key(W[i + 2].t) === 'temprano') s += e.pos === 'adv' ? 4 : e.pos === 'v' ? -4 : 0;     // (R3) «Tarde o temprano»: the adverb, not «tardar»
     if ((e.det || e.art) && e.pos !== 'prep' && pv && (pv.e.pos === 'n' || pv.e.subj)) s -= 2;
     if (e.pos === 'prep' && nx.some(n => n.e.det || n.e.art || n.e.pos === 'n' || n.e.prp || (n.e.pos === 'v' && n.f.form === 'inf'))) s += 1.5;
     if (e.clitic && !c.exact) s -= 2;
@@ -1056,6 +1057,7 @@ bienvenido|a|welcome|
 nos vemos|phrase|see you|
 con permiso|phrase|excuse me (to get past)|
 por eso|phrase|that’s why, so|
+tarde o temprano|phrase|sooner or later|
 sin embargo|phrase|however|
 por ejemplo|phrase|for example|
 así que|phrase|so, so that’s why|

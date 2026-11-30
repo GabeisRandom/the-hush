@@ -169,8 +169,14 @@ const PORTT = (() => {
     if (!fr.includes('___') || !String(text || '').trim()) return g;
     // (a listed miss of more than one word, said whole, is that miss: «Estás buscando conchas» isn't the frame filled in)
     if (!isCl(lg) && ['pres', 'fut', 'past'].some(k => ((T[k] || {})[lg] || []).some(x => Array.isArray(x) && x.length > 1 && exact(text, x, lg)))) return g;     // (not zh / ja: their match reads the sounds, and «huì» is in «huílai»)
-    const n = isCl(lg) ? String(text).replace(/\s+/g, '').length : words(text, lg).trim().split(' ').length;
-    if (n > (isCl(lg) ? 8 : 3)) return g;
+    // (pinyin / rōmaji typed in is counted in words, like the marsh's: «kimasu you ni» is a blank's worth; polish round 3)
+    const cjText = isCl(lg) && /[぀-ヿ一-鿿]/.test(String(text));
+    const n = cjText ? String(text).replace(/\s+/g, '').length : words(text, lg).trim().split(' ').length;
+    // (a chip typed whole is always a blank's worth, however long it is)
+    const cm = cjText && typeof CJK !== 'undefined' && CJK.chars ? Math.max(1, ...((T.chips || {})[lg] || []).map(c => { try { return CJK.chars(fillMimo(c[0], lg), { lang: lg }).replace(/\s+/g, '').length; } catch (e) { return 4; } })) : 0;
+    if (n > (cjText ? Math.max(8, cm) : isCl(lg) ? 4 : 3)) return g;
+    // (zh / ja, polish round 3: a listed miss typed whole is that miss, «会回来» for «希望船都___»: TIME.fillCJ)
+    if (isCl(lg) && typeof TIME !== 'undefined' && TIME.fillCJ && !TIME.fillCJ(T, text, fillMimo((T.frame || {})[lg] || '', lg), lg)) return g;
     // (the blank with its neighbors, «cargando cajas», fills the frame in order; a short sentence of its own, «Los barcos vuelven»,
     // doesn't: its words would land out of order)
     if (!isCl(lg)) {
@@ -210,7 +216,9 @@ const PORTT = (() => {
     const a = first('alt'); if (a) return { ok: true, letter: 'A', kind: 'alt', why: tip('alt') || 'Right!' };
     for (const fn of [exact, has]) {
       for (const k of BKEYS) { const x = first(k, fn); if (x) return { ok: true, letter: 'B', kind: k, why: tip(k) || `«${model}»` }; }
-      for (const k of ['past', 'pres', 'fut', 'miss']) { const m = first(k, fn); if (m) return { ok: false, kind: k, why: tip(k) }; }
+      // (zh / ja: the most specific listed miss wins: «会回来» is the prediction [会, 回来], not the 回来 of "now"; polish round 3)
+      const ms = ['past', 'pres', 'fut', 'miss'].map(k => [k, first(k, fn)]).filter(([, m]) => m);
+      if (ms.length) { const k = isCl(lg) && typeof TIME !== 'undefined' && TIME.cjMiss ? TIME.cjMiss(ms, text, lg) : ms[0][0]; return { ok: false, kind: k, why: tip(k) }; }
     }
     return { ok: false, kind: 'none' };
   }

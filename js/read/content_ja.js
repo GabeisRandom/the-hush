@@ -352,7 +352,7 @@ READ.add('ja', {
       ],
       q: [
         { ask: 'おにぎり は 、 どんな [形|かたち] に [握|にぎ]ります か ？', en: 'What shape do you press the onigiri into?', want: { lemmas: ['[三角|さんかく]'] }, starter: '___ に [握|にぎ]ります 。', hint: 'Not round…', model: '[三角|さんかく] に [握|にぎ]ります 。', simple: '[丸|まる] です か ？ [三角|さんかく] です か ？' },
-        { ask: '[味噌|みそ] は 、 いつ [入|い]れます か ？ どうして ？', en: 'When do you add the miso? Why?', want: { lemmas: ['[最後|さいご]', '[止|と]めて', '[香|かお]り', 'かおり', '[沸騰|ふっとう]'] }, starter: '[最後|さいご] に [入|い]れます 。 ___ から です 。', hint: 'If you let it boil afterwards…', model: '[最後|さいご] に [入|い]れます 。 [沸騰|ふっとう] させる と 、 [香|かお]り が [消|き]える から です 。', simple: '[最初|さいしょ] です か ？ [最後|さいご] です か ？' },
+        { ask: '[味噌|みそ] は 、 いつ [入|い]れます か ？ どうして ？', en: 'When do you add the miso? Why?', want: { lemmas: ['[最後|さいご]', '[止|と]めて', '[香|かお]り', 'かおり', '[沸騰|ふっとう]'], reason: true }, starter: '[最後|さいご] に [入|い]れます 。 ___ から です 。', hint: 'If you let it boil afterwards…', model: '[最後|さいご] に [入|い]れます 。 [沸騰|ふっとう] させる と 、 [香|かお]り が [消|き]える から です 。', simple: '[最初|さいしょ] です か ？ [最後|さいご] です か ？' },
       ] },
     { id: 'ja.soudan', band: 3, kind: 'callin', title: 'お[悩|なや]み [相談室|そうだんしつ]', en: 'The Worry Room: a call-in advice show',
       gloss: { '相談室': 'a consulting room (お悩み相談室: a worry-advice show)', 'さっそく': 'right away', '申します': 'my name is (polite: 申す)', '半年': 'half a year', 'なさいました': 'what happened? (polite: なさる = する)',
@@ -375,7 +375,7 @@ READ.add('ja', {
       ],
       q: [
         { ask: 'ルカ さん は 、 どうして [話|はな]す の が [怖|こわ]く なりました か ？', en: 'Why did Luca become scared to talk?', want: { lemmas: ['かわいい', 'こわい', '[間違|まちが]', 'びっくり', '[孫|まご]'] }, starter: '___ から です 。', hint: 'Kawaii… kowai…', model: '「 かわいい 」 と [言|い]いたかった のに 、 「 こわい 」 と [言|い]って しまった から です 。', simple: '[言葉|ことば] を [間違|まちが]えました か ？' },
-        { ask: 'サエコ さん は 、 どんな アドバイス を しました か ？ あなた は どう [思|おも]います か ？', en: 'What advice did Saeko give? What do you think?', want: { lemmas: ['[笑|わら]', '[謝|あやま]', '[間違|まちが]', '[話|はな]して', '[話|はな]す'] }, starter: 'サエコ さん は 、 ___ と [言|い]いました 。 わたし は ___ と [思|おも]います 。', hint: 'Smile, and…? And what do you think, and why?', model: '[笑|わら]って 、 もう [一度|いちど] [話|はな]して みて 、 と [言|い]いました 。 わたし も 、 いい アドバイス だ と [思|おも]います 。', simple: '[笑|わら]って [話|はな]す ？' },
+        { ask: 'サエコ さん は 、 どんな アドバイス を しました か ？ あなた は どう [思|おも]います か ？', en: 'What advice did Saeko give? What do you think?', want: { lemmas: ['[笑|わら]', '[謝|あやま]', '[間違|まちが]', '[話|はな]して', '[話|はな]す'], opinion: true }, starter: 'サエコ さん は 、 ___ と [言|い]いました 。 わたし は ___ と [思|おも]います 。', hint: 'Smile, and…? And what do you think, and why?', model: '[笑|わら]って 、 もう [一度|いちど] [話|はな]して みて 、 と [言|い]いました 。 わたし も 、 いい アドバイス だ と [思|おも]います 。', simple: '[笑|わら]って [話|はな]す ？' },
       ] },
   ],
 

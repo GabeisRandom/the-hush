@@ -463,9 +463,11 @@
     // the structures: markers (no mood slip in German); a report wants Konjunktiv I somewhere in it, or it's an A
     STRUCT: {
       adv: /\b(?:solltest|solltet|sollten|sollte|könntest|koenntest|könnten|koennten|empfehle|empfehlen|würde ich|wuerde ich|würde an deiner stelle|an deiner stelle|an ihrer stelle|wäre es besser|waere es besser|wäre besser|waere besser|rate dir|rate ihnen)\b/i,
-      said: /\b(?:sagte|sagten|meinte|meinten|erklärte|erklaerte|behauptete|betonte|antwortete|sagt|meint|erklärt|erklaert|gesagt|gemeint|behauptet|betont|geantwortet)\b/i,      // (the spoken past too: «Sie hat gesagt, …»)
+      // (R3) said: reporting verbs (past, present or the spoken perfect) and «laut / nach Angaben / zufolge» (a report with no verb of saying)
+      said: /\b(?:sagte|sagten|meinte|meinten|erklärte|erklaerte|behauptete|betonte|antwortete|berichtete|berichteten|teilte mit|teilten mit|gab an|gaben an|versicherte|versicherten|äußerte|aeusserte|bestätigte|bestaetigte|erzählte|erzaehlte|stellte klar|hieß es|hiess es|sagt|meint|erklärt|erklaert|behauptet|betont|berichtet|teilt mit|gibt an|versichert|äußert|aeussert|bestätigt|bestaetigt|erzählt|erzaehlt|gesagt|gemeint|behauptet|betont|geantwortet|berichtet|erklärt|laut|zufolge|nach angaben|nach aussage|nach aussagen|gemäß|gemaess)\b/i,      // (the spoken past too: «Sie hat gesagt, …»)
       fact: /\b(?:es stimmt|das stimmt|es ist (?:wahr|klar|sicher|bewiesen|eine tatsache)|fest steht|tatsache ist|sicher ist|klar ist|wir wissen|man weiß|man weiss)\b/i,
-      doubt: /\b(?:ich glaube nicht|ich denke nicht|ich bezweifle|ich bezweifele|es stimmt nicht|das stimmt nicht|es ist nicht wahr|es ist (?:unwahrscheinlich|unmöglich|fraglich)|ich glaube kaum)\b/i,
+      // (R3) doubt: also «es ist falsch», «das ist nicht richtig», «es gibt keine Beweise» and a rumor called a rumor
+      doubt: /\b(?:ich glaube nicht|ich denke nicht|ich bezweifle|ich bezweifele|ich zweifle|es stimmt nicht|das stimmt nicht|es ist nicht wahr|das ist nicht wahr|es ist (?:unwahrscheinlich|unmöglich|unmoeglich|fraglich|falsch|unwahr|zweifelhaft)|das ist (?:falsch|unwahr|erfunden|unsinn|quatsch|ein gerücht|ein geruecht)|ist (?:nicht (?:richtig|korrekt|belegt|erwiesen|bewiesen)|falsch|unwahr|erfunden)|es gibt keine? (?:beweise|belege|hinweise|anhaltspunkte|beweis|beleg|hinweis|grundlage)|ich glaube kaum|keine ahnung davon, dass)\b/i,
       factNeg: /\b(?:es stimmt nicht|das stimmt nicht|ist nicht (?:wahr|sicher|klar|bewiesen))\b/i,
       k1: true,
       notes: { said: 'A written report puts what she said in Konjunktiv I: «Sie sagte, der Lärm sei nicht ansteckend» (sei, habe, komme). The indicative is fine in speech.' },
@@ -478,7 +480,9 @@
     },
     NEEDTWINS: [['noaAdv.adv', 'Nimm die Tablette vor dem Schlafen.', 'miss'], ['noaAdv.adv', 'Du solltest die Tablette vor dem Schlafen nehmen.', 'ok'],
       ['aitana.said', 'Die Ärztin sagte, dass der Lärm nicht ansteckend ist.', 'note'], ['aitana.said', 'Der Lärm ist nicht ansteckend.', 'miss'],
-      ['solis.fact', 'Der Lärm hat im März angefangen.', 'miss'], ['solis.doubt', 'Der Lärm ist nicht ansteckend.', 'miss'], ['solis.doubt', 'Ich glaube nicht, dass der Lärm ansteckend ist.', 'ok']],
+      ['solis.fact', 'Der Lärm hat im März angefangen.', 'miss'], ['solis.doubt', 'Der Lärm ist nicht ansteckend.', 'miss'], ['solis.doubt', 'Ich glaube nicht, dass der Lärm ansteckend ist.', 'ok'],
+      ['aitana.said', 'Die Ärztin sagt, der Lärm sei nicht ansteckend.', 'ok'], ['aitana.said', 'Laut der Ärztin ist der Lärm nicht ansteckend.', 'ok'], ['aitana.said', 'Die Ärztin berichtete, der Lärm sei nicht ansteckend.', 'ok'], ['aitana.said', 'Die Ärztin gab an, dass der Lärm nicht ansteckend ist.', 'note'],
+      ['solis.doubt', 'Es ist falsch, dass der Lärm ansteckend ist.', 'ok'], ['solis.doubt', 'Es gibt keine Beweise dafür, dass der Lärm ansteckend ist.', 'ok']],
     TWINS: [['triage.what', 'Hey, mein Bruder hat sich den Knöchel verstaucht. Kannst du mir helfen?'], ['solis.fact', 'Hey, es stimmt, dass der Lärm im März angefangen hat, weißt du?'], ['noaAdv.adv', 'Sie sollten die Tablette vor dem Schlafen nehmen.']],
     SIGNS: {
       tram: 'Straßenbahn · Linie 2 · Leuchtturmviertel ⇄ Universität ⇄ Hafenmarkt ⇄ Krankenhaus Meerblick ⇄ Pressehausplatz',

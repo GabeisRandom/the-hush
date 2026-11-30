@@ -470,9 +470,11 @@
     // the structures (mer_text.js structCheck reads the mood of the verb after each trigger)
     STRUCT: {
       adv: rx('\\b<(?:(?:te|lhe|lhes|vos)\\s+)?(?:recomendo|recomendaria|aconselho|aconselharia|sugiro|sugeriria|peço)\\s+que\\b>|\\b<(?:é|seria)\\s+(?:melhor|importante|necessário|necessario|preciso|bom|fundamental|essencial|recomendável|recomendavel|urgente)\\s+que\\b>|\\b<convém\\s+que\\b>'),
-      said: rx('\\b<(?:disse|disseram|falou|falaram|contou|contaram|explicou|explicaram|afirmou|garantiu|comentou|respondeu|avisou)\\s+que\\b>'),
+      // (R3) said: reporting verbs, past or present («diz que», «afirma que», «declarou que»), and «segundo …,» (a report with no «que»)
+      said: rx('\\b<(?:disse|disseram|diz|dizem|dizia|diziam|falou|falaram|fala|contou|contaram|conta|explicou|explicaram|explica|explicam|afirmou|afirmaram|afirma|afirmam|garantiu|garante|comentou|comentaram|comenta|respondeu|avisou|declarou|declararam|declara|declaram|informou|informa|relatou|relata|apontou|aponta|revelou|confirmou|mencionou|menciona|sustentou|sustenta|escreveu|acrescentou|alegou|alega|diz-se|dizem-se)\\s+que\\b>|\\b<(?:segundo|de\\s+acordo\\s+com)\\s+[^,.;!?]{1,50},'),
       fact: rx('\\b<(?:é\\s+(?:verdade|certo|claro|óbvio|obvio|evidente|fato)|está\\s+(?:claro|provado|comprovado)|sabemos|sabe-se|com\\s+certeza)\\s+que\\b>'),
-      doubt: rx('\\b<(?:não\\s+(?:acho|acredito|creio|penso)|duvido|não\\s+é\\s+(?:verdade|certo|possível|possivel|fato)|não\\s+está\\s+(?:claro|provado|comprovado)|é\\s+(?:possível|possivel|impossível|impossivel|provável|provavel|improvável|improvavel)|pode\\s+ser)\\s+que\\b>'),
+      // (R3) doubt: also a denial («é falso que», «é mentira que», «nego que») and a lack of proof («não há provas de que», «não há motivos para achar que»)
+      doubt: rx('\\b<(?:não\\s+(?:acho|acredito|creio|penso)|duvido(?:\\s+de)?|duvidamos(?:\\s+de)?|duvidam(?:\\s+de)?|nego|negamos|não\\s+é\\s+(?:verdade|certo|possível|possivel|correto|fato)|não\\s+está\\s+(?:claro|provado|comprovado|confirmado)|é\\s+(?:possível|possivel|impossível|impossivel|provável|provavel|improvável|improvavel|falso|mentira|duvidoso|incerto)|não\\s+tenho\\s+certeza\\s+de|não\\s+(?:há|ha|existe|existem|temos)\\s+(?:nenhuma\\s+|nenhum\\s+)?(?:provas?|evidências?|evidencias?|indícios?|indicios?|dados|dado|motivos?|razões|razoes|razão|razao)\\s+(?:de\\s+|para\\s+(?:achar|acreditar|pensar|dizer)\\s+)?|pode\\s+ser)\\s*que\\b>'),
       neg: /(?:^|\s)não\s+$/i,
       notes: { said: 'Reporting what someone said: shift the tense back: «é» → «era», «vai» → «ia», «se espalha» → «se espalhava».' },
     },
@@ -483,7 +485,8 @@
       doubt: 'Say what you don’t believe: «Não acredito que…», «Não é verdade que…» + the subjunctive («seja», «venha»).',
     },
     NEEDTWINS: [['noaAdv.adv', 'Recomendo que você toma o comprimido antes de dormir.', 'err'], ['noaAdv.adv', 'Você deveria tomar o comprimido antes de dormir.', 'miss'], ['ollieAdv.play', 'É melhor que você não jogue no sábado.', 'ok'],
-      ['aitana.said', 'A médica disse que o barulho não é contagioso.', 'note'], ['aitana.said', 'A médica diz que o barulho não é contagioso.', 'miss'], ['solis.fact', 'É verdade que o barulho comece em março.', 'err'],
+      ['aitana.said', 'A médica disse que o barulho não é contagioso.', 'note'], ['aitana.said', 'A médica diz que o barulho não é contagioso.', 'note'], ['aitana.said', 'O barulho não é contagioso, já falamos.', 'miss'], ['aitana.said', 'Segundo a médica, o barulho não é contagioso.', 'ok'], ['aitana.said', 'A médica afirmou que o barulho não era contagioso.', 'ok'], ['aitana.said', 'A médica declarou que o barulho não é contagioso.', 'note'],
+      ['solis.doubt', 'É falso que o barulho é contagioso.', 'err'], ['solis.doubt', 'É falso que o barulho seja contagioso.', 'ok'], ['solis.doubt', 'Não há provas de que o barulho seja contagioso.', 'ok'], ['solis.doubt', 'Não há provas de que o barulho é contagioso.', 'err'], ['solis.doubt', 'Não é verdade que o barulho é contagioso.', 'err'], ['solis.doubt', 'Não há dúvida de que o barulho é contagioso.', 'miss'], ['solis.fact', 'É verdade que o barulho comece em março.', 'err'],
       ['solis.fact', 'O barulho começou em março.', 'miss'], ['solis.doubt', 'Não acredito que o barulho é contagioso.', 'err'], ['solis.doubt', 'O barulho não é contagioso.', 'miss']],
     TWINS: [['triage.what', 'Ô, meu irmão torceu o tornozelo. Tu me ajuda?'], ['solis.fact', 'Cara, é verdade que o barulho começou em março, tá ligado?'], ['noaAdv.adv', 'A senhora deveria tomar o comprimido antes de dormir.']],
     SIGNS: {

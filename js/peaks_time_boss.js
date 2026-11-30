@@ -209,18 +209,28 @@ const PKBOSS = (() => {
     const Pp = _ && _.P; if (!Pp || !Q()) return null;
     const parse0 = Pp.parse, lg = lang(); let tip = null;
     const was = ADV_ON; ADV_ON = false;
+    // (polish round 3, the gardens' answerAsk: a miss the grader knows (the other past, a plan, an order) comes back to the fight
+    // with its tip, instead of {mimo}'s «¿…?»; the box's preview shows an answer as one)
     Pp.parse = function (text, ctx) {
       const g = Q().grade(T0, text, lg, tips);
-      if (g.ok) return { ok: true, kind: 'answer', raw: text, grade: g, clauses: [] };
-      if (g.kind !== 'none' && g.why) tip = g.why;
-      return parse0.call(this, text, ctx);
+      if (g.ok) return { ok: true, kind: 'answer', raw: text, grade: g, clauses: [], untaught: [], previewHtml: '<b>Your answer</b>' };
+      tip = g.kind !== 'none' && g.why ? g.why : null;
+      const r0 = parse0.call(this, text, ctx);
+      if (tip && (!r0 || !r0.ok)) return { ok: true, kind: 'miss', raw: text, grade: g, clauses: [], untaught: [], previewHtml: '' };
+      return r0;
     };
     try {
       const frame = Q().plainT(fillM((T0.frame || {})[lg] || '')), chips = ((T0.chips || {})[lg] || []).map(([x, e]) => `${Q().plainT(x)} (${e})`).join(' · ');
       const r = await K.askOrFlee('command', { hint: `«${frame}»${chips ? ' · ___ = ' + chips : ''}` });
-      if (r && r.kind !== 'answer' && tip) r.tip = tip;
+      if (r && r.kind !== 'answer' && tip) r.tip = tipText(tip, T0, lg);
       return r;
     } finally { Pp.parse = parse0; ADV_ON = was; }
+  }
+  // a tip in the coach's bubble, read as characters: the model goes back to its notation so the bubble's ruby has the right readings
+  function tipText(tip, T0, lg) {
+    if (!(lg === 'zh' || lg === 'ja') || typeof CJK === 'undefined' || (CJK.mode && CJK.mode() === 'roman')) return tip;
+    const mN = fillM((T0.model || {})[lg] || '').replace(/\s*[.。]\s*$/, ''), mP = Q().plainT(mN);
+    return mP && tip.includes(mP) ? tip.replace(mP, mN) : tip;
   }
   // a wave thrown at you or {mimo} (a gust, a snow roll, a peck, the pendulum): where it's coming from, then dodge it out loud
   function waveSprite(text, col) {

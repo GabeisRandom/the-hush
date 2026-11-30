@@ -194,11 +194,12 @@ const MARSHT = (() => {
     // (pinyin / rōmaji typed in is counted in words, like the other languages: «hashitte kuru deshou» is a blank's worth)
     const cjText = isCl(lg) && /[぀-ヿ一-鿿]/.test(String(text));
     const n = cjText ? String(text).replace(/\s+/g, '').length : words(text, lg).trim().split(' ').length;
-    if (n > (cjText ? 8 : 4)) return g;
-    if (isCl(lg) && typeof CJK !== 'undefined' && CJK.chars && /[぀-ヿ一-鿿]/.test(text)) {
-      const cm = Math.max(1, ...((T.chips || {})[lg] || []).map(c => { try { return CJK.chars(fillMimo(c[0], lg), { lang: lg }).replace(/\s+/g, '').length; } catch (e) { return 4; } }));
-      if (n > cm + 3) return g;
-    }
+    // (a chip typed whole is always a blank's worth: «走って来るでしょう» is 9 characters; polish round 3)
+    const cm = cjText && typeof CJK !== 'undefined' && CJK.chars ? Math.max(1, ...((T.chips || {})[lg] || []).map(c => { try { return CJK.chars(fillMimo(c[0], lg), { lang: lg }).replace(/\s+/g, '').length; } catch (e) { return 4; } })) : 0;
+    if (n > (cjText ? Math.max(8, cm) : 4)) return g;
+    // (zh / ja, polish round 3: a listed miss typed whole is that miss: TIME.fillCJ)
+    if (isCl(lg) && typeof TIME !== 'undefined' && TIME.fillCJ && !TIME.fillCJ(T, text, fillMimo((T.frame || {})[lg] || '', lg), lg)) return g;
+    if (cjText && cm && n > cm + 3) return g;
     // (frames with two blanks: «Si ___, la campana te ___.» take two words in order, one per blank)
     const blanks = fr.split('___').length - 1;
     if (blanks > 1 && !isCl(lg)) {
@@ -244,7 +245,9 @@ const MARSHT = (() => {
     if (a) return orderSlip(T, text, lg) ? { ok: true, letter: 'B', kind: 'order', why: tip('order') || `The verb goes last: «${model}»` } : { ok: true, letter: 'A', kind: 'alt', why: tip('alt') || 'Right!' };
     for (const fn of [exact, has]) {
       for (const k of BKEYS) { const x = first(k, fn); if (x) return { ok: true, letter: 'B', kind: k, why: tip(k) || `«${model}»` }; }
-      for (const k of MISS) { const m = first(k, fn); if (m) return { ok: false, kind: k, why: tip(k) }; }
+      // (zh / ja: the most specific listed miss wins, a listed form that holds another one; polish round 3)
+      const ms = MISS.map(k => [k, first(k, fn)]).filter(([, m]) => m);
+      if (ms.length) { const k = isCl(lg) && typeof TIME !== 'undefined' && TIME.cjMiss ? TIME.cjMiss(ms, text, lg) : ms[0][0]; return { ok: false, kind: k, why: tip(k) }; }
     }
     return { ok: false, kind: 'none' };
   }

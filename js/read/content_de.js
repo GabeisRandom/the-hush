@@ -388,7 +388,7 @@ READ.add('de', {
       ],
       q: [
         { ask: 'Warum ruft Timo an?', en: 'Why is Timo calling?', want: { lemmas: ['einsam', 'allein', 'Nachbar', 'Nachbarn', 'Freund', 'Freunde', 'kennen', 'mögen'] }, starter: 'Weil er sich ___ fühlt.', hint: 'His neighbors only ever say «Guten Tag»…', model: 'Weil er sich einsam fühlt und noch niemanden kennt.', simple: 'Fühlt er sich einsam?' },
-        { ask: 'Was rät ihm Frau Weber? Und was denkst du darüber? Warum?', en: 'What does Ms. Weber advise him? And what do you think of it? Why?', want: { lemmas: ['Verein', 'Chor', 'singen', 'Fußball', 'Feuerwehr'] }, starter: 'Sie rät ihm, ___. Ich finde, ___.', hint: 'Football, a choir, the fire brigade… And what do you think, and why?', model: 'Sie rät ihm, in einen Verein zu gehen. Ich finde das gut, weil man dort schnell Leute kennenlernt.', simple: 'Soll er in einen Verein gehen?' },
+        { ask: 'Was rät ihm Frau Weber? Und was denkst du darüber? Warum?', en: 'What does Ms. Weber advise him? And what do you think of it? Why?', want: { lemmas: ['Verein', 'Chor', 'singen', 'Fußball', 'Feuerwehr'], opinion: true, reason: true }, starter: 'Sie rät ihm, ___. Ich finde, ___.', hint: 'Football, a choir, the fire brigade… And what do you think, and why?', model: 'Sie rät ihm, in einen Verein zu gehen. Ich finde das gut, weil man dort schnell Leute kennenlernt.', simple: 'Soll er in einen Verein gehen?' },
       ] },
   ],
 

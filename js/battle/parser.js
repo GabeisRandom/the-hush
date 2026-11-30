@@ -1576,7 +1576,7 @@
     for (const p of ps) {
       if (p.niiru) { const it = items[items.length - 1]; if (it) it.niiru = true; continue; }
       if (p.unk) { r.unk.push(p); continue; }
-      if (has(p, 'p') && get(p, 'p').e.key === 'no' && !isHead(p)) { items.push({ t: 'no', p }); continue; }
+      if (has(p, 'p') && get(p, 'p').e.key === 'no' && !isHead(p)) { items.push({ t: 'no', p }); if (get(p, 'p').e.src === 'やつ') r.yatsu = true; continue; }
       if (has(p, 'na')) { items.push({ t: 'na', p }); continue; }
       if (has(p, 'ue')) { r.ue = true; continue; }
       if (has(p, 'iru')) { const it = items[items.length - 1]; if (it) it.niiru = true; continue; }
@@ -1706,7 +1706,9 @@
       const od = c.ownerShown ? c.owner : c.ownerAdd || null, own = (od ? npJaSay(L, c.target, od) : null) || pron, pw = L.parts[c.partKey].w;
       return `${instr}${own ? (own.endsWith(' の') ? `${own} ${pw}` : `${own} の ${pw}`) : pw} ${prt} ${v}`;
     }
-    const np = c.auto ? pron : npJaSay(L, c.target, c.desc);
+    let np = c.auto ? pron : npJaSay(L, c.target, c.desc);
+    // (polish round 3: «赤いやつに», as the examples say it now, is said back that way: «赤い の» → «赤い やつ», «緑 の» → «緑 の やつ»)
+    if (np && j.np && j.np.yatsu) np = np.replace(/(\S+) の$/, (m, w) => (/い$/.test(w) ? `${w} やつ` : `${w} の やつ`));
     return np ? `${instr}${np} ${prt} ${v}` : `${instr}${v}`;
   }
 

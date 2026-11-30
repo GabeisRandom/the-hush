@@ -425,6 +425,20 @@
       if (!list && t[k].n.length >= 6 && !otherWord(L, t[k].n)) for (const [n, a] of M) if (n.length >= 6 && P.near1(t[k].n, n)) { list = a; typo = true; break; }
       if (!list) continue;
       const raw = t[k].raw;
+      // (polish round 3) a second clause after «und» shares the first one's helper: «Mimo wird auf den Roten springen und den Blauen
+      // schlagen», «Mimo hat den Roten geschlagen und den Blauen geschoben». Its infinitive / participle, last in its clause, reads in
+      // that tense (shared: the parser gets the command at the clause's start; tbAux still checks haben / sein)
+      const prev = out.filter(o => o.auxWord && !o.shared && o.end < k).pop();
+      const need = prev ? { fut: 'inf', cond: 'inf', perf: 'part' }[prev.tense] : null;
+      const sh = need && list.find(x => x.tense === need);
+      if (sh && !out.some(o => o.k > prev.end && o.k < k)) {
+        let u = -1; for (let j = k - 1; j > prev.end; j--) if (t[j].n === 'und') { u = j; break; }
+        if (u > 0) {
+          const ce = clauseEnd(t, k), tail = t.slice(k + 1, ce).filter(w => !(sh.sep && w.n === sh.sep));
+          out.push(Object.assign({}, sh, { k: u + (t[u + 1] && t[u + 1].n === 'dann' ? 1 : 0), end: k, tense: prev.tense, person: prev.person, auxWord: prev.auxWord, auxNeed: prev.auxNeed, last: !tail.length, shared: true, raw, accent: !typo && sh.form.toLowerCase() !== raw.toLowerCase(), typo }));
+          continue;
+        }
+      }
       const pick = list.find(x => x.form === raw || x.form.toLowerCase() === raw.toLowerCase()) || list.find(x => x.slot === 'pret') || list[0];
       out.push(Object.assign({}, pick, { k, end: k, accent: !typo && pick.form.toLowerCase() !== raw.toLowerCase(), typo, raw }));
     }
@@ -453,9 +467,12 @@
     for (let k = 0; k < t.length; k++) if (isMimo(t[k], ctx)) { drop.add(k); subj = true; if (k > 0 && SUBJ_ART[l].includes(t[k - 1].n)) drop.add(k - 1); }
     for (const o of occ) {
       if (l === 'de') {
-        swap.set(o.k, o.imp);
-        if (o.auxWord) { drop.add(o.end); if (o.sep && !o.bare) addAt.set(o.end, o.sep); }
-        if (o.k > 0 && t[o.k + 1] && t[o.k + 1].n === 'er') { drop.add(o.k + 1); subj = true; }     // («… und dann schlug er den Blauen»)
+        if (o.shared) { addAt.set(o.k, o.imp); drop.add(o.end); if (o.sep && !o.bare) addAt.set(o.end, o.sep); }     // («… und den Blauen schlagen»: the command after «und»)
+        else {
+          swap.set(o.k, o.imp);
+          if (o.auxWord) { drop.add(o.end); if (o.sep && !o.bare) addAt.set(o.end, o.sep); }
+          if (o.k > 0 && t[o.k + 1] && t[o.k + 1].n === 'er') { drop.add(o.k + 1); subj = true; }     // («… und dann schlug er den Blauen»)
+        }
       } else {
         for (let j = o.k; j < o.end; j++) drop.add(j);          // («va a»)
         swap.set(o.end, o.imp);
@@ -536,6 +553,10 @@
       if (o.sep && nrm(rest[rest.length - 1] || '') === o.sep) rest = rest.slice(0, -1);
       if (c.tbPron) rest = (c.verb === 'jump' ? ['auf', deAcc(c.tbPron)] : [deAcc(c.tbPron)]).concat(rest);
       const core = rest.join(' '), er = first ? '' : ' er';
+      // (a clause that shares the first one's helper, «… und den Blauen schlagen», is said back that way: no second «wird»; a
+      // Perfekt with the other helper gets its own, «… und ist auf den Blauen gesprungen»)
+      if (o.shared && !first && (realm === 'future' || o.auxNeed === o.aux)) return `${core} ${realm === 'future' ? o.lemma : o.part}`.replace(/\s+/g, ' ').trim();
+      if (o.shared && !first && realm === 'past') return `${o.aux === 'sein' ? 'ist' : 'hat'} ${core} ${o.part}`.replace(/\s+/g, ' ');
       if (realm === 'past') {
         if (c.tb.tense === 'pret' && o.auxWord) return `${o.aux === 'sein' ? 'ist' : 'hat'}${er} ${core} ${o.part}`.replace(/\s+/g, ' ');
         return `${o.pret}${er} ${core}${o.sep ? ' ' + o.sep : ''}`.replace(/\s+/g, ' ');
@@ -554,7 +575,7 @@
   function finishCanon(r, L, realm) {
     if (!realm || L.cjk) return;
     const name = X().G.name || 'Mimo', parts = r.clauses.map((c, i) => clauseCanon(c, realm, L, i === 0));
-    const s = L.code === 'de' ? `${name} ${parts.join(' und dann ')}` : `${name} ${parts.join(` ${L.joiner} `)}`;
+    const s = L.code === 'de' ? `${name} ${parts.reduce((a, p, i) => (i ? `${a} ${r.clauses[i].tb && r.clauses[i].tb.o && r.clauses[i].tb.o.shared ? 'und' : 'und dann'} ${p}` : p), '')}` : `${name} ${parts.join(` ${L.joiner} `)}`;
     r.canon = P.wrapS(L, s);
     r.errors = r.clauses.flatMap(c => c.errors); r.fixes = r.clauses.flatMap(c => c.fixes);
     r.recast = r.errors.length > 0 || r.fixes.length > 0 || r.recast || r.clauses.some(c => c.tbWrong);
@@ -801,15 +822,29 @@
     return (L.tbJG = out);
   }
   const JA_AFTER = ['つもり です', 'つもり だ', 'つもり', 'でしょう', 'だろう', 'です', 'よ', 'ぞ'];
+  // (polish round 3) word boundaries: a verb isn't read inside another word. The creatures' names in this fight are whole words
+  // (フクロウ has ふく "blow", ウツボ has うつ "hit"; typed in kana or rōmaji too), and katakana spells loanwords and names, not
+  // these verbs (a verb typed in katakana only counts when its own spelling is: ジャンプ して)
+  const KATA = /[ァ-ヺ]/;
+  function jaBlocks(U, L) {
+    const out = [];
+    for (const s of Object.values(L.species || {})) for (const src of [s && s.w].concat((s && s.alt) || [])) {
+      if (!src) continue;
+      let w; try { w = W(src, 'ja'); } catch (e) { continue; }
+      for (let i = 0; i < U.length; i++) { const m = CJ().matchAt(w, U, i, 'ja'); if (m && m.j > i + 1) out.push([i, m.j]); }
+    }
+    return out;
+  }
+  const jaWordOK = (U, i, j, src, blocks) => !blocks.some(([a, b]) => i < b && j > a) && (KATA.test(String(src)) || !U.slice(i, j).some(u => u && u.raw && KATA.test(u.raw)));
   function jaScan(U, L, from = 0, to = U.length) {
-    const out = [], G = jaGroups(L);
+    const out = [], G = jaGroups(L), blocks = jaBlocks(U, L);
     for (let i = from; i < to; i++) {
       let hit = null;
       for (const g of G) {
         for (const [src, tense, style] of [[g.masuta, 'pret', 'masuta'], [g.tei, 'impf', 'tei'], [g.ta, 'pret', 'ta'], [g.masu, 'fut', 'masu'], [g.te, 'pres', 'te'], [g.dict, 'fut', 'dict']].concat(g.imp.map(s => [s, 'pres', 'imp']))) {
           if (!src) continue;
           const m = CJ().matchAt(W(src, 'ja'), U, i, 'ja', { homo: true });
-          if (m && m.j <= to && (!hit || m.j > hit.j)) hit = Object.assign({ i, src, g, key: g.key, tense, style }, m);
+          if (m && m.j <= to && (!hit || m.j > hit.j) && jaWordOK(U, i, m.j, src, blocks)) hit = Object.assign({ i, src, g, key: g.key, tense, style }, m);
         }
       }
       if (!hit) continue;
@@ -1440,6 +1475,9 @@
       if (L.code === 'zh') c.tb = { o: { tense: realm === 'past' ? 'pret' : 'fut' } };
       else if (L.code === 'ja') { const g = jaGroups(L).find(k => k.te === v.show) || jaGroups(L).find(k => k.key === verb); c.tb = { o: { g, style: 'te' } }; }
       else { const M = L.code === 'de' ? deMap(L) : romMap(L); const o = [...M.values()].flat().find(k => k.key === verb && (k.slot === 'pres3' || k.slot === 'imp') && nrm(k.imp) === nrm(v.show)); if (!o) return TB.example(stage)[0]; c.tb = { o, tense: realm === 'past' ? 'pret' : 'fut' }; }
+      // (polish round 3, ja: «赤いのに跳んだ» also reads "even though it's red" without spaces: the example says «赤いやつに», the way
+      // the jump frame does; «緑のやつに». The battle still reads «赤いのに» typed.)
+      if (L.code === 'ja') c.canon = String(c.canon).replace(/(\S+) の に /, (m0, w) => (/い$/.test(w) ? `${w} やつ に ` : `${w} の やつ に `));
       if (L.cjk) return `${cjName(L.code)} ${L.code === 'ja' ? 'は ' : ''}${L.code === 'zh' ? zhClause(c, realm) : jaClause(c, realm)} ！`;
       return P.wrapS(L, `${G.name || 'Mimo'} ${clauseCanon(c, realm, L, true)}`);
     } catch (e) { console.error('[time] model', e); return TB.example(stage)[0]; }

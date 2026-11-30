@@ -230,6 +230,8 @@
     const x = X(), F = x.G, T = (TEACH[F.lang] || TEACH.es)[kind];
     if (!T || teaching || !f) return;
     teaching = true;
+    // (polish round 3) the tip box steps aside for the lesson and comes back after it (unless something else was put there meanwhile)
+    const tipEl = x.UI.U && x.UI.U.e ? x.UI.U.e.tip : null, tip0 = tipEl && !tipEl.hidden ? tipEl.innerHTML : '';
     try {
       const lines = linesOf(kind, F), marks = T.marks, done = new Set();
       const html = lines.map(([t]) => `<div class="fl-demo">${markHTML(t, marks, { done })}</div>`).join('');
@@ -250,6 +252,7 @@
       markTaught(kind);
     } catch (e) { console.error('[foe lines] teach', e); }
     teaching = false;
+    try { if (tip0 && tipEl && F.running && tipEl.hidden && !tipEl.innerHTML) { tipEl.innerHTML = tip0; tipEl.hidden = false; } } catch (e) { /* */ }
   }
 
   // ------------------------------------------------------------ when: a foe about to shout, a tell just told

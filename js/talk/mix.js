@@ -26,6 +26,9 @@
 // "give up", "Come in!") is woven whole or not at all; an adjective and its noun show in the line's order ("the [cuarto] [nuevo]");
 // "a" / "an" fits the woven word's sound in every reading mode ("an [ichi]"); in zh / ja characters, two woven words that are next to
 // each other in the line are written together («很好», not «很 好»).
+// Polish round 3 (2026-11-30): a verb whose own meaning holds a direction (subir, salir, 回来, 戻る…) is one word for the English's
+// plain verb of moving with that direction ("She [sube] to the [templo]" for "climbs up"); a run of modifiers before an English noun
+// isn't put in the line's order ("old [plata] ingots", never "[plata] [antiguo] ingots").
 
 const MIX = (() => {
   const L = () => (typeof LEX !== 'undefined' ? LEX.lang : 'es');
@@ -38,7 +41,9 @@ const MIX = (() => {
   // Polish round 2: haveTo (the modal "have to" is never the verb "have"), phrasal (a phrasal verb whole or not at all), order (an
   // adjective and its noun in the line's order), article (a / an by the woven word's sound, zh / ja too), cjJoin (zh / ja in
   // characters: two woven words that are next to each other in the line are written together, 很好)
-  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true };
+  // Polish round 3: dir (a direction verb takes the English's plain verb of moving with its particle, "climbs up" «sube»), mods (a run
+  // of modifiers before an English noun stays in the English order, only its last word woven)
+  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true, dir: true, mods: true };
   function ok() {
     try { return typeof UI !== 'undefined' && typeof UI.partsHTML === 'function' && typeof UI.fullLine === 'function' && typeof LEX !== 'undefined' && typeof LEX.weave === 'function' && typeof DICT !== 'undefined' && DICT.ready(); } catch (e) { return false; }
   }
@@ -228,11 +233,40 @@ const MIX = (() => {
   // senses a word has, but never in a line here: zh 还 is "still", "also" (and "even" only in «比…还»: "even better"), and the English
   // "even" is a slot for 甚至 / 连…也, so 还 never takes it («还 if you are partly right»)
   const DROP = { 'zh:还': ['even'] };
+  // Direction verbs (polish round 3, 2026-11-30). A verb whose own meaning holds a direction (es subir / bajar / entrar / salir /
+  // volver, pt subir / descer / entrar / sair / voltar, de hinaufsteigen / zurückkommen…, zh 上 / 下 / 进 / 出 / 回 (+来 / 去), ja 上る
+  // / 下りる / 入る / 出る / 戻る) is one word for the English's plain verb of moving with that direction: "climbs up" «sube», "came
+  // down" «bajó», "head back" «vuelve», "get out" «sal». So "She [sube] to the [templo]", where the phrasal rule kept "She climbs up to
+  // the [templo]" all English. Only the verbs that add nothing but the moving: come, go, get, head, climb (up / down), step (in / out);
+  // "runs back", "swims out" keep their manner and stay English, and "get up" is standing up. zh X来 / X去 and de her- / hin- (or
+  // -kommen / -gehen) say which way, toward you or away, like "come" and "go": 回来 is "come back" or "get back", never "go back".
+  // In / out also take "inside" / "outside" ("Come inside!" «¡Entra!»).
+  const DIR_V = {
+    es: { subir: 'up', bajar: 'down', entrar: 'in', salir: 'out', volver: 'back', regresar: 'back' },
+    pt: { subir: 'up', descer: 'down', entrar: 'in', sair: 'out', voltar: 'back', regressar: 'back' },
+    zh: { 上: 'up', 下: 'down', 进: 'in', 出: 'out', 回: 'back', 上来: 'up<', 上去: 'up>', 下来: 'down<', 下去: 'down>', 进来: 'in<', 进去: 'in>', 出来: 'out<', 出去: 'out>', 回来: 'back<', 回去: 'back>' },
+    ja: { 上る: 'up', 登る: 'up', 上がる: 'up', 下りる: 'down', 入る: 'in', 出る: 'out', 戻る: 'back', 帰る: 'back' },
+  };
+  const DIR_BY = { up: ['come', 'go', 'climb', 'head'], down: ['come', 'go', 'climb', 'get', 'head'], in: ['come', 'go', 'get', 'step', 'head'], out: ['come', 'go', 'get', 'step', 'head'], back: ['come', 'go', 'get', 'head'] };
+  const DIR_ALSO = { in: ['inside'], out: ['outside'] }, TOWARD = new Set(['come', 'get']);
+  const DE_DIR = /^(hinauf|herauf|rauf|hoch|hinunter|herunter|runter|hinab|herab|hinein|herein|rein|hinaus|heraus|raus|zurück|wieder)(gehen|kommen|steigen|klettern|kehren|fahren)$/;
+  // → { d: 'up' | 'down' | 'in' | 'out' | 'back', way: '<' (toward: come, get) | '>' (away: go, head, climb, step) | '' (either) } or null
+  function dirOf(e) {
+    if (!e || e.pos !== 'v') return null;
+    const l = L(), w = String(e.id).replace(/^[a-z]+:/, '').replace(/#.*$/, '');
+    if (l === 'de') {
+      const m = DE_DIR.exec(w); if (!m || (m[1] === 'wieder' && m[2] !== 'kommen')) return null;
+      const d = /^(hinauf|herauf|rauf|hoch)$/.test(m[1]) ? 'up' : /^(hinunter|herunter|runter|hinab|herab)$/.test(m[1]) ? 'down' : /ein$/.test(m[1]) ? 'in' : /aus$/.test(m[1]) ? 'out' : 'back';
+      return { d, way: /^her/.test(m[1]) || m[2] === 'kommen' ? '<' : /^hin/.test(m[1]) || m[2] !== 'kehren' ? '>' : '' };
+    }
+    const v = (DIR_V[l] || {})[w]; if (!v) return null;
+    return { d: v.replace(/[<>]$/, ''), way: /[<>]$/.test(v) ? v.slice(-1) : '' };
+  }
   const vcache = new Map();
   function variants(e) {
     if (!e) return [];
     if (OVR[e.id]) return OVR[e.id];
-    const ck = e.id + (ON.drop ? '' : '|all');
+    const ck = e.id + (ON.drop ? '' : '|all') + (ON.dir ? '' : '|nodir');
     if (vcache.has(ck)) return vcache.get(ck);
     const out = [], ph = e.pos === 'phrase', drop = (ON.drop && DROP[e.id]) || [];
     // (’ as ': the English line's tokens read "I’m" as "i'm", so "I’m sorry" matches «lo siento»)
@@ -248,15 +282,21 @@ const MIX = (() => {
       if (ph && /^(a|an|the) /.test(whole)) out.push(whole);
     }
     const r = isBe(e) ? [] : [...new Set(out)];
+    // (a direction verb: the plain verbs of moving with its direction too, "climb up", "get back"; DIR_V above. nOwn: how many of
+    // them are its own gloss's, the rest yield to another word's own in parts())
+    r.nOwn = r.length;
+    const dv = ON.dir && r.length ? dirOf(e) : null;
+    if (dv) for (const m of DIR_BY[dv.d]) if (!dv.way || (dv.way === '<') === TOWARD.has(m)) for (const p of [dv.d].concat(DIR_ALSO[dv.d] || [])) if (!r.includes(m + ' ' + p)) r.push(m + ' ' + p);
     vcache.set(ck, r);
     return r;
   }
   // every English word sequence the word could be: [{ ws: ['ate'], k: 'past' }]
+  // (dir: a direction verb's added form, "climb up" for «subir», not its own gloss's)
   function formsOf(e) {
-    const out = [];
-    for (const v of variants(e)) {
-      const ws = v.split(' ');
-      if (e.pos === 'v') { const F = vForms(ws[0]); for (const k of ['base', 's', 'past', 'pp', 'ing']) for (const f of F[k]) out.push({ ws: [f].concat(ws.slice(1)), k }); }
+    const out = [], vs = variants(e), nOwn = vs.nOwn != null ? vs.nOwn : vs.length;
+    for (let vi = 0; vi < vs.length; vi++) {
+      const v = vs[vi], ws = v.split(' ');
+      if (e.pos === 'v') { const F = vForms(ws[0]), dir = vi >= nOwn; for (const k of ['base', 's', 'past', 'pp', 'ing']) for (const f of F[k]) out.push(dir ? { ws: [f].concat(ws.slice(1)), k, dir } : { ws: [f].concat(ws.slice(1)), k }); }
       else if (e.pos === 'n') { out.push({ ws, k: 'n' }); for (const p of plural(ws[ws.length - 1])) if (p !== ws[ws.length - 1]) out.push({ ws: ws.slice(0, -1).concat(p), k: 'npl' }); }
       else out.push({ ws, k: 'x' });
     }
@@ -644,12 +684,17 @@ const MIX = (() => {
           if (F.ws.length === 1 && STOP.has(T[i].low)) continue;
           if (HAVE.has(T[i].low) && F.ws[0] === 'have' && T[i + 1] && /(ed|en)$/.test(T[i + 1].low)) continue;       // (have + a participle: a helper)
           if (ON.haveTo && F.ws.length === 1 && haveTo(T, i)) continue;                 // (the modal "have to": never «tengo», ある)
+          // ("comes out of the cave": "[sale] of the cave" doesn't read, so a verb that is "… out" leaves an "out of" English; round 3)
+          if (ON.dir && c.pos === 'v' && F.ws.length > 1 && F.ws[F.ws.length - 1] === 'out' && T[i + F.ws.length] && T[i + F.ws.length].low === 'of' && !T[i + F.ws.length].brk) continue;
+          // (an added "came up with" / "come down with" is the idiom, an idea or a cold, never «subir», 上: it stays English)
+          if (F.dir && /^(up|down)$/.test(F.ws[F.ws.length - 1]) && T[i + F.ws.length] && T[i + F.ws.length].low === 'with' && !T[i + F.ws.length].brk) continue;
           if (c.pos === 'v' && !verbOK(F.k, c, T, i, t, full)) continue;
           if (c.pos === 'n' && !numberOK(F, c)) continue;
           const n = F.ws.length;
           let a0 = g.at.find(a => a.i === i && a.n === n);
-          if (!a0) g.at.push(a0 = { i, n, ok: new Map() });
+          if (!a0) g.at.push(a0 = { i, n, ok: new Map(), own: false });
           if (!a0.ok.has(ci)) a0.ok.set(ci, F.k);
+          if (!F.dir) a0.own = true;
         }
       }
     }
@@ -657,6 +702,12 @@ const MIX = (() => {
     for (const [, g] of hits) {
       g.at = g.at.filter(a => !g.at.some(b => b !== a && b.n > a.n && b.i <= a.i && a.i + a.n <= b.i + b.n) && !g.at.some(b => b !== a && b.n === a.n && b.i < a.i && a.i < b.i + b.n));
       g.at.sort((a, b) => a.i - b.i);
+    }
+    // (a direction verb's added form yields to another word's own gloss there: in «regresaba al río … volvía a empezar», "went back"
+    // is «regresaba», by its own "go back"; «volvía» has it only by its direction. Polish round 3)
+    if (ON.dir) {
+      const own = []; for (const [id, g] of hits) for (const a of g.at) if (a.own) own.push({ id, a });
+      for (const [id, g] of hits) g.at = g.at.filter(a => a.own || !own.some(o => o.id !== id && o.a.i < a.i + a.n && a.i < o.a.i + o.a.n));
     }
     // sure matches only: as many places in the English as times in the line, each form in the place that fits it (in order), each
     // English word claimed once (an English word two different words wanted is 'x', and takes both of their spans down with it)
@@ -741,7 +792,7 @@ const MIX = (() => {
       at = end; i += v.n - 1;
     }
     if (at < end0) out.push({ s: full.slice(at, end0) });
-    if (ON.order && (L() === 'es' || L() === 'pt')) out = lineOrder(out, meta, tokPart);       // (de, zh, ja: adjective first, like English)
+    if (ON.order && (L() === 'es' || L() === 'pt')) out = lineOrder(out, meta, tokPart, T, TL);    // (de, zh, ja: adjective first, like English)
     if (ON.cjJoin) out = cjJoin(out, meta);
     if (ON.article) articles(out);
     if (L() === 'es' && tokPart.size) openers(T, tokPart, full);
@@ -783,13 +834,62 @@ const MIX = (() => {
   // [tambo]", "[chino] [nuevo] [año]" (Chinese New Year, «Año Nuevo chino»). One that ends in an adjective isn't: "the colonel
   // first" is a noun and an adverb. When the whole run isn't side by side in the line, a noun before an adjective may be where two
   // of them meet ("Ask the [marineros] [buenas] [preguntas]"): each half is looked at on its own)
+  // (Polish round 3, 2026-11-30.) A run of modifiers before an English noun isn't the noun phrase itself: "old silver ingots" is
+  // «lingote de plata antiguo», and «antiguo» goes with «lingote», not «plata»; "an old apricot tree" is «un chabacano viejo». Put
+  // in the line's order it reads as a pair it isn't, or around a noun that comes after it ("[plata] [antiguo] ingots", "a [chabacano]
+  // [viejo] tree"), so only its last word stays woven, the one next to the English noun: "old [plata] ingots", "an old [chabacano]
+  // tree". It's a run of modifiers when an adjective in it agrees with none of its nouns (gender and number), or when the English word
+  // right after it is a noun that ends the noun phrase (the pack's English: a noun's gloss and never a verb's, then a stop, a verb or
+  // a little word).
+  // (a noun's gender as the line shows it: its determiner's, «uma cara» f, where the pack may read the word as another headword's,
+  // «rosto» m; else its own)
+  const gOf = x => (x === 'm' || x === 'f' ? x : '');
+  function genderIn(n, TL) {
+    const k = n.c.k;
+    if (TL && k != null) for (let d = 1; d <= 2; d++) { const w = TL.find(x => x.k === k - d); if (!w) break; if (w.pos === 'det' && w.f && gOf(w.f.gender)) return w.f.gender; if (w.pos !== 'adj') break; }
+    return gOf((n.c.f || {}).gender);
+  }
+  const agrees = (a, n, TL) => { const fa = a.c.f || {}, fn = n.c.f || {}, gn = genderIn(n, TL); return (!gOf(fa.gender) || !gn || fa.gender === gn) && (!fa.number || !fn.number || fa.number === fn.number); };
+  let enPos = null, enPosKey = '';
+  function enPOS() {         // the English nouns and verbs of the pack's glosses (single words): { N, V }
+    let pk = null; try { pk = DICT.pack(); } catch (e) { pk = null; }
+    const key = L() + ':' + (pk && pk.entries ? pk.entries.size : 0);
+    if (enPos && enPosKey === key) return enPos;
+    const N = new Set(), V = new Set();
+    if (pk && pk.entries) for (const e of pk.entries.values()) {
+      if (e.pos !== 'n' && e.pos !== 'v') continue;
+      for (const v of variants(e)) {
+        if (/\s/.test(v)) continue;
+        if (e.pos === 'n') { N.add(v); for (const p of plural(v)) N.add(p); } else { const F = vForms(v); for (const k in F) for (const f of F[k]) V.add(f); }
+      }
+    }
+    enPos = { N, V }; enPosKey = key; return enPos;
+  }
+  // is English token h a noun that ends its noun phrase (nx: the token after it)? Not before a determiner or an object pronoun: a
+  // word the pack only has as a noun is a verb there, with its object ("gray stone seals the way in")
+  function enNoun(h, nx, woven) {
+    if (!h || h.guard || NOTN.has(h.low) || isAdv(h.low) || BE.has(h.low) || HAVE.has(h.low) || MODAL.has(h.low) || /^\p{Lu}/u.test(h.t)) return false;
+    const P = enPOS(); if (!P.N.has(h.low) || P.V.has(h.low)) return false;
+    if (!nx || nx.brk || nx.guard) return true;
+    if (woven || DETS.has(nx.low) || /^(it|them|him|her|me|us|you|this|that|these|those)$/.test(nx.low)) return false;
+    return BE.has(nx.low) || HAVE.has(nx.low) || DO.has(nx.low) || MODAL.has(nx.low) || PREPS.has(nx.low) || CONJ.has(nx.low) || (P.V.has(nx.low) && !P.N.has(nx.low));
+  }
   const NPOS = new Set(['n', 'adj']);
-  function lineOrder(out, meta, tokPart) {
+  function lineOrder(out, meta, tokPart, T, TL) {
     const look = run => {
       run = run.slice(); while (run.length && meta.get(out[run[run.length - 1]]).pos !== 'n') run.pop();     // (adjectives after the noun: not its own)
       if (run.length < 2) return;
       const ps = run.map(q => out[q]), ms = ps.map(p => meta.get(p));
       if (ms.every((m, j) => !j || ms[j - 1].k < m.k)) return;
+      // (a run of modifiers before an English noun: only its last word, in the English order; above enNoun)
+      if (ON.mods && T) {
+        const z = ms[ms.length - 1], h = T[z.t0 + z.tn], nx = h && T[z.t0 + z.tn + 1];
+        const lone = ms.some(m => m.pos === 'adj' && !ms.some(n => n.pos === 'n' && agrees(m, n, TL)));
+        if (lone || (h && !h.brk && !tokPart.has(z.t0 + z.tn) && enNoun(h, nx, nx && tokPart.has(z.t0 + z.tn + 1)))) {
+          run.slice(0, -1).forEach(q => { const m = meta.get(out[q]); out[q] = { s: m.en }; for (let d = 0; d < m.tn; d++) tokPart.delete(m.t0 + d); });
+          return;
+        }
+      }
       const sorted = ps.slice().sort((x, y) => meta.get(x).k - meta.get(y).k);
       if (sorted.every((p, j) => !j || meta.get(p).k === meta.get(sorted[j - 1]).k + meta.get(sorted[j - 1]).kn)) {
         run.forEach((q, j) => { out[q] = sorted[j]; recap(sorted[j], j === 0 && ms[0].start, meta.get(sorted[j])); });
@@ -983,7 +1083,7 @@ const MIX = (() => {
   return {
     ok, line, html, parts, tlHTML, note, words, ids, newWords, known, mode, taught, isTaught, iconOf, glossIn, isBe, baseline,
     _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS,
-      units, phraseCands, enSets, EN_SET, DROP, ON, haveTo, particleOf, PHRASAL, PRT1, PRT2, VOWEL,
-      clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); } },
+      units, phraseCands, enSets, EN_SET, DROP, ON, haveTo, particleOf, PHRASAL, PRT1, PRT2, VOWEL, dirOf, DIR_V, enNoun, enPOS,
+      clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); enPos = null; } },
   };
 })();

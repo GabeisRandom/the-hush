@@ -823,9 +823,11 @@ const MERTXT = (() => {
   const STRUCT_KEYS = ['adv', 'said', 'fact', 'doubt'];
   STRUCT.es = {
     adv: /\b(?:(?:te|le|les|os)\s+)?(?:recomiendo|recomendar[ií]a|aconsejo|aconsejar[ií]a|sugiero|sugerir[ií]a|pido)\s+que\b|\bes\s+(?:mejor|importante|necesario|preferible|recomendable|fundamental|esencial|bueno|urgente|buena\s+idea)\s+que\b|\b(?:m[aá]s\s+vale|conviene)\s+que\b/i,
-    said: /\b(?:dijo|dijeron|dije|dijimos|dijiste|cont[oó]|contaron|explic[oó]|explicaron|asegur[oó]|aseguraron|coment[oó]|afirm[oó]|respondi[oó]|contest[oó]|añadi[oó])\s+que\b/i,
+    // (R3) said: the verbs of reporting, past or present («dice que», «afirma que», «declaró que»), and «según …,» (a report with no «que»)
+    said: /\b(?:dijo|dijeron|dije|dijimos|dijiste|dice|dicen|dec[ií]a|dec[ií]an|cont[oó]|contaron|cuenta|cuentan|explic[oó]|explicaron|explica|explican|asegur[oó]|aseguraron|asegura|aseguran|coment[oó]|comentaron|comenta|comentan|afirm[oó]|afirmaron|afirma|afirman|afirmaba|respondi[oó]|contest[oó]|añadi[oó]|añade|declar[oó]|declararon|declara|declaran|señal[oó]|señalaron|señala|indic[oó]|indicaron|indica|mencion[oó]|menciona|inform[oó]|informa|manifest[oó]|sostuvo|sostiene|aclar[oó]|aclara|revel[oó]|confirm[oó]|neg[oó]|niega|advirti[oó]|apunt[oó]|escribi[oó]|publicaron|se\s+dice|se\s+cuenta)\s+que\b|\b(?:seg[uú]n|de\s+acuerdo\s+con)\s+[^,.;!?]{1,50},/i,
     fact: /\b(?:es\s+(?:cierto|verdad|evidente|obvio|seguro|un\s+hecho)|est[aá]\s+(?:claro|demostrado|comprobado|probado)|sabemos|se\s+sabe)\s+que\b/i,
-    doubt: /\b(?:no\s+creo|no\s+pienso|no\s+me\s+parece|no\s+parece|dudo|no\s+es\s+(?:cierto|verdad|seguro|posible|probable|un\s+hecho)|no\s+est[aá]\s+(?:claro|demostrado|comprobado)|es\s+(?:posible|imposible|probable|improbable|dif[ií]cil)|puede\s+(?:ser\s+)?)\s*que\b/i,
+    // (R3) doubt: also a denial («es falso que», «es mentira que», «niego que») and a lack of proof («no hay pruebas de que», «no hay motivos para pensar que»)
+    doubt: /\b(?:no\s+creo|no\s+pienso|no\s+me\s+parece|no\s+parece|dud(?:o|as|amos|an|aba|aban)(?:\s+de)?|nie(?:go|gan|gas)|negamos|no\s+es\s+(?:cierto|verdad|seguro|posible|probable|correcto|un\s+hecho)|no\s+est[aá]\s+(?:claro|demostrado|comprobado|probado|confirmado)|es\s+(?:posible|imposible|probable|improbable|dif[ií]cil|falso|mentira|dudoso|incierto)|no\s+estoy\s+(?:seguro|segura|convencido|convencida)\s+de|no\s+(?:hay|existe|existen|tenemos)\s+(?:ninguna\s+|ning[uú]n\s+)?(?:pruebas?|evidencias?|indicios?|datos?|motivos?|razones?|raz[oó]n)\s+(?:de\s+|para\s+(?:pensar|creer|decir)\s+)?|puede\s+(?:ser\s+)?)\s*que\b/i,
     neg: /\bno\s+$/i,
     notes: { said: 'Reporting what someone said: shift the tense back: «es» → «era», «va a» → «iba a», «se contagia» → «se contagiaba».' },
   };
@@ -837,7 +839,8 @@ const MERTXT = (() => {
   });
   for (const [n, k] of [['advice', 'adv'], ['said', 'said'], ['fact', 'fact'], ['doubt', 'doubt']]) NEED[n] = Object.fromEntries(LANGS.map(l => [l, text => structCheck(k, text, l)]));
   NEEDTWINS.es = [['noaAdv.adv', 'Te recomiendo que tomas la pastilla antes de dormir.', 'err'], ['noaAdv.adv', 'Deberías tomar la pastilla antes de dormir.', 'miss'], ['ollieAdv.play', 'Es mejor que no juegues el sábado.', 'ok'],
-    ['aitana.said', 'La doctora dijo que el ruido no es contagioso.', 'note'], ['aitana.said', 'La doctora dice que el ruido no es contagioso.', 'miss'], ['solis.fact', 'Es cierto que el ruido empiece en marzo.', 'err'],
+    ['aitana.said', 'La doctora dijo que el ruido no es contagioso.', 'note'], ['aitana.said', 'La doctora dice que el ruido no es contagioso.', 'note'], ['aitana.said', 'El ruido no es contagioso, ya lo dijimos.', 'miss'], ['aitana.said', 'Según la doctora, el ruido no es contagioso.', 'ok'], ['aitana.said', 'La doctora afirmó que el ruido no era contagioso.', 'ok'], ['aitana.said', 'La doctora declaró que el ruido no es contagioso.', 'note'],
+    ['solis.doubt', 'Es falso que el ruido es contagioso.', 'err'], ['solis.doubt', 'Es falso que el ruido sea contagioso.', 'ok'], ['solis.doubt', 'No hay pruebas de que el ruido sea contagioso.', 'ok'], ['solis.doubt', 'No hay pruebas de que el ruido es contagioso.', 'err'], ['solis.doubt', 'No es cierto que el ruido es contagioso.', 'err'], ['solis.doubt', 'No hay duda de que el ruido es contagioso.', 'miss'], ['solis.fact', 'Es cierto que el ruido empiece en marzo.', 'err'],
     ['solis.fact', 'El ruido empezó en marzo.', 'miss'], ['solis.doubt', 'No creo que el ruido es contagioso.', 'err'], ['solis.doubt', 'El ruido no es contagioso.', 'miss']];
   // the first finite verb after a point in the text (the clause's), from the pack's analysis
   const finiteW = w => w && !w.punct && w.pos === 'v' && w.f && !w.f.form && !!(w.f.mood || w.f.tense);
@@ -893,7 +896,7 @@ const MERTXT = (() => {
         else if (kind === 'fact') { if (f.mood === 'subj') errs.push([h.trig, w, 'ind']); }
         // (a report not shifted back is a note, unless another report in the text is shifted: then the present is on purpose, «Ayer
         // publicamos que una médica dijo que el ruido es contagioso. La Dra. Valdés dijo que no era…», the correction's own model)
-        else if (kind === 'said') { if ((f.mood === 'ind' || !f.mood) && (f.tense === 'pres' || f.tense === 'fut')) said.un = true; else if (f.tense || f.mood === 'subj' || f.mood === 'cond') said.ok = true; }
+        else if (kind === 'said') { if (/^(?:seg[uú]n|segundo|de\s+acordo|de\s+acuerdo)/i.test(h.trig)) said.ok = true; else if ((f.mood === 'ind' || !f.mood) && (f.tense === 'pres' || f.tense === 'fut')) said.un = true; else if (f.tense || f.mood === 'subj' || f.mood === 'cond') said.ok = true; }
       }
       if (kind === 'said' && said.un && !said.ok) return { sev: 'note', tip: (D.notes || {}).said };
       return errs.length ? moodFix(errs, t) : null;
@@ -907,7 +910,7 @@ const MERTXT = (() => {
       // (German news reports in Konjunktiv I: «sie sagte, der Lärm sei nicht ansteckend»; the indicative there is an A)
       let a = null; try { a = DICT.analyze(t); } catch (e) { a = null; }
       const k1 = a && (a.words || []).some(w => w.pos === 'v' && w.f && w.f.mood === 'subj');
-      if (a && !k1) return { sev: 'note', tip: (D.notes || {}).said };
+      if (a && !k1 && !/\b(?:laut|zufolge|nach\s+(?:angaben|aussagen?)|gem[aä](?:ss|ß))\b/i.test(t)) return { sev: 'note', tip: (D.notes || {}).said };
     }
     return null;
   }

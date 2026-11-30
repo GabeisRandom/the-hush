@@ -106,7 +106,7 @@
       noa: ['これ から どこ に [行|い]こう か ？ [場所|ばしょ] は たくさん ある … [三|みっ]つ の [時|とき] に 。', 'わたし の ノート 、 あなた の [言葉|ことば] で いっぱい よ 。 [新|あたら]しい の が [要|い]る ね 。',
         'もし あの [塔|とう] に [登|のぼ]らなかったら 、 エリオ さん に は [会|あ]えなかった 。 [不思議|ふしぎ] だ ね 。', '[時|とき] の [割|わ]れ[目|め] は [全部|ぜんぶ] 、 まだ [開|ひら]いて いる よ 。 [昨日|きのう] も [明日|あした] も 、 あなた を [待|ま]って いる 。'],
     },
-    CREDITS: { thanks: 'あそんで くれて 、 ありがとう 。', motto: 'どの [声|こえ] も [大切|たいせつ] 。', end: 'おわり' },
+    CREDITS: { today: { 'Doña Rosa': 'ロサ さん', 'Bruno': 'ブルーノ', 'Marta': 'マルタ', 'Nico': 'ニコ', 'Hugo': 'ウーゴ', 'Tina': 'ティナ', 'Marga': 'マルガ', 'Ciro': 'シロ', 'Tomás': 'トマス', 'Lupe': 'ルペ', 'Lalo': 'ラロ', 'Marina': 'マリーナ', 'Bartolo': 'バルトロ', 'Vicente': 'ビセンテ', 'Cande': 'カンデ', 'Pío': 'ピオ', 'Efraín': 'エフライン', 'Paco': 'パコ', 'Rocío': 'ロシオ', 'Flora': 'フローラ', 'Melisa': 'メリッサ', 'Tomasa': 'トマサ', 'Polo': 'ポロ', 'Lía': 'リア', 'Tobías': 'トビアス', 'Rafa': 'ラファ', 'Inés': 'イネス', 'Marino': 'マリノ', 'Dora': 'ドラ', 'Quino': 'キノ', 'Eloy': 'エロイ', 'Fermín': 'フェルミン', 'Elvira': 'エルビラ', 'Tula': 'トゥラ', 'Darío': 'ダリオ', 'Nadia': 'ナディア', 'Salomé': 'サロメ', 'Lucero': 'ルセロ', 'Tadeo': 'タデオ', 'Ramiro': 'ラミロ', 'Lolo': 'ロロ', 'Mati': 'マティ' }, thanks: 'あそんで くれて 、 ありがとう 。', motto: 'どの [声|こえ] も [大切|たいせつ] 。', end: 'おわり' },
   });
   // each box's rung (the form it practices), in both scripts
   const R = (o) => Object.fromEntries(Object.entries(o).map(([k, rung]) => [k, { rung }]));

@@ -402,7 +402,16 @@ const STORY = (() => {
     const glossOnce = m => (done.has(m.g) ? '' : (done.add(m.g), `<span class="gl">(${esc(m.en)})</span>`));
     if (isCJ()) {          // chunk by chunk (MIX.tlHTML's way): a word's run of tokens wrapped, spaces between words in pinyin / rōmaji
       const l = UI.lang, roman = CJK.mode(l) !== 'chars', ch = String(t).match(CJ_CHUNK) || [], tag = new Array(ch.length).fill(null);
-      for (const m of M) { const toks = m.w.match(CJ_CHUNK) || []; if (!toks.length) continue; for (let i = 0; i + toks.length <= ch.length; i++) if (!tag.slice(i, i + toks.length).some(Boolean) && toks.every((x, j) => ch[i + j] === x)) for (let j = 0; j < toks.length; j++) tag[i + j] = { m, last: j === toks.length - 1 }; }
+      // (a mark is the notation's chunks, so a word of two or more syllables, «[游泳|yóu yǒng]», is one chunk and matches whole; DESIGN.md
+      // 17.5. A mark of two words the line has a little apart, «[会|huì] [搭|dā]» in «会 用 干 芦苇 搭» (will … build), is each word where
+      // it stands, in order, in one clause and at most 4 chunks between them; polish round 3)
+      const brk = c => !/\[/.test(c) && /^[，,、。.！!？?；;：:…]+$/.test(c);
+      const apart = toks => { for (let i = 0; i < ch.length; i++) { if (tag[i] || ch[i] !== toks[0]) continue; const at = [i]; let q = i; for (let j = 1; j < toks.length; j++) { let k = q + 1; while (k < ch.length && k - q <= 5 && !brk(ch[k]) && (ch[k] !== toks[j] || tag[k])) k++; if (k >= ch.length || k - q > 5 || brk(ch[k])) break; at.push(q = k); } if (at.length === toks.length) return at; } return null; };
+      for (const m of M) {
+        const toks = m.w.match(CJ_CHUNK) || []; if (!toks.length) continue; let found = false;
+        for (let i = 0; i + toks.length <= ch.length; i++) if (!tag.slice(i, i + toks.length).some(Boolean) && toks.every((x, j) => ch[i + j] === x)) { found = true; for (let j = 0; j < toks.length; j++) tag[i + j] = { m, last: j === toks.length - 1 }; }
+        if (!found && toks.length > 1) { const at = apart(toks); if (at) at.forEach((i, j) => { tag[i] = { m, last: j === at.length - 1 }; }); }
+      }
       let out = '', cap = true;
       ch.forEach((c, i) => {
         const pun = !/\[/.test(c) && /^[\p{P}\p{S}]+$/u.test(c), h = CJK.html(c, { lang: l, cap }), g = tag[i];

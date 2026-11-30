@@ -265,6 +265,10 @@ const ACCENTS = (() => {
     return bar;
   }
   // the shortcuts: on each letter typed, the two before the caret («a'» → «á»); Backspace right after puts them back
+  // (An English word typed in a mixed answer keeps its apostrophe (the Spanglish bridge lets you): "you're", "I'm", "we'll", "she's",
+  // "there's" are never «yoúre», «Ím». The words a contraction follows, that end in a vowel; none is an es / pt word that takes an
+  // accent there. DESIGN.md 19.3; polish round 3)
+  const EN_APOS = new Set(['i', 'you', 'we', 'he', 'she', 'there', 'here', 'where', 'who']);
   let undo = null;
   function onInput(e) {
     const el = e.target;
@@ -272,6 +276,7 @@ const ACCENTS = (() => {
     if (e.inputType !== 'insertText' || !e.data || e.data.length !== 1) { undo = null; return; }
     const S = SHORT[lang()], m = S && S[e.data]; if (!m) { undo = null; return; }
     const pos = el.selectionStart; if (pos == null || pos < 2 || el.selectionEnd !== pos) return;
+    if (e.data === "'" && EN_APOS.has(((el.value.slice(0, pos - 1).match(/\p{L}+$/u) || [''])[0]).toLowerCase())) { undo = null; return; }
     const prev = el.value[pos - 2], to = m[prev.toLowerCase()]; if (!to) return;
     const out = prev === prev.toUpperCase() && prev !== prev.toLowerCase() ? to.toUpperCase() : to;
     el.setRangeText(out, pos - 2, pos, 'end');
