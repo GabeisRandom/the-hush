@@ -21,6 +21,8 @@ const MERW3A = (() => {
   const P = MERS.P, who = (k, pad, at, o) => MERS.who(k, pad, at, o), run = fn => MERS.run(fn), tickQ = () => MERS.tickQ(), coins = n => MERS.coins(n);
   const snd = k => { try { Sound.play(k); } catch (e) { /* */ } };
   const enCard = (tag, k) => MERH.enCard(tag, k);
+  // (a person or a place in an English label: its name in the save's language, «Dona Eugenia», «Haus Mauersegler»)
+  const nm = k => plainT(X().name(k, lang())), place = k => plainT(X().q('{' + k + '}', lang()));
   // ------------------------------------------------------------ the pads: the old center (a third row, z −150: mer_city.js's box reaches it)
   MER.pad('viejo', { x: -400, z: -150, w: 84, d: 72, sky: ['#5ea6e6', '#f6dcb0'], fog: ['#efe3cc', 90, 420], song: 'mer_roofs' });
   // (the rooftops have a dusk of their own: mer_azoteas.js sets DUSK.on for the bird's scene; they're reached by the stair tower, no tram)
@@ -262,6 +264,9 @@ const MERW3A = (() => {
     const s = w3(), b = MER.BUILT.piso; if (s.morning) return;
     await UI.fade(1, 600);
     if (b.night) b.night(false); NIGHT.on = false;
+    // (the night put Noa and Aitana by the window; in the morning they're back in their places: Aitana by the kitchen, where the tap
+    // and the bill quests point)
+    { const sp = b.spots, ai = P['piso:aitanaPiso'], N = P['piso:noaPiso']; if (ai) MER.place(ai, sp.aitana); if (N) MER.place(N, sp.noa); }
     await MER.card(enCard('The next morning', 'w3.morning'));
     await UI.fade(0, 600);
     const l = lang(), C0 = X().CARDS.callback;
@@ -296,12 +301,12 @@ const MERW3A = (() => {
   // ------------------------------------------------------------ what you can press E on
   MER.items('casa', () => {
     const s = w3(), b = MER.BUILT.casa; if (!b || !s.home || s.call) return [];
-    return [{ x: -6.5, z: -6.0, r: 1.8, label: 'Call doña Eugenia (the phone)', run: () => run(callScene) }];
+    return [{ x: -6.5, z: -6.0, r: 1.8, label: `Call ${nm('eugenia')} (the phone)`, run: () => run(callScene) }];
   });
   MER.items('viejo', () => {
     const s = w3(), b = MER.BUILT.viejo, sp = b.spots, out = [], p0 = MER.PADS.viejo, at = p => ({ x: p.api.x - p0.x, z: p.api.z - p0.z });
     out.push({ x: sp.stop.x, z: sp.stop.z, r: 2.4, label: 'Take the tram (line 2)', run: () => run(MERS.takeTram) });
-    out.push({ x: sp.vencejo.x, z: sp.vencejo.z, r: 1.9, label: !s.view ? 'Ring the bell: El Vencejo' : 'Go in: El Vencejo (Noa’s room)', run: () => run(ring) });
+    out.push({ x: sp.vencejo.x, z: sp.vencejo.z, r: 1.9, label: !s.view ? `Ring the bell: ${place('vencejo')}` : `Go in: ${place('vencejo')} (Noa’s room)`, run: () => run(ring) });
     const ol = P['viejo:olmos']; if (ol && ol.g.visible) out.push({ x: sp.bank.x, z: sp.bank.z, r: 2.0, label: s.clause && !s.bank ? 'Talk (the bank: Dad’s letter)' : 'Talk', run: () => run(bank) });
     const eu = P['viejo:eugeniaPlaza']; if (eu && eu.g.visible && s.bank && !s.sign) out.push(Object.assign(at(eu), { r: 2.0, label: 'Sign the lease', run: () => run(sign) }));
     for (let i = 0; i < 3; i++) { const p = P['viejo:pass' + i]; if (p && p.g.visible) out.push(Object.assign(at(p), { r: 1.4, label: 'Talk', run: () => run(async () => { MER.lock(true); await MER.say(p, 'vc.' + (1 + ((i + (s.ahuy ? 3 : 0)) % 6))); MER.lock(false); }) })); }
@@ -310,9 +315,9 @@ const MERW3A = (() => {
   MER.items('piso', () => {
     const s = w3(), ss = w3s(), b = MER.BUILT.piso, sp = b.spots, out = [], p0 = MER.PADS.piso, at = p => ({ x: p.api.x - p0.x, z: p.api.z - p0.z });
     out.push({ x: sp.door.x, z: sp.door.z, r: 1.6, label: 'Go down to the plaza', run: () => run(async () => { await UI.fade(1, 380); MER.go('viejo', 'out'); await UI.fade(0, 380); }) });
-    const eu = P['piso:eugeniaPiso']; if (eu && eu.g.visible && s.view && !s.clause) out.push(Object.assign(at(eu), { r: 2.0, label: 'Talk (doña Eugenia)', run: () => run(lease) }));
+    const eu = P['piso:eugeniaPiso']; if (eu && eu.g.visible && s.view && !s.clause) out.push(Object.assign(at(eu), { r: 2.0, label: `Talk (${nm('eugenia')})`, run: () => run(lease) }));
     const ai = P['piso:aitanaPiso']; if (ai && ai.g.visible) out.push(Object.assign(at(ai), { r: 1.8, label: s.sign && !ss.tap ? 'Talk (the dripping tap)' : s.sign && !ss.bill ? 'Talk (the electricity bill)' : 'Talk', run: () => run(tap) }));
-    if (s.sign && !s.vm && s.night) out.push({ x: sp.window.x, z: sp.window.z + 1.2, r: 2.2, label: 'Leave doña Eugenia a message', run: () => run(nightScene) });
+    if (s.sign && !s.vm && s.night) out.push({ x: sp.window.x, z: sp.window.z + 1.2, r: 2.2, label: `Leave ${nm('eugenia')} a message`, run: () => run(nightScene) });
     const N = P['piso:noaPiso']; if (N && N.g.visible && s.morning) out.push(Object.assign(at(N), { r: 1.8, label: 'Talk', run: () => run(async () => { MER.lock(true); await MER.say(N, 'noa.chat3'); MER.lock(false); }) }));
     return out;
   });

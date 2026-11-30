@@ -84,7 +84,7 @@
       'ait.chat': 'Morar com a Noa é demais: ela põe etiqueta em tudo, até no chá.',
       'ivan.h1': 'Ei! Você me ajuda de novo? Amanhã tenho prova de meio ambiente: «Por que as cidades são mais quentes que o campo?» Eu não entendo.',
       'ivan.h2': 'Tirei dez na prova! Você explica melhor que o livro.',
-      'noa.col': 'A minha coluna para {paper}: «Por que os terraços floresceram antes?». Você me ajuda a escrever? Três coisas: a causa real, o que o barulho fez e o que os jardineiros estão fazendo.',
+      'noa.col': 'A minha coluna para O Meio-Dia: «Por que os terraços floresceram antes?». Você me ajuda a escrever? Três coisas: a causa real, o que o barulho fez e o que os jardineiros estão fazendo.',
       'noa.colDone': 'Saiu! Com o seu nome junto do meu.',
       'noa.chat3': 'Toda noite eu anoto o que a voz diz. São sempre coisas que ela ouviu… nunca nada dela mesma.',
       'san2.hi': 'Olha! Terminei o meu outro desenho: dessa vez a voz tem um amigo.',

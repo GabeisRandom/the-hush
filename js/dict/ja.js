@@ -84,6 +84,8 @@
     return [out, prev];
   }
   const looseKey = str => lkState(str)[0];
+  // a Latin-digit token of notation text read as a number: 12, 3.5, 1,000, and a clock time (12:00, 8:30 → 12, 8.5); null for anything else
+  const numLike = t => { t = String(t); const m = t.match(/^(\d{1,2})[:：]([0-5]\d)$/); if (m) return +m[1] + +m[2] / 60; if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t); if (/^\d{1,3}(,\d{3})+$/.test(t)) return +t.replace(/,/g, ''); return null; };
   const TAIL = new Map();          // an ending's key after a given kana (the same few dozen endings, again and again)
   function lkTail(x, prev) { const k = prev + '\u0001' + x; let v = TAIL.get(k); if (v === undefined) { v = lkState(x, prev)[0]; TAIL.set(k, v); } return v; }
 
@@ -191,6 +193,7 @@
         ['なかったら', { cond: 'tara', neg: true }], ['なくて', { form: 'te', neg: true }]]
         .forEach(([x, f]) => { if (KEEP[k].split(' ').includes(x)) V(k, x, Object.assign({}, f, b)); });
     V('pot', 'たら', { pot: true, cond: 'tara' });
+    V('pass', '', { pass: true, form: 'stem' }, 0.6);          // (the passive's own stem, the way a clause is joined: 劇場で開かれ、…)
     V('vol', '', { mood: 'vol' });
     V('ba', '', { cond: 'ba' }); V('ta', 'ら', { cond: 'tara' });
     V('imp', '', { mood: 'imp' });
@@ -200,6 +203,12 @@
     V('zu', 'ず', { neg: true, form: 'zu' }, 1); V('zu', 'ずに', { neg: true, form: 'zuni' }, 1);     // (a written form: みず is 水 before 見ず, みずに 水に)
     [['う', { tense: 'pres' }], ['った', { tense: 'past' }], ['います', { tense: 'pres', polite: true }], ['いました', { tense: 'past', polite: true }], ['って', { form: 'te' }]]
       .forEach(([x, f]) => V('cha', x, Object.assign({ chau: true }, f)));
+    // (the casual contractions: 食べてて / 食べてたら / 食べてなかった (ている, dropped い); 食べちゃ(だめ) (ては); and the casual "must", 払わなきゃ / 行かなくちゃ
+    //  = なければ / なくては, flagged must: true so «なきゃ + いけない» reads as one idea, never as an "if")
+    V('te', 'て', { form: 'te', asp: 'prog' }, 0.2); V('te', 'なかった', { tense: 'past', neg: true, asp: 'prog' }, 0.2);
+    V('te', 'たら', { cond: 'tara', asp: 'prog' }, 0.2); V('te', 'ても', { form: 'te', asp: 'prog', mo: true }, 0.2);
+    V('cha', '', { chau: true, form: 'cha' }, 0.6);
+    for (const x of ['なきゃ', 'なくちゃ', 'なくっちゃ']) V('a', x, { cond: 'ba', neg: true, must: true, casual: true });
   }
   function verbEndings(st) {
     const out = [];
@@ -245,7 +254,7 @@
         ['かった', { tense: 'past' }], ['くなかった', { tense: 'past', neg: true }], ['くて', { form: 'te' }], ['く', { form: 'adv' }], ['ければ', { cond: 'ba' }],
         ['かったら', { cond: 'tara' }], ['くありません', { tense: 'pres', neg: true, polite: true }], ['くありませんでした', { tense: 'past', neg: true, polite: true }],
         ['くないです', { tense: 'pres', neg: true, polite: true }], ['かったです', { tense: 'past', polite: true }], ['くなかったです', { tense: 'past', neg: true, polite: true }],
-        ['そう', { form: 'sou' }], ['すぎる', { form: 'too' }], ['さ', { form: 'noun' }], ['くなくて', { form: 'te', neg: true }], ['くなく', { form: 'adv', neg: true }], ['くても', { form: 'te', mo: true }]]
+        ['そう', { form: 'sou' }], ['すぎる', { form: 'too' }], ['すぎて', { form: 'too' }], ['すぎた', { form: 'too' }], ['すぎます', { form: 'too' }], ['すぎ', { form: 'too' }], ['さ', { form: 'noun' }], ['くなくて', { form: 'te', neg: true }], ['くなく', { form: 'adv', neg: true }], ['くても', { form: 'te', mo: true }]]
         .forEach(([x, f]) => { if (!((e.s === 'いい' && bs === 'よ' || yoi) && /^い/.test(x))) out.push([bs + x, br + x, f, 0]); });
       return out;
     }
@@ -522,6 +531,10 @@
         lastRun = null;
         if (isHan(c)) { X.push({ k: 'han', ch: c, s: i, e: i + 1, gap }); gap = false; i++; continue; }
         if (isKanaC(c)) { X.push({ k: 'kana', ch: toHira(c), s: i, e: i + 1, gap, kata: /[ァ-ヺ]/.test(c) }); gap = false; i++; continue; }
+        if (/[0-9０-９]/.test(c)) {
+          const ck = text.slice(i).replace(/[０-９：]/g, ch => ch === '：' ? ':' : FWD(ch)).match(/^(\d{1,2}):([0-5]\d)(?!\d)/);          // a clock time (12:00, 8:30) is one number
+          if (ck) { X.push({ k: 'num', v: +ck[1] + +ck[2] / 60, s: i, e: i + ck[0].length, gap }); gap = false; i += ck[0].length; continue; }
+        }
         if (/[0-9０-９]/.test(c)) { let j = i, v = ''; while (j < N && /[0-9０-９]/.test(text[j])) { v += FWD(text[j]); j++; } X.push({ k: 'num', v: +v, s: i, e: j, gap }); gap = false; i = j; continue; }
         let j = i + 1;
         if ('…。.!！?？、,'.includes(c)) while (j < N && text[j] === c) j++;
@@ -537,7 +550,8 @@
         if (t.kind === 'latin') {
           if (prevLatin && t.sp) text += ' ';
           const s0 = text.length; text += t.s;
-          X.push(/^[0-9]+$/.test(t.s) ? { k: 'num', v: +t.s, s: s0, e: text.length, gap: true } : { k: 'latin', t: t.s, s: s0, e: text.length, gap: true, cap: /^[A-Z]/.test(t.s) });
+          const nv = numLike(t.s);
+          X.push(nv != null ? { k: 'num', v: nv, s: s0, e: text.length, gap: true } : { k: 'latin', t: t.s, s: s0, e: text.length, gap: true, cap: /^[A-Z]/.test(t.s) });
           prevLatin = true; continue;
         }
         prevLatin = false;
@@ -584,6 +598,9 @@
       SEMI.set(s, k);
       return k;
     }
+    // rōmaji typed «ha / wo / he» (は を へ) against a form that has fewer of them (it has わ / お / え there)
+    const hmis = (exs, r) => { const cnt = (s, c) => { let n = 0; for (const x of s) if (x === c) n++; return n; }; const a = toHira(r.s), b = toHira(r.r);
+      return ['は', 'を', 'へ'].some(c => { const t = cnt(exs, c); return t > 0 && t > Math.max(cnt(a, c), cnt(b, c)); }); };
     // a unit typed in katakana (ー too): for the katakana run and its cost
     const kataU = x => !!x && x.k === 'kana' && !x.rom && (!!x.kata || x.ch === 'ー');
     const KATA_RE = /[ァ-ヺ]/, HIRA_RE = /[ぁ-ゖ]/;
@@ -647,7 +664,9 @@
               //  «junbi» is 準備, not ジュン + …)
               // (a place's name isn't: «tokyo ni ikimasu» is 東京)
               const nameKana = r.e.pos === 'name' && !r.e.tags.includes('place') && (rom ? !u.cap && !u.honNext : (hasHan(r.s) && !hasHan(exs)) || (KATA_RE.test(r.s) && !HIRA_RE.test(r.s) && hira)) && !honAt(j + 1);
-              sc.push({ r, c: recCost(r) + (same ? -0.1 : 0.7) + gaps * 3 + (kataAll && !KATA_RE.test(r.s) ? 0.6 : 0) + (hira && kata && !(KATA_RE.test(r.s) && HIRA_RE.test(r.s)) ? 1 : 0) + (nameKana ? (rom ? 1 : 2) : 0) - (r.e.pos === 'name' && rom && u.cap && !sentStart(i) ? 0.3 : 0) });
+              // (and «ha» is は, never わ: «harau» is 払う, not 笑う; «wa» may still be は, the particle)
+              const hw = rom && /[はをへ]/.test(exs) && hmis(exs, r);
+              sc.push({ r, c: recCost(r) + (same ? -0.1 : 0.7) + (hw ? 0.6 : 0) + gaps * 3 + (kataAll && !KATA_RE.test(r.s) ? 0.6 : 0) + (hira && kata && !(KATA_RE.test(r.s) && HIRA_RE.test(r.s)) ? 1 : 0) + (nameKana ? (rom ? 1 : 2) : 0) - (r.e.pos === 'name' && rom && u.cap && !sentStart(i) ? 0.3 : 0) });
             }
             if (sc.length) {
               sc.sort((a, z) => a.c - z.c || a.r.e.n - z.r.e.n);
@@ -881,6 +900,22 @@
       });
       return all > 0 && eng > 0 && eng / all >= 0.5;
     }
+    // 〜てる / 〜てた written with a space in the game's notation («住んで る», «言って た», «のせて た»): a て-form and the bit of 〜ている that's left
+    // after the い drops are one word, the same word they'd be solid (住んでる)
+    function mergeContr(T, X) {
+      for (let k = 0; k + 1 < T.length; k++) {
+        const t = T[k], n = T[k + 1];
+        if (t.t !== 'w' || !n || n.t !== 'unk' || !X[n.i].hard || n.j - n.i > 1) continue;
+        const tail = X[n.i].ch;
+        if (tail !== 'る' && tail !== 'た') continue;
+        const key = looseKey(X.slice(t.i, n.j).map(u => u.ch).join('')), list = F.get(key);
+        if (!list) continue;
+        const es = new Set(t.cands.filter(r => r.f.form === 'te').map(r => r.e));
+        const all = list.filter(r => es.has(r.e) && r.f.asp === 'prog' && !r.f.polite && !r.f.neg), joined = X.slice(t.i, n.j).map(u => u.ch).join('');
+        const recs = all.filter(r => toHira(r.s) === joined || toHira(r.r) === joined);          // (は / いる share a key with る: the spelling as written wins)
+        if (all.length) T.splice(k, 2, { t: 'w', i: t.i, j: n.j, cands: recs.length ? recs : all });
+      }
+    }
     function analyze(text, opts = {}) {
       syncLex();
       const raw = String(text == null ? '' : text);
@@ -890,6 +925,7 @@
         if (notation) { const r = unitizeSrc(raw); X = r.X; plain = r.text; } else { plain = raw.normalize('NFC'); X = unitize(plain); }
         const T = cover(X, notation);
         disamb(T, X);
+        if (notation) mergeContr(T, X);
         const ws = mkWords(T, X, plain);
         const english = !notation && englishAnswer(plain, X);
         if (english) ws.forEach(w => { if (!w.punct) Object.assign(w, { id: null, lemma: null, pos: null, en: '', tags: [], band: 0, f: {}, unknown: true, name: false, sugg: [], src: w.t, num: undefined }); });
@@ -1119,6 +1155,7 @@
         const core = enBase(en);
         if (f.form === 'noun') return en;
         if (f.form === 'zu' || f.form === 'zuni') return 'without ' + enIng(en);
+        if (f.must) return 'must ' + core + ' (casual)';
         if (f.chau && f.form !== 'te') return (f.tense === 'past' ? 'ended up ' : 'end up ') + enIng(en);
         if (f.want) return (f.neg ? (f.tense === 'past' ? "didn't want to " : "don't want to ") : f.tense === 'past' ? 'wanted to ' : 'want to ') + core;
         if (f.pot) return (f.neg ? (f.tense === 'past' ? "couldn't " : "can't ") : f.tense === 'past' ? 'could ' : 'can ') + core;
@@ -1153,7 +1190,7 @@
       if (f.pot) d.push('potential (can)');
       if (f.pass) d.push('passive');
       if (f.caus) d.push('causative');
-      if (f.neg) d.push('negative');
+      if (f.neg && !f.must) d.push('negative');
       if (f.tense === 'past') d.push('past');
       if (f.form === 'te') d.push('て-form');
       if (f.form === 'stem') d.push('ます-stem');
@@ -1166,7 +1203,8 @@
       if (f.mo) d.push('ても (even if)');
       if (f.mood === 'vol') d.push("volitional (let's)");
       if (f.mood === 'imp') d.push('command');
-      if (f.cond === 'ba') d.push('ば (if)');
+      if (f.must) d.push('なきゃ (have to, casual)');
+      else if (f.cond === 'ba') d.push('ば (if)');
       if (f.cond === 'tara') d.push('たら (if, when)');
       if (f.cond === 'nara') d.push('なら (if)');
       if (f.form === 'dict' && d.filter(Boolean).length <= 1) return 'dictionary form';
@@ -4772,6 +4810,143 @@
 アリアガ name3 Arriaga (the councilman) @people
 キンタニージャ name3 Quintanilla (the city hall secretary) @people
 ベナビデス name3 Benavides (the port engineer) @people
+// ---- polish pass (2026-11-29): words in Chapter 5's older signs, cards, ads and lines that had no headword
+非常口 ひじょうぐち n3 emergency exit @town
+左側 ひだりがわ n2 left side
+右側 みぎがわ n2 right side
+両側 りょうがわ n3 both sides
+側 がわ n3 side (どちら側: which side)
+ご乗車 ごじょうしゃ n4 boarding (ご乗車ありがとうございます: thank you for riding)
+乗車 じょうしゃ vs3 board, ride (a train, a bus) @town
+乗車券 じょうしゃけん n3 ticket (for a train or bus) @town
+券 けん n3 ticket, pass (乗車券)
+発車 はっしゃ vs3 depart, leave (a train, a bus) @town
+マジ n3 for real, seriously (casual: マジで？)
+よっ int3 hey! (casual greeting)
+えっ int3 huh? what?
+えー int2 eh? huh? (casual) %fill
+あ int1 ah, oh
+うー int3 uh… (hesitating) %fill
+うーん int2 hmm… (thinking) %fill
+さて int3 well then, now (changing the subject)
+いっぺんに adv4 all at once
+つっかえる vi4 get stuck, choke (in the throat)
+でしょ int3 right? isn't it? (casual でしょう)
+一言 ひとこと n3 a word, a few words (一言も: not a single word)
+振動 しんどう vs4 vibrate, vibration
+聴く きく vg4 listen (closely, to music or a talk) %vt
+しゃべる vg3 chat, talk (casual) %vt
+新入生 しんにゅうせい n3 first-year student, new student @school
+一年生 いちねんせい n3 first-year student @school
+生 せい n3 student (一年生: first-year student) @school
+アイロン n3 iron (for clothes) @home
+販売機 はんばいき n4 vending machine
+チャージ n3 top-up, charging (チャージする: to top up a card)
+残高 ざんだか n4 balance (of a card or an account) @money
+定期券 ていきけん n4 commuter pass @town
+ホーム n3 platform (at a station)
+拝見する はいけんする vs4 look at, see (humble: 切符を拝見します)
+通知 つうち n3 notice, notification
+システム n3 system
+ご存じ ごぞんじ n4 knowing (polite: ご存じですか, do you know?)
+学内 がくない n4 on campus, within the school @school
+終わらせる おわらせる vi3 finish, get done (手続きを終わらせる) %vt
+宛 あて n4 addressed to (ノア宛: addressed to Noa)
+宛先 あてさき n4 recipient, address (on an envelope)
+返る かえる vg4 return, come back (こだまが返ってくる: the echo comes back)
+計測する けいそくする vs4 measure, time %vt
+内緒 ないしょ n3 secret (内緒だよ: it's a secret)
+不可 ふか n4 not allowed, no (返品不可: no returns)
+チキン n2 chicken (the meat) @food
+らしい ai3 seems, apparently (so I hear: 来るらしい)
+サンダル n3 sandals @clothes
+サラリー n4 salary @work
+版 はん n4 edition (正午版: the noon edition) @media
+あんた pron3 you (casual, a bit rough) %p2
+インターナショナル an4 international
+スクール n3 school (the English loanword)
+オフィス n3 office @work
+たんす n3 dresser, chest of drawers @home
+契約書 けいやくしょ n4 contract (the document) @work
+書 しょ n4 document (契約書: contract)
+留守番 るすばん n4 staying home, minding the house (留守番電話: answering machine)
+留守番電話 るすばんでんわ n4 answering machine, voicemail
+発信音 はっしんおん n4 tone, beep (of an answering machine) (発信音の後に: after the tone)
+ピー int3 beep
+キィ int4 screech, squeak
+キィィィ int4 screeeech
+ウーウー int4 woo-woo (a siren)
+百滴 ひゃくてき n4 a hundred drops
+おごる vg3 treat (someone to a meal), pay for (おごるよ: it's on me) %vt
+番地 ばんち n3 street number (12番地: number 12) @town
+屋 や n3 shop (ことり屋: the bird shop) @town
+大 だい n4 big, great (a prefix: 大メガホン, the great megaphone)
+伝言 でんごん n3 message (a message passed on: 伝言大王)
+ソリス name3 Solís (the newspaper editor) @people
+創業 そうぎょう vs4 found a business (1961年創業: founded in 1961) @work
+ベーカリー n3 bakery @food
+ランドリー n3 laundry (コインランドリー: laundromat)
+セルフサービス n4 self-service
+中央 ちゅうおう n3 center, middle (中央図書館: the central library) @town
+棟 とう n4 building, wing (理学部棟: the science building) @school
+実験室 じっけんしつ n3 laboratory @school
+室 しつ n3 room (実験室) @school
+歓迎する かんげいする vs4 welcome (新入生歓迎講義: the first-years' welcome lecture)
+試験管 しけんかん n4 test tube @school
+管 かん n4 tube, pipe (試験管)
+木曜 もくよう n2 Thursday (short for 木曜日) @time
+イバン name3 Iván (a first-year student) @people
+ラモン name3 Ramón (the appliance man) @people
+ルピタ name3 Lupita (the fruit seller) @people
+カルメラ name3 Carmela (the kiosk) @people
+オリバー name3 Oliver (the patient on the card) @people
+バルデス name3 Valdés (the doctor) @people
+電器 でんき n4 electrical goods (ラモン電器: Ramón's Appliances) @town
+キャンパス n3 campus @school
+日用品 にちようひん n4 everyday goods, daily necessities @shop
+パパイヤ n3 papaya @food
+キッズ n3 kids (キッズコーナー: kids' corner)
+踏む ふむ vg3 step on, tread on (花を踏まないでください) %vt
+日刊紙 にっかんし n4 daily newspaper @media
+創刊 そうかん vs4 launch (a newspaper), first issue @media
+立入禁止 たちいりきんし n3 no entry, keep out @town
+支店 してん n3 branch (of a business) @work
+生花店 せいかてん n4 flower shop, florist @shop
+共同 きょうどう n4 shared, joint (共同菜園: community garden)
+配管 はいかん n4 plumbing, pipework @home
+同封する どうふうする vs4 enclose (in a letter or envelope) %vt
+用 よう n3 for the use of (本人用: for oneself)
+件名 けんめい n4 subject (of a message or file)
+発送 はっそう vs4 send out, shipment
+誤配 ごはい n4 misdelivery (a letter delivered to the wrong place)
+約 やく adv4 about, approximately (約40分: about 40 minutes)
+抗 こう n4 anti- (抗アレルギー薬: an antiallergy medicine)
+最上階 さいじょうかい n4 top floor @home
+ぴったり adv3 exactly, perfectly (ぴったりだ: a perfect fit)
+賃貸 ちんたい n4 renting, rental (賃貸契約書: a lease) @home
+期間 きかん n3 period, term (of time) @time
+可 か n4 allowed, OK (小鳥は可: birds allowed)
+端 はし n3 edge, end; scrap (切れ端: a scrap)
+小皿 こざら n3 small dish, saucer @home
+量 りょう n3 amount, quantity (使用量: the amount used)
+請求額 せいきゅうがく n4 amount billed @money
+期限 きげん n4 deadline, due date @time
+ヒント n3 hint
+署名する しょめいする vs4 sign (one's name), signature %vt
+店主 てんしゅ n3 shop owner @shop
+乗客 じょうきゃく n3 passenger @town
+振る ふる vg3 wave, shake (手を振る: to wave) %vt
+誕生する たんじょうする vs4 be born, come into being
+指導する しどうする vs4 coach, lead, teach %vt
+見晴らし みはらし n3 view, lookout (みはらし病院: Lookout Hospital) @place
+たい焼き たいやき n3 taiyaki (a fish-shaped sweet cake) @food
+餌 えさ n3 feed, food for animals (えさをやる: to feed an animal) @animal
+講堂 こうどう n4 lecture hall, auditorium @school
+勝手 かって an4 selfish; own way (勝手に: on its own, by itself)
+周り まわり n3 surroundings (周りの: around) @place
+折りたたむ おりたたむ vg4 fold up %vt
+重なる かさなる vg3 pile up, overlap
+積み重なる つみかさなる vg4 pile up, be stacked
 `);
   // @@ (more word chunks go above this line)
 })();

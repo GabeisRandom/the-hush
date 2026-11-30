@@ -4345,6 +4345,44 @@ alimentar|v|feed (se alimenta de erros: it feeds on mistakes)
 quão|adv|how (quão longe?: how far?)
 blá|int|blah (blá-blá-blá)
 `);
+  // (polish pass, 2026-11-29) words in Chapter 5's older signs, cards, ads and lines that had no headword
+  LISTS.push(`
+@3 town
+edifício|m|building
+postal|a=|postal (caixa postal: voicemail; P.O. box)
+cantina|f|canteen, cafeteria
+fiscal|mf|inspector (the fare inspector)|per
+torneira|f|tap, faucet
+locação|f|rental, lease (contrato de locação: a lease)
+duração|f|duration, length
+revisão|f|review, check-up
+permissão|f|permission
+eletrodoméstico|m|household appliance
+@4 work
+classificado|a|classified (classificados: classified ads)
+adesivo|a|adhesive, sticky (bilhetes adesivos: sticky notes)
+declarar|v|declare, state (declara que: certifies that)
+retirar|v|take out, collect (retire a sua senha: take your number)
+saltar|v|jump, skip
+embaralhar|v|shuffle, mix up (se embaralha: gets jumbled)
+engarrafado|a|bottled; jammed up (engarrafados: all bottled up)
+@3 feeling
+salsa|f|parsley; the dance
+atchim|int|achoo
+cof|int|cough (the sound: cof, cof!)
+extra|a=|extra (extra, extra!: a newsboy’s cry)
+ops|int|oops
+bah|int|bah, meh
+krii|int|screech (a sound)
+uuuh|int|boo (a sound)
+sra|int|Sra. (senhora: Mrs., a title before a name)
+sr|int|Sr. (senhor: Mr., a title before a name)
+prof|int|Prof. (professor: a title before a name)
+dra|int|Dra. (doutora: a title before a name)
+kwh|int|kWh (kilowatt-hours)
+ave-eco|f|echo-bird (the game’s creature)|pl:aves-eco
+pássaro-eco|m|echo-bird (the game’s creature)|pl:pássaros-eco
+`);
   const spec = {
     lang: 'pt', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'chamar-se',
     context: (W, P) => ROM.context(W, P, R),

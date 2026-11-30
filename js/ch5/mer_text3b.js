@@ -11,8 +11,11 @@
 (() => {
   if (typeof MERTXT === 'undefined') return;
   const X = MERTXT, L = X.L, LANGS = X.LANGS;
-  const T = (k, en, es) => { L[k] = Object.assign(L[k] || {}, { en, es }); };
-  const E = (k, en) => { L[k] = Object.assign(L[k] || {}, { en }); };
+  // (a key an earlier wave already uses for another line would overwrite it in every language: wave 1's «arr.1» once did. MERTXT.check()
+  // lists it, through mer_text3.js's check3)
+  const dup = (k, en) => { if (L[k] && L[k].en && L[k].en !== en) (X.DUPS = X.DUPS || []).push(k); };
+  const T = (k, en, es) => { dup(k, en); L[k] = Object.assign(L[k] || {}, { en, es }); };
+  const E = (k, en) => { dup(k, en); L[k] = Object.assign(L[k] || {}, { en }); };
   const S = (id, def) => { X.SC[id] = Object.assign({ id, band: 4 }, def); };
   const R = (k, iff) => (iff ? { if: iff, k } : { k });
   const w = (k, l, o) => { (X.W[k] = X.W[k] || {})[l] = o; };
@@ -38,7 +41,7 @@
   Object.assign(X.DIN_WORDS.es, { din_abu: { w: 'abucheo', pl: 'abucheos', g: 'm', en: 'boo' }, din_eco: { w: 'eco', pl: 'ecos', g: 'm', en: 'echo' },
     din_orador: { w: 'orador', pl: 'oradores', g: 'm', en: 'speaker', name: 'el Orador Eterno' }, din_tormenta: { w: 'tormenta', pl: 'tormentas', g: 'f', en: 'storm', name: 'la Tormenta de Ecos' } });
   // the slots the English names the structure with
-  Object.assign(X.QV.es, { concEx: '«aunque…»', birdDefault: 'Eco' });
+  Object.assign(X.QV.es, { concEx: '«aunque…»', birdDefault: 'Eco', dearEx: '«Estimados…»', byeEx: '«Atentamente»' });
   Object.assign(X.SIGNS, {
     salon: { en: 'Council chamber · Sessions open to the public', es: 'Salón de Cabildo · Sesiones abiertas al público' },
     linea: { en: 'The meridian line · 1878 · When the sun touches the line, it is noon in Meridiana', es: 'Línea meridiana · 1878 · Cuando el sol toca la línea, es mediodía en Meridiana' },
@@ -65,11 +68,11 @@
 
   // ------------------------------------------------------------ the story (es; English)
   // Noa's message; home (the family: whole English)
-  E('msg.noa4', 'Noa: Bad news. Councilman Arriaga wants a bird-scarer on EVERY roof in the old center, «against the ghost». The council votes tomorrow at ten, at the Palacio Municipal, and the public can speak. Can your family come? We need everyone.');
+  E('msg.noa4', 'Noa: Bad news. Councilman Arriaga wants a bird-scarer on EVERY roof in the old center, «against the ghost». The council votes tomorrow at ten, at the {cityhall}, and the public can speak. Can your family come? We need everyone.');
   E('think.msg4', 'A bird-scarer on every roof… The bird would never come down again. Home first: {home}.');
   E('b3.noa1', 'If they put up those poles everywhere, the bird will never stop calling. And nobody will ever answer it.');
   E('b3.ollie1', 'I already wrote a letter to the council! It’s really good. Read it!');
-  E('b3.noa2', 'It’s… very sweet, Ollie. But the council only reads formal letters. Can you rewrite it? Formally: «{usted}», «Estimados…».');
+  E('b3.noa2', 'It’s… very sweet, Ollie. But the council only reads formal letters. Can you rewrite it? Formally: «{usted}», {dearEx}.');
   E('b3.ollie2', 'Fine. But keep the part about the bird being lonely. That’s the important part.');
   E('you.letter', 'I’ll rewrite it. Same heart, council words.');
   E('b3.mom1', 'I wrote something too. A statement, for the public comments. In English, of course.');
@@ -81,7 +84,7 @@
   E('ol3.letter', 'To the council!!! The ghost on the roofs is NOT a ghost. It’s a BIRD. A blue one. It’s sad because nobody talks to it. Please don’t put those screaming poles everywhere, that’s super mean. Also my ankle is better. Thanks bye!! — Ollie');
   E('mom3.statement', 'I know the noise is a real problem: my children don’t sleep either. But scaring the birds away isn’t the solution. Please, listen to the bird first, before you vote.');
   // the letter, rewritten (the writing view)
-  T('carta.noa', 'Let’s help Ollie with his letter? The council only reads formal letters: «Estimados…», «Atentamente».', '¿Le ayudamos a Ollie con su carta? En el cabildo solo leen cartas formales: «Estimados…», «Atentamente».');
+  T('carta.noa', 'Let’s help Ollie with his letter? The council only reads formal letters: {dearEx}, {byeEx}.', '¿Le ayudamos a Ollie con su carta? En el cabildo solo leen cartas formales: «Estimados…», «Atentamente».');
   T('carta.title', 'A letter to the city council', 'Carta al cabildo');
   E('carta.goal', 'Rewrite Ollie’s letter formally ({min}–{max} words): who is writing, what the «ghost» really is, what you ask the council, and a polite goodbye.');
   T('carta.p1', 'Who is writing, and why.', 'Quién escribe, y por qué.');
@@ -93,14 +96,14 @@
   T('carta.s3', 'We respectfully ask you ___', 'Les pedimos respetuosamente que ___');
   T('carta.s4', 'Yours sincerely, ___', 'Atentamente, ___');
   E('carta.board', 'Ollie’s letter (his words): «The ghost on the roofs is NOT a ghost. It’s a BIRD. A blue one. It’s sad because nobody talks to it. Please don’t put those screaming poles everywhere, that’s super mean. Thanks bye!!»');
-  T('carta.model', 'Dear members of the council: My name is Ollie, and I live in Barrio del Faro. I am writing to you because the ghost on the rooftops is not a ghost: it is a little blue bird, and it is alone. Nobody talks to it, and that is why it shouts. We respectfully ask you not to put up bird-scarers, and to listen to it first. Yours sincerely, Ollie.',
+  T('carta.model', 'Dear members of the council: My name is Ollie, and I live in {centro}. I am writing to you because the ghost on the rooftops is not a ghost: it is a little blue bird, and it is alone. Nobody talks to it, and that is why it shouts. We respectfully ask you not to put up bird-scarers, and to listen to it first. Yours sincerely, Ollie.',
     'Estimados miembros del cabildo: Me llamo Ollie y vivo en el Barrio del Faro. Les escribo porque el fantasma de las azoteas no es un fantasma: es un pajarito azul que está solo. Nadie le habla, y por eso grita. Les pedimos respetuosamente que no pongan ahuyentadores y que primero lo escuchen. Atentamente, Ollie.');
   E('carta.done', 'Is that my letter? It sounds SO fancy. Can I sign it twice?');
   // the doors of the Palacio Municipal; the session
   E('think.doors', 'The doors of the {cityhall} are open. Inside: the council chamber, and the brass line on the floor.');
   T('q.open', 'The council session is open. The only item on the agenda: the noise on the rooftops of the old center.', 'Se abre la sesión de cabildo. Único punto del orden del día: el ruido en las azoteas del centro.');
   T('garza.1', 'Thank you, secretary. Councilman Arriaga has the floor.', 'Gracias, secretaria. Tiene la palabra el concejal Arriaga.');
-  T('arr.1', 'Madam Mayor: since March, my neighbors in the center haven’t slept. I propose a bird-scarer on every roof. It is fast, and it is cheap.', 'Señora alcaldesa: desde marzo, mis vecinos del centro no duermen. Propongo instalar un ahuyentador en cada azotea. Es rápido y es barato.');
+  T('arri.1', 'Madam Mayor: since March, my neighbors in the center haven’t slept. I propose a bird-scarer on every roof. It is fast, and it is cheap.', 'Señora alcaldesa: desde marzo, mis vecinos del centro no duermen. Propongo instalar un ahuyentador en cada azotea. Es rápido y es barato.');
   T('garza.2', 'Now, comments from the public. Secretary, are there any letters?', 'Pasamos a los comentarios del público. Secretaria, ¿hay cartas?');
   T('q.letter', 'There is one letter, from a very young neighbor. It ends: «…We respectfully ask you to listen to it first. Yours sincerely, Ollie.»', 'Hay una carta, de un vecino muy joven. Termina así: «…Les pedimos respetuosamente que primero lo escuchen. Atentamente, Ollie.»');
   E('ol3.hall', 'That’s MY letter! In a real council! (Mom, stop shushing me.)');
@@ -110,24 +113,24 @@
   T('mom.try', 'Thank you for listening to us.', 'Gracias por escucharnos.');
   T('garza.mom', 'On the contrary, ma’am: thank you for coming.', 'Al contrario, señora: gracias a usted por venir.');
   E('mom3.after', 'I said it. Out loud. In a council chamber. I need to sit down.');
-  T('arr.2', 'With all due respect: they are birds, and birds make noise. We need data, not feelings.', 'Con todo respeto: son pájaros, y los pájaros hacen ruido. Necesitamos datos, no sentimientos.');
+  T('arri.2', 'With all due respect: they are birds, and birds make noise. We need data, not feelings.', 'Con todo respeto: son pájaros, y los pájaros hacen ruido. Necesitamos datos, no sentimientos.');
   E('think.noaUp', 'Noa stands up. Her hands are shaking. Her voice isn’t.');
   T('noa.data1', 'I have data. I measured it myself, on the rooftops, for two weeks.', 'Yo tengo datos. Los medí yo misma, en las azoteas, durante dos semanas.');
   T('noa.data2', 'The bird-scarer is louder than the bird. And when it was switched off, the sparrows came back.', 'El ahuyentador hace más ruido que el pájaro. Y cuando lo apagaron, los gorriones regresaron.');
   T('garza.data', 'Very interesting, miss. The public has the floor again: go ahead.', 'Muy interesante, señorita. El público tiene otra vez la palabra: adelante.');
   E('think.debate', 'He has a point: the noise is real. Concede it first ({concEx}), then answer with Noa’s data.');
-  T('arr.3', 'You may be partly right… but my neighbors want to sleep! This doesn’t end here!', 'Aunque usted tenga algo de razón… ¡mis vecinos quieren dormir! ¡Esto no se acaba aquí!');
+  T('arri.3', 'You may be partly right… but my neighbors want to sleep! This doesn’t end here!', 'Aunque usted tenga algo de razón… ¡mis vecinos quieren dormir! ¡Esto no se acaba aquí!');
   T('q.noise', 'Order, please! …What is that noise? It’s coming from the microphone!', '¡Orden, por favor! …¿Qué es ese ruido? ¡Sale del micrófono!');
   E('think.orador', 'Every speech ever given in this hall, all at once: {orador}. It talks over everything. Concede first, then the order: {concEx}.');
   E('think.oradorAgain', 'It’s still talking over everyone. Concede first, then the order: {concEx}.');
   // the vote
   T('garza.vote', 'Silence, please. We will vote on the proposal: a Listening Minute, every day, at noon. Those in favor?', 'Silencio, por favor. Votamos la propuesta: un Minuto de Escucha, todos los días, al mediodía. ¿Quiénes están a favor?');
-  T('arr.vote', 'I’m not completely convinced… but I’m in favor. Let’s listen.', 'Aunque no estoy convencido del todo… a favor. Escuchemos.');
+  T('arri.vote', 'I’m not completely convinced… but I’m in favor. Let’s listen.', 'Aunque no estoy convencido del todo… a favor. Escuchemos.');
   T('q.result', 'Passed unanimously.', 'Aprobada por unanimidad.');
   T('garza.close', 'The session is closed. Starting tomorrow, Meridiana will listen for one minute at noon.', 'Se levanta la sesión. A partir de mañana, Meridiana escuchará un minuto al mediodía.');
-  T('noa.v3', 'We did it! But someone is missing: doña Eugenia. The bird is hers… and she never has time.', '¡Lo logramos! Pero falta alguien: doña Eugenia. El pájaro es suyo… y ella nunca tiene tiempo.');
+  T('noa.v3', 'We did it! But someone is missing: {eugenia}. The bird is hers… and she never has time.', '¡Lo logramos! Pero falta alguien: doña Eugenia. El pájaro es suyo… y ella nunca tiene tiempo.');
   E('dad3.vote', 'I clapped at the right moments. Mostly.');
-  E('think.eugenia', 'Doña Eugenia is on the plaza, by the bandstand, on the phone as always. She has to be in the dome tomorrow at noon.');
+  E('think.eugenia', '{eugenia} is on the plaza, by the bandstand, on the phone as always. She has to be in the dome tomorrow at noon.');
   // doña Eugenia
   T('eu.busy', 'Yes, yes, tomorrow! …No, not at noon, I’m busy at noon! …Hello? Hello?', '¡Sí, sí, mañana! …¡No, al mediodía no, al mediodía estoy ocupada! …¿Bueno? ¿Bueno?');
   T('eu.yes', 'Tomorrow at twelve. I’ll be there.', 'Mañana a las doce. Ahí estaré.');
@@ -147,7 +150,7 @@
   E('think.first', '{bird}’s first words that weren’t an echo.');
   E('w3b.groove', 'Then the minute ended, and the city came back: the tram’s bell, the market’s cries, the typewriters, the hospital’s soft beeps, the birds on every roof. But this time it sounded like music.');
   T('eu.fin1', 'Forgive me. Now I do have time for you.', 'Perdóname. Ahora sí tengo tiempo para ti.');
-  E('think.eu', 'Doña Eugenia switched off her phone. Nobody in the old center had ever seen that.');
+  E('think.eu', '{eugenia} switched off her phone. Nobody in the old center had ever seen that.');
   T('cel.fin', 'Someone spoke to it kindly.', 'Alguien le habló con cariño.');
   T('noa.fin', 'And for one minute, the whole city listened.', 'Y por un minuto, la ciudad entera escuchó.');
   E('mom3.fin', 'That was the most beautiful minute of my life.');
@@ -162,7 +165,7 @@
   E('think.party', 'Tonight there’s a party on the plaza of {viejo}. Time to say goodbye: the train leaves soon.');
   // the bird, any time after (its own words now)
   T('bird.s1', 'Hello! Today the sky has many clouds.', '¡Hola! Hoy el cielo tiene muchas nubes.');
-  T('bird.s2', 'Doña Eugenia brought me seeds. And she stayed to talk.', 'Doña Eugenia me trajo semillas. Y se quedó a platicar.');
+  T('bird.s2', '{eugenia} brought me seeds. And she stayed to talk.', 'Doña Eugenia me trajo semillas. Y se quedó a platicar.');
   T('bird.s3', 'I listen to the city. It doesn’t shout so much anymore.', 'Escucho la ciudad. Ya no grita tanto.');
   T('bird.s4', 'At noon, everyone listens. I like noon.', 'Al mediodía, todos escuchan. Me gusta el mediodía.');
   T('bird.s5', 'Noa says the moon is far. How far is far?', 'Noa dice que la luna está lejos. ¿Qué tan lejos es lejos?');
@@ -218,9 +221,9 @@
   E('port.p3', 'Only on Sundays.');
   E('think.portNo', 'Not quite. She said: «{L:capitania.ask.r}»');
   E('dad3.port2', 'A minute of quiet, at the port? In my whole career, that’s a first.');
-  T('arr.hear', 'Public hearing. Now I’m the one who listens. Come in, please.', 'Audiencia pública. Ahora yo soy el que escucha. Pase, por favor.');
-  T('arr.chat', 'I sleep better now. Don’t tell anyone it was the birds.', 'Ahora duermo mejor. No le diga a nadie que fueron los pájaros.');
-  T('arr.hearDone', 'It’s on the record. Thank you for your proposal.', 'Queda en el acta. Gracias por su propuesta.');
+  T('arri.hear', 'Public hearing. Now I’m the one who listens. Come in, please.', 'Audiencia pública. Ahora yo soy el que escucha. Pase, por favor.');
+  T('arri.chat', 'I sleep better now. Don’t tell anyone it was the birds.', 'Ahora duermo mejor. No le diga a nadie que fueron los pájaros.');
+  T('arri.hearDone', 'It’s on the record. Thank you for your proposal.', 'Queda en el acta. Gracias por su propuesta.');
   T('garza.chat', 'The best session in years. And the shortest.', 'La mejor sesión en años. Y la más corta.');
   T('eu.chat3', 'I don’t have time to talk… well, a little. What do you need?', 'No tengo tiempo para platicar… bueno, un poquito. ¿Qué necesita?');
   // the battle: the tips, the bosses' lines
@@ -302,9 +305,9 @@
     { id: 'tell', goal: 'Tell her about the Listening Minute tomorrow at noon, and that the voice on the roof is the bird from her egg.', react: [R('r')] },
     { id: 'come', goal: 'She says she never has time. Concede it, then ask her politely to come anyway ({concEx}, {condEx}).', need: ['conc', 'cond'], react: [R('r')] }] });
   T('eugenia3.tell.a', 'What is it? Quickly, I don’t have time!', '¿Qué pasa? ¡Rápido, que no tengo tiempo!');
-  T('eugenia3.tell.s', 'Doña Eugenia, tomorrow at noon ___', 'Doña Eugenia, mañana a mediodía ___');
+  T('eugenia3.tell.s', '{eugenia}, tomorrow at noon ___', 'Doña Eugenia, mañana a mediodía ___');
   T('eugenia3.tell.e', 'The bird on the roof is the one from your egg.', 'El pájaro de la azotea es el de su huevo.');
-  T('eugenia3.tell.m', 'Doña Eugenia, the voice on the roof is the bird that hatched from your egg. Tomorrow at noon there is a Listening Minute in the dome.', 'Doña Eugenia, la voz de la azotea es el pájaro que nació de su huevo. Mañana a mediodía hay un Minuto de Escucha en la cúpula.');
+  T('eugenia3.tell.m', '{eugenia}, the voice on the roof is the bird that hatched from your egg. Tomorrow at noon there is a Listening Minute in the dome.', 'Doña Eugenia, la voz de la azotea es el pájaro que nació de su huevo. Mañana a mediodía hay un Minuto de Escucha en la cúpula.');
   T('eugenia3.tell.r', 'My… bird? The one from the greenhouse? But… I never had time for it.', '¿Mi… pájaro? ¿El del invernadero? Pero… yo nunca tuve tiempo para él.');
   T('eugenia3.come.a', 'I never have time. I don’t have time for myself.', 'Yo nunca tengo tiempo. Ni para mí.');
   T('eugenia3.come.s', 'Even if you don’t have time, could you ___?', 'Aunque usted no tenga tiempo, ¿podría ___?');
@@ -373,12 +376,13 @@
     conc: { es: 'Concede first with «aunque…»: «Aunque el ruido sea un problema, espantar a los pájaros no es la solución» (the subjunctive for "even if", the indicative for a fact you accept: both are right here; «…, pero…» alone is fine Spanish, but this one asks for the concession).' },
   });
   // (pt: «apesar de» + the infinitive is right, no mood to check; de: an «obwohl» clause ends with its verb)
-  X.NEED.conc = Object.fromEntries(LANGS.map(l => [l, text => needConc(text, l)]));
-  function needConc(text, l) {
+  X.NEED.conc = Object.fromEntries(LANGS.map(l => [l, (text, r) => needConc(text, l, r)]));
+  function needConc(text, l, r) {
     const D = X.STRUCT[l] || {}, t = String(text || '');
     if (D.concInf && D.concInf.test(t)) return null;
     let v = null; try { v = X.structCheck('conc', t, l); } catch (e) { v = null; }
-    if (l === 'de' && !v && X.deOrder) { const o = X.deOrder(t, ['obwohl', 'obgleich', 'obschon', 'auch\\s+wenn', 'selbst\\s+wenn']); if (o) return o; }
+    // (the grader's own «order» error is the same slip: counted once, as in mer_text3.js need3)
+    if (l === 'de' && !v && X.deOrder) { const o = X.deOrder(t, ['obwohl', 'obgleich', 'obschon', 'auch\\s+wenn', 'selbst\\s+wenn']); if (o) return r && (r.errors || []).some(e => /^order/.test(String(e.code || ''))) ? Object.assign(o, { dup: true }) : o; }
     return v;
   }
   // the twins: natural language that skips the structure (a B with the tip); either mood after «aunque» is right in Spanish

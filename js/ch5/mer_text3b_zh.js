@@ -10,7 +10,7 @@
     NAMES: { salon: '[议事厅|yì shì tīng]', cupula: '[圆顶|yuán dǐng]', orador: '[话痨王|Huà láo wáng]', tormenta: '[回声风暴|Huí shēng fēng bào]', minute: '[倾听|qīng tīng] [一分钟|yī fēn zhōng]' },
     STOPS: { salon: '[市政厅|Shì zhèng tīng] [议事厅|yì shì tīng]', cupula: '[市政厅|Shì zhèng tīng] [圆顶|yuán dǐng]' },
     CAST: { garza: '[加尔萨|Jiā ěr sà] [市长|shì zhǎng]', arriaga: '[阿里亚加|Ā lǐ yà jiā] [议员|yì yuán]', quintanilla: '[金塔尼利亚|Jīn tǎ ní lì yà] [女士|nǚ shì]', benavides: '[贝纳维德斯|Bèi nà wéi dé sī] [女士|nǚ shì]' },
-    QV: { concEx: '«[虽然|suī rán] …… ， [但是|dàn shì] ……»', birdDefault: 'Eco' },
+    QV: { concEx: '«[虽然|suī rán] …… ， [但是|dàn shì] ……»', birdDefault: 'Eco', dearEx: '«[尊敬|zūn jìng] [的|de] ……»', byeEx: '«[此致|cǐ zhì] [敬礼|jìng lǐ]»' },
     L: {
       // the letter
       'carta.noa': '[我们|wǒ men] [帮|bāng] [奥利|Ào lì] [改|gǎi] [一下|yī xià] [他|tā] [的|de] [信|xìn] [吧|ba] ？ [市议会|shì yì huì] [只|zhǐ] [看|kàn] [正式|zhèng shì] [的|de] [信|xìn] ： “ [尊敬|zūn jìng] [的|de] …… ” ， “ [此致|cǐ zhì] [敬礼|jìng lǐ] ” 。',
@@ -27,20 +27,20 @@
       // the session
       'q.open': '[市议会|shì yì huì] [会议|huì yì] [现在|xiàn zài] [开始|kāi shǐ] 。 [唯一|wéi yī] [的|de] [议题|yì tí] ： [老城|Lǎo chéng] [屋顶|wū dǐng] [上|shàng] [的|de] [噪音|zào yīn] 。',
       'garza.1': '[谢谢|xiè xie] [秘书|mì shū] 。 [请|qǐng] [阿里亚加|Ā lǐ yà jiā] [议员|yì yuán] [发言|fā yán] 。',
-      'arr.1': '[市长|shì zhǎng] [女士|nǚ shì] ： [从|cóng] [三月|sān yuè] [起|qǐ] ， [老城|Lǎo chéng] [的|de] [居民|jū mín] [就|jiù] [睡|shuì] [不|bù] [好|hǎo] [觉|jiào] 。 [我|wǒ] [提议|tí yì] [在|zài] [每个|měi gè] [屋顶|wū dǐng] [上|shàng] [都|dōu] [装|zhuāng] [一个|yī gè] [驱鸟喇叭|qū niǎo lǎ ba] 。 [又|yòu] [快|kuài] [又|yòu] [便宜|pián yi] 。',
+      'arri.1': '[市长|shì zhǎng] [女士|nǚ shì] ： [从|cóng] [三月|sān yuè] [起|qǐ] ， [老城|Lǎo chéng] [的|de] [居民|jū mín] [就|jiù] [睡|shuì] [不|bù] [好|hǎo] [觉|jiào] 。 [我|wǒ] [提议|tí yì] [在|zài] [每个|měi gè] [屋顶|wū dǐng] [上|shàng] [都|dōu] [装|zhuāng] [一个|yī gè] [驱鸟喇叭|qū niǎo lǎ ba] 。 [又|yòu] [快|kuài] [又|yòu] [便宜|pián yi] 。',
       'garza.2': '[现在|xiàn zài] [听取|tīng qǔ] [市民|shì mín] [意见|yì jiàn] 。 [秘书|mì shū] ， [有|yǒu] [来信|lái xìn] [吗|ma] ？',
       'q.letter': '[有|yǒu] [一封|yī fēng] [信|xìn] ， [是|shì] [一位|yī wèi] [很|hěn] [小|xiǎo] [的|de] [居民|jū mín] [写|xiě] [的|de] 。 [结尾|jié wěi] [是|shì] ： “ …… [我们|wǒ men] [恳请|kěn qǐng] [各位|gè wèi] [先|xiān] [听听|tīng ting] [它|tā] 。 [此致|cǐ zhì] [敬礼|jìng lǐ] ， [奥利|Ào lì] 。 ”',
       'garza.3': '[谢谢|xiè xie] 。 [还有|hái yǒu] [哪位|nǎ wèi] [市民|shì mín] [想|xiǎng] [发言|fā yán] ？',
       'mom.try': '[谢谢|xiè xie] [各位|gè wèi] [听|tīng] [我们|wǒ men] [说|shuō] 。',
       'garza.mom': '[不客气|bù kè qi] ， [女士|nǚ shì] ： [应该|yīng gāi] [是|shì] [我们|wǒ men] [谢谢|xiè xie] [您|nín] [来|lái] 。',
-      'arr.2': '[恕|shù] [我|wǒ] [直言|zhí yán] ： [它们|tā men] [是|shì] [鸟|niǎo] ， [鸟|niǎo] [就|jiù] [会|huì] [吵|chǎo] 。 [我们|wǒ men] [需要|xū yào] [的|de] [是|shì] [数据|shù jù] ， [不是|bù shì] [感情|gǎn qíng] 。',
+      'arri.2': '[恕|shù] [我|wǒ] [直言|zhí yán] ： [它们|tā men] [是|shì] [鸟|niǎo] ， [鸟|niǎo] [就|jiù] [会|huì] [吵|chǎo] 。 [我们|wǒ men] [需要|xū yào] [的|de] [是|shì] [数据|shù jù] ， [不是|bù shì] [感情|gǎn qíng] 。',
       'noa.data1': '[我|wǒ] [有|yǒu] [数据|shù jù] 。 [是|shì] [我|wǒ] [自己|zì jǐ] [在|zài] [屋顶|wū dǐng] [上|shàng] [测|cè] [了|le] [两个|liǎng gè] [星期|xīng qī] [的|de] 。',
       'noa.data2': '[驱鸟喇叭|qū niǎo lǎ ba] [比|bǐ] [鸟|niǎo] [还|hái] [吵|chǎo] 。 [而且|ér qiě] [把|bǎ] [它|tā] [关掉|guān diào] [以后|yǐ hòu] ， [麻雀|má què] [就|jiù] [回来|huí lái] [了|le] 。',
       'garza.data': '[很|hěn] [有意思|yǒu yì si] ， [小姐|xiǎo jiě] 。 [下面|xià miàn] [请|qǐng] [市民|shì mín] [继续|jì xù] [发言|fā yán] 。',
-      'arr.3': '[就算|jiù suàn] [您|nín] [说|shuō] [得|de] [有|yǒu] [点|diǎn] [道理|dào lǐ] …… [我|wǒ] [的|de] [居民|jū mín] [也|yě] [要|yào] [睡觉|shuì jiào] ！ [这|zhè] [事|shì] [还|hái] [没|méi] [完|wán] ！',
+      'arri.3': '[就算|jiù suàn] [您|nín] [说|shuō] [得|de] [有|yǒu] [点|diǎn] [道理|dào lǐ] …… [我|wǒ] [的|de] [居民|jū mín] [也|yě] [要|yào] [睡觉|shuì jiào] ！ [这|zhè] [事|shì] [还|hái] [没|méi] [完|wán] ！',
       'q.noise': '[请|qǐng] [安静|ān jìng] ！ …… [这|zhè] [是|shì] [什么|shén me] [声音|shēng yīn] ？ [是|shì] [从|cóng] [麦克风|mài kè fēng] [里|lǐ] [出来|chū lái] [的|de] ！',
       'garza.vote': '[请|qǐng] [安静|ān jìng] 。 [现在|xiàn zài] [表决|biǎo jué] [这个|zhè ge] [提议|tí yì] ： [倾听|qīng tīng] [一分钟|yī fēn zhōng] ， [每天|měi tiān] [中午|zhōng wǔ] 。 [赞成|zàn chéng] [的|de] [请|qǐng] [举手|jǔ shǒu] 。',
-      'arr.vote': '[虽然|suī rán] [我|wǒ] [还|hái] [没|méi] [完全|wán quán] [被|bèi] [说服|shuō fú] …… [我|wǒ] [赞成|zàn chéng] 。 [我们|wǒ men] [听听|tīng ting] [吧|ba] 。',
+      'arri.vote': '[虽然|suī rán] [我|wǒ] [还|hái] [没|méi] [完全|wán quán] [被|bèi] [说服|shuō fú] …… [我|wǒ] [赞成|zàn chéng] 。 [我们|wǒ men] [听听|tīng ting] [吧|ba] 。',
       'q.result': '[全票|quán piào] [通过|tōng guò] 。',
       'garza.close': '[散会|sàn huì] 。 [从|cóng] [明天|míng tiān] [起|qǐ] ， [正午城|Zhèng wǔ chéng] [每天|měi tiān] [中午|zhōng wǔ] [倾听|qīng tīng] [一分钟|yī fēn zhōng] 。',
       'noa.v3': '[我们|wǒ men] [成功|chéng gōng] [了|le] ！ [可是|kě shì] [还|hái] [少|shǎo] [一个|yī gè] [人|rén] ： [欧亨尼娅|Ōu hēng ní yà] [太太|tài tai] 。 [鸟|niǎo] [是|shì] [她|tā] [的|de] …… [可|kě] [她|tā] [从来|cóng lái] [没有|méi yǒu] [时间|shí jiān] 。',
@@ -84,9 +84,9 @@
       'quin.chat': '[您|nín] [弟弟|dì di] [的|de] [许可证|xǔ kě zhèng] [办好|bàn hǎo] [了|le] 。 [星期六|xīng qī liù] [八|bā] [点|diǎn] [到|dào] [十|shí] [点|diǎn] 。 [还有|hái yǒu] ， [要|yào] [把|bǎ] [广场|guǎng chǎng] [打扫|dǎ sǎo] [干净|gān jìng] ！',
       'ben.hi': '[港口|gǎng kǒu] [调度|diào dù] [处|chù] 。 [有|yǒu] [什么|shén me] [可以|kě yǐ] [帮|bāng] [您|nín] [的|de] ？',
       'ben.chat': '[中午|zhōng wǔ] [的|de] [时候|shí hou] [吊车|diào chē] [都|dōu] [停|tíng] [下来|xià lái] 。 [在|zài] [这里|zhè lǐ] [能|néng] [听到|tīng dào] [海鸥|hǎi ōu] [叫|jiào] 。',
-      'arr.hear': '[公开|gōng kāi] [听证会|tīng zhèng huì] 。 [现在|xiàn zài] [轮到|lún dào] [我|wǒ] [来|lái] [听|tīng] [了|le] 。 [请|qǐng] [进|jìn] 。',
-      'arr.chat': '[我|wǒ] [现在|xiàn zài] [睡|shuì] [得|de] [好|hǎo] [多|duō] [了|le] 。 [别|bié] [告诉|gào su] [别人|bié rén] [是|shì] [鸟|niǎo] [的|de] [功劳|gōng láo] 。',
-      'arr.hearDone': '[已经|yǐ jīng] [记录|jì lù] [在案|zài àn] 。 [谢谢|xiè xie] [您|nín] [的|de] [建议|jiàn yì] 。',
+      'arri.hear': '[公开|gōng kāi] [听证会|tīng zhèng huì] 。 [现在|xiàn zài] [轮到|lún dào] [我|wǒ] [来|lái] [听|tīng] [了|le] 。 [请|qǐng] [进|jìn] 。',
+      'arri.chat': '[我|wǒ] [现在|xiàn zài] [睡|shuì] [得|de] [好|hǎo] [多|duō] [了|le] 。 [别|bié] [告诉|gào su] [别人|bié rén] [是|shì] [鸟|niǎo] [的|de] [功劳|gōng láo] 。',
+      'arri.hearDone': '[已经|yǐ jīng] [记录|jì lù] [在案|zài àn] 。 [谢谢|xiè xie] [您|nín] [的|de] [建议|jiàn yì] 。',
       'garza.chat': '[这|zhè] [是|shì] [多年|duō nián] [来|lái] [最|zuì] [好|hǎo] [的|de] [一次|yī cì] [会议|huì yì] 。 [也|yě] [是|shì] [最|zuì] [短|duǎn] [的|de] 。',
       'eu.chat3': '[我|wǒ] [没|méi] [时间|shí jiān] [聊天|liáo tiān] …… [好|hǎo] [吧|ba] ， [聊|liáo] [一下|yī xià] 。 [您|nín] [需要|xū yào] [什么|shén me] ？',
       // the battle
@@ -238,7 +238,7 @@
       ['din_tormenta', 'b3', '[以前|yǐ qián] [没|méi] [人|rén] [回答|huí dá] [你|nǐ] 。 [现在|xiàn zài] [我们|wǒ men] [听|tīng] [你|nǐ] [说|shuō] 。', 'S']],
   });
   // the letter's four points (mer_text3b.js: X.LET3)
-  if (MERTXT.LET3) MERTXT.LET3.zh = [{ want: { lemmas: ['[奥利|Ào lì]', '[叫|jiào]', '[住|zhù]', '[邻居|lín jū]', '[弟弟|dì di]', '[写信|xiě xìn]', '[灯塔区|Dēng tǎ qū]'] }, en: 'who is writing' },
+  if (MERTXT.LET3) MERTXT.LET3.zh = [{ want: { lemmas: ['[奥利|Ào lì]', '[叫|jiào]', '[住|zhù]', '[邻居|lín jū]', '[居民|jū mín]', '[弟弟|dì di]', '[写信|xiě xìn]', '[写|xiě]', '[灯塔区|Dēng tǎ qū]'] }, en: 'who is writing' },
     { want: { lemmas: ['[鸟|niǎo]', '[小鸟|xiǎo niǎo]', '[鬼|guǐ]', '[蓝色|lán sè]', '[孤单|gū dān]', '[重复|chóng fù]', '[说话|shuō huà]'] }, en: 'what the «ghost» really is' },
     { want: { lemmas: ['[恳请|kěn qǐng]', '[请求|qǐng qiú]', '[请|qǐng]', '[驱鸟喇叭|qū niǎo lǎ ba]', '[安装|ān zhuāng]', '[听听|tīng ting]', '[不要|bù yào]'] }, en: 'what you ask the council' },
     { want: { lemmas: ['[此致|cǐ zhì]', '[敬礼|jìng lǐ]', '[谢谢|xiè xie]', '[感谢|gǎn xiè]', '[尊敬|zūn jìng]'] }, en: 'a formal goodbye' }];

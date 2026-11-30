@@ -199,20 +199,24 @@ const LATIN = (() => {
   // ------------------------------------------------------------ tokens
   // words (letters, with inner apostrophes and hyphens: «d'água», «fazê-lo»), numbers («20», «7:30», «1.000», «3º»)
   // and single punctuation marks
-  const TOKRE = /(\d+(?:[.,:]\d+)*(?:[ºª°])?)|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*(?:-[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)*)|([^\s\p{L}\p{M}\d])/gu;
+  // (a clock time is a number too: «7:30», and pt's «12h» / «12h30»; the number sign «nº» / «Nº» / «n.º» / «n°» is read as a number mark (pos 'num'
+  //  with no value), not as an unknown word)
+  const TOKRE = /(\d{1,2}h(?:[0-5]\d)?(?![\p{L}\p{M}\d])|\d+(?:[.,:]\d+)*(?:[ºª°])?)|((?<![\p{L}\p{M}])[nN]\.?[º°](?![\p{L}\p{M}]))|([\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*(?:-[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*)*)|([^\s\p{L}\p{M}\d])/gu;
   function tokenize(text) {
     const out = []; const s = String(text == null ? '' : text); let m;
     TOKRE.lastIndex = 0;
     while ((m = TOKRE.exec(s))) {
-      const t = m[0], tk = { t, s: m.index, e: m.index + t.length, word: !m[3] };
+      const t = m[0], tk = { t, s: m.index, e: m.index + t.length, word: !m[4] };
       if (m[1]) tk.num = numVal(t);
-      if (m[3]) tk.punct = true;
+      if (m[2]) tk.abbr = true;
+      if (m[4]) tk.punct = true;
       out.push(tk);
     }
     return out;
   }
   function numVal(t) {
     const d = t.replace(/[ºª°]$/, '');
+    if (/^\d{1,2}h([0-5]\d)?$/.test(d)) return +d.slice(0, d.indexOf('h')) + (+d.slice(d.indexOf('h') + 1) || 0) / 60;
     if (/^\d{1,2}:\d{2}$/.test(d)) { const [h, mi] = d.split(':'); return +h + (+mi) / 60; }
     if (/^\d{1,3}([.]\d{3})+$/.test(d)) return +d.replace(/\./g, '');
     if (/^\d+,\d+$/.test(d)) return +d.replace(',', '.');
@@ -236,7 +240,10 @@ const LATIN = (() => {
     'ida frieda hilde kalle fiete adi otto karl fritz heinz gunter horst ingrid helga erika jutta jens sven torsten dirk oliver ' +
     'john mary mike sam alex james emily jack anne ' +
     'mimo bartolo cande fello kaua morgana dante poe xochi lucha tona nico chago maritza toño yildiz natsu shige tetsu otoha susumu mei chen longlong ' +
-    'marcos fiona vo vovo').split(' ').filter(Boolean));
+    'marcos fiona vo vovo ' +
+    // (the people and places of Chapter 5, so a name at the start of a line, a «¡Ollie!», is a name and not an unknown word)
+    'ollie oli olli aitana lupita mari rosales valdes faustino lisandro carmela camelia pascual celestino anselmo cirilo haldane santi santis kit cuca cucas meridianas ' +
+    'horacio ortega ibarra solis olmos quintanilla benavides garza arriaga iris eugenia').split(' ').filter(Boolean));
 
   // ------------------------------------------------------------ distance (suggestions)
   const ALPHA = 'abcdefghijklmnopqrstuvwxyz';
@@ -452,9 +459,10 @@ const LATIN = (() => {
       const toks = tokenize(text);
       const W = toks.map((tk, i) => {
         const w = { t: tk.t, i, s: tk.s, e: tk.e, id: null, lemma: null, pos: null, en: null, tags: [], band: 0, f: {}, unknown: false, sugg: [], punct: !!tk.punct, name: false };
-        Object.defineProperty(w, '_c', { value: tk.punct ? [] : tk.num != null ? [] : cands(tk), writable: true, enumerable: false });
+        Object.defineProperty(w, '_c', { value: tk.punct || tk.abbr ? [] : tk.num != null ? [] : cands(tk), writable: true, enumerable: false });
         Object.defineProperty(w, '_r', { value: null, writable: true, enumerable: false });
         if (tk.num != null) { w.pos = 'num'; w.num = tk.num; }
+        if (tk.abbr) w.pos = 'num';
         return w;
       });
       // phrases: «por favor», «sin embargo», a phrasebook line
@@ -512,7 +520,7 @@ const LATIN = (() => {
       for (const w of W) {
         if (w.punct) { if (/[.!?¡¿]/.test(w.t)) firstWord = true; continue; }
         const atStart = firstWord; firstWord = false;
-        if (w.pos === 'num' && w.num != null) continue;
+        if (w.pos === 'num') continue;
         if (w._r) continue;
         if (w.name) continue;
         const pw = W.slice(0, w.i).reverse().find(x => !x.punct);

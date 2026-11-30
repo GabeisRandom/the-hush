@@ -17,12 +17,21 @@
 // State: G.state.talk.mix { wv: { lang: { id: n } }, taught: { lang: { id: { n, at } } } } (talk.js keeps it in the save).
 // Needs lexicon.js (LEX), dict.js (DICT), ui.js (UI.fullLine, UI.partsHTML), cjk.js for zh / ja. Without UI (the test pages)
 // it falls back to the line in the language. `under` is always false now (DESIGN.md 17.3: the English only on request, EN).
+// The polish pass (2026-11-29): fixed expressions are woven whole or not at all («Buenos días», never «Buenos morning»; zh / ja
+// expressions and a verb with its helper written over two or three chunks are one word), an infinitive never takes an English
+// -ing («stopped [venir]»), a ja て-form only stands for a command it really is («[聞|き]いて ください» "Listen!", never "Let's
+// [聞いて]"), and a few senses a word only has in other sentences are left out (zh 还 is never "even"). MIX._.ON switches each one
+// off for the measurements (mix-test.js compare()).
 
 const MIX = (() => {
   const L = () => (typeof LEX !== 'undefined' ? LEX.lang : 'es');
   const isC = () => typeof CJK !== 'undefined' && CJK.isCJK(L());
   const E = s => (typeof esc === 'function' ? esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
   const W = () => { try { return LEX.weave(); } catch (e) { return 0; } };
+  // the polish pass's rules (all on; the tests switch one off to count what it changes): phrase (a fixed expression in the line, whole
+  // or not at all), enSet (a greeting or set phrase in the English, the same), ingInf (no infinitive for an English -ing), jaTe (a て-form
+  // only for a command), cjMerge (zh / ja expressions and helpers over several chunks), drop (senses a word never has here: zh 还 "even")
+  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true };
   function ok() {
     try { return typeof UI !== 'undefined' && typeof UI.partsHTML === 'function' && typeof UI.fullLine === 'function' && typeof LEX !== 'undefined' && typeof LEX.weave === 'function' && typeof DICT !== 'undefined' && DICT.ready(); } catch (e) { return false; }
   }
@@ -119,17 +128,60 @@ const MIX = (() => {
         }
       } else {
         // (via: 'clitic' when the pack read the word with a pronoun on its end, «Llámelo», «chame-o»; sep: a de particle on its own)
-        // (prev: the word before it, for "to" + an infinitive)
+        // (prev: the word before it, for "to" + an infinitive; ph: the fixed expression it's part of)
         let prev = '';
-        (DICT.analyze(t).words || []).forEach((w, k) => {
+        const a = DICT.analyze(t), W0 = a.words || [];
+        W0.forEach((w, k) => {
           if (w.punct) { prev = ''; return; }
-          if (w.id && !w.unknown) out.push({ t: w.t, id: w.id, pos: w.pos, f: w.f || {}, e: entry(w.id), name: !!w.name, k, s: w.s, end: w.e, via: w.via || '', sep: !!(w.f && w.f.sep), prev });
+          if (w.id && !w.unknown) out.push({ t: w.t, id: w.id, pos: w.pos, f: w.f || {}, e: entry(w.id), name: !!w.name, k, s: w.s, end: w.e, via: w.via || '', sep: !!(w.f && w.f.sep), prev, ph: w.phrase || '' });
           prev = String(w.t || '').toLowerCase();
         });
+        // the fixed expressions in it («buenos días», «por favor», «hasta luego», «medio ambiente»): { id, e, i, j (its first and last
+        // word, as k), s, end, t (as written) }. parts() weaves each one whole or not at all.
+        out.ph = (a.phrases || []).map(p => {
+          const e = entry(p.id), i = p.at[0], j = p.at[1];
+          return e && W0[i] && W0[j] ? { id: p.id, e, i, j, s: W0[i].s, end: W0[j].e, t: String(t).slice(W0[i].s, W0[j].e) } : null;
+        }).filter(Boolean);
       }
     } catch (er) { /* (never throws: a line with no words just stays as it is) */ }
     if (cache.size > 600) cache.clear();
     cache.set(key, out);
+    return out;
+  }
+  // zh / ja, for weaving: words(t), except that a fixed expression or a verb with its helper written over two or three chunks is
+  // one word («[早上|zǎo shang] [好|hǎo]» good morning, «おはよう ございます», «[知|し]って います» knows / is knowing), woven whole
+  // or not at all, never «[Hǎo] [zǎoshang]». Each keeps the chunk after it (nx: is a て-form a request, «[聞|き]いて ください», or
+  // a link, «[聞|き]いて 、…»). (Only parts() reads these: the pre-teaching and the audits keep one word a chunk, words() above.)
+  const ucache = new Map();
+  function units(t) {
+    const l = L(), key = l + '|' + CJK.mode(l) + '|' + (ON.cjMerge ? 1 : 0) + '|' + t;
+    if (ucache.has(key)) return ucache.get(key);
+    const out = [];
+    try {
+      const ch = (String(t).match(CJ_CHUNK) || []).map(c => ({ src: c, chars: CJK.chars(c, { lang: l }).replace(/\s+/g, '') }));
+      const punct = c => !c.chars || /^[\p{P}\p{S}\d]+$/u.test(c.chars);
+      const read = s => (DICT.analyze(s).words || []).filter(w => !w.punct && w.id && !w.unknown);
+      let k = 0;
+      for (let i = 0; i < ch.length; i++) {
+        if (punct(ch[i])) continue;
+        let w = null, n = 1;
+        if (ON.cjMerge) {
+          for (let m = Math.min(3, ch.length - i); m >= 2 && !w; m--) {
+            const run = ch.slice(i, i + m); if (run.some(punct)) continue;
+            const ws = read(run.map(c => c.chars).join('')), x = ws.length === 1 ? ws[0] : null;
+            if (x && (x.pos === 'int' || x.pos === 'phrase' || (l === 'ja' && x.pos === 'v' && x.f && x.f.asp))) { w = x; n = m; }
+          }
+        }
+        if (!w) { const ws = read(ch[i].chars), main = ws.filter(x => CP.includes(x.pos)); w = main.length === 1 ? main[0] : (ws.length === 1 ? ws[0] : null); }
+        if (w) {
+          const src = ch.slice(i, i + n).map(c => c.src).join(' '), nx = ch[i + n];
+          out.push({ t: CJK.plain(src, { lang: l, cap: false }), src, id: w.id, pos: w.pos, f: w.f || {}, e: entry(w.id), k, nx: nx ? nx.chars || nx.src : '', n });
+        }
+        k += n; i += n - 1;
+      }
+    } catch (er) { /* (never throws) */ }
+    if (ucache.size > 600) ucache.clear();
+    ucache.set(key, out);
     return out;
   }
 
@@ -166,20 +218,30 @@ const MIX = (() => {
   const TO_TL = /^(a|al|de|del|para|por|sin|que|en|con|hasta|ao|à|pra|pro|sem|em|com|até|zu|um|ohne|statt)$/;
   // the language's own "be" (ser / estar / sein / です…): grammar, shown by the frames, never swapped or pre-taught as a word
   const isBe = e => !!e && (/^be\b/.test(String(e.en || '').toLowerCase()) || /^(es:(ser|estar|haber)|pt:(ser|estar|haver)|de:(sein|haben|werden)|ja:(です|だ|ます)|zh:(是|在))$/.test(e.id));
+  // senses a word has, but never in a line here: zh 还 is "still", "also" (and "even" only in «比…还»: "even better"), and the English
+  // "even" is a slot for 甚至 / 连…也, so 还 never takes it («还 if you are partly right»)
+  const DROP = { 'zh:还': ['even'] };
   const vcache = new Map();
   function variants(e) {
     if (!e) return [];
     if (OVR[e.id]) return OVR[e.id];
-    if (vcache.has(e.id)) return vcache.get(e.id);
-    const out = [];
-    const s = String(e.en || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/[«»"“”!?¡¿…]/g, ' ');
-    for (let v of s.split(/[;,/]|\bor\b/)) {
-      v = v.replace(/\b(sb|sth|someone|something|somebody|oneself|one's|etc)\b\.?/g, ' ').replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(to|a|an|the) /, '');
-      if (!v || v.split(' ').length > 3 || STOP.has(v)) continue;
+    const ck = e.id + (ON.drop ? '' : '|all');
+    if (vcache.has(ck)) return vcache.get(ck);
+    const out = [], ph = e.pos === 'phrase', drop = (ON.drop && DROP[e.id]) || [];
+    // (’ as ': the English line's tokens read "I’m" as "i'm", so "I’m sorry" matches «lo siento»)
+    const s = String(e.en || '').toLowerCase().replace(/’/g, "'").replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/[«»"“”!?¡¿…]/g, ' ');
+    // (a fixed expression's gloss is one meaning: "more or less" isn't "more" or "less"; up to five words, "nice to meet you"; its
+    // "a" and "the" stay too, the longer match wins: «un poco» is "a little", «cien años» "a hundred years", «el agua» "the water",
+    // «todo el lago» "the whole lake", never "a [un poco]" or "the [todo el lago]")
+    for (let v of s.split(ph ? /[;,/]/ : /[;,/]|\bor\b/)) {
+      v = v.replace(/\b(sb|sth|someone|something|somebody|oneself|one's|etc)\b\.?/g, ' ').replace(/[^a-z' -]/g, ' ').replace(/\s+/g, ' ').trim();
+      const whole = v; v = v.replace(/^(to|a|an|the) /, '');
+      if (!v || v.split(' ').length > (ph ? 5 : 3) || STOP.has(v) || drop.includes(v)) continue;
       out.push(v);
+      if (ph && /^(a|an|the) /.test(whole)) out.push(whole);
     }
     const r = isBe(e) ? [] : [...new Set(out)];
-    vcache.set(e.id, r);
+    vcache.set(ck, r);
     return r;
   }
   // every English word sequence the word could be: [{ ws: ['ate'], k: 'past' }]
@@ -212,8 +274,9 @@ const MIX = (() => {
     }
     return nameRe;
   }
+  // (a «…» fact's English right after it, «tá ligado?» (you know?), is its gloss: never woven either, or it says it twice)
   function enTokens(s) {
-    const out = [], nm = bossNames(), re = new RegExp('«[^»]*»|' + (nm ? `((?<![\\p{L}'’])(?:the\\s+)?(?:${nm})(?![\\p{L}]))|` : '') + "\\p{L}+(?:['’]\\p{L}+)*", 'giu'); let m, last = 0;
+    const out = [], nm = bossNames(), re = new RegExp('«[^»]*»(?:\\s*\\([^()]*\\))?|' + (nm ? `((?<![\\p{L}'’])(?:the\\s+)?(?:${nm})(?![\\p{L}]))|` : '') + "\\p{L}+(?:['’]\\p{L}+)*", 'giu'); let m, last = 0;
     while ((m = re.exec(s))) {
       const gap = s.slice(last, m.index); last = m.index + m[0].length;
       if (m[0][0] === '«' || m[1]) { out.push({ guard: true, s: m.index, e: last, brk: true }); continue; }
@@ -334,13 +397,17 @@ const MIX = (() => {
   }
   // ja: a form fits one English word only when it carries no more than it: no "want to" (歌いたい), "can" (歌える), "if" (歌ったら),
   // "let's" (歌いましょう), "not" (歌わない), passive or causative; a past (歌った) for a past, a non-past for a present (or "will"),
-  // a ている for "is …ing", a て-form leniently
-  function jaOK(k, w, T, i) {
+  // a ている for "is …ing" (also written over two chunks, «[歌|うた]って いる»: units())
+  // A bare て-form isn't a finished verb: it links to what follows («[知|し]って います» knows, «[呼|よ]んで いる» is calling,
+  // «[行|い]って 、[見|み]て» go and see). It stands for an English verb only as the command it is: a request, «[聞|き]いて ください»
+  // or «[見|み]て ！», for "Listen!", "Look!" (no subject, at the sentence's start, not a question), never "Let's [聞いて]".
+  const TE_ASK = /^(ください|下さい|くれ|ちょうだい|よ|ね|[。！？!?…」』）)]|$)/;
+  function jaOK(k, w, T, i, s) {
     const f = w.f || {}, h = helperBefore(T, i);
     if (f.want || f.pot || f.pass || f.caus || f.cond || f.neg || f.mood === 'vol' || f.q) return false;
     if (f.form && !/^(te|dict)$/.test(f.form)) return false;
     if (f.mood === 'imp') return k === 'base' && !subjectOf(T, i) && leadOf(T, i);
-    if (f.form === 'te') return k !== 'pp';
+    if (f.form === 'te') return !ON.jaTe ? k !== 'pp' : k === 'base' && TE_ASK.test(w.nx || '') && !subjectOf(T, i) && leadOf(T, i) && !(s && questionAt(T, i, s));
     // (after "to", "can", "will", "do": a non-past; after "did": a past)
     if (/^(did|didn't)$/.test(h)) return k === 'base' && f.tense === 'past' && !f.asp;
     if (h === 'to' || MODAL.has(h) || DO.has(h)) return k === 'base' && f.tense !== 'past' && !f.asp;
@@ -361,10 +428,15 @@ const MIX = (() => {
     hcache.set(key, r); return r;
   }
   function verbOK(k, w, T, i, tl, s) {
-    if (isC()) return L() !== 'ja' || jaOK(k, w, T, i);              // (zh doesn't inflect)
+    if (isC()) return L() !== 'ja' || jaOK(k, w, T, i, s);           // (zh doesn't inflect)
     const f = w.f || {}, h = helperBefore(T, i), ds = doSupport(T, i);
     const subj = subjectOf(T, i), hg = homographs(w);
-    const infSlot = (k === 'base' && (MODAL.has(h) || ds || subj === 'bare')) || (k === 'ing' && !BE.has(h) && !/^(be|been|being)$/.test(h));
+    // (an infinitive is "to sing" or "sing" after can, do, let me: never "singing". "They stopped coming" is «dejaron de venir», but
+    // "They stopped [venir]", "before [comer]" read as the wrong form: the English keeps its -ing. A gerund, «cantando», still takes it.
+    // The one -ing an infinitive is: a sentence's subject, "Cooking is like learning…", «Cocinar es como aprender…»)
+    const ing0 = k === 'ing' && !BE.has(h) && !/^(be|been|being)$/.test(h);
+    const ingSubj = k === 'ing' && startOf(T, i) && !!T[i + 1] && !T[i + 1].brk && !!BEP[T[i + 1].low];
+    const infSlot = (k === 'base' && (MODAL.has(h) || ds || subj === 'bare')) || (ON.ingInf ? ingSubj : ing0);
     if (f.form === 'inf') return infSlot;
     if (hg.inf && !f.form && infSlot) return true;                    // («Lass mich sehen»: "Let me [sehen]")
     // ("But [danke].": an interjection spelled like the verb, with nothing around it that makes it a verb)
@@ -419,6 +491,61 @@ const MIX = (() => {
   // the sentence the verb at token i is in, up to it (for "Go and train": does it start with a subject?)
   function sentenceOf(T, i, s) { let j = i; while (j > 0 && !T[j].start) j--; return s.slice(T[j].s, T[i].s); }
 
+  // ------------------------------------------------------------ fixed expressions (the polish pass, 2026-11-29)
+  // A fixed expression in the line (es / pt / de: DICT's phrases, «buenos días», «por favor», «hasta luego», «un poco», «sin
+  // embargo», «medio ambiente») whose meaning the English has ("good morning") is one word for the weave: whole, or not at all. Its
+  // own words never come in alone («Buenos» isn't "Good" in «Buenos días»: "[Buenos] morning"). It comes in when you know it (its
+  // own word: a phrase Mimo or the phrasebook taught you) or every word in it (bueno and día: «Buenos días» reads), like any word.
+  // A name never does («Estados Unidos» keeps its words out too), nor a verb phrase in its dictionary form («tener que», «jogar
+  // fora», «volver a»): its English is a paraphrase ("have to", "throw away", "(do) again"), so it's never woven, and neither are its
+  // words ("too [boa] to [jogar] away"). Where the English doesn't have its meaning, a phrase is only words: «hay luna llena» is "the
+  // moon is full", «ir a la plaza» isn't "be going to", «¿Cómo vamos a las ruinas?» isn't the phrasebook's "What's the score?".
+  // → { out: [candidates], skip: Set(the k of every word in one) }
+  function phraseCands(TL, force, w, T) {
+    const out = [], skip = new Set();
+    // (its meaning anywhere in the English, not only this stretch: story.js mixes a line in pieces between its {w.*} slots, and
+    // "A little game for five {w.coin:pl}?" is «Una partidita por cinco monedas» across one)
+    const inEn = e => formsOf(e).some(F => { for (let i = 0; i + F.ws.length - 1 < T.length; i++) if (!T.slice(i, i + F.ws.length).some((x, j) => x.guard || x.low !== F.ws[j] || (j > 0 && x.brk))) return true; return false; });
+    for (const P of TL.ph || []) {
+      const mem = TL.filter(x => x.k >= P.i && x.k <= P.j);
+      // (up to four words: a longer one is a phrasebook sentence, «¿Te puedo tomar la mano?», and whole sentences come only as the
+      // weave rises (UI.fullLine), so its words weave as words)
+      if (P.j - P.i >= 4 || !inEn(P.e)) continue;
+      mem.forEach(x => skip.add(x.k));
+      // (a verb phrase in its dictionary form starts with its infinitive, de ends with it: «tener que», «Bescheid sagen». A participle
+      // inside is an adjective: «la semana pasada», «bufanda tejida» are fixed expressions)
+      const v0 = L() === 'de' ? mem[mem.length - 1] : mem[0];
+      if (!mem.length || (v0 && v0.pos === 'v' && v0.f && v0.f.form === 'inf') || mem.some(x => x.name || x.pos === 'name') || (P.e.tags || []).includes('country')) continue;
+      let md = force.has(P.id) ? 'new' : mode(P.e, w);
+      if (md === 'en') {
+        // (every word in it that carries meaning, «buenos» and «días»; «hasta» and «de» are the glue. One just taught counts as new)
+        const content = mem.filter(x => x.e && CP.includes(x.pos) && x.pos !== 'phrase' && !isBe(x.e)), ms = content.map(x => (force.has(x.id) ? 'new' : mode(x.e, w)));
+        if (content.length && !ms.includes('en')) md = ms.includes('new') ? 'new' : 'tl';
+      }
+      if (md !== 'en') out.push({ md, t: P.t, id: P.id, pos: 'phrase', f: {}, e: P.e, name: false, k: P.i, s: P.s, end: P.end, via: '', sep: false, prev: '' });
+    }
+    return { out, skip };
+  }
+  // The English side: greetings and set phrases ("See you" only as a goodbye, at a sentence's start: "I see you" is two words).
+  // → [[first token, last token]] in this stretch
+  const EN_SET = ['good morning', 'good afternoon', 'good evening', 'good night', 'good day', 'good luck', 'good job', 'good work', 'well done',
+    'see you later', 'see you tomorrow', 'see you soon', 'see you then', 'see you around', 'see you', 'thank you', 'thanks a lot', "you're welcome",
+    'excuse me', "i'm sorry", 'nice to meet you', 'pleased to meet you', 'how are you', "how's it going", 'happy birthday', 'happy new year',
+    'merry christmas', 'take care', 'enjoy your meal', 'get well soon', 'never mind', 'no problem', 'of course', 'all day long', 'all night long',
+    'a lot', 'out loud'].map(s => s.split(' '));
+  function enSets(T, first, last) {
+    const out = [];
+    for (let i = first; i <= last; i++) {
+      for (const ws of EN_SET) {
+        const j = i + ws.length - 1; if (j > last) continue;
+        if (ws.some((x, d) => T[i + d].guard || T[i + d].low !== x || (d > 0 && T[i + d].brk))) continue;
+        if (ws.length === 2 && ws[0] === 'see' && !(i === 0 || T[i].start || T[i].brk)) continue;
+        out.push([i, j]);
+      }
+    }
+    return out;
+  }
+
   // ============================================================ mixing: the English line with your words in the language
   // o: { force (ids pre-taught just now: in the language, glossed), pos (allowed parts of speech), w (the weave), pre / post (the
   //      English before and after this stretch, when story.js mixes a line in pieces between its {w.*} slots: who the subject is,
@@ -427,13 +554,16 @@ const MIX = (() => {
   function parts(t, en, o = {}) {
     const w = o.w != null ? o.w : W(), force = o.force instanceof Set ? o.force : new Set(o.force || []);
     const pre = String(o.pre || ''), full = pre + en + String(o.post || ''), off = pre.length, end0 = off + en.length;
-    const T = enTokens(full), TL = words(t), cands = [];
+    const T = enTokens(full), TL = isC() ? units(t) : words(t), cands = [];
     const first = T.findIndex(x => x.s >= off && x.s < end0);         // (this stretch's words, first to last; the others are context)
     let last = -1; for (let k = T.length - 1; k >= 0; k--) if (T[k].s >= off && T[k].s < end0) { last = k; break; }
     const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     // (a de verb whose particle stands on its own, «Ruf … an»: the verb alone would drop its particle, so it stays English)
     const sepIds = new Set(TL.filter(x => x.sep).map(x => x.id));
+    // (a fixed expression's words never come in on their own: the expression comes in whole, below, or not at all)
+    const PC = isC() || !ON.phrase || first < 0 ? null : phraseCands(TL, force, w, T);
     for (const x of TL) {
+      if (PC && PC.skip.has(x.k)) continue;
       if (!x.e || x.name || x.pos === 'name' || !CP.includes(x.pos) || (o.pos && !o.pos.includes(x.pos))) continue;
       // A word with a pronoun on its end stays English, in every person and form: «Llámelo» swapped for "Call" in "Call it
       // from…" would say "it" twice («Llámelo it»). The pack marks them (via 'clitic': «dámelo», «mírala», «tráemelo», «verte»,
@@ -444,6 +574,7 @@ const MIX = (() => {
       if (md === 'en') continue;
       cands.push(Object.assign({ md }, x));
     }
+    if (PC && (!o.pos || o.pos.includes('phrase'))) cands.push(...PC.out);
     if (!cands.length || first < 0) return [{ s: en }];
     // where each candidate's word could be in the English: every place that fits that form itself (two forms of one verb in a
     // line, «Digo … diría», each need a place that fits them: the 1st person present isn't "says", the conditional is nobody's)
@@ -506,6 +637,17 @@ const MIX = (() => {
         const n = v.n + 1; claim.set(q - 1, { c: v.c, n, first: true, k: v.k });
         for (let d = 0; d < v.n; d++) claim.set(q + d, { c: v.c, n, first: false, k: v.k });
       } else if (L() !== 'zh') for (let d = 0; d < v.n; d++) claim.set(q + d, 'x');
+    }
+    // A greeting or a set phrase in the English ("Good morning", "See you later", "Thank you") is woven all of it, by words in the
+    // line's own order, or not at all: "[Buenas] [noches]" or «Gute Nacht» whole, never "[Buenos] morning", "See you [luego]" or
+    // "[Kuàilè] [shēngrì]" (the line says «生日快乐»)
+    if (ON.enSet) for (const [a, b] of enSets(T, first, last)) {
+      const cs = []; let all = true;
+      for (let q = a; q <= b; q++) { const v = claim.get(q); if (v && v !== 'x') { if (cs[cs.length - 1] !== v.c) cs.push(v.c); } else all = false; }
+      if (!cs.length) continue;
+      const at0 = c => (c.src ? c.k : c.s);
+      if (all && cs.every((c, j) => !j || at0(cs[j - 1]) < at0(c))) continue;
+      for (let q = a; q <= b; q++) { const v = claim.get(q); if (v && v !== 'x') claim.set(q, 'x'); }
     }
     const out = [], tokPart = new Map(), glossed = new Set(); let at = off;
     for (let i = first; i <= last; i++) {
@@ -591,6 +733,8 @@ const MIX = (() => {
   }
   function line(t, en, o = {}) {
     t = String(t == null ? '' : t); en = String(en == null ? '' : en);
+    // (zh / ja: a name filled into the English as bare tokens, "Tell イバン くん…", shows joined, as ui.js's UI.enCJ does for the story)
+    try { if (isC() && typeof UI !== 'undefined' && UI.enCJ) en = UI.enCJ(en); } catch (e) { /* */ }
     const fallback = { full: true, html: tlHTML(t), en, under: false, parts: null, say: t };     // (under: never by default, DESIGN.md 17.3)
     if (!t) return { full: false, html: E(en), en, under: false, parts: [{ s: en }], say: '' };
     if (!en || !ok()) return fallback;
@@ -676,6 +820,7 @@ const MIX = (() => {
 
   return {
     ok, line, html, parts, tlHTML, note, words, ids, newWords, known, mode, taught, isTaught, iconOf, glossIn, isBe, baseline,
-    _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS },
+    _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS,
+      units, phraseCands, enSets, EN_SET, DROP, ON, clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); } },
   };
 })();

@@ -312,7 +312,7 @@ ducir|zc pr:duj`;
       if (ex.ap) e.ap = ex.ap;
     }
     if (explicit) e.forms = explicit.split(',').map(x => { const q = x.indexOf('='); return q < 0 ? [x, ''] : [x.slice(0, q), x.slice(q + 1)]; });
-    if (ex.lex) e.lex = ex.lex;
+    if (ex.lex) e.lex = String(ex.lex).replace(/ /g, '_');          // (the list turns «_» into a space; a LEX id has none: lex:w.qr_strong)
   }
   function adjForms(e) {
     const m = e.lemma, f = e.invG ? m : (e.fem || feminine(m));
@@ -2264,7 +2264,7 @@ guapo|a|good-looking|+
 gordo|a|fat
 delgado|a|thin, slim
 flaco|a|skinny
-fuerte|a|strong
+fuerte|a|strong|lex:w.qr_strong
 débil|a|weak
 inteligente|a|intelligent|+
 tonto|a|silly, stupid|-
@@ -4689,6 +4689,38 @@ gorrión|m|sparrow
 @4 feeling
 bla|int|blah (¡bla, bla, bla!)
 `);
+  // (polish pass, 2026-11-29) words in Chapter 5's older signs, cards, ads and lines that had no headword
+  LISTS.push(`
+@3 town
+acceso|m|access, entrance (el acceso a la azotea)
+tubo|m|tube, pipe
+plomería|f|plumbing (Mexico)
+duración|f|duration, length
+estornudo|m|sneeze
+grabación|f|recording
+debajo|adv|underneath, below (debajo de: under)
+aparte|adv|separately, apart (se paga aparte: it’s paid separately)
+@4 work
+constar|v|be on record, state (hace constar que: certifies that)
+clasificado|a|classified (anuncios clasificados: classified ads)
+adhesivo|a|adhesive, sticky (notas adhesivas: sticky notes)
+acondicionado|a|conditioned (aire acondicionado: air conditioning)
+tartamudear|v|stutter, stammer
+prender|v|turn on, switch on; light; catch on (Mexico)
+@3 feeling
+calientito|a|nice and hot, warm (¡Tamales calientitos!)
+extra|a=|extra (¡Extra, extra!: a newsboy’s cry)
+cof|int|cough (the sound: ¡cof, cof!)
+bah|int|bah, meh
+krii|int|screech (a sound)
+kriiii|int|screech (a long sound)
+marzo-abril|m=|March–April (a billing period: marzo-abril)
+lic|int|Lic. (licenciado: a title before a name)
+prof|int|Prof. (profesor: a title before a name)
+dra|int|Dra. (doctora: a title before a name)
+sra|int|Sra. (señora: Mrs., a title before a name)
+kwh|int|kWh (kilowatt-hours)
+`);
   const spec = {
     lang: 'es', lists: LISTS, entry, forms, expand, prior, score, callVerb: 'llamarse',
     context: (W, P) => {
@@ -4700,6 +4732,26 @@ bla|int|blah (¡bla, bla, bla!)
         let k = i - 1; while (k >= 0 && W[k].punct && /^['’\-]$/.test(W[k].t)) k--;
         if (k < 0 || (W[k].punct && /[.!?¡¿]/.test(W[k].t))) continue;      // (the first word of a sentence stays as it was)
         w._r = null; w.name = true; w.pos = 'name';
+      }
+      // a lowercase «el» right before a capitalized word that isn't at the start of a sentence is the article, before a name or a place
+      // («Vivo en el Salvador», «el Pedro»): never «él» without its accent. «el come pan» (a lowercase verb after it) is still caught.
+      for (let i = 0; i < W.length - 1; i++) {
+        const w = W[i], n = W[i + 1];
+        if (w.punct || w.t !== 'el' || n.punct || !(/^[A-ZÁÉÍÓÚÑÜ]/.test(n.t) || n.pos === 'num')) continue;
+        const art = w._c.find(x => x.exact && x.e.art);
+        if (art && w._r && w._r.e.id !== art.e.id) w._r = art;
+      }
+      // a heading's first word that is a noun as well as a verb, with an adjective right after it that agrees with the noun («Recarga
+      // exitosa: abono mensual activado.», «Compra segura»), is the noun: a verb isn't followed by an adjective like that
+      for (let i = 0; i < W.length - 1; i++) {
+        const w = W[i], n = W[i + 1];
+        if (w.punct || n.punct || !/^[A-ZÁÉÍÓÚÑÜ]/.test(w.t) || !w._r || w._r.e.pos !== 'v') continue;
+        if (i > 0 && !(W[i - 1].punct && /^[.!?¡¿:]$/.test(W[i - 1].t))) continue;
+        const nc = w._c.find(x => x.e.pos === 'n' && x.f.gender && x.f.number);
+        if (!nc || !n._r || n._r.e.pos !== 'adj' || n._r.f.gender !== nc.f.gender || n._r.f.number !== nc.f.number || !/[ao]s?$/i.test(n.t)) continue;
+        let k = i + 2, other = false;
+        for (; k < W.length && !(W[k].punct && /^[.!?¡¿:]$/.test(W[k].t)); k++) if (W[k]._r && W[k]._r.e.pos === 'v' && W[k]._r.f.form !== 'part' && W[k]._r.f.form !== 'inf' && W[k]._r.f.form !== 'ger' && W[k]._r.f.mood) other = true;
+        if (!other) w._r = nc;
       }
       return ROM.context(W, P, R);
     },

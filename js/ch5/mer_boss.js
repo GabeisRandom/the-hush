@@ -45,7 +45,9 @@ const MERBOSS = (() => {
   const BG = () => (_.api && _.api.G) || {};
   // the fight's state: the boss, its phase (1 fighting · 2 hoarse / playing back rumors · 3 calm), the asks answered, the floor
   const FX = { cur: null };
-  const floorK = () => { const c = FX.cur; if (!c) return 0; return c.phase >= 3 ? 0 : c.phase === 2 ? (c.answered >= 1 ? 0.25 : 0.5) : 0.5; };
+  // (phase 2: the floor steps down with each answer, so every answer shows on the bar: ½ then ¼ for a two-ask boss, ½ ⅓ ⅙ for the
+  // storm's three; a flat ¼ left the storm's second answer with nothing to show)
+  const floorK = () => { const c = FX.cur; if (!c) return 0; if (c.phase >= 3) return 0; if (c.phase !== 2) return 0.5; const n = (ASKS[c.kind] || []).length || 2; return 0.5 * Math.max(0, 1 - Math.min(c.answered, n) / n); };
   // ------------------------------------------------------------ the slips' names, the notes, the why's (the battle language's tables)
   const SLIP = { dinPlain: 'Advice, but not the structure', dinQuote: 'A quote, not passed on', dinAnsMood: 'Mood slip', dinAnsPlain: 'Good, but not the structure', dinWrong: 'That’s the rumor',
     dinPlainP: 'A reason, but not the structure', dinAnsOrder: 'Word order', dinPlainC: 'A concession, but not the structure' };
@@ -71,11 +73,16 @@ const MERBOSS = (() => {
     return s;
   }
   // (wave 3a) a plain command with a purpose (the rung's example for the bird-scarer): «¡Golpea al rojo para que se calle!»
+  // (pt / de: the pronoun agrees with the one the order names, read off its article: «Pula na cigarra verde para que ela se cale!», «Schlag die
+  // Grüne, damit sie still ist!»; o Espantador, der Echosturm stay «ele» / «er»)
+  const PT_ART = { no: 'm', do: 'm', o: 'm', ao: 'm', pelo: 'm', na: 'f', da: 'f', a: 'f', 'à': 'f', pela: 'f', nos: 'mp', dos: 'mp', os: 'mp', aos: 'mp', pelos: 'mp', nas: 'fp', das: 'fp', as: 'fp', 'às': 'fp', pelas: 'fp' };
+  const DE_ART = { den: 'er', dem: 'er', der: 'er', die: 'sie', das: 'es' };
   function purposeOf(cmd, l) {
     const s = String(cmd || '').trim(), body = s.replace(/^[¡¿]+/, '').replace(/[!！.。?？]+$/, '').trim();
+    const words = body.toLowerCase().split(/[\s,]+/).slice(1);
     if (l === 'es') return `¡${body} para que se calle!`;
-    if (l === 'pt') return `${body} para que ele se cale!`;
-    if (l === 'de') return `${body}, damit er still ist!`;
+    if (l === 'pt') { const g = PT_ART[words.find(w => PT_ART[w]) || 'o']; const pron = { m: 'ele', f: 'ela', mp: 'eles', fp: 'elas' }[g]; return `${body} para que ${pron} se cale${/p$/.test(g) ? 'm' : ''}!`; }
+    if (l === 'de') { const pron = DE_ART[words.find(w => DE_ART[w]) || 'den']; return `${body}, damit ${pron} still ist!`; }
     if (l === 'zh') return `${body} ， 好让 它 安静 。`;
     if (l === 'ja') return `静か に なる よう に 、 ${body} 。`;
     return s;
@@ -297,6 +304,9 @@ const MERBOSS = (() => {
       // (a command the battle reads, plain or in a frame, «te recomiendo que golpees…», is a command: it bounces off a hoarse boss)
       let r0 = null; try { const fr = DIN.rule.frameOf(String(text), L0(), BG().L); r0 = parse0.call(self, fr.text, ctx); } catch (e) { r0 = null; }
       if (r0 && r0.ok !== false && r0.kind === 'command' && (r0.clauses || []).length) return null;
+      // (an order at one that's gone, «Du solltest den Gelben schieben!» once the sneezes have left, is still an order: «Where?», never
+      // advice for its throat)
+      if (r0 && r0.ok === false && r0.reason === 'none') return null;
       const a = answer(c.kind, ask[0], text, L0()); if (!a) return null;
       return answerResult(String(text), a, ask);
     },

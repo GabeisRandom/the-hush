@@ -250,8 +250,13 @@ const QUESTS = (() => {
     quiet = false;                                              // (the first look after loading: catch up quietly)
     s.qlog = s.qlog || {};
     if (s.track && s.track !== 'main' && s.trackUser !== s.track) { s.track = 'main'; s.trackUser = null; }     // (a side quest that took focus by itself, in an older save)
+    // (the final act's places, the Old Tower, inside the Hush, the old theater, until the speech: a side quest's news waits until
+    // you're out, like the radio's and the letters' (FIN.quiet). Its log entry isn't moved on, so the toast comes then. The main
+    // quest's own steps still show: they're the story you're in)
+    let hush = false; try { hush = !first && typeof FIN !== 'undefined' && typeof FIN.quiet === 'function' && FIN.quiet(); } catch (e) { hush = false; }
     for (const q of LIST) {
       if (!q.started(s)) continue;
+      if (hush && q.kind !== 'main') continue;
       const at = stepAt(q), was = s.qlog[q.id];
       if (was === at) continue;
       s.qlog[q.id] = at;

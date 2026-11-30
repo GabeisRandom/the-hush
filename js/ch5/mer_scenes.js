@@ -432,11 +432,11 @@ const MERS = (() => {
   // ------------------------------------------------------------ what you can press E on, per pad
   MER.items('centro', () => {
     const s = S(), b = MER.BUILT.centro, sp = b.spots, out = [];
-    out.push({ x: sp.home.x, z: sp.home.z, r: 1.7, label: 'Go in: Calle del Faro 12', run: () => run(goHome) });
+    out.push({ x: sp.home.x, z: sp.home.z, r: 1.7, label: 'Go in: ' + plainT(X().q('{home}', lang())), run: () => run(goHome) });
     out.push({ x: sp.machine.x, z: sp.machine.z, r: 1.6, label: 'Use the card machine', run: () => run(machine) });
     if (s.home) out.push({ x: sp.stop.x, z: sp.stop.z, r: 2.4, label: 'Take the tram (line 2)', run: () => run(takeTram) });
     const ce = P['centro:celes']; if (ce && ce.g.visible) out.push({ x: ce.api.x - MER.PADS.centro.x, z: ce.api.z - MER.PADS.centro.z, r: 2.0, label: 'Talk', run: () => run(petScene) });
-    if (s.street && !s.noise1) out.push({ x: 0, z: 7.5, r: 3.2, label: 'Face the bullicios', run: () => run(ollieFight) });
+    if (s.street && !s.noise1) out.push({ x: 0, z: 7.5, r: 3.2, label: 'Face the ' + plainT(X().q('{dins}', lang())), run: () => run(ollieFight) });
     for (const k of ['a', 'b', 'c', 'd']) { const p = P['centro:crowd' + k]; if (p) out.push({ x: p.api.x - MER.PADS.centro.x, z: p.api.z - MER.PADS.centro.z, r: 1.4, label: 'Talk', run: () => run(() => crowdTalk(p)) }); }
     return out;
   });
@@ -450,7 +450,7 @@ const MERS = (() => {
     else if (s.home2 && M2(G.state).boss && !s.home3) await home3Scene();
   }
   MER.items('casa', () => {
-    const b = MER.BUILT.casa, out = [{ x: b.spots.door.x, z: b.spots.door.z, r: 1.6, label: 'Go out to Calle del Faro', run: () => run(async () => { await UI.fade(1, 380); MER.go('centro', 'home'); await UI.fade(0, 380); }) }];
+    const b = MER.BUILT.casa, out = [{ x: b.spots.door.x, z: b.spots.door.z, r: 1.6, label: 'Go out to ' + plainT(X().q('{street}', lang())), run: () => run(async () => { await UI.fade(1, 380); MER.go('centro', 'home'); await UI.fade(0, 380); }) }];
     for (const k of ['mom', 'dad', 'ollie']) { const p = P['casa:' + k]; if (p && p.g.visible) out.push({ x: p.api.x - MER.PADS.casa.x, z: p.api.z - MER.PADS.casa.z, r: 1.6, label: 'Talk', run: () => run(() => homeChat(k)) }); }
     return out;
   });
@@ -463,7 +463,7 @@ const MERS = (() => {
     const ro = P['uni:rocio']; if (ro && ro.g.visible) out.push(Object.assign(at(ro), { r: 1.8, label: 'Talk', run: () => run(rocioTalk) }));
     if (u.enrolled && (!u.meg || !u.talk)) out.push({ x: sp.seat.x, z: sp.seat.z, r: 2.4, label: u.meg ? 'Back to the stage' : 'Sit for the welcome lecture', run: () => run(lecture) });
     const iv = P['uni:ivan']; if (iv && iv.g.visible) out.push(Object.assign(at(iv), { r: 1.8, label: 'Talk', run: () => run(ivanTalk) }));
-    if (S().ivan === 'asked') out.push({ x: sp.notebook.x, z: sp.notebook.z, r: 1.6, label: 'A green notebook', run: () => run(async () => { S().ivan = 'found'; MER.save(); snd('chime'); STORY.think('Iván’s lab notebook! Someone left it on a café table.', 5); tickQ(); }) });
+    if (S().ivan === 'asked') out.push({ x: sp.notebook.x, z: sp.notebook.z, r: 1.6, label: 'A green notebook', run: () => run(async () => { S().ivan = 'found'; MER.save(); snd('chime'); STORY.think(X().q('{ivan}’s lab notebook! Someone left it on a café table.', lang()), 5); tickQ(); }) });
     return out;
   });
   MER.items('puerto', () => {
@@ -472,7 +472,7 @@ const MERS = (() => {
     const ra = P['puerto:ramon']; if (ra) out.push(Object.assign(at(ra), { r: 3.4, label: 'Talk', run: () => run(kettle) }));
     const ma = P['puerto:mari']; if (ma && m.kettle) out.push(Object.assign(at(ma), { r: 3.4, label: m.fish ? 'Talk' : 'Listen to the quarrel', run: () => run(fish) }));
     const lu = P['puerto:lupita']; if (lu && m.kettle) out.push(Object.assign(at(lu), { r: 3.4, label: 'Talk', run: () => run(scale) }));
-    if (m.kettle && !m.boss) out.push({ x: sp.center.x, z: sp.center.z, r: 3.0, label: 'Face el Gran Pregón', run: () => run(pregon) });
+    if (m.kettle && !m.boss) out.push({ x: sp.center.x, z: sp.center.z, r: 3.0, label: 'Face ' + plainT(X().pick(X().NAMES.preg, lang())), run: () => run(pregon) });
     return out;
   });
   // ------------------------------------------------------------ every frame in the city: who's where, first visits, the followers

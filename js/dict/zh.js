@@ -94,6 +94,8 @@
   }
   const FW_DIGIT = c => (c >= '０' && c <= '９' ? String.fromCharCode(c.charCodeAt(0) - 0xFEE0) : c);
   const isDigit = c => /[0-9０-９]/.test(c);
+  // a Latin-digit token of notation text read as a number: 12, 3.5, 1,000, and a clock time (12:00, 8:30 → 12, 8.5); null for anything else
+  const numLike = t => { t = String(t); const m = t.match(/^(\d{1,2})[:：]([0-5]\d)$/); if (m) return +m[1] + +m[2] / 60; if (/^\d+(\.\d+)?$/.test(t)) return parseFloat(t); if (/^\d{1,3}(,\d{3})+$/.test(t)) return +t.replace(/,/g, ''); return null; };
 
   // ------------------------------------------------------------ English forms (for glosses: 吃了 → ate)
   const IRR = ('be was been;have had had;do did done;go went gone;come came come;eat ate eaten;drink drank drunk;see saw seen;say said said;'
@@ -262,6 +264,8 @@
         if (/\s/.test(c)) { gap = true; i++; continue; }
         if (CJK.isHan(c)) { X.push({ k: 'han', ch: c, s: i, e: i + 1, gap }); gap = false; i++; continue; }
         if (isDigit(c)) {
+          const ck = s.slice(i).replace(/[０-９：]/g, ch => ch === '：' ? ':' : FW_DIGIT(ch)).match(/^(\d{1,2}):([0-5]\d)(?!\d)/);          // a clock time (12:00, 8:30) is one number
+          if (ck) { X.push({ k: 'num', v: +ck[1] + +ck[2] / 60, s: i, e: i + ck[0].length, gap }); gap = false; i += ck[0].length; continue; }
           let j = i, v = '';
           while (j < N && (isDigit(s[j]) || (s[j] === '.' && v && isDigit(s[j + 1] || '')))) { v += FW_DIGIT(s[j]); j++; }
           X.push({ k: 'num', v: parseFloat(v), s: i, e: j, gap }); gap = false; i = j; continue;
@@ -283,7 +287,8 @@
         if (t.kind === 'latin') {
           if (prevLatin && t.sp) text += ' ';
           const s0 = text.length; text += t.s;
-          if (/^[0-9]+$/.test(t.s)) X.push({ k: 'num', v: +t.s, s: s0, e: text.length, gap: true });
+          const nv = numLike(t.s);
+          if (nv != null) X.push({ k: 'num', v: nv, s: s0, e: text.length, gap: true });
           else X.push({ k: 'latin', t: t.s, s: s0, e: text.length, gap: true, cap: CAPS.test(t.s[0]) });
           prevLatin = true; continue;
         }
@@ -4771,6 +4776,88 @@
 金塔尼利亚 Jīn tǎ ní lì yà name3 Quintanilla (the city hall secretary) @people
 伊巴拉 Yī bā lā name3 Ibarra (the professor who runs the choir) @people
 贝纳维德斯 Bèi nà wéi dé sī name3 Benavides (the port engineer) @people
+// ---- polish pass (2026-11-29): words in Chapter 5's older signs, cards, ads and lines that had no headword
+即将 jí jiāng adv4 about to, soon to (即将到达: arriving soon)
+左侧 zuǒ cè n3 left side
+右侧 yòu cè n3 right side
+两侧 liǎng cè n3 both sides
+换乘 huàn chéng v3 transfer, change (trains or lines)
+哟 yō int3 oh, hey (surprise or a greeting)
+报到 bào dào v3 report in, check in, register on arrival
+事务处 shì wù chù n4 affairs office, administration office #个
+办理 bàn lǐ v4 handle, take care of (办理手续: go through the formalities)
+理学院 lǐ xué yuàn n4 the school of science
+理科 lǐ kē n4 the sciences (as a school subject)
+理 lǐ v3 pay attention to, take notice of (没有人理它: nobody pays it any mind)
+振动 zhèn dòng v4 vibrate; a vibration
+波浪 bō làng n3 wave (on water) #个,层
+声波 shēng bō n4 sound wave #个
+等于 děng yú v4 equal, be the same as
+胜过 shèng guò v4 be better than, beat, surpass
+熨斗 yùn dǒu n3 iron (for clothes) #个,把
+小家伙 xiǎo jiā huo n3 little one, little guy (friendly) #个
+售卡机 shòu kǎ jī n4 card vending machine #台
+充值 chōng zhí v3 top up (a card, a balance)
+查询 chá xún v4 look up, check (查询余额: check the balance)
+已 yǐ adv4 already (written: 已开通, already opened)
+单程 dān chéng n4 one-way (trip, ticket)
+往返 wǎng fǎn n4 round trip; go there and back
+入学 rù xué v3 enroll, start school
+校内 xiào nèi n4 on campus, inside the school
+没法 méi fǎ v3 can't, there's no way to
+保修 bǎo xiū v4 warranty, guarantee repairs (保修一年)
+耐用 nài yòng adj4 durable, long-lasting
+加 jiā v3 add, put in (再加两个: add two more)
+稀饭 xī fàn n3 rice porridge, congee
+清清楚楚 qīng qīng chǔ chǔ adj4 perfectly clear
+写稿 xiě gǎo v4 write an article, write copy (VO)
+见报 jiàn bào v4 appear in the paper (VO)
+求 qiú v3 beg, ask for (求你了: please!)
+注册 zhù cè v4 register, enroll
+扭 niǔ v3 twist, sprain (扭伤)
+痛 tòng adj3 painful, hurting
+列车员 liè chē yuán n3 train attendant, conductor #位,名
+鸟类 niǎo lèi n4 birds (as a group)
+创立 chuàng lì v4 found, establish (创立于1961年: founded in 1961)
+于 yú prep4 at, in, on (written: 创立于, founded in)
+出炉 chū lú v4 come out of the oven; come out
+洗衣店 xǐ yī diàn n3 laundry, laundromat #家
+自助 zì zhù adj4 self-service (自助洗衣店)
+中央 zhōng yāng n3 center, middle (中央图书馆: the central library)
+迎新 yíng xīn v4 welcome the new students (VO)
+寻物 xún wù v4 look for lost things (寻物启事: lost-and-found notice)
+仅限 jǐn xiàn v4 limited to, only for
+日用品 rì yòng pǐn n4 everyday goods, daily necessities
+捕捞 bǔ lāo v4 catch (fish), haul in
+木瓜 mù guā n3 papaya #个 @food
+办公 bàn gōng v3 do office work, work at the office
+勿 wù adv4 do not (written: 请勿踩踏)
+踩踏 cǎi tà v4 step on, trample
+日报 rì bào n3 daily newspaper #份
+创刊 chuàng kān v4 launch (a paper), first issue
+印刷 yìn shuā v4 print; printing
+闲人 xián rén n4 outsiders, people with no business here (闲人免进: staff only)
+免进 miǎn jìn v4 no entry
+亲爱 qīn ài adj3 dear (亲爱的诺娅: Dear Noa)
+并 bìng conj4 and, also (written)
+随 suí prep4 along with, following (随信附上: enclosed with this letter)
+附上 fù shàng v4 attach, enclose
+送达 sòng dá v4 deliver, be delivered
+误送 wù sòng v4 deliver to the wrong place
+抗 kàng v4 resist, counter (抗过敏药: antiallergy medicine)
+将 jiāng adv4 will, shall (written: 将有)
+或 huò conj3 or (written)
+乘客 chéng kè n3 passenger #位,名
+摊主 tān zhǔ n4 stall owner, stallholder #位
+形状 xíng zhuàng n3 shape #种
+位置 wèi zhì n3 position, place, spot #个
+折 zhé v3 fold, bend, break
+折成 zhé chéng v4 fold into, fold to make
+转达 zhuǎn dá v4 pass on (a message), relay
+温水 wēn shuǐ n3 warm water
+热量 rè liàng n4 heat, (heat) energy
+大一 dà yī n3 first-year college student; freshman year
+顺 shùn adj3 smooth, favorable, going well (一路顺风: have a good trip)
 `);
   // @@ (more word chunks go above this line)
 })();

@@ -161,11 +161,17 @@ const MER = (() => {
   // a camera shot in pad coordinates: [x, y, z] from, [x, y, z] at
   function shot(f, at, dur = 0.9) { const p = P(); if (!p) return; G.cam.override = { pos: V(p.x + f[0], p.y + f[1], p.z + f[2]), look: V(p.x + at[0], p.y + at[1], p.z + at[2]), dur }; }
   // a card to read (the language; EN on request): T = { tag: {…}, es: '…', en: '…' }
+  // (zh / ja: an English card, mer_hosp.js enCard's, with the city's names in it: only the names go through CJK.html, the English keeps
+  // its spaces; CJK.html on the whole of it read «at the市政厅dome» / «center.小蓝chose a spot»)
+  const CJ_RUN = /((?:\[[^\]|]+\|[^\]]*\]|[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー々〆])(?:\s*(?:\[[^\]|]+\|[^\]]*\]|[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー々〆]))*)/u;
+  const enCJHTML = (s, l, esc) => String(s).split(CJ_RUN).map((p, i) => (i % 2 ? CJK.html(p, { lang: l }) : esc(p))).join('');
   async function card(T0) {
     const l = lang(), txt = plainT(X().pick(T0, l)), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const body = isCl(l) && typeof CJK !== 'undefined' ? CJK.html(X().pick(T0, l), { lang: l }) : esc(txt);
+    const enOnly = T0.en != null && X().pick(T0, l) === T0.en;
+    const body = isCl(l) && typeof CJK !== 'undefined' ? (enOnly ? enCJHTML(T0.en, l, esc) : CJK.html(X().pick(T0, l), { lang: l })) : esc(txt);
     snd('page');
-    await UI.card(`<div class="tag">${esc(plainT(X().pick(T0.tag || {}, l)))}</div><div class="caption">${body}</div><div class="row"><button data-act="say" data-text="${esc(txt)}">🔊</button><button data-act="en">EN</button></div><div class="en">${esc(T0.en || '')}</div><div class="sub">E to close</div>`, { kind: 'page' });
+    // (its English names the city's places in the save's language: {hosp}, {vencejo}…, like the lines)
+    await UI.card(`<div class="tag">${esc(plainT(X().pick(T0.tag || {}, l)))}</div><div class="caption">${body}</div><div class="row"><button data-act="say" data-text="${esc(txt)}">🔊</button><button data-act="en">EN</button></div><div class="en">${esc(X().q(T0.en || '', l))}</div><div class="sub">E to close</div>`, { kind: 'page' });
     try { if (typeof DICT !== 'undefined' && DICT.log) DICT.log('read', 4, 1); } catch (e) { /* */ }
   }
   // a TALK scene (mer_text.js MERTXT.scene) with one of the cast; the register chip under their name; resolves TALK.play's result

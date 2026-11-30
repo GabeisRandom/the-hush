@@ -149,14 +149,23 @@ const REG = (() => {
     const kk = k.replace(/\s+/g, ''), f = [], c = [], hon = [];
     // (CJK.canon runs the words together: «ねえ、…» at the start, the way you call a friend, is read off the text itself)
     if (/^\s*(ねえ|ねぇ|ねー|ね\s*[、,]|(nē|nee|ne)(?=\s*[,、]|\s|$))/i.test(String(text || ''))) c.push('nee');
-    for (const p of JA.f) if (kk.includes(p)) f.push(p);
-    for (const p of JA.honor) if (kk.includes(p)) hon.push(p);
+    // (the polite words are read with katakana words left out: «バルデス先生は…言っていたよ» has «desu» in «barudesu», «デスク» too,
+    // and a casual sentence to a friend came out «mixed»)
+    let kf = kk;
+    if (/\p{sc=Katakana}/u.test(String(text || ''))) { try { kf = String(CJK.canon(String(text || '').replace(/[\p{sc=Katakana}ー・]+/gu, ' '), 'ja') || '').toLowerCase().replace(/[^a-z]+/g, ''); } catch (e) { kf = kk; } }
+    for (const p of JA.f) if (kf.includes(p)) f.push(p);
+    for (const p of JA.honor) if (kf.includes(p)) hon.push(p);
     for (const p of JA.c) if (p.includes(' ') ? k.includes(' ' + p + ' ') : new RegExp(`(^|\\s)${p}(\\s|$)`).test(k) || kk.endsWith(p)) c.push(p);
     // each sentence's last predicate: polite (です / ます / ください) or plain; a plain one where you speak to someone is casual
     try {
       if (typeof DICT !== 'undefined' && DICT.ready && DICT.ready('ja')) {
         const sents = String(text || '').split(/(?<=[。！？!?])/).map(s => s.trim()).filter(s => /[\p{L}]/u.test(s));
         for (const s of sents) {
+          // (a sentence that ends in です / ます, before its か / ね / よ, is polite whatever its words: «出てもいいですか» was read as
+          // ending in «出ても», the te-form, since «いいです» is one adjective word, and the doctor's question came out «mixed»)
+          const tail = s.replace(/[。！？!?.…\s]+$/u, '').replace(/\s*(?:か|ね|よ|よね|かな|ka|ne|yo)$/i, '');
+          const pe = tail.match(/(ます|ました|ません|ましょう|です|でした|でしょう|ください|下さい|masu|mashita|masen|mashō|mashou|desu|deshita|deshō|deshou|kudasai)$/i);
+          if (pe) { f.push('end:' + pe[1]); continue; }
           const a = DICT.analyze(s) || {}, vs = (a.words || []).filter(x => x.pos === 'v' || x.pos === 'aux' || /^(です|だ|でした|だった|ます|ました)$/.test(x.t));
           const last = vs[vs.length - 1]; if (!last) continue;
           const F = last.f || {};

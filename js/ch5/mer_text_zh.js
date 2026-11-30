@@ -67,7 +67,7 @@
       'cel.3': '[我|wǒ] [说|shuō] [过|guo] ： [那|nà] [是|shì] [回声鸟|huí shēng niǎo] [的|de] [蛋|dàn] 。 [从|cóng] [里面|lǐ miàn] [孵|fū] [出来|chū lái] [的|de] [小家伙|xiǎo jiā huo] ， [靠|kào] [倾听|qīng tīng] [学|xué] [说话|shuō huà] 。 [对|duì] [它|tā] [温柔|wēn róu] [地|de] [说话|shuō huà] ， [它|tā] [就|jiù] [会|huì] [温柔|wēn róu] [地|de] [说话|shuō huà] 。',
       'cel.4': '[蛋|dàn] [有|yǒu] [两颗|liǎng kē] ， [您|nín] [知道|zhī dào] [吗|ma] ？ [另一颗|lìng yī kē] [被|bèi] [一个|yī gè] [从来|cóng lái] [没|méi] [时间|shí jiān] [倾听|qīng tīng] [的|de] [人|rén] [带走|dài zǒu] [了|le] 。',
       'cel.5': '[希望|xī wàng] [有人|yǒu rén] [对|duì] [那只|nà zhī] [小鸟|xiǎo niǎo] [说|shuō] [过|guo] [话|huà] …… [温柔|wēn róu] [地|de] 。',
-      'cel.chat': '[米莫|Mǐ mò] [看起来|kàn qǐ lái] [又|yòu] [健康|jiàn kāng] [又|yòu] [开心|kāi xīn] 。 [您|nín] [一定|yī dìng] [常常|cháng cháng] [跟|gēn] [它|tā] [说话|shuō huà] 。',
+      'cel.chat': '{mimo} [看起来|kàn qǐ lái] [又|yòu] [健康|jiàn kāng] [又|yòu] [开心|kāi xīn] 。 [您|nín] [一定|yī dìng] [常常|cháng cháng] [跟|gēn] [它|tā] [说话|shuō huà] 。',
       // the tram
       'tram.ann.centro': '[下一站|xià yī zhàn] ： [灯塔区|Dēng tǎ qū] 。 [可|kě] [换乘|huàn chéng] [火车|huǒ chē] 。',
       'tram.ann.uni': '[下一站|xià yī zhàn] ： [大学城|Dà xué chéng] 。 [请|qǐng] [从|cóng] [右侧|yòu cè] [车门|chē mén] [下车|xià chē] 。',
@@ -191,9 +191,9 @@
       // the pet shop (formal: an elder)
       'celes.egg.a': '[那颗|nà kē] [蓝|lán] [蛋|dàn] [是|shì] [您|nín] [买|mǎi] [的|de] ， [对|duì] [吧|ba] ？ [孵|fū] [出来|chū lái] [的|de] [是|shì] [什么|shén me] ？',
       'celes.egg.s': '[是|shì] [的|de] ， [是|shì] [在|zài] [这里|zhè lǐ] [买|mǎi] [的|de] 。 ___',
-      'celes.egg.e': '[是|shì] [的|de] 。 [它|tā] [是|shì] [在|zài] [阿尔巴|Ā ěr bā] [孵|fū] [出来|chū lái] [的|de] ， [叫|jiào] [米莫|Mǐ mò] 。',
-      'celes.egg.m': '[是|shì] [的|de] ， [是|shì] [在|zài] [这里|zhè lǐ] [买|mǎi] [的|de] 。 [它|tā] [在|zài] [阿尔巴|Ā ěr bā] [孵|fū] [出来|chū lái] ， [名字|míng zi] [叫|jiào] [米莫|Mǐ mò] 。',
-      'celes.egg.r': '[米莫|Mǐ mò] ！ [好|hǎo] [名字|míng zi] 。',
+      'celes.egg.e': '[是|shì] [的|de] 。 [它|tā] [是|shì] [在|zài] [阿尔巴|Ā ěr bā] [孵|fū] [出来|chū lái] [的|de] ， [叫|jiào] {mimo} 。',
+      'celes.egg.m': '[是|shì] [的|de] ， [是|shì] [在|zài] [这里|zhè lǐ] [买|mǎi] [的|de] 。 [它|tā] [在|zài] [阿尔巴|Ā ěr bā] [孵|fū] [出来|chū lái] ， [名字|míng zi] [叫|jiào] {mimo} 。',
+      'celes.egg.r': '{mimo} ！ [好|hǎo] [名字|míng zi] 。',
       // Noa's welcome talk
       'talk.model': '[我|wǒ] [来|lái] [介绍|jiè shào] [一下|yī xià] [诺娅|Nuò yà] 。 [她|tā] [来自|lái zì] [阿尔巴|Ā ěr bā] ， [山谷|shān gǔ] [里|lǐ] [的|de] [一个|yī gè] [小村子|xiǎo cūn zi] 。 [她|tā] [要|yào] [学|xué] [科学|kē xué] ， [因为|yīn wèi] [她|tā] [想|xiǎng] [弄懂|nòng dǒng] [世界|shì jiè] [是|shì] [怎么|zěn me] [运转|yùn zhuǎn] [的|de] 。 [我|wǒ] [想|xiǎng] [请|qǐng] [大家|dà jiā] [做|zuò] [一件|yī jiàn] [事|shì] ： [好好|hǎo hǎo] [听|tīng] [她|tā] [说|shuō] ， [因为|yīn wèi] [她|tā] [有|yǒu] [很多|hěn duō] [话|huà] [要|yào] [说|shuō] 。',
       'talk.frame': '[我|wǒ] [来|lái] [介绍|jiè shào] [一下|yī xià] ___ 。 [她|tā] [来自|lái zì] ___ 。 [她|tā] [要|yào] [学|xué] ___ ， [因为|yīn wèi] ___ 。 [我|wǒ] [想|xiǎng] [请|qǐng] [大家|dà jiā] ___ 。',

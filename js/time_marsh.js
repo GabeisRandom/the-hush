@@ -132,7 +132,10 @@ const MARSHT = (() => {
   async function card(C, fut) {
     css();
     const l = lang(), c = C && (C[l] || C.es); if (!c) return;
-    const ex = (c.ex || []).map(([w, e]) => `<b>${tHTML(fillMimo(w, l), l)}</b><span>${esc(e)}</span>`).join('');
+    // (the English column the way the tag and the note are: {mimo} filled, and its bare かな / 汉字 («～ていた», «正在») in the reading mode;
+    // a label that starts small, «the scene», stays small)
+    const enCol = e => { const s = String(e || ''), f = fillEn(s, l); return cjRun(brRun(/^[a-z]/.test(s) ? f.charAt(0).toLowerCase() + f.slice(1) : f, l), l); };
+    const ex = (c.ex || []).map(([w, e]) => `<b>${tHTML(fillMimo(w, l), l)}</b><span>${esc(enCol(e))}</span>`).join('');
     await UI.card(`<div class="tag">${esc(cjRun(brRun(fillEn(c.tag || C.tag, l), l), l))}</div>${ex ? `<div class="ex">${ex}</div>` : ''}<div class="note">${esc(cjRun(brRun(fillEn(c.note, l), l), l))}</div><div class="sub">E</div>`, { kind: 'mh-card' + (fut ? ' fut' : '') });
   }
 

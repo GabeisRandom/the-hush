@@ -82,7 +82,7 @@
       'ait.chat': 'Mit Noa zusammenzuwohnen ist super: Sie klebt Etiketten auf alles, sogar auf den Tee.',
       'ivan.h1': 'He! Hilfst du mir noch mal? Morgen schreibe ich eine Umweltprüfung: «Warum sind Städte heißer als das Land?» Ich verstehe es nicht.',
       'ivan.h2': 'Eine Eins in der Prüfung! Du erklärst besser als das Buch.',
-      'noa.col': 'Meine Kolumne für {paper}: «Warum haben die Dachgärten früher geblüht?» Hilfst du mir beim Schreiben? Drei Dinge: die wahre Ursache, was der Lärm getan hat und was die Gärtner dagegen tun.',
+      'noa.col': 'Meine Kolumne für die Mittagszeitung: «Warum haben die Dachgärten früher geblüht?» Hilfst du mir beim Schreiben? Drei Dinge: die wahre Ursache, was der Lärm getan hat und was die Gärtner dagegen tun.',
       'noa.colDone': 'Sie ist erschienen! Mit deinem Namen neben meinem.',
       'noa.chat3': 'Jede Nacht schreibe ich auf, was die Stimme sagt. Es sind immer Dinge, die sie gehört hat … nie etwas Eigenes.',
       'san2.hi': 'Schau! Ich habe mein anderes Bild fertig: Diesmal hat die Stimme einen Freund.',

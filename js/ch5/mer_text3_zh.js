@@ -261,7 +261,8 @@
     },
     // the structures: the markers (zh has no mood: CJK.canon's pinyin is read too, so either script counts)
     STRUCT: {
-      purp: /好让|以便|为了|为的是|haorang|yibian|weile|weideshi/i,
+      // (为了 / 为的是 alone is natural, a B with the tip, like the bird-scarer's fight: the target lets another do it, 好让 / 为了让)
+      purp: /好让|以便|为了\s*让|为的是\s*让|haorang|yibian|weile\s*rang|weideshi\s*rang/i,
       cause: /因为|由于|所以|因此|因而|于是|yinwei|youyu|suoyi|yinci|yiner|yushi/i,
     },
     NEED_TIP: {

@@ -70,8 +70,9 @@ const MERTXT = (() => {
   // the ride (captions: your thoughts, in English, like the opening's)
   const RIDE = ['The same carriage. The same seat by the window.', 'Noa hasn’t taken her eyes off the window since Alba.', 'Last time, the signs were just shapes. Now I can read every one.', 'Meridiana. I grew up there… and I never really listened.'];
   T('ride.sign1', 'Emergency exit', 'Salida de emergencia');
-  T('ride.sign2', 'Next station: Meridiana – Barrio del Faro', 'Próxima estación: Meridiana – Barrio del Faro');
-  T('ride.ann', 'Ladies and gentlemen: we will shortly arrive in Meridiana, Barrio del Faro station. The doors will open on the left-hand side. Connection with the tram, line 2. Thank you for traveling with us.',
+  // (the English names the places in the save's language, like the line it translates: {centro}, {street}…)
+  T('ride.sign2', 'Next station: Meridiana – {centro}', 'Próxima estación: Meridiana – Barrio del Faro');
+  T('ride.ann', 'Ladies and gentlemen: we will shortly arrive in Meridiana, {centro} station. The doors will open on the left-hand side. Connection with the tram, line 2. Thank you for traveling with us.',
     'Señoras y señores pasajeros: en breve llegaremos a Meridiana, estación Barrio del Faro. Las puertas se abrirán del lado izquierdo. Correspondencia con el tranvía, línea dos. Gracias por viajar con nosotros.');
   T('ride.q', 'Which side will the doors open on?', '¿De qué lado se abrirán las puertas?');
   T('ride.qL', 'the left', 'del lado izquierdo'); T('ride.qR', 'the right', 'del lado derecho'); T('ride.qB', 'both sides', 'de los dos lados');
@@ -79,7 +80,7 @@ const MERTXT = (() => {
   E('think.rideNo', 'The left, actually: «{L:ride.qL}». Close. I’ll hear it next time.');
   // arriving: the noise
   T('arr.1', 'So many people! Is it always this loud?', '¡Cuánta gente! ¿Siempre es así de ruidoso?');
-  T('arr.2', 'Sorry… excuse me… Calle del Faro…?', 'Perdón… disculpe… ¿la calle del Faro…?');
+  T('arr.2', 'Sorry… excuse me… {street}…?', 'Perdón… disculpe… ¿la calle del Faro…?');
   E('think.arr', 'Nobody even turned around. In Alba, I was the stranger. Here, she is.');
   T('arr.3', 'Nobody listens to me here… You’d better do the talking.', 'Aquí nadie me escucha… Mejor habla tú.');
   T('crowd.1', 'Did you see the game?', '¿Viste el partido?'); T('crowd.2', 'I’m late, I’m late!', '¡Voy tarde, voy tarde!'); T('crowd.3', 'Two for ten, two for ten!', '¡Dos por diez, dos por diez!');
@@ -143,7 +144,7 @@ const MERTXT = (() => {
   E('mk.dad.k2', 'Honestly? Another kettle. A good one, one that lasts.');
   E('mk.dad.done', 'You did in two minutes what I couldn’t do in a week. Thank you. Really.');
   T('preg.1', 'TWO FOR TEN! FIVE FOR NOTHING! CHEAP, CHEAP! NOBODY ASKS!', '¡DOS POR DIEZ! ¡CINCO POR NADA! ¡BARATO, BARATO! ¡NADIE PREGUNTA!');
-  T('mk.after', 'Hey… Lupita, how much are you selling the tomatoes for? Ah, that’s a good price.', 'Oiga… doña Lupita, ¿a cuánto da los jitomates? Ah, buen precio.');
+  T('mk.after', 'Hey… {lupita}, how much are you selling the tomatoes for? Ah, that’s a good price.', 'Oiga… doña Lupita, ¿a cuánto da los jitomates? Ah, buen precio.');
   E('mk.dad.after', 'Look at that. They’re actually talking to each other.');
   E('home3.mom', 'Martin, is that a new kettle?');
   E('home3.dad', 'Twelve years, and the first refund I’ve ever gotten in this city. Well. Exchange.');
@@ -153,16 +154,16 @@ const MERTXT = (() => {
   // the pet shop
   T('cel.1', 'That little bird…! It can’t be! Is it from the blue egg?', '¡Ese pajarito…! ¡No puede ser! ¿Es del huevo azul?');
   E('think.cel', 'The old pet shop. Everything in here used to sound like music I couldn’t follow.');
-  T('cel.2', 'Do you remember what I told you that day? You just kept saying «sí, sí».', '¿Se acuerda de lo que le dije aquel día? Usted solo decía «sí, sí».');
+  T('cel.2', 'Do you remember what I told you that day? You just kept saying «yes, yes».', '¿Se acuerda de lo que le dije aquel día? Usted solo decía «sí, sí».');
   E('you.cel', 'I didn’t understand a word back then.');
   T('cel.3', 'I told you: it’s an echo-bird egg. Whatever hatches from it learns to speak by listening. Speak to it kindly, and it speaks kindly.', 'Le dije: es un huevo de ave eco. Lo que nace de él aprende a hablar escuchando. Si le hablan con cariño, habla con cariño.');
   T('cel.4', 'There were two eggs, you know. The other went to someone who never had time to listen.', 'Eran dos huevos, ¿sabe? El otro se lo llevó alguien que nunca tenía tiempo de escuchar.');
   T('cel.5', 'I hope someone has spoken to that little bird… kindly.', 'Ojalá que alguien le haya hablado a ese pajarito… con cariño.');
-  T('cel.chat', 'Mimo looks healthy and happy. You must talk to it a lot.', 'Mimo se ve sano y contento. Seguro que le habla mucho.');
+  T('cel.chat', '{mimo} looks healthy and happy. You must talk to it a lot.', '{mimo} se ve sano y contento. Seguro que le habla mucho.');
   // the tram
-  T('tram.ann.centro', 'Next stop: Barrio del Faro. Connection with the train.', 'Próxima parada: Barrio del Faro. Correspondencia con el tren.');
-  T('tram.ann.uni', 'Next stop: Ciudad Universitaria. Please exit by the right-hand door.', 'Próxima parada: Ciudad Universitaria. Bajen por la puerta derecha, por favor.');
-  T('tram.ann.puerto', 'Next stop: Mercado del Puerto. Mind the gap when you get off.', 'Próxima parada: Mercado del Puerto. Cuidado con el escalón al bajar.');
+  T('tram.ann.centro', 'Next stop: {centro}. Connection with the train.', 'Próxima parada: Barrio del Faro. Correspondencia con el tren.');
+  T('tram.ann.uni', 'Next stop: {uni}. Please exit by the right-hand door.', 'Próxima parada: Ciudad Universitaria. Bajen por la puerta derecha, por favor.');
+  T('tram.ann.puerto', 'Next stop: {puerto}. Mind the gap when you get off.', 'Próxima parada: Mercado del Puerto. Cuidado con el escalón al bajar.');
   T('tram.where', 'Where to?', '¿A dónde?');
   T('tram.m.title', 'Card machine · Choose an option', 'Máquina de tarjetas · Elija una opción');
   T('tram.m.buy', 'Buy a new card', 'Comprar tarjeta nueva'); T('tram.m.top', 'Top up a card', 'Recargar tarjeta'); T('tram.m.bal', 'Check the balance', 'Consultar saldo');
@@ -295,9 +296,9 @@ const MERTXT = (() => {
   T('fish.pil', 'This fish isn’t fresh! I bought it this morning and it already smells!', '¡Este pescado no está fresco! ¡Lo compré esta mañana y ya huele!');
   T('fish.mar', 'My fish is the freshest in the port! You don’t know anything!', '¡Mi pescado es el más fresco del puerto! ¡Usted no sabe nada!');
   T('fish.p.a', 'What is she saying? I can’t hear a thing with all this shouting!', '¿Qué dice? ¡Con tanto grito no oigo nada!');
-  T('fish.p.s', 'Doña Mari, what she means is that ___', 'Doña Mari, lo que ella quiere decir es que ___');
+  T('fish.p.s', '{mari}, what she means is that ___', 'Doña Mari, lo que ella quiere decir es que ___');
   T('fish.p.e', 'She says she bought it this morning and it isn’t fresh.', 'Dice que lo compró esta mañana y que no está fresco.');
-  T('fish.p.m', 'Doña Mari, what she means is that she bought the fish this morning and it doesn’t seem fresh to her.', 'Doña Mari, lo que la señora quiere decir es que compró el pescado esta mañana y no le parece fresco.');
+  T('fish.p.m', '{mari}, what she means is that she bought the fish this morning and it doesn’t seem fresh to her.', 'Doña Mari, lo que la señora quiere decir es que compró el pescado esta mañana y no le parece fresco.');
   T('fish.p.r', 'Oh! Well… let’s see… yes, this one is from yesterday. I’ll exchange it. But tell her that in this heat, fish goes straight into the fridge!', '¡Ah! Pues… a ver… sí, este es de ayer. Se lo cambio. ¡Pero dígale que con este calor el pescado va directo al refrigerador!');
   T('fish.m.a', 'And what did she say?', '¿Y qué dijo?');
   T('fish.m.s', 'She says that ___', 'Dice que ___');
@@ -312,12 +313,13 @@ const MERTXT = (() => {
   T('scale.kilo.m', 'Excuse me, I think the scale isn’t right: I asked for a kilo and there’s less here.', 'Disculpe, creo que la báscula no está bien: pedí un kilo y aquí hay menos.');
   T('scale.kilo.r', 'Oh, sorry! With all the shouting I didn’t even notice. Here, I’ll add two more mangoes.', '¡Ay, perdón! Con tanto grito ni me fijé. Tenga, le pongo dos mangos más.');
   // the pet shop (formal: an elder)
-  S('celes', { who: 'celes', reg: 'formal', turns: [{ id: 'egg', goal: 'Tell him yes, you bought it here, and introduce Mimo (where it hatched, its name).', react: [R('r')] }] });
+  S('celes', { who: 'celes', reg: 'formal', turns: [{ id: 'egg', goal: 'Tell him yes, you bought it here, and introduce {mimo} (where it hatched, its name).', react: [R('r')] }] });
   T('celes.egg.a', 'You’re the one who bought the blue egg, aren’t you? What hatched?', 'Usted es quien compró el huevo azul, ¿verdad? ¿Qué nació?');
   T('celes.egg.s', 'Yes, I bought it here. ___', 'Sí, lo compré aquí. ___');
-  T('celes.egg.e', 'Yes. It hatched in Alba. Its name is Mimo.', 'Sí. Nació en Alba. Se llama Mimo.');
-  T('celes.egg.m', 'Yes, I bought it here. It hatched in Alba, and its name is Mimo.', 'Sí, lo compré aquí. Nació en Alba y se llama Mimo.');
-  T('celes.egg.r', 'Mimo! What a good name.', '¡Mimo! Qué buen nombre.');
+  // ({mimo}: the name you gave it, in every language's lines)
+  T('celes.egg.e', 'Yes. It hatched in Alba. Its name is {mimo}.', 'Sí. Nació en Alba. Se llama {mimo}.');
+  T('celes.egg.m', 'Yes, I bought it here. It hatched in Alba, and its name is {mimo}.', 'Sí, lo compré aquí. Nació en Alba y se llama {mimo}.');
+  T('celes.egg.r', '{mimo}! What a good name.', '¡{mimo}! Qué buen nombre.');
   // the wants (es); the other languages add theirs
   const w = (k, l, o) => { (W[k] = W[k] || {})[l] = o; };
   w('ticket.buy', 'es', { lemmas: ['boleto', 'billete', 'pasaje'] }); w('ticket.ret', 'es', { lemmas: ['vuelta', 'regreso', 'regresar', 'volver'] }); w('ticket.when', 'es', { lemmas: ['hora', 'salir', 'andén', 'próximo', 'cuándo', 'tren'] });
@@ -403,11 +405,11 @@ const MERTXT = (() => {
     lab: { en: 'Science Building · Laboratories', es: 'Edificio de Ciencias · Laboratorios' },
     theater: { en: 'Open-Air Theater · Welcome lecture today, 12:00', es: 'Teatro al Aire Libre · Hoy, 12:00: clase de bienvenida' },
     cafe: { en: 'The Test Tube Café', es: 'Cafetería La Probeta' },
-    notice: { en: 'Notices: Choir auditions Thursday at 5 · Lost: a green lab notebook (ask Iván, 1st year) · Room for rent near campus, students only', es: 'Avisos: Audiciones del coro el jueves a las 5 · Se perdió un cuaderno verde de laboratorio (preguntar por Iván, primer año) · Se renta cuarto cerca del campus, solo estudiantes' },
+    notice: { en: 'Notices: Choir auditions Thursday at 5 · Lost: a green lab notebook (ask {ivan}, 1st year) · Room for rent near campus, students only', es: 'Avisos: Audiciones del coro el jueves a las 5 · Se perdió un cuaderno verde de laboratorio (preguntar por Iván, primer año) · Se renta cuarto cerca del campus, solo estudiantes' },
     market: { en: 'Harbor Market · Fish · Fruit · Household goods', es: 'Mercado del Puerto · Pescados · Frutas · Artículos del hogar' },
-    ramon: { en: 'Ramón’s Appliances · Repairs · Guarantee 30 days', es: 'Aparatos Don Ramón · Reparaciones · Garantía 30 días' },
-    fish: { en: 'Mari’s Fish · Caught today', es: 'Pescados Doña Mari · Del día' },
-    fruit: { en: 'Lupita’s Fruit · Mangoes, papayas, tomatoes', es: 'Frutas Lupita · Mango, papaya, jitomate' },
+    ramon: { en: '{ramon}’s Appliances · Repairs · Guarantee 30 days', es: 'Aparatos Don Ramón · Reparaciones · Garantía 30 días' },
+    fish: { en: '{mari}’s Fish · Caught today', es: 'Pescados Doña Mari · Del día' },
+    fruit: { en: '{lupita}’s Fruit · Mangoes, papayas, tomatoes', es: 'Frutas Lupita · Mango, papaya, jitomate' },
     port: { en: 'Port Office · Opening hours 8–15', es: 'Capitanía del Puerto · Horario 8 a 15' },
   };
   const CARDS = {
@@ -460,9 +462,9 @@ const MERTXT = (() => {
     // (the grammar the English names with them: the moods and the tense shift are es / pt's; de reports in Konjunktiv I; zh / ja need none)
     advMood: ' + the subjunctive', factMood: ' + the indicative', doubtMood: ' + the subjunctive', msgMood: ' + the subjunctive', saidHow: ', with the tenses shifted back' });
   // the tram's board now names line 2's five stops
-  SIGNS.tram = { en: 'Tram · Line 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta', es: 'Tranvía · Línea 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta' };
+  SIGNS.tram = { en: 'Tram · Line 2 · {centro} ⇄ {uni} ⇄ {puerto} ⇄ {hosp} ⇄ {prensa}', es: 'Tranvía · Línea 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta' };
   Object.assign(SIGNS, {
-    hosp: { en: 'Hospital del Mirador · Emergency', es: 'Hospital del Mirador · Urgencias' },
+    hosp: { en: '{hosp} · Emergency', es: 'Hospital del Mirador · Urgencias' },
     urg: { en: 'Emergency · Triage · Reception', es: 'Urgencias · Triaje · Recepción' },
     quiet: { en: 'Waiting room · Please speak quietly', es: 'Sala de espera · Por favor, hable en voz baja' },
     cons: { en: 'Exam rooms 1–4', es: 'Consultorios 1–4' },
@@ -478,7 +480,7 @@ const MERTXT = (() => {
     triage: { tag: { en: 'Emergency · Triage', es: 'Urgencias · Triaje' }, en: 'Patient: Oliver · Triage: GREEN (not urgent) · Approximate wait: 40 minutes · Please listen for your name on the loudspeaker.', es: 'Paciente: Oliver · Triaje: VERDE (no urgente) · Espera aproximada: 40 minutos · Por favor, escuche su nombre por el altavoz.' },
     xray: { tag: { en: 'X-ray', es: 'Radiografía' }, en: 'Right ankle · Mild sprain · No fracture', es: 'Tobillo derecho · Esguince leve · Sin fractura' },
     leaflet: { tag: { en: 'Allergy tablets', es: 'Antialérgico' }, en: 'Take one tablet a day, before bed. It may make you sleepy. Do not take more than one a day.', es: 'Tome una pastilla al día, antes de dormir. Puede dar sueño. No tome más de una al día.' },
-    paperBad: { tag: { en: 'El Mediodía · front page', es: 'El Mediodía · portada' }, en: '«THE NOISE IS CONTAGIOUS», SAYS A DOCTOR · According to people in the waiting room at Hospital del Mirador, Dr. Valdés said yesterday that the noise “spreads like a cold”. Other residents believe the noise started at the university.', es: '«¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA · Según personas en la sala de espera del Hospital del Mirador, la doctora Valdés dijo ayer que el ruido «se contagia como un resfriado». Otros vecinos creen que el ruido empezó en la universidad.' },
+    paperBad: { tag: { en: 'El Mediodía · front page', es: 'El Mediodía · portada' }, en: '«THE NOISE IS CONTAGIOUS», SAYS A DOCTOR · According to people in the waiting room at {hosp}, Dr. Valdés said yesterday that the noise “spreads like a cold”. Other residents believe the noise started at the university.', es: '«¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA · Según personas en la sala de espera del Hospital del Mirador, la doctora Valdés dijo ayer que el ruido «se contagia como un resfriado». Otros vecinos creen que el ruido empezó en la universidad.' },
     noaData: { tag: { en: 'Noise measurements · Faculty of Science', es: 'Mediciones de ruido · Facultad de Ciencias' }, en: 'Prof. Ibarra’s first-year students · Since March, the noise has gone up every month · Loudest: around the rooftops of the old center · At the university and the hospital: average · No measurement shows any “contagion”', es: 'Alumnos de primer año del prof. Ibarra · Desde marzo, el ruido sube cada mes · Donde más se oye: alrededor de las azoteas del centro viejo · En la universidad y en el hospital: en la media · Ninguna medición muestra «contagio»' },
     paperGood: { tag: { en: 'El Mediodía · noon edition', es: 'El Mediodía · edición de mediodía' }, en: 'CORRECTION: Dr. Valdés said that the noise was not contagious. · SCIENCE: «The noise, in data», by Noa. Measurements from the Faculty of Science show that the noise started in March and is loudest around the rooftops of the old center.', es: 'FE DE ERRATAS: la doctora Valdés dijo que el ruido no era contagioso. · CIENCIA: «El ruido, en datos», por Noa. Las mediciones de la Facultad de Ciencias muestran que el ruido empezó en marzo y que se oye más alrededor de las azoteas del centro viejo.' },
     santiDraw: { tag: { en: 'Santi’s drawing', es: 'El dibujo de Santi' }, en: 'The rooftops, at night. Up top, very small, a blue smudge. In colored letters: «THE VOICE THAT REPEATS».', es: 'Las azoteas, de noche. Arriba, chiquita, una mancha azul. Con letras de colores: «LA VOZ QUE REPITE».' },
@@ -601,10 +603,10 @@ const MERTXT = (() => {
   T('san.2', 'On the rooftops there’s a voice that repeats everything people say. My grandma says it’s a ghost. What do you think?', 'En las azoteas hay una voz que repite todo lo que dice la gente. Mi abuela dice que es un fantasma. ¿Tú qué crees?');
   T('san.chat', 'I’m drawing another one. This time the voice gets a friend.', 'Estoy haciendo otro dibujo. Esta vez la voz tiene un amigo.');
   E('think.santi', '{mimo} won’t stop staring at the drawing.');
-  T('hor.rec', 'Do you speak English? Some patients from the international school and the offices don’t speak Spanish. Could you help us at reception for a while?', '¿Usted habla inglés? Algunos pacientes de la escuela internacional y de las oficinas no hablan español. ¿Nos podría ayudar un rato en la recepción?');
+  T('hor.rec', 'Do you speak English? Some patients from the international school and the offices don’t speak {langName}. Could you help us at reception for a while?', '¿Usted habla inglés? Algunos pacientes de la escuela internacional y de las oficinas no hablan español. ¿Nos podría ayudar un rato en la recepción?');
   T('hor.rec2', 'Thank you! Today nobody left without being understood.', '¡Gracias! Hoy nadie se fue sin que lo entendieran.');
   T('hor.recNo', 'No more patients who need you right now. Thank you!', 'Por ahora no hay más pacientes que lo necesiten. ¡Gracias!');
-  T('sol.cor', 'Do you want to write for El Mediodía? I have a story for you: go out, ask, and write it up.', '¿Quiere escribir para El Mediodía? Tengo una nota para usted: salga, pregunte y escríbala.');
+  T('sol.cor', 'Do you want to write for {paper}? I have a story for you: go out, ask, and write it up.', '¿Quiere escribir para El Mediodía? Tengo una nota para usted: salga, pregunte y escríbala.');
   T('sol.corDone', 'Good piece. It goes in tomorrow.', 'Buena nota. Sale mañana.');
   T('sol.corNo', 'That’s all the news for today. Come back tomorrow.', 'Por hoy ya tenemos todas las noticias. Vuelva mañana.');
   T('lis.hi', 'Your paper says I hate dogs! I said I’m afraid of BIG dogs. That’s very different!', '¡Su periódico dice que yo odio a los perros! Yo dije que les tengo miedo a los perros grandes. ¡Es muy diferente!');
@@ -615,9 +617,10 @@ const MERTXT = (() => {
   T('w.write.head', 'Correction', 'Fe de erratas');
   T('art.board', 'Yesterday’s article: «THE NOISE IS CONTAGIOUS», SAYS A DOCTOR. What she said: «The noise isn’t contagious. What spreads is stress.» Noa’s data: since March; loudest around the rooftops downtown; no “contagion”.', 'La nota de ayer: «¡EL RUIDO ES CONTAGIOSO!», DICE UNA MÉDICA. Lo que dijo: «El ruido no es contagioso. Lo que se contagia es el estrés.» Los datos de Noa: desde marzo; más fuerte alrededor de las azoteas del centro; ningún «contagio».');
   E('art.goal', 'Write the correction for the noon edition (30–130 words): what the doctor said, one fact, one rumor that isn’t true.');
-  T('art.said.t', 'What the doctor said, reported, the tenses shifted back («dijo que…»).', 'Lo que dijo la doctora, en estilo indirecto («dijo que…»).');
-  T('art.fact.t', 'One fact from Noa’s data («es cierto que…» + the indicative).', 'Un hecho de los datos de Noa («es cierto que…»).');
-  T('art.rumor.t', 'One rumor that isn’t true («no es cierto que…» + the subjunctive).', 'Un rumor que no es cierto («no es cierto que…»).');
+  // (the English names each language's own structure: {saidEx}, {factEx}…)
+  T('art.said.t', 'What the doctor said, reported{saidHow} ({saidEx}).', 'Lo que dijo la doctora, en estilo indirecto («dijo que…»).');
+  T('art.fact.t', 'One fact from Noa’s data ({factEx}{factMood}).', 'Un hecho de los datos de Noa («es cierto que…»).');
+  T('art.rumor.t', 'One rumor that isn’t true ({notTrueEx}{doubtMood}).', 'Un rumor que no es cierto («no es cierto que…»).');
   T('art.s1', 'The doctor said that ___', 'La doctora dijo que ___'); T('art.s2', 'It’s true that ___', 'Es cierto que ___'); T('art.s3', 'It’s not true that ___', 'No es cierto que ___');
   T('art.model', 'Correction. Yesterday we published that a doctor said the noise is contagious. That’s not so: Dr. Valdés said that the noise wasn’t contagious and that what spread was stress. It’s true that the noise started in March, according to measurements by the Faculty of Science. It’s not true that the noise comes from the university.',
     'Fe de erratas. Ayer publicamos que una médica dijo que el ruido es contagioso. No es así: la doctora Valdés dijo que el ruido no era contagioso y que lo que se contagiaba era el estrés. Es cierto que el ruido empezó en marzo, según las mediciones de la Facultad de Ciencias. No es cierto que el ruido venga de la universidad.');
@@ -679,8 +682,8 @@ const MERTXT = (() => {
   E('din.swapTip', 'A sneeze blew two of them into each other’s places: look again before you say where one is.');
   E('din.chisTip', 'The gossip changed its color: look again before you name it.');
   // the tram's two new stops
-  T('tram.ann.hosp', 'Next stop: Hospital del Mirador. Please let patients board first.', 'Próxima parada: Hospital del Mirador. Por favor, dejen subir primero a los pacientes.');
-  T('tram.ann.prensa', 'Next stop: Plaza de la Imprenta. Today’s paper at the newsstand.', 'Próxima parada: Plaza de la Imprenta. El periódico del día, en el kiosko.');
+  T('tram.ann.hosp', 'Next stop: {hosp}. Please let patients board first.', 'Próxima parada: Hospital del Mirador. Por favor, dejen subir primero a los pacientes.');
+  T('tram.ann.prensa', 'Next stop: {prensa}. Today’s paper at the newsstand.', 'Próxima parada: Plaza de la Imprenta. El periódico del día, en el kiosko.');
   // ------------------------------------------------------------ the tasks: TALK scenes
   // triage (formal): what happened, the symptoms, then Ollie's slang said formally
   S('triage', { who: 'horacio', reg: 'formal', band: 4, turns: [
@@ -742,7 +745,7 @@ const MERTXT = (() => {
   T('ollieAdv.deal.r', '…Okay, okay. But I’m going to be the coach. And you’re coming to watch me, deal?', '…Okey, okey. Pero voy a ser el entrenador. Y tú vas a ir a verme, ¿eh?');
   // Aitana (casual): what the doctor really said
   S('aitana', { who: 'aitana', reg: 'casual', band: 4, turns: [
-    { id: 'said', goal: 'Tell Aitana what {valdes} really said yesterday, in reported speech{saidHow} ({saidEx}).', need: ['said'], react: [R('r')] }] });
+    { id: 'said', goal: 'Tell {aitana} what {valdes} really said yesterday, in reported speech{saidHow} ({saidEx}).', need: ['said'], react: [R('r')] }] });
   T('aitana.said.a', 'He told me the doctor had said the noise is contagious. Wasn’t that it?', 'Me dijo que la doctora había dicho que el ruido se contagia. ¿No fue así?');
   T('aitana.said.s', 'No. The doctor said that ___', 'No. La doctora dijo que ___');
   T('aitana.said.e', 'The doctor said that the noise wasn’t contagious.', 'La doctora dijo que el ruido no era contagioso.');
@@ -764,14 +767,14 @@ const MERTXT = (() => {
   T('solis.doubt.r', 'Those are facts, not rumors. Fine: we’ll print the correction… if it makes the noon edition.', 'Eso son datos, no rumores. Bien: publicamos la corrección… si llega a la edición de mediodía.');
   // the side quests' scenes
   S('fau', { who: 'faustino', reg: 'formal', band: 4, turns: [
-    { id: 'adv', goal: 'Convince Don Faustino, formally, to see a doctor ({adviceExU}, with «{usted}»).', need: ['advice'], react: [R('r')] }] });
+    { id: 'adv', goal: 'Convince {faustino}, formally, to see a doctor ({adviceExU}, with «{usted}»).', need: ['advice'], react: [R('r')] }] });
   T('fau.adv.a', 'Doctors? Bah! I only came to keep my wife company. Cough, cough.', '¿Médicos? ¡Bah! Yo solo vine a acompañar a mi esposa. ¡Cof, cof!');
-  T('fau.adv.s', 'Don Faustino, I recommend that ___', 'Don Faustino, le recomiendo que ___');
+  T('fau.adv.s', '{faustino}, I recommend that ___', 'Don Faustino, le recomiendo que ___');
   T('fau.adv.e', 'I recommend that you see the doctor.', 'Le recomiendo que vea a la doctora.');
-  T('fau.adv.m', 'Don Faustino, I recommend that you see the doctor. It’s important that you not wait any longer: you’ve been coughing for days.', 'Don Faustino, le recomiendo que vea a la doctora. Es importante que no espere más: tiene tos desde hace días.');
+  T('fau.adv.m', '{faustino}, I recommend that you see the doctor. It’s important that you not wait any longer: you’ve been coughing for days.', 'Don Faustino, le recomiendo que vea a la doctora. Es importante que no espere más: tiene tos desde hace días.');
   T('fau.adv.r', '…Fine, fine. If you say so. But only because you asked so politely.', '…Bueno, bueno. Si usted lo dice. Pero nomás porque me lo pidió con educación.');
   S('santi', { who: 'santi', reg: 'casual', band: 4, turns: [
-    { id: 'think', goal: 'Tell Santi what you think: that it’s not a ghost ({doubtEx}), and what it could be.', need: ['doubt'], react: [R('r')] }] });
+    { id: 'think', goal: 'Tell {santi} what you think: that it’s not a ghost ({doubtEx}), and what it could be.', need: ['doubt'], react: [R('r')] }] });
   T('santi.think.a', 'What do you think?', '¿Tú qué crees?');
   T('santi.think.s', 'I don’t think it’s ___', 'No creo que sea ___');
   T('santi.think.e', 'I don’t think it’s a ghost.', 'No creo que sea un fantasma.');
@@ -780,9 +783,9 @@ const MERTXT = (() => {
   S('lisandro', { who: 'lisandro', reg: 'formal', band: 4, turns: [
     { id: 'fix', goal: 'Read him the correction you’ll print, in reported speech: what he didn’t say, and what he did ({saidEx}).', need: ['said'], react: [R('r')] }] });
   T('lisandro.fix.a', 'Are you going to correct it?', '¿Lo van a corregir?');
-  T('lisandro.fix.s', 'Don Lisandro, you didn’t say that ___; you said that ___', 'Don Lisandro, usted no dijo que ___; dijo que ___');
+  T('lisandro.fix.s', '{lisandro}, you didn’t say that ___; you said that ___', 'Don Lisandro, usted no dijo que ___; dijo que ___');
   T('lisandro.fix.e', 'You didn’t say that you hated dogs.', 'Usted no dijo que odiaba a los perros.');
-  T('lisandro.fix.m', 'Don Lisandro, we’ll print this: you didn’t say that you hated dogs; you said that you were afraid of big dogs.', 'Don Lisandro, vamos a publicar esto: usted no dijo que odiaba a los perros; dijo que les tenía miedo a los perros grandes.');
+  T('lisandro.fix.m', '{lisandro}, we’ll print this: you didn’t say that you hated dogs; you said that you were afraid of big dogs.', 'Don Lisandro, vamos a publicar esto: usted no dijo que odiaba a los perros; dijo que les tenía miedo a los perros grandes.');
   T('lisandro.fix.r', 'Exactly! That’s what I said. Thank you for listening.', '¡Exacto! Eso fue lo que dije. Gracias por escucharme.');
   S('carmela', { who: 'carmela', reg: 'formal', band: 4, turns: [
     { id: 'tram', goal: 'Tell her what’s true about the tram, as a fact ({factEx}{factMood}).', need: ['fact'], react: [R('r')] },
@@ -790,7 +793,7 @@ const MERTXT = (() => {
   T('carmela.tram.a', 'What? It’s not true about the tram?', '¿Qué? ¿No es verdad lo del tranvía?');
   T('carmela.tram.s', 'It’s true that the tram ___', 'Es cierto que el tranvía ___');
   T('carmela.tram.e', 'It’s true that the tram turns one hundred.', 'Es cierto que el tranvía cumple cien años.');
-  T('carmela.tram.m', 'Doña Carmela, they aren’t getting rid of the tram: it’s true that it turns one hundred and that it’s going to get two new cars.', 'Doña Carmela, no van a quitar el tranvía: es cierto que cumple cien años y que va a tener dos vagones nuevos.');
+  T('carmela.tram.m', '{carmela}, they aren’t getting rid of the tram: it’s true that it turns one hundred and that it’s going to get two new cars.', 'Doña Carmela, no van a quitar el tranvía: es cierto que cumple cien años y que va a tener dos vagones nuevos.');
   T('carmela.tram.r', 'Oh, how nice! And the sea?', '¡Ay, qué bueno! ¿Y lo del mar?');
   T('carmela.sea.a', 'And the sea?', '¿Y lo del mar?');
   T('carmela.sea.s', 'It’s not true that ___', 'No es cierto que ___');
@@ -877,7 +880,7 @@ const MERTXT = (() => {
       }
       let a = null; try { a = DICT.analyze(t); } catch (e) { a = null; }
       if (!a) return null;
-      const errs = [];
+      const errs = [], said = { un: false, ok: false };
       for (const h of hits.sort((x, y) => x.at - y.at)) {
         const w = verbAfter(a, h.at); if (!w || errs.some(e => e[1] === w)) continue;
         const f = w.f || {};
@@ -888,8 +891,11 @@ const MERTXT = (() => {
         const same = mood => { const fx = moodForm(w, mood, t); return !!fx && fx.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase() === String(w.t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
         if (kind === 'adv' || kind === 'doubt' || kind === 'purp' || (kind === 'conc' && l === 'pt')) { if (f.mood === 'subj') continue; if ((f.mood === 'ind' || f.mood === 'cond') && !same('subj')) errs.push([h.trig, w, 'subj']); }
         else if (kind === 'fact') { if (f.mood === 'subj') errs.push([h.trig, w, 'ind']); }
-        else if (kind === 'said') { if ((f.mood === 'ind' || !f.mood) && (f.tense === 'pres' || f.tense === 'fut')) return { sev: 'note', tip: (D.notes || {}).said }; }
+        // (a report not shifted back is a note, unless another report in the text is shifted: then the present is on purpose, «Ayer
+        // publicamos que una médica dijo que el ruido es contagioso. La Dra. Valdés dijo que no era…», the correction's own model)
+        else if (kind === 'said') { if ((f.mood === 'ind' || !f.mood) && (f.tense === 'pres' || f.tense === 'fut')) said.un = true; else if (f.tense || f.mood === 'subj' || f.mood === 'cond') said.ok = true; }
       }
+      if (kind === 'said' && said.un && !said.ok) return { sev: 'note', tip: (D.notes || {}).said };
       return errs.length ? moodFix(errs, t) : null;
     }
     // de / zh / ja: the markers (zh / ja also on the romanization CJK.canon runs together, so either script reads)
@@ -911,20 +917,32 @@ const MERTXT = (() => {
   const line = (k, l) => { const x = L[k]; if (!x) return { t: '', en: '' }; return { t: x[l] != null ? x[l] : '', en: q(x.en || '', l) }; };
   const pick = (T0, l) => (T0 ? (T0[l] != null ? T0[l] : T0.en || T0.es || '') : '');
   const name = (k, l) => { const c = CAST[k]; return c ? pick(c.name, l) : k; };
-  const shown = (s, l) => { try { return isCl(l) && typeof CJK !== 'undefined' && /\[[^\]|]+\|[^\]]+\]/.test(String(s)) ? CJK.plain(String(s), { lang: l }) : String(s); } catch (e) { return String(s); } };
+  // (zh / ja: the notation, or plain kana / hanzi with no brackets, «イバン くん», «〜 から», shown in the save's script: rōmaji / pinyin
+  // when that's the mode, so an English line never carries raw kana there)
+  // (no capital, «(«~ Kara »)» in an English line, and no spaces inside the quotes or after 〜: «~kara», «yīnwèi…, suǒyǐ…»; a name keeps
+  // its own capital, «Iban-kun»)
+  const shown = (s, l) => {
+    try {
+      if (!(isCl(l) && typeof CJK !== 'undefined' && (/\[[^\]|]+\|[^\]]+\]/.test(String(s)) || (CJK.hasCJK && CJK.hasCJK(String(s)))))) return String(s);
+      return String(CJK.plain(String(s), { lang: l, cap: false })).replace(/«\s+/g, '«').replace(/\s+»/g, '»').replace(/([~〜])\s+/g, '$1');
+    } catch (e) { return String(s); }
+  };
   const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
   function q(s, l) {
     if (!s || String(s).indexOf('{') < 0) return s;
     const V = Object.assign({}, QV.es, QV[l] || {}), D = DIN_WORDS[l] || DIN_WORDS.es;
     return String(s).replace(/\{([A-Za-z]+(?::[A-Za-z0-9.]+)?)\}/g, (all, k) => {
-      let v = null;
+      let v = null, nm = false;
       if (k.startsWith('L:')) { const x = L[k.slice(2)]; v = x ? (x[l] != null && x[l] !== '' ? x[l] : x.en) : null; }
       else if (k === 'din' || k === 'dins' || k === 'Dins') { const d = D.din || {}; v = k === 'din' ? d.w : isCl(l) ? d.w : d.pl || d.w; if (k === 'Dins') v = cap(shown(v, l)); }
-      else if (NAMES[k] && k !== 'noise') v = pick(NAMES[k], l);          // (the places, the paper, the bosses: {hosp}, {paper}, {cura}…)
-      else if (STOPS[k] && k !== 'casa') v = pick(STOPS[k], l);
-      else if (CAST[k] && CAST[k].name) v = name(k, l);
+      else if (NAMES[k] && k !== 'noise') { v = pick(NAMES[k], l); nm = true; }          // (the places, the paper, the bosses: {hosp}, {paper}, {cura}…)
+      else if (STOPS[k] && k !== 'casa') { v = pick(STOPS[k], l); nm = true; }
+      else if (CAST[k] && CAST[k].name) { v = name(k, l); nm = true; }
       else if (V[k] != null) v = V[k];
-      return v == null ? all : shown(v, l);
+      if (v == null) return all;
+      // (a name or a place in rōmaji / pinyin keeps a capital, «Shashō-san»; the slot words don't, «(«~kara»)»)
+      const sv = shown(v, l);
+      return nm && isCl(l) && sv !== String(v) && /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/.test(sv) ? cap(sv) : sv;
     });
   }
   // a line's English for this save (whole-English lines: the family, your thoughts), its slots filled in
@@ -958,7 +976,13 @@ const MERTXT = (() => {
         const tip = v.tip || (NEED_TIP[n] || {})[lang] || (NEED_TIP[n] || {}).es || '';
         r.errors = r.errors || [];
         if (v.sev === 'note') { r.errors.push({ code: 'note.' + n, sev: 'minor', at: null, fix: '', tip, want: true }); r.minor = (r.minor || 0) + 1; r.grade = worseG(r.grade, 'A'); }
-        else if (v.sev === 'err') {
+        else if (v.sev === 'err' && v.dup) {
+          // (de: the same word-order slip the grader already counted, «damit die Vögel kommen zurück»: named, not counted twice; the
+          // grader's fix and tip stay: one slip, a B)
+          r.errors.push({ code: 'mood.' + n, sev: 'major', at: null, fix: v.fix || '', tip: '', want: true, dup: true });
+          r.grade = worseG(r.grade, 'B');
+          continue;
+        } else if (v.sev === 'err') {
           // (want: the fix is shown as Mimo's diff, not echoed back as a question: «¿Te recomiendas?» made no sense)
           r.errors.push({ code: 'mood.' + n, sev: 'major', at: null, fix: v.fix || '', tip, want: true });
           r.major = (r.major || 0) + 1; r.grade = worseG(r.grade, r.major >= 2 ? 'C' : 'B');

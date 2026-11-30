@@ -261,7 +261,8 @@
     },
     // the structures: the markers (CJK.canon's rōmaji is read too, so either script counts)
     STRUCT: {
-      purp: /よう\s*に|様\s*に|ため\s*に|為\s*に|you?ni|tameni/i,
+      // (〜ために is natural, a B with the tip, like the bird-scarer's fight: the target is 〜ように)
+      purp: /よう\s*に|様\s*に|you?ni/i,
       cause: /から|ので|ため|だから|なので|それで|そのため|kara|node|tame|dakara|nanode|sorede/i,
     },
     NEED_TIP: {

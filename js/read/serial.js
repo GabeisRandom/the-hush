@@ -124,7 +124,7 @@ const SERIAL = (() => {
         + `<div class="qz-body"><div class="qz-side"><div class="qz-cast">${[det].map(w => `<div class="qz-who" data-who="${esc(w)}"><canvas width="112" height="112"></canvas><span>${esc(P(voices[w].name))}</span><small>${esc(voices[w].role || 'the detective')}</small></div>`).join('')}</div>`
         + `<p class="qz-note">Your case notes (the journal’s Reading page) have a clue from each part. Pick a name, then say why in ${esc(LANGNAME[lang] || 'the language')}: a clue you heard is the best reason.</p></div>`
         + `<div class="qz-main"><div class="qz-feed"></div><div class="qz-items">${items.map((it, i) => IT.html(it, i + 1, { say: false })).join('')}</div></div></div>`
-        + `<div class="qz-foot"><span class="nt">The answer comes in the last part, next week.</span><span class="sp"></span><button class="qz-btn main" data-a="lock">Name the culprit ▸</button></div></div>`;
+        + `<div class="qz-foot"><span class="nt">The answer comes in the last part${aired() >= parts().length ? ': it’s on the radio now' : ', next week'}.</span><span class="sp"></span><button class="qz-btn main" data-a="lock">Name the culprit ▸</button></div></div>`;
       const card = r.querySelector('.qz-card'), main = card.querySelector('.qz-main'), feed = card.querySelector('.qz-feed'), lockB = card.querySelector('[data-a="lock"]'), foot = card.querySelector('.qz-foot .nt');
       U.logo(card.querySelector('.qz-logo'), 'radio');
       card.querySelectorAll('.qz-who').forEach(d => U.face(d.querySelector('canvas'), (voices[d.dataset.who] || {}).look));

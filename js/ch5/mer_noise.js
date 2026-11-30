@@ -416,6 +416,14 @@ const DIN = (() => {
     }
     return null;
   }
+  // (ja, typed the usual way, with no spaces: the verb at the end of «緑のを押す» is its shortest ending that's a verb in the table
+  // (shortest: CJK.canon folds «を押す» to «osu» too, and the を went with the verb); the frames' «(.+?)\s*(\S+?…)» split it «緑» +
+  // «のを押す», no verb, and «緑のを押すほうがいい» came out «unknown ほう»)
+  function jaTail(pre, L) {
+    const s = String(pre || '').replace(/\s+$/, '');
+    for (let n = 1; n <= Math.min(8, s.length); n++) { const te = jaTe(s.slice(-n), L); if (te) return { head: s.slice(0, -n).trim(), te }; }
+    return null;
+  }
   // what frame a command is in, and the plain command to parse: { frame, text, din? }. din (wave 2): { kind: 'adv' | 'advInd' | 'advN' |
   // 'said' | 'saidInd' | 'saidN', who, fix, word, soft }: advice («Te recomiendo que golpees…», the subjunctive), passed on («Noa dice que
   // golpees…»); …Ind: the indicative there (a real slip: the fix is the subjunctive); …N: natural, without the structure («Deberías
@@ -428,6 +436,34 @@ const DIN = (() => {
     const din = Object.assign({}, inner.din || {}, { purp: kind, purpWord: word || '', purpFix: fix || '' });
     if (!inner.din) din.kind = kind;
     return Object.assign({}, inner, { frame: 'purp+' + (inner.frame || 'imp'), din });
+  }
+  // a boss called by the name on its label, where that name isn't its creature word: de «Schlag den Dauerredner!» is «den Redner»,
+  // «auf die Stille Post» is «auf das Telefon» (the battle's parser knows the creature words only; the name is what the player reads)
+  const NAME_FIX = {
+    de: [[/\bDauerredner(s)?\b/gi, 'Redner'], [/\bEchosturm(e?s)?\b/gi, 'Sturm'], [/\b(die|der)\s+stillen?\s+post\b/gi, (m, a) => (/^der$/i.test(a) ? 'dem' : 'das') + ' Telefon'], [/\bstillen?\s+post\b/gi, 'Telefon']],
+  };
+  const nameFix = (t, l) => { let s = String(t == null ? '' : t); for (const [re, to] of NAME_FIX[l] || []) s = s.replace(re, to); return s; };
+  // Mimo's name first, «Mimo, ¿puedes…?», «米莫，能不能…？», «ミモ、…てくれる？»: the frame is read after it (the battle's own parse
+  // drops the name too). The frames below start at the sentence's start, so «米莫，能不能跳到蓝色的身上？» was read as a plain order
+  // with «能不能» in it: «noverb 不»
+  const VOC_CJ = ['米莫', 'ミモ', 'mǐ\\s*mò', 'mi\\s*mo'];
+  const reEsc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const vocOff = s => {
+    let nm = 'Mimo'; try { nm = (_.api && _.api.G && _.api.G.name) || (G && G.state && G.state.mimoName) || 'Mimo'; } catch (e) { /* */ }
+    const re = new RegExp(`^\\s*[¡¿]?\\s*(?:${[reEsc(nm), 'mimo', ...VOC_CJ].join('|')})(?:\\s*[,，、:：!！]\\s*|\\s+|(?=[\\u3040-\\u30ff\\u4e00-\\u9fff]))`, 'i');
+    const out = String(s).replace(re, '');
+    return out.trim() ? out : String(s);
+  };
+  // a word swapped for its fix in what you typed: the whole word, the first one after the trigger (or the last one): «Empurra o espantador
+  // para que ele para!» → «…para que ele pare!» (a plain replace hit the «para» of «para que»)
+  function swapWord(s, w, f, trig) {
+    const re = new RegExp(`(^|[^\\p{L}])(${String(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}])`, 'giu');
+    const from = trig ? (() => { const m = trig.exec(s); return m ? m.index + m[0].length : 0; })() : 0;
+    let pick = null, last = null, m;
+    while ((m = re.exec(s))) { last = m; if (!pick && m.index + m[1].length >= from) pick = m; }
+    const hit = pick || last; if (!hit) return null;
+    const at = hit.index + hit[1].length;
+    return s.slice(0, at) + f + s.slice(at + hit[2].length);
   }
   // (es / pt) the first finite verb of the purpose clause: its mood decides
   function moodIn(s) {
@@ -528,7 +564,7 @@ const DIN = (() => {
     return null;
   }
   function frameOf(text, l, L) {
-    const raw = String(text || '').trim(), V = L ? verbMaps(L) : { inf: {}, subj: {}, pres: {} };
+    const raw = vocOff(String(text || '').trim()), V = L ? verbMaps(L) : { inf: {}, subj: {}, pres: {} };
     // (wave 3a) a purpose comes off first; (wave 3b) a concession before it; what's left is read as usual
     { const t0 = l === 'es' ? raw.replace(/^[¡¿]+/, '').replace(/[?!.]+$/, '').trim() : l === 'pt' || l === 'de' ? raw.replace(/[?!.]+$/, '').trim() : raw;
       const cc = concOf(t0, l, L, V); if (cc) return cc;
@@ -587,11 +623,11 @@ const DIN = (() => {
       const sep = (frame, mid, w) => { const f = fold(w), pre = (f.match(/^(an|auf|um|zu|weg|los|hoch|ab)(?=\w{4,})/) || [])[1]; const base = pre ? f.slice(pre.length) : f; const im = V.inf[base] || imperOf(base, {}, l, V); return im ? { frame, text: im + ' ' + mid + (pre ? ' ' + pre : '') + '!' } : null; };
       const withDin = (r, din) => (r ? Object.assign(r, { din }) : null);
       // passed on: «Noa sagt: „Schlag den Roten!"» (natural) · «Noa sagt, du sollst den Roten schlagen» · «…, dass du den Roten schlagen sollst»
-      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte)\s*:\s*[„"“«»]?\s*(.+?)\s*[“"”»«]?$/i))) return { frame: 'saidN:' + keyOfWho(m[1]), text: m[2].replace(/[!.]*$/, '') + '!', din: { kind: 'saidN', who: m[1] || '' } };
-      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte|will|möchte|moechte),?\s+(?:dass\s+)?du\s+(?:sollst|sollest|solltest)\s+(.*?)\s*(\S+)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
-      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte),?\s+dass\s+du\s+(.*?)\s*(\S+)\s+(?:sollst|sollest|solltest)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte|hat\s+(?:dir\s+|mir\s+|uns\s+)?gesagt|hat\s+gemeint)\s*:\s*[„"“«»]?\s*(.+?)\s*[“"”»«]?$/i))) return { frame: 'saidN:' + keyOfWho(m[1]), text: m[2].replace(/[!.]*$/, '') + '!', din: { kind: 'saidN', who: m[1] || '' } };
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte|hat\s+(?:dir\s+|mir\s+|uns\s+)?gesagt|hat\s+gemeint|will|möchte|moechte),?\s+(?:dass\s+)?du\s+(?:sollst|sollest|solltest)\s+(.*?)\s*(\S+)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(?:sagt|sagte|meint|meinte|hat\s+(?:dir\s+|mir\s+|uns\s+)?gesagt|hat\s+gemeint),?\s+dass\s+du\s+(.*?)\s*(\S+)\s+(?:sollst|sollest|solltest)$/i))) { const r = withDin(sep('said:' + keyOfWho(m[1]), m[2], m[3]), { kind: 'said', who: m[1] || '' }); if (r) return r; }
       // («Noa sagt, du schlägst den Roten»: news, not a request: the fix is «du sollst … schlagen»)
-      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(sagt|sagte|meint|meinte),?\s+(?:dass\s+)?du\s+(\S+st)\s+(.*)$/i))) {
+      if ((m = t.match(/^(?:(.{1,30}?)\s+)?(sagt|sagte|meint|meinte|hat\s+(?:dir\s+|mir\s+|uns\s+)?gesagt|hat\s+gemeint),?\s+(?:dass\s+)?du\s+(\S+st)\s+(.*)$/i))) {
         const im = imperOf(m[3], {}, l, V);
         if (im) {
           // (the recast says it right, the infinitive at the end: «Noa sagt, du sollst das Weiße schlagen»)
@@ -623,7 +659,9 @@ const DIN = (() => {
       if ((m = tl0.match(/^(wo\s*jian\s*yi\s*ni|jian\s*yi\s*ni|wo\s*jian\s*yi|ni\s*zui\s*hao|zui\s*hao)\s+(.+)$/i))) return { frame: 'adv:' + (/zui/.test(m[1]) ? 'zh' : 'jy'), text: m[2], din: { kind: 'adv' } };
       if ((m = t.match(/^(你\s*应该|应该|你\s*还是|要不\s*你)\s*(.+)$/))) return { frame: 'advN:yg', text: m[2], din: { kind: 'advN' } };
       if ((m = tl0.match(/^(ni\s*ying\s*gai|ying\s*gai|ni\s*hai\s*shi|yao\s*bu\s*ni)\s+(.+)$/i))) return { frame: 'advN:yg', text: m[2], din: { kind: 'advN' } };
-      const P = [['ask', /^(你能不能|能不能|你可以|可以|你能)\s*/, /^(ni\s*neng\s*bu\s*neng|neng\s*bu\s*neng|ni\s*ke\s*yi|ke\s*yi|ni\s*neng)\s+/i], ['pol', /^(请你|请|麻烦你|麻烦)\s*/, /^(qing\s*ni|qing|ma\s*fan\s*ni|ma\s*fan)\s+/i], ['need', /^(我要你|我需要你|我想让你)\s*/, /^(wo\s*yao\s*ni|wo\s*xu\s*yao\s*ni|wo\s*xiang\s*rang\s*ni)\s+/i], ['urge', /^(快点|快|赶紧)\s*/, /^(kuai\s*dian|kuai|gan\s*jin)\s+/i], ['help', /^(帮我)\s*/, /^(bang\s*wo)\s+/i]];
+      const P = [['ask', /^(你能不能|能不能|你可以|可以|你能)\s*/, /^(ni\s*neng\s*bu\s*neng|neng\s*bu\s*neng|ni\s*ke\s*yi|ke\s*yi|ni\s*neng)\s+/i], ['pol', /^(请你|请|麻烦你|麻烦)\s*/, /^(qing\s*ni|qing|ma\s*fan\s*ni|ma\s*fan)\s+/i], ['need', /^(我要你|我需要你|我想让你)\s*/, /^(wo\s*yao\s*ni|wo\s*xu\s*yao\s*ni|wo\s*xiang\s*rang\s*ni)\s+/i], ['urge', /^(快点|快|赶紧)\s*/, /^(kuai\s*dian|kuai|gan\s*jin)\s+/i], ['help', /^(帮我)\s*/, /^(bang\s*wo)\s+/i],
+        // («我们一起打大喇叭吧！»: let's, like «Vamos a…», «Lass uns…»)
+        ['lets', /^(我们\s*一起|咱们\s*一起|我们|咱们|一起)\s*/, /^(wo\s*men\s*yi\s*qi|zan\s*men\s*yi\s*qi|wo\s*men|zan\s*men|yi\s*qi)\s+/i]];
       const tl = fold(t);
       for (const [f, re, rr] of P) { if (re.test(t)) { t = t.replace(re, ''); frame = f; break; } if (rr.test(tl)) { t = tl.replace(rr, ''); frame = f; break; } }
       t = t.replace(/\s*(好吗|行吗|吗|吧)\s*([？?！!。]*)$/, '$2').replace(/\s+(hao\s*ma|xing\s*ma|ma|ba)\s*([?!.]*)$/i, '$2');
@@ -636,13 +674,17 @@ const DIN = (() => {
       if ((m = body.match(/^[「『"“]\s*(.+?)\s*[」』"”]\s*(?:と|って|tte|to)/i))) return { frame: 'saidN:' + keyOfWho(who), text: m[1], din: { kind: 'saidN', who } };
       if (who) {
         if ((m = body.match(/^(.+?[てで])\s*って(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/)) || (m = body.match(/^(.+?(?:te|de))\s*tte(?:\s+itte\S*)?\s*[.!]?$/i))) return { frame: 'said:' + keyOfWho(who), text: m[1], din: { kind: 'said', who } };
-        if ((m = body.match(/^(.+?)\s*(\S+?)\s*よう\s*に\s*(?:って|と)(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/)) || (m = body.match(/^(.+?)\s*(\S+?)\s+you\s*ni\s*(?:tte|to)(?:\s+itte\S*)?\s*[.!]?$/i))) { const te = jaTe(m[2], L); if (te) return { frame: 'said:' + keyOfWho(who), text: m[1] + ' ' + te, din: { kind: 'said', who } }; }
+        if ((m = body.match(/^(.+?)\s*(\S+?)\s*よう\s*に\s*(?:って|と)(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/)) || (m = body.match(/^(.+?)\s*(\S+?)\s+(?:yō|you|yoo|yo)\s*ni\s*(?:tte|to)(?:\s+itte\S*)?\s*[.!]?$/i))) { const te = jaTe(m[2], L); if (te) return { frame: 'said:' + keyOfWho(who), text: m[1] + ' ' + te, din: { kind: 'said', who } }; }
         if ((m = body.match(/^(.+?)\s*(\S+?[えけげせてねべめれ])\s*って(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/))) { const te = jaTe(m[2], L); if (te) return { frame: 'said:' + keyOfWho(who), text: m[1] + ' ' + te, din: { kind: 'said', who } }; }
+        // (no spaces: «ノアが赤いのを打つようにって»)
+        if ((m = body.match(/^(.+?)\s*よう\s*に\s*(?:って|と)(?:\s*(?:言|い)って\S*)?\s*[。！!]?$/))) { const v = jaTail(m[1], L); if (v) return { frame: 'said:' + keyOfWho(who), text: (v.head + ' ' + v.te).trim(), din: { kind: 'said', who } }; }
       }
       // advice: «赤いのを打ったほうがいいよ» (the た-form + ほうがいい: the target) → «打って»; «打つほうがいい» (the dictionary form: natural)
       if ((m = t.match(/^(.+?)([ただ])\s*(?:ほう|方)\s*が\s*(?:いい|良い|よい)\s*(?:よ|です|ね|ですよ)?\s*[。！!]?$/))) return { frame: 'adv:ho', text: m[1] + (m[2] === 'だ' ? 'で' : 'て'), din: { kind: 'adv' } };
       if ((m = t.match(/^(.+?)(t|d)a\s+(?:hou|hō|ho)\s+ga\s+(?:ii|yoi)(?:\s+(?:yo|desu|ne))?\s*[.!]?$/i))) return { frame: 'adv:ho', text: m[1] + m[2] + 'e', din: { kind: 'adv' } };
       if ((m = t.match(/^(.+?)\s*(\S+?[うくぐすつぬぶむる])\s*(?:ほう|方)\s*が\s*(?:いい|良い|よい)/))) { const te = jaTe(m[2], L); if (te) return { frame: 'advN:ho', text: m[1] + ' ' + te, din: { kind: 'advN' } }; }
+      // (no spaces: «緑のを押すほうがいい»)
+      if ((m = t.match(/^(.+?[うくぐすつぬぶむる])\s*(?:ほう|方)\s*が\s*(?:いい|良い|よい)/))) { const v = jaTail(m[1], L); if (v) return { frame: 'advN:ho', text: (v.head + ' ' + v.te).trim(), din: { kind: 'advN' } }; }
       // (the same in rōmaji: «shiroi no o utsu hou ga ii yo»)
       if ((m = t.match(/^(.+?)\s+(\S+?u)\s+(?:hou|hō|ho)\s+ga\s+(?:ii|yoi)(?:\s+(?:yo|desu|ne))?\s*[.!]?$/i))) { const te = jaTe(m[2], L); if (te) return { frame: 'advN:ho', text: m[1] + ' ' + String(te).toLowerCase(), din: { kind: 'advN' } }; }
       if ((m = t.match(/^(.+?)([ただ])ら\s*どう/))) return { frame: 'advN:tara', text: m[1] + (m[2] === 'だ' ? 'で' : 'て'), din: { kind: 'advN' } };
@@ -840,11 +882,12 @@ const DIN = (() => {
     P.parse = function (text, ctx) {
       if (!FX.on) return parse0.call(this, text, ctx);
       FX.LASTR = null;
+      const typed = text; text = nameFix(text, BG().lang || 'es');
       for (const x of EXT) if (x.parse) { let r0 = null; try { r0 = x.parse(text, ctx, parse0, this); } catch (e) { console.error('[din] ext parse', e); } if (r0) return r0; }
       const G0 = BG(), fr = frameOf(text, G0.lang || 'es', G0.L);
       const r = parse0.call(this, fr.text, ctx);
       if (r && r.ok !== false) {
-        r.frame = fr.frame; if (fr.text !== text) r.raw = text;
+        r.frame = fr.frame; if (fr.text !== typed) r.raw = typed;
         r.dinFr = fr.din || null;
         // (a mood slip in the frame, «te recomiendo que golpeas», or in a purpose, «para que se calla» (wave 3a): the fix said back)
         // ((wave 3b) or in a concession, «embora ele fala…»: pt's)
@@ -854,7 +897,9 @@ const DIN = (() => {
           r.clauses[0].errors.push({ kind: 'dinMood' });
           r.errors = r.clauses.flatMap(c => c.errors);
           const word = ind === 'p' ? fr.din.purpWord : ind === 'c' ? fr.din.concWord : fr.din.word, fx = ind === 'p' ? fr.din.purpFix : ind === 'c' ? fr.din.concFix : fr.din.fix;
-          const fix = (ind === 'k' && fr.din.canon) || (fx && word ? String(text).replace(word, fx) : null);
+          // (the verb itself, as a whole word after its trigger: «…para que ele para!» → «…para que ele pare!», never the «para» of «para que»)
+          const trig = ind === 'p' ? /(?:para|pra|a\s+fin\s+de)\s+que\s/i : ind === 'c' ? new RegExp(`(?:${CONC_PT}|${CONC_ES})\\s`, 'i') : null;
+          const fix = (ind === 'k' && fr.din.canon) || (fx && word ? swapWord(String(text), word, fx, trig) : null);
           if (fix) r.canon = fix;
           r.recast = true;
         }
@@ -1072,10 +1117,12 @@ const DIN = (() => {
   const CASES_W2 = {
     es: [['Golpea al rojo', 'Te recomiendo que golpees al rojo', 1], ['Golpea al rojo', 'Noa dice que golpees al rojo', 1], ['Te recomiendo que golpees al rojo', 'Es mejor que golpees al rojo', 1]],
     pt: [['Bate no vermelho', 'Recomendo que você bata no vermelho', 1], ['Bate no vermelho', 'A Noa disse pra você bater no vermelho', 1]],
-    de: [['Schlag den Roten!', 'Du solltest den Roten schlagen.', 1], ['Schlag den Roten!', 'Noa sagt, du sollst den Roten schlagen.', 1], ['Du solltest den Roten schlagen.', 'An deiner Stelle würde ich den Roten schlagen.', 1]],
+    de: [['Schlag den Roten!', 'Du solltest den Roten schlagen.', 1], ['Schlag den Roten!', 'Noa sagt, du sollst den Roten schlagen.', 1], ['Schlag den Roten!', 'Noa hat gesagt, du sollst den Roten schlagen.', 1], ['Du solltest den Roten schlagen.', 'An deiner Stelle würde ich den Roten schlagen.', 1]],
     zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[我|wǒ] [建议|jiàn yì] [你|nǐ] [打|dǎ] [红色|hóng sè] [的|de] 。', 1], ['[打|dǎ] [红色|hóng sè] [的|de] ！', '[诺娅|Nuò yà] [让|ràng] [你|nǐ] [打|dǎ] [红色|hóng sè] [的|de] 。', 1]],
     // (ja: advice also changes the verb's form, 打って → 打った, so the verb counts too)
-    ja: [['[赤|あか]い の を [打|う]って ！', '[赤|あか]い の を [打|う]った ほう が いい よ 。', '>=1'], ['[赤|あか]い の を [打|う]って ！', 'ノア が [赤|あか]い の を [打|う]って って 。', 1]],
+    ja: [['[赤|あか]い の を [打|う]って ！', '[赤|あか]い の を [打|う]った ほう が いい よ 。', '>=1'], ['[赤|あか]い の を [打|う]って ！', 'ノア が [赤|あか]い の を [打|う]って って 。', 1],
+      // (the dictionary form, natural advice, and «〜ように» passed on: typed with no spaces, as the chars form here is)
+      ['[緑|みどり] の を [打|う]って ！', '[緑|みどり] の を [押|お]す ほう が いい よ 。', '>=1'], ['[赤|あか]い の を [打|う]って ！', 'ノア が [赤|あか]い の を [打|う]つ よう に って 。', '>=1']],
   };
   for (const [l, list] of Object.entries(CASES_W2)) CASES[l] = (CASES[l] || []).concat(list);
   // (wave 3a) a purpose is a frame of its own: the same order with a reason is «said another way»
@@ -1092,10 +1139,20 @@ const DIN = (() => {
     es: [['Golpea al rojo', 'Aunque grite mucho, golpea al rojo', 1], ['Golpea al rojo', 'Golpea al rojo, aunque grite mucho', 1], ['Golpea al rojo', 'Grita mucho, pero golpea al rojo', 1], ['Aunque grite mucho, golpea al rojo', 'Aunque grite mucho, golpea al rojo', 0]],
     pt: [['Bate no vermelho', 'Embora ele grite muito, bate no vermelho', 1], ['Bate no vermelho', 'Ele grita muito, mas bate no vermelho', 1]],
     de: [['Schlag den Roten!', 'Obwohl er laut ist, schlag den Roten!', 1], ['Schlag den Roten!', 'Er ist laut, aber schlag den Roten!', 1]],
-    zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[虽然|suī rán] [它|tā] [很|hěn] [吵|chǎo] ， [还是|hái shi] [打|dǎ] [红色|hóng sè] [的|de] ！', 1]],
+    zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[虽然|suī rán] [它|tā] [很|hěn] [吵|chǎo] ， [还是|hái shi] [打|dǎ] [红色|hóng sè] [的|de] ！', 1],
+      ['[打|dǎ] [红色|hóng sè] [的|de] ！', '[我们|wǒ men] [一起|yī qǐ] [打|dǎ] [红色|hóng sè] [的|de] [吧|ba] ！', 1]],
     ja: [['[赤|あか]い の を [打|う]って ！', '[煩|うるさ]くて も 、 [赤|あか]い の を [打|う]って ！', 1]],
   };
   for (const [l, list] of Object.entries(CASES_W3B)) CASES[l] = (CASES[l] || []).concat(list);
+  // (Mimo's name first, then the frame: «米莫，能不能推蓝色的？» still asks; it was read as a plain order with «能不能» in it, «noverb 不»)
+  const CASES_VOC = {
+    es: [['Golpea al rojo', 'Mimo, ¿puedes golpear al rojo?', 1]],
+    pt: [['Bate no vermelho', 'Mimo, você pode bater no vermelho?', 1]],
+    de: [['Schlag den Roten!', 'Mimo, kannst du den Roten schlagen?', 1]],
+    zh: [['[打|dǎ] [红色|hóng sè] [的|de] ！', '[米莫|Mǐ mò] ， [能不能|néng bù néng] [推|tuī] [蓝色|lán sè] [的|de] ？', 3]],
+    ja: [['[赤|あか]い の を [打|う]って ！', 'ミモ 、 [青|あお]い の を [押|お]して くれる ？', 3]],
+  };
+  for (const [l, list] of Object.entries(CASES_VOC)) CASES[l] = (CASES[l] || []).concat(list);
   function tests() {
     const G0 = (_.api && _.api.G) || {}, l = G0.lang || 'es', out = { lang: l, pass: 0, fail: 0, fails: [] };
     if (!G0.running || !FX.on) return Object.assign(out, { fail: 1, fails: ['no noise fight running'] });

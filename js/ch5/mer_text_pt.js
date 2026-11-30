@@ -12,7 +12,7 @@
       mari: 'Dona Mari', pilar: 'Dona Pilar', lupita: 'Lupita', celes: 'Seu Celestino', speaker: 'Alto-falante' },
     QV: { usted: 'o senhor / a senhora', tu: 'você', langName: 'Portuguese', hola: 'olá', gracias: 'obrigado', cuanto: 'Quanto custa?', oli: 'Oli',
       passiveEx: '«foi enviado…», «foi entregue…»', foundEx: '«Foi encontrado em…»', seqEx: 'first…, then…, finally: «primeiro…, depois…, por fim…»',
-      askEx: '«Você pode…?», «Preciso que…», «Vamos…»', condEx: '«O senhor poderia…?»', meansEx: '«O que ela quer dizer é que…»' },
+      askEx: '«Você pode…?», «Preciso que…», «Vamos…»', condEx: '«O senhor / A senhora poderia…?»', meansEx: '«O que ela quer dizer é que…»' },
     EN: {
       'home.chat.ollie2': 'You say «o senhor» and «a senhora» to teachers and old people, «você» to me. Call me «o senhor» and I’m moving out.',
     },
@@ -65,7 +65,7 @@
       'cel.3': 'Eu disse: é um ovo de ave-eco. O que nasce dele aprende a falar escutando. Se falam com carinho, ele fala com carinho.',
       'cel.4': 'Eram dois ovos, sabe? O outro foi com alguém que nunca tinha tempo de escutar.',
       'cel.5': 'Espero que alguém tenha falado com aquele passarinho… com carinho.',
-      'cel.chat': 'O Mimo parece saudável e feliz. Você deve conversar muito com ele.',
+      'cel.chat': 'O {mimo} parece saudável e feliz. Você deve conversar muito com ele.',
       // the tram
       'tram.ann.centro': 'Próxima parada: Bairro do Farol. Conexão com o trem.',
       'tram.ann.uni': 'Próxima parada: Cidade Universitária. Desembarque pela porta da direita, por favor.',
@@ -189,9 +189,9 @@
       // the pet shop (formal: an elder)
       'celes.egg.a': 'Foi você que comprou o ovo azul, não foi? O que nasceu?',
       'celes.egg.s': 'Sim, comprei aqui. ___',
-      'celes.egg.e': 'Sim. Nasceu em Alba. Ele se chama Mimo.',
-      'celes.egg.m': 'Sim, comprei aqui. Ele nasceu em Alba e se chama Mimo.',
-      'celes.egg.r': 'Mimo! Que nome bonito.',
+      'celes.egg.e': 'Sim. Nasceu em Alba. Ele se chama {mimo}.',
+      'celes.egg.m': 'Sim, comprei aqui. Ele nasceu em Alba e se chama {mimo}.',
+      'celes.egg.r': '{mimo}! Que nome bonito.',
       // Noa's welcome talk
       'talk.model': 'Apresento a vocês a Noa. Ela vem de Alba, uma vila do vale. Ela vai estudar ciências porque quer entender como o mundo funciona. Peço uma coisa a vocês: escutem a Noa, porque ela tem muito a dizer.',
       'talk.frame': 'Apresento a vocês ___. Ela vem de ___. Ela vai estudar ___ porque ___. Peço a vocês ___.',
@@ -220,7 +220,7 @@
     NEED_TIP: {
       passive: 'Say it in the passive: «O histórico foi enviado…», «foi encontrado…» (ser + participle; «entregue» is the short one).',
       seq: 'Put the steps in order with «primeiro…, depois…, por fim…».',
-      cond: 'Soften it with the conditional: «O senhor poderia…?», «Eu gostaria…».',
+      cond: 'Soften it with the conditional: «O senhor / A senhora poderia…?», «Eu gostaria…».',
       report: 'Report it: «Ela diz que…», «O que ela quer dizer é que…».',
     },
     SIGNS: {
@@ -522,7 +522,7 @@
           model: L1('Boa tarde. Está com febre e a garganta dói muito. Começou ontem à noite. Seria possível consultar um médico hoje?', 'Good afternoon. They have a fever and their throat really hurts. It started last night. Would it be possible to see a doctor today?'),
           answer: L1('Claro. Pegue uma senha: em meia hora, mais ou menos, um médico atende. Enquanto isso, beba um pouco de água.', 'Of course. Take a number: in about half an hour, a doctor will see them. Meanwhile, drink some water.') },
         'mer.sting': { needs: [['abelha', 'picar', 'picada'], ['inchar', 'inchado', 'inchada', 'grande']], starter: L1('Com licença, uma abelha ___', 'Excuse me, a bee ___'),
-          model: L1('Com licença, uma abelha picou o senhor no jardim e a picada está um pouco inchada. É grave?', 'Excuse me, a bee stung him in the garden and the sting is a little swollen. Is it serious?'),
+          model: L1('Com licença, uma abelha picou este senhor no jardim e a picada está um pouco inchada. É grave?', 'Excuse me, a bee stung him in the garden and the sting is a little swollen. Is it serious?'),
           answer: L1('É normal. Coloque gelo por dez minutos. Se inchar muito mais, volte na hora.', 'It’s normal. Ice for ten minutes. If it swells a lot more, come back right away.') },
         'mer.form': { needs: [['formulário', 'papel', 'assinar'], ['exame', 'médico', 'revisão'], ['acampamento', 'férias', 'verão']], starter: L1('A filha dela precisa ___', 'Her daughter needs ___'),
           model: L1('A filha dela precisa que um médico assine um formulário de exame para o acampamento de férias. Aonde ela tem que ir?', 'Her daughter needs a doctor to sign a check-up form for summer camp. Where does she have to go?'),

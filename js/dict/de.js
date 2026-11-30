@@ -190,6 +190,7 @@ sehen|sieh|sah|gesehen|h
 sein|*|war|gewesen|s
 singen||sang|gesungen|h
 sinken||sank|gesunken|s
+stinken||stank|gestunken|h
 sitzen||saß|gesessen|h
 sollen|*|sollte|gesollt|h
 sprechen|sprich|sprach|gesprochen|h
@@ -567,6 +568,40 @@ zwingen||zwang|gezwungen|h`;
       // (the reading spelled as typed first: «man könnte» is Konjunktiv II, not an umlaut slip for «konnte»)
       const alt = w._c.find(x => ok(x) && x.exact && (x.e === c.e || x.e.lemma === c.e.lemma)) || w._c.find(x => ok(x) && (x.e === c.e || x.e.lemma === c.e.lemma)) || w._c.find(ok);
       if (alt) w._r = c.e.sep && !alt.e.sep ? Object.assign({}, alt, { e: c.e }) : alt;
+    }
+    // (DX polish) a plural verb form that is also the infinitive («kaufen», «fahren»), with no subject to go with it, is the infinitive:
+    // «Karte kaufen» on a sign or in a list is "to buy", not "we buy". A subject is a «wir» / «sie» / «Sie» in the clause, a plural noun
+    // or a name (with «und»), or a quantifier («alle», «viele»); with one, the person follows it («Die Kinder kaufen» is "they")
+    for (const w of W) {
+      const c = w._r; if (!c || c.e.pos !== 'v' || c.f.mood === 'imp') continue;
+      const isPl = finite(c.f) && c.f.number === 'p' && (c.f.person === 1 || c.f.person === 3) && c.f.tense === 'pres' && c.f.mood === 'ind', isInf = c.f.form === 'inf';
+      if (!isPl && !isInf) continue;
+      const infC = isInf ? c : w._c.find(x => x.e === c.e && x.f.form === 'inf');
+      const plC = (p) => w._c.find(x => x.e === c.e && x.f.person === p && x.f.number === 'p' && x.f.tense === 'pres' && x.f.mood === 'ind' && !x.f.k2);
+      if (!infC || !plC(1) || !plC(3) || w._subj || (W[w.i - 1] && !W[w.i - 1].punct && key(W[w.i - 1].t) === 'zu')) continue;     // (a pronoun next to it already picked the person)
+      const cl = clauseOf(W, w.i);
+      if (W.slice(cl.s, cl.e + 1).some(x => x.i !== w.i && !x.punct && x._r && x._r.e.pos === 'v' && finite(x._r.f) && x._r.f.mood !== 'imp')) continue;   // (the clause has its own verb: «kaufen» is the infinitive of a cluster)
+      let S = null;
+      for (let k = cl.s; k <= cl.e; k++) { if (k === w.i || W[k].punct) continue; const s = subjAt(W, k); if (s && !coordSubj(W, k)) { S = s; break; } }
+      if (S) {
+        if (S.pns.every(x => x === '1p' || x === '3p')) { const alt = plC(S.pns.includes('3p') && !S.pns.includes('1p') ? 3 : S.pns.includes('1p') && !S.pns.includes('3p') ? 1 : isPl ? c.f.person : 3); if (alt && alt !== c) w._r = alt; }
+        continue;
+      }
+      // a plural subject: a quantifier, «die» (as «they»), a name joined by «und», or a plural noun with a determiner; a bare plural noun
+      // («Hunde bellen», «Karten kaufen») is weak: it may be the subject or the thing to buy, so it leaves the reading as it was
+      let strong = false, weak = false;
+      for (let k = cl.s; k <= cl.e && !strong; k++) {
+        if (k === w.i || W[k].punct) continue;
+        const r = W[k]._r, kk = key(W[k].t), isNm = !!W[k].name || (r && r.e.pos === 'name');
+        if (/^(alle|viele|beide|wenige|manche|einige|andere|leute)$/.test(kk)) strong = true;
+        else if (W[k]._c.some(x => x.e.pos === 'n' && x.f.number === 'p')) { const pr = k > 0 && !W[k - 1].punct ? W[k - 1]._r : null; if (pr && (pr.e.det || pr.e.art || pr.e.pos === 'num')) strong = true; else if (k === w.i - 1 || cl.sub) weak = true; }
+        else if (isNm && W[k + 1] && key(W[k + 1].t) === 'und' && W[k + 2] && !W[k + 2].punct && k + 2 !== w.i) strong = true;
+        else if (isNm && W[k - 1] && key(W[k - 1].t) === 'und' && k < w.i) strong = true;
+        else if (r && r.e.pos === 'n' && W[k + 1] && key(W[k + 1].t) === 'und' && W[k - 1] && !W[k - 1].punct && W[k - 1]._r && (W[k - 1]._r.e.det || W[k - 1]._r.e.art)) strong = true;     // («Mein Vater und meine Mutter kaufen»)
+        else if (/^(die|diese|jene)$/.test(kk) && k === w.i - 1) strong = true;
+      }
+      if (strong || weak) { const alt = plC(3); if (alt && isPl && c.f.person === 1) w._r = alt; else if (strong && isInf && alt) w._r = alt; continue; }
+      if (isPl && !cl.sub) w._r = infC;          // (a subordinate clause always has its finite verb: «…, weil ältere Menschen keinen Platz haben»)
     }
     // helpers: haben/sein + participle (Perfekt), werden + infinitive (future), würde + infinitive, modals
     for (const w of W) {
@@ -4893,6 +4928,69 @@ Benavides|name|Benavides (at the port)
 Ollie|name|Ollie (your younger sibling)
 Eugenia|name|Eugenia (the landlady)
 Meridiana|name|Meridiana (the city of Chapter 5)
+`);
+  // (polish pass, 2026-11-29) words in Chapter 5's older signs, cards, ads and lines that had no headword
+  LISTS.push(`
+@3 town
+Fahrschein|m-e|ticket (for a bus or a train)
+Rückfahrt|f-en|return trip, journey back
+Rückfahrkarte|f-n|return ticket
+zurück+fahren|v.s|go back, drive back
+Mensa|f-s|university canteen, cafeteria|pl:Mensen
+Kassenbon|m-s|(till) receipt
+Unterlage|f-n|document, paper (usually Unterlagen: papers)
+Zugbegleiter|m-|train attendant, conductor|per
+Zugbegleiterin|f-nen|train attendant, conductor (female)|per
+Aufgang|m¨e|stairway, way up (the stairs to the roofs)
+Sprachnachricht|f-en|voice message
+Schälchen|n-|small dish, little bowl
+Interessent|m-en|interested person, prospective tenant|wk per
+Elektro|n0|electrical goods (Elektro Ramón: Ramón’s Appliances)
+Leck|n-s|leak (ein Leck im Rohr)
+Krachmacher|m-|noise-maker (a noise creature)
+Megafon|n-e|megaphone
+Marktschreier|m-|market crier
+Nieser|m-|sneezer (a sneeze creature)
+Salto|m-s|somersault, flip
+Versehen|n-|mistake, oversight (aus Versehen: by mistake)
+Echovogel-Ei|n-er|echo-bird egg
+Echo-Versuch|m-e|echo experiment
+Meridiana-Platz|m¨e|Meridiana Square (the plaza in the old town)
+Pressehausplatz|m¨e|Press House Square (a stop on the tram)
+@4 work
+immatrikulieren|v|enroll (at a university; sich immatrikulieren)
+auf+nehmen|v|take in, admit; record
+stinken|v|stink, smell bad
+um+knicken|v.s|buckle, twist (an ankle: ich bin umgeknickt)
+vertreiben|v|drive away, chase off
+betreten|v|enter, step on (Betreten verboten: no entry)
+da+lassen|v|leave here, leave behind (den Schlüssel dalassen)
+zurück+zahlen|v|pay back, refund (zurückgezahlt)
+zurück+holen|v|bring back, fetch back
+falten|v|fold
+verdrehen|v|twist, garble (verdreht: garbled)
+oberst|a|top, uppermost (das oberste Stockwerk)
+fällig|a|due (fällig bis: due by)
+nebeneinander|adv|next to each other, side by side
+extra|adv|extra, separately; on purpose
+herum|adv|around (um … herum)
+wirbelnd|a|swirling (from wirbeln)
+Hause|adv|home (zu Hause: at home)
+cool|a|cool (slang)
+@4 feeling
+piep|int|beep, peep
+buuuh|int|boo (a sound)
+ahhh|int|ahh (a long ah)
+he|int|hey
+tatüü|int|(a siren sound: tatüü, tataa)
+tataa|int|(a siren sound: tatüü, tataa)
+kriiii|int|screech
+krii|int|screech
+dr|int|Dr. (doctor, a title)
+prof|int|Prof. (professor, a title)
+tel|int|Tel. (telephone)
+nr|int|Nr. (number)
+kwh|int|kWh (kilowatt-hours)
 `);
   const spec = {
     lang: 'de', lists: LISTS, entry, forms, expand: expandAll, prior, score, capNouns: true, callVerb: 'heißen',

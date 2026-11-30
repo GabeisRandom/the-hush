@@ -727,6 +727,8 @@
       return `${VERB_EN[c.verb]}${obj} → ${who}${partEn}${bonus}`;
     });
     let html = `<b>${UI.esc(G.name)} understood:</b> ${parts.join(' <b>+</b> ')} ${gradePill(r.grade)}`;
+    // (a what-if on tomorrow's Gray Marsh, marsh_time_boss.js: its judge hook makes each move IMAGINE ×2, said here as you type)
+    { const im = r.mhIf && r.clauses.find(c => c.tacSub && /IMAGINE/.test(c.tacSub)); if (im) html += ` <span class="bonus">💭 ${UI.esc(im.tacSub)}${r.clauses.length > 1 ? ' each' : ''}</span>`; }
     if (r.repeat) html += ' <span class="warn">· same as last turn: they’ll block it!</span>';
     if (r.echo) html += ` <span class="warn">· you just said that: the bat will echo it right back at you!</span>`;
     if (r.untaught.length) html += ` <span class="warn">· new word: “${UI.esc(r.untaught[0].raw)}”</span>`;

@@ -48,6 +48,20 @@ const UI = (() => {
     return out;
   }
 
+  // ------------------------------------------------------------ zh / ja inside English (the polish pass, 2026-11-29)
+  // A zh / ja name or word filled into an English line as bare tokens keeps the notation's spaces: "What did イバン くん say?"
+  // (ja names are «イバン くん», name and honorific, so the language's lines read them as two words). Inside English it shows the
+  // way the reading mode shows it: joined, イバンくん, or in rōmaji, Iban-kun. Only a run of two or more bare tokens; the notation
+  // itself («[聞|き]いて ください», the line in the language that CJK.html and the reader need as tokens) is left as it is.
+  const CJ_C = '\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}ー々〆';
+  const CJ_RUN = new RegExp(`(?<![\\[\\]|${CJ_C}])[${CJ_C}]+(?: [${CJ_C}]+)+(?![\\[\\]|${CJ_C}])`, 'gu');
+  function enCJ(s) {
+    if (s == null || !isC()) return s;
+    s = String(s);
+    if (!/ [\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(s)) return s;
+    return s.replace(CJ_RUN, m => { try { return CJK.plain(m, { lang, cap: false }); } catch (e) { return m; } });
+  }
+
   // ------------------------------------------------------------ the weave (DESIGN.md 12.4)
   // English text with slots: {w.key} (a word Mimo can learn), {c.key} (an everyday word), with :pl
   // or :f. A slot shows the word in the language if Mimo knows it, or if the weave has brought it
@@ -75,7 +89,7 @@ const UI = (() => {
   function weaveParts(text, o = {}) {
     const parts = [], W = LEX.weave();
     let last = 0, m;
-    text = text.replace(/\{mimo\}/g, UI.mimoName || 'Mimo');
+    text = enCJ(text.replace(/\{mimo\}/g, UI.mimoName || 'Mimo'));
     SLOT.lastIndex = 0;
     while ((m = SLOT.exec(text))) {
       if (m.index > last) parts.push({ s: text.slice(last, m.index) });
@@ -302,7 +316,7 @@ const UI = (() => {
       if (!el) { el = document.createElement('div'); el.id = 'choose'; el.className = 'panel hidden'; document.body.appendChild(el); }
       let sel = 0;
       const draw = () => {
-        el.innerHTML = `<div class="title">${esc(title)}</div>` + options.map((o, i) => `<button data-i="${i}" class="${i === sel ? 'on' : ''}"><kbd>${i + 1}</kbd><span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('')
+        el.innerHTML = `<div class="title">${esc(enCJ(title))}</div>` + options.map((o, i) => `<button data-i="${i}" class="${i === sel ? 'on' : ''}"><kbd>${i + 1}</kbd><span>${esc(enCJ(o.label))}${o.sub ? `<small>${esc(enCJ(o.sub))}</small>` : ''}</span></button>`).join('')
           + `<button data-i="-1" class="cancel">Not now (Esc)</button>`;
         el.querySelectorAll('button').forEach(b => b.onclick = () => done(+b.dataset.i));
       };
@@ -394,7 +408,7 @@ const UI = (() => {
   }
   function toast(text) {
     if (panelUp()) { holdToast(text); return; }
-    const el = document.createElement('div'); el.className = 'toast'; el.textContent = text; $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = enCJ(text); $('toasts').appendChild(el); setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
   }
   try {
     new MutationObserver(() => { const box = $('toasts'); if (!box || !panelUp()) return; for (const el of [...box.children]) { if (!el.classList.contains('out')) holdToast(el.textContent); el.remove(); } })
@@ -618,7 +632,7 @@ const UI = (() => {
   return {
     get lang() { return lang; }, set lang(l) { lang = l; },
     words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, reveal, page, letter, toast, panelUp, fade, chapter, objective, compass, counters, journal, helpBar,
-    weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine,
+    weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, enCJ,
     sayText, speak, lineFor, LANGNAME,           // (zh / ja: what to speak, saying it with the right voice, lines that never fall back to Spanish)
     onSay: null, onWrong: null, onJournalClose: null, onQuitToTitle: null, onSaveNow: null, _lineKey: '', mimoName: 'Mimo',
     journalTabs: [],          // (more journal pages: js/talk/meter.js, js/read/; see journal())

@@ -23,7 +23,21 @@ const LEX = (() => {
     return (o.pl && it.pl && it.pl[lang]) || (o.f && it.f && it.f[lang]) || it[lang] || it.en || id;
   }
 
-  function register(list) { list.forEach(it => { items[it.id] = it; }); }
+  // An item's English can say more in one language than in the others: zh «拐杖» is a walking cane and a crutch (Chapter 5's text
+  // has Ollie «拄拐杖», on crutches), while es «bastón», pt «bengala», de «Stock», ja «杖» are only a cane. EN_BY_LANG[id][lang]
+  // is its gloss there (en, and the journal's enFull); the item's own English everywhere else.
+  const EN_BY_LANG = { 'w.ml_cane': { zh: 'cane, crutch' } };
+  function register(list) {
+    list.forEach(it => {
+      items[it.id] = it;
+      const by = EN_BY_LANG[it.id];
+      if (by) for (const k of ['en', 'enFull']) {
+        const d = Object.getOwnPropertyDescriptor(it, k); if (!d || d.get) continue;
+        let base = d.value;
+        Object.defineProperty(it, k, { get: () => by[lang] || base, set: v => { base = v; }, enumerable: true, configurable: true });
+      }
+    });
+  }
   function st(id) {
     const L = S[lang];
     return L[id] || (L[id] = { stage: 0, str: 0, due: 0, seen: 0, ok: 0, bad: 0, hints: 0, last: 0, intro: 0 });

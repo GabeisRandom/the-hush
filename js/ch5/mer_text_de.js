@@ -61,7 +61,7 @@
       'cel.3': 'Ich habe gesagt: Das ist ein Echovogel-Ei. Was daraus schlüpft, lernt sprechen, indem es zuhört. Spricht man liebevoll mit ihm, spricht es liebevoll.',
       'cel.4': 'Es gab zwei Eier, wissen Sie? Das andere hat jemand mitgenommen, der nie Zeit zum Zuhören hatte.',
       'cel.5': 'Ich hoffe, jemand hat mit diesem kleinen Vogel gesprochen… liebevoll.',
-      'cel.chat': 'Mimo sieht gesund und fröhlich aus. Sie sprechen bestimmt viel mit ihm.',
+      'cel.chat': '{mimo} sieht gesund und fröhlich aus. Sie sprechen bestimmt viel mit ihm.',
       // the tram
       'tram.ann.centro': 'Nächster Halt: Leuchtturmviertel. Umsteigen zum Zug.',
       'tram.ann.uni': 'Nächster Halt: Universität. Ausstieg bitte rechts.',
@@ -185,9 +185,9 @@
       // the pet shop (formal: an elder)
       'celes.egg.a': 'Sie sind doch die Person, die das blaue Ei gekauft hat, oder? Was ist geschlüpft?',
       'celes.egg.s': 'Ja, ich habe es hier gekauft. ___',
-      'celes.egg.e': 'Ja. Es ist in Alba geschlüpft. Es heißt Mimo.',
-      'celes.egg.m': 'Ja, ich habe es hier gekauft. Es ist in Alba geschlüpft und heißt Mimo.',
-      'celes.egg.r': 'Mimo! Was für ein schöner Name.',
+      'celes.egg.e': 'Ja. Es ist in Alba geschlüpft. Es heißt {mimo}.',
+      'celes.egg.m': 'Ja, ich habe es hier gekauft. Es ist in Alba geschlüpft und heißt {mimo}.',
+      'celes.egg.r': '{mimo}! Was für ein schöner Name.',
       // Noa's welcome talk
       'talk.model': 'Ich möchte euch Noa vorstellen. Sie kommt aus Alba, einem Dorf im Tal. Sie wird Naturwissenschaften studieren, weil sie verstehen möchte, wie die Welt funktioniert. Ich bitte euch um eine Sache: Hört ihr zu, denn sie hat viel zu sagen.',
       'talk.frame': 'Ich möchte euch ___ vorstellen. Sie kommt aus ___. Sie wird ___ studieren, weil ___. Ich bitte euch ___.',
@@ -463,7 +463,7 @@
     // the structures: markers (no mood slip in German); a report wants Konjunktiv I somewhere in it, or it's an A
     STRUCT: {
       adv: /\b(?:solltest|solltet|sollten|sollte|könntest|koenntest|könnten|koennten|empfehle|empfehlen|würde ich|wuerde ich|würde an deiner stelle|an deiner stelle|an ihrer stelle|wäre es besser|waere es besser|wäre besser|waere besser|rate dir|rate ihnen)\b/i,
-      said: /\b(?:sagte|sagten|meinte|meinten|erklärte|erklaerte|behauptete|betonte|antwortete|sagt|meint|erklärt|erklaert)\b/i,
+      said: /\b(?:sagte|sagten|meinte|meinten|erklärte|erklaerte|behauptete|betonte|antwortete|sagt|meint|erklärt|erklaert|gesagt|gemeint|behauptet|betont|geantwortet)\b/i,      // (the spoken past too: «Sie hat gesagt, …»)
       fact: /\b(?:es stimmt|das stimmt|es ist (?:wahr|klar|sicher|bewiesen|eine tatsache)|fest steht|tatsache ist|sicher ist|klar ist|wir wissen|man weiß|man weiss)\b/i,
       doubt: /\b(?:ich glaube nicht|ich denke nicht|ich bezweifle|ich bezweifele|es stimmt nicht|das stimmt nicht|es ist nicht wahr|es ist (?:unwahrscheinlich|unmöglich|fraglich)|ich glaube kaum)\b/i,
       factNeg: /\b(?:es stimmt nicht|das stimmt nicht|ist nicht (?:wahr|sicher|klar|bewiesen))\b/i,

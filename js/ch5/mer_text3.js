@@ -12,8 +12,10 @@
 (() => {
   if (typeof MERTXT === 'undefined') return;
   const X = MERTXT, L = X.L, LANGS = X.LANGS;
-  const T = (k, en, es) => { L[k] = Object.assign(L[k] || {}, { en, es }); };
-  const E = (k, en) => { L[k] = Object.assign(L[k] || {}, { en }); };
+  // (a key an earlier wave already uses for another line would overwrite it in every language: MERTXT.check() lists it)
+  const dup = (k, en) => { if (L[k] && L[k].en && L[k].en !== en) (X.DUPS = X.DUPS || []).push(k); };
+  const T = (k, en, es) => { dup(k, en); L[k] = Object.assign(L[k] || {}, { en, es }); };
+  const E = (k, en) => { dup(k, en); L[k] = Object.assign(L[k] || {}, { en }); };
   const S = (id, def) => { X.SC[id] = Object.assign({ id, band: 4 }, def); };
   const R = (k, iff) => (iff ? { if: iff, k } : { k });
   const w = (k, l, o) => { (X.W[k] = X.W[k] || {})[l] = o; };
@@ -44,7 +46,7 @@
   // the slots the English names the structures with
   Object.assign(X.QV.es, { purpEx: '«para que…»', purpMood: ' + the subjunctive', causeEx: '«porque…», «como…», «por eso…»', guarantor: 'aval' });
   // the tram's board: line 2's six stops
-  X.SIGNS.tram = { en: 'Tram · Line 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta ⇄ Centro Viejo', es: 'Tranvía · Línea 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta ⇄ Centro Viejo' };
+  X.SIGNS.tram = { en: 'Tram · Line 2 · {centro} ⇄ {uni} ⇄ {puerto} ⇄ {hosp} ⇄ {prensa} ⇄ {viejo}', es: 'Tranvía · Línea 2 · Barrio del Faro ⇄ Ciudad Universitaria ⇄ Mercado del Puerto ⇄ Hospital del Mirador ⇄ Plaza de la Imprenta ⇄ Centro Viejo' };
   Object.assign(X.SIGNS, {
     plaza: { en: 'Plaza de la Meridiana', es: 'Plaza de la Meridiana' },
     cityhall: { en: 'Palacio Municipal of Meridiana', es: 'Palacio Municipal de Meridiana' },
@@ -55,26 +57,26 @@
     stair: { en: 'The rooftop gardens · Community garden · Way up', es: 'Azoteas del Centro · Jardín comunitario · Subida' },
     roofs: { en: 'Community garden · Let’s look after the plants and the birds', es: 'Jardín comunitario · Cuidemos las plantas y a los pájaros' },
     green: { en: 'Private greenhouse · Keep out', es: 'Invernadero privado · No pasar' },
-    plumber: { en: 'Don Pascual’s Plumbing · Leaks, taps, pipes · Tel. 4·07·22·19', es: 'Plomería Don Pascual · Fugas, llaves, tuberías · Tel. 4·07·22·19' },
+    plumber: { en: '{pascual}’s Plumbing · Leaks, taps, pipes · Tel. 4·07·22·19', es: 'Plomería Don Pascual · Fugas, llaves, tuberías · Tel. 4·07·22·19' },
   });
   Object.assign(X.CARDS, {
     ad: { tag: { en: 'El Mediodía · classifieds', es: 'El Mediodía · anuncios clasificados' },
-      en: 'ROOM FOR RENT, FURNISHED · Centro Viejo, El Vencejo building, top floor. Ideal for students. $3,200 a month, utilities included (except electricity). Deposit: one month. Access to the roof. Call Doña Eugenia: 4·12·58·90.',
+      en: 'ROOM FOR RENT, FURNISHED · {viejo}, {vencejo}, top floor. Ideal for students. $3,200 a month, utilities included (except electricity). Deposit: one month. Access to the roof. Call {eugenia}: 4·12·58·90.',
       es: 'SE RENTA CUARTO AMUEBLADO · Centro Viejo, Edificio El Vencejo, último piso. Ideal para estudiantes. $3,200 al mes, servicios incluidos (menos la luz). Depósito: un mes. Acceso a la azotea. Interesados llamar a la Sra. Eugenia: 4·12·58·90.' },
     lease: { tag: { en: 'Lease · El Vencejo, room 5B', es: 'Contrato de arrendamiento · Edificio El Vencejo, cuarto 5B' },
       en: '1. Rent: $3,200 a month, due in the first five days of each month. 2. Deposit: one month’s rent, returned at the end of the lease if the room is in good condition. 3. Guarantor: the tenant needs a guarantor with an account at a bank in Meridiana. 4. Utilities: water and gas included; electricity is paid separately. 5. Term: one year. 6. Pets: small birds are allowed. 7. Access to the roof is forbidden. 8. Quiet hours from 11 p.m. to 7 a.m.',
       es: '1. Renta: $3,200 al mes, pagaderos los primeros cinco días de cada mes. 2. Depósito: un mes de renta, que se devolverá al terminar el contrato si el cuarto está en buen estado. 3. Aval: el inquilino necesita un aval con cuenta en un banco de Meridiana. 4. Servicios: agua y gas incluidos; la luz se paga aparte. 5. Duración: un año. 6. Mascotas: se permiten aves pequeñas. 7. Queda prohibido el acceso a la azotea. 8. Silencio de 23:00 a 7:00.' },
     bankLetter: { tag: { en: 'Bank of Meridiana · Letter', es: 'Banco de Meridiana · Constancia' },
-      en: 'Bank of Meridiana certifies that Mr. Martin, a client of this bank for twelve years, agrees to act as guarantor for Miss Noa’s lease of room 5B in the El Vencejo building.',
+      en: 'Bank of Meridiana certifies that Mr. Martin, a client of this bank for twelve years, agrees to act as guarantor for Miss Noa’s lease of room 5B at {vencejo}.',
       es: 'El Banco de Meridiana hace constar que el señor Martin, cliente de esta institución desde hace doce años, acepta ser aval del contrato de la señorita Noa por el cuarto 5B del Edificio El Vencejo.' },
     callback: { tag: { en: 'A voice message from Doña Eugenia', es: 'Mensaje de voz de doña Eugenia' },
-      en: 'I got your message. I already changed the clause, all right? I left the roof key with Doña Camelia, at the flower stall on the plaza. I’m not going up there: I don’t have time for ghosts. Bye!',
+      en: 'I got your message. I already changed the clause, all right? I left the roof key with {camelia}, at the flower stall on the plaza. I’m not going up there: I don’t have time for ghosts. Bye!',
       es: 'Recibí su mensaje. Ya cambié la cláusula, ¿eh? Le dejé la llave de la azotea a doña Camelia, la del puesto de flores de la plaza. Yo no subo: no tengo tiempo para fantasmas. ¡Adiós!' },
     green: { tag: { en: 'Inside the greenhouse', es: 'Dentro del invernadero' },
       en: 'A nest made of strips of newspaper. Two halves of a blue eggshell. A little dish of seeds, dried out. On the glass, sticky notes: «Feed the bird!» · «Call the plumber» · «Why does it shout so much?» · «I DON’T HAVE TIME!»',
       es: 'Un nido hecho de tiras de periódico. Dos mitades de un cascarón azul. Un platito con semillas, ya seco. En el vidrio, notas adhesivas: «¡Darle de comer al pájaro!» · «Llamar al plomero» · «¿Por qué grita tanto?» · «¡NO TENGO TIEMPO!»' },
     bill: { tag: { en: 'Electricity bill', es: 'Recibo de luz' },
-      en: 'El Vencejo, room 5B · Period: March–April · Use: 310 kWh · Total due: $840 · Pay by: May 15 · Tip: switch off the appliances you aren’t using.',
+      en: '{vencejo}, room 5B · Period: March–April · Use: 310 kWh · Total due: $840 · Pay by: May 15 · Tip: switch off the appliances you aren’t using.',
       es: 'Edificio El Vencejo, cuarto 5B · Periodo: marzo-abril · Consumo: 310 kWh · Total a pagar: $840 · Fecha límite: 15 de mayo · Consejo: apague los aparatos que no use.' },
     santiDraw2: { tag: { en: 'Santi’s second drawing', es: 'El segundo dibujo de Santi' },
       en: 'The rooftops, by day. Up top, a blue smudge and a white smudge with long ears, side by side. In colored letters: «THE VOICE AND ITS FRIEND».',
@@ -139,21 +141,21 @@
   T('vo.4', '“…the tap drips… the tap drips…”', '…el grifo gotea… el grifo gotea…');
   T('ait.n1', 'There it is again! The rooftop ghost! It comes every night.', '¡Otra vez! ¡El fantasma de la azotea! Viene todas las noches.');
   T('noa.n1', 'It’s not a ghost. It’s repeating what we said today… word for word.', 'No es un fantasma. Está repitiendo lo que dijimos hoy… palabra por palabra.');
-  E('think.n1', '{mimo} is staring at the ceiling, its gem glowing. Santi’s drawing: «the voice that repeats».');
+  E('think.n1', '{mimo} is staring at the ceiling, its gem glowing. {santi}’s drawing: «the voice that repeats».');
   T('noa.n2', 'We have to go up, so that we know what it is. But the roof door is locked.', 'Tenemos que subir, para que sepamos qué es. Pero la puerta de la azotea está cerrada con llave.');
-  T('noa.n3', 'Will you call doña Eugenia? It’s late… leave her a message.', '¿Le llamas a doña Eugenia? Es tarde… déjale un mensaje.');
-  T('vm.beep', 'Doña Eugenia’s voicemail. Please leave your message after the tone. …Beep!', 'Buzón de voz de doña Eugenia. Deje su mensaje después del tono. …¡Piiip!');
-  E('vm.title', 'Leave doña Eugenia a message (formally)');
+  T('noa.n3', 'Will you call {eugenia}? It’s late… leave her a message.', '¿Le llamas a doña Eugenia? Es tarde… déjale un mensaje.');
+  T('vm.beep', '{eugenia}’s voicemail. Please leave your message after the tone. …Beep!', 'Buzón de voz de doña Eugenia. Deje su mensaje después del tono. …¡Piiip!');
+  E('vm.title', 'Leave {eugenia} a message (formally)');
   E('vm.hint', 'Who you are · why you’re calling · what you need · how to reach you');
-  T('vm.model', 'Good evening, doña Eugenia. I’m calling on behalf of Noa, the new tenant in 5B. Every night there’s a voice on the roof. Could you leave us the key so we can go up tomorrow? My number is 4·30·61·77. Thank you.',
+  T('vm.model', 'Good evening, {eugenia}. I’m calling on behalf of Noa, the new tenant in 5B. Every night there’s a voice on the roof. Could you leave us the key so we can go up tomorrow? My number is 4·30·61·77. Thank you.',
     'Buenas noches, doña Eugenia. Le llamo de parte de Noa, la nueva inquilina del 5B. Todas las noches se oye una voz en la azotea. ¿Podría dejarnos la llave para subir mañana? Mi número es el 4·30·61·77. Gracias.');
-  T('vm.frame', 'Good evening, doña Eugenia. I’m calling on behalf of ___. ___. Could you ___? My number is ___.', 'Buenas noches, doña Eugenia. Le llamo de parte de ___. ___. ¿Podría ___? Mi número es ___.');
+  T('vm.frame', 'Good evening, {eugenia}. I’m calling on behalf of ___. ___. Could you ___? My number is ___.', 'Buenas noches, doña Eugenia. Le llamo de parte de ___. ___. ¿Podría ___? Mi número es ___.');
   E('think.vm', 'Message left. Now, wait for morning.');
-  E('w3.morning', 'The next morning, Noa’s phone buzzed: a voice message from doña Eugenia.');
+  E('w3.morning', 'The next morning, Noa’s phone buzzed: a voice message from {eugenia}.');
   T('cb.q', 'Where is the roof key?', '¿Dónde está la llave de la azotea?');
-  T('cb.a1', 'with doña Camelia, at the flower stall', 'con doña Camelia, en el puesto de flores'); T('cb.a2', 'under the door', 'debajo de la puerta'); T('cb.a3', 'at the bank', 'en el banco');
-  E('think.cbOK', 'With doña Camelia, at the flower stall on the plaza. I understood every word of a voice message!');
-  E('think.cbNo', 'With doña Camelia, actually: «{L:cb.a1}». The flower stall on the plaza.');
+  T('cb.a1', 'with {camelia}, at the flower stall', 'con doña Camelia, en el puesto de flores'); T('cb.a2', 'under the door', 'debajo de la puerta'); T('cb.a3', 'at the bank', 'en el banco');
+  E('think.cbOK', 'With {camelia}, at the flower stall on the plaza. I understood every word of a voice message!');
+  E('think.cbNo', 'With {camelia}, actually: «{L:cb.a1}». The flower stall on the plaza.');
   // the flower stall, the rooftops
   T('ca.hi', 'Flowers for the new room?', '¿Flores para el cuarto nuevo?');
   T('ca.1', 'Here they are: the rooftop gardens of the old center. Forty roofs, one garden. Or what’s left of it.', 'Aquí están: los jardines de las azoteas del centro viejo. Cuarenta azoteas, un solo jardín. O lo que queda de él.');
@@ -168,7 +170,7 @@
   T('ir.3', 'Want to help? Three jobs: the birdhouses, the shade cloth and the rain barrel. And you have to tell me what each one is for!', '¿Nos ayudan? Tres trabajos: las casitas para pájaros, la malla de sombra y el tambo de lluvia. ¡Y me tienen que decir para qué sirve cada uno!');
   T('ir.4', 'Done! Now we just need the birds to come back…', '¡Listo! Ahora solo falta que regresen los pájaros…');
   T('ahuy.1', '(A HAWK’S SCREECH) KREEEE! CAR ALARM! WEE-OO, WEE-OO! GO AWAY! GO AWAY!', '(UN CHILLIDO DE HALCÓN) ¡KRIIII! ¡ALARMA! ¡UIUU, UIUU! ¡FUERA! ¡FUERA!');
-  T('ca.5', 'That contraption again! Doña Eugenia put it on her roof to scare off the «ghost»… and it scared off every bird instead.', '¡Otra vez ese aparato! Doña Eugenia lo puso en su azotea para espantar al «fantasma»… y espantó a todos los pájaros.');
+  T('ca.5', 'That contraption again! {eugenia} put it on her roof to scare off the «ghost»… and it scared off every bird instead.', '¡Otra vez ese aparato! Doña Eugenia lo puso en su azotea para espantar al «fantasma»… y espantó a todos los pájaros.');
   E('think.ahuy', 'It won’t stop for nothing. Give every order a reason: {purpEx}.');
   T('ca.6', 'Listen… a sparrow. The first one since spring.', 'Escuchen… un gorrión. El primero desde la primavera.');
   T('ir.5', 'They’re back! Hey… the greenhouse door is open. Nobody has opened it in months.', '¡Regresaron! Oigan… la puerta del invernadero está abierta. Nadie la abre desde hace meses.');
@@ -182,26 +184,26 @@
   T('vd.3', '“…is anyone there?…”', '…¿hay alguien?…');
   T('noa.d1', 'It’s… just like {mimo}! But blue. And it repeats everything, like an echo.', '¡Es… igualito a {mimo}! Pero azul. Y repite todo, como un eco.');
   E('think.d0', 'It answered {mimo}… with {mimo}’s own chirp.');
-  E('think.d1', 'An echo-bird. Don Celestino said there were two eggs…');
+  E('think.d1', 'An echo-bird. {celes} said there were two eggs…');
   T('ca.8', 'An echo-bird… When I was a girl, the rooftops were full of them. They repeated what you said to them, but sweetly. One day they stopped coming.', 'Un ave eco… Cuando yo era niña, las azoteas estaban llenas de ellas. Repetían lo que uno les decía, pero bonito. Un día dejaron de venir.');
   T('bird.name', 'A voice', 'Una voz');
   // Don Celestino's story
   T('cel.r1', 'Those two eggs were brought to me by the workers who repaired the dome of the {cityhall}, a year ago. It was the last echo-bird nest in Meridiana.', 'Esos dos huevos me los trajeron los albañiles que arreglaron la cúpula del Palacio Municipal, hace un año. Era el último nido de aves eco de Meridiana.');
   T('cel.r2', 'Long ago there were many, on every rooftop. They learned the city’s words by listening. When the city stopped listening, they left.', 'Antes había muchas, en todas las azoteas. Aprendían las palabras de la ciudad escuchando. Cuando la ciudad dejó de escuchar, se fueron.');
   E('you.cel2', 'So {mimo} was born of this city too. Just like me.');
-  T('cel.r3', 'The other egg was taken by a lady in a terrible hurry, always with the phone at her ear. Doña Eugenia, who owns the buildings in the center.', 'El otro huevo se lo llevó una señora con muchísima prisa, siempre con el teléfono en la oreja. Doña Eugenia, la de los edificios del centro.');
-  T('noa.c1', 'Doña Eugenia? She’s my landlady!', '¿Doña Eugenia? ¡Es mi casera!');
+  T('cel.r3', 'The other egg was taken by a lady in a terrible hurry, always with the phone at her ear. {eugenia}, who owns the buildings in the center.', 'El otro huevo se lo llevó una señora con muchísima prisa, siempre con el teléfono en la oreja. Doña Eugenia, la de los edificios del centro.');
+  T('noa.c1', '{eugenia}? She’s my landlady!', '¿Doña Eugenia? ¡Es mi casera!');
   T('cel.r4', 'Then that little bird… nobody ever spoke to it. It only learned the noise. And it flew home, to the dome, to call out for someone.', 'Entonces ese pajarito… nadie le habló nunca. Solo aprendió el ruido. Y voló a su casa, a la cúpula, a llamar a alguien.');
   E('think.c1', 'It’s been calling from the dome since March, and nobody ever answered. That’s the noise’s heart.');
   T('cel.chat2', 'An echo-bird, alone in the dome… Speak to it kindly, when you can. That’s all it needs.', 'Un ave eco, sola en la cúpula… Háblenle con cariño, cuando puedan. Es lo único que necesita.');
   // the side quests' lines
-  T('ait.tap', 'The tap is still dripping. Doña Eugenia said she’d send the plumber… in March. Will you call him? His number’s on the fridge.', 'El grifo sigue goteando. Doña Eugenia dijo que mandaba al plomero… en marzo. ¿Le llamas tú? Su número está en el refri.');
-  T('ait.tapDone', 'Don Pascual came this morning. Silence at last! Well… in the kitchen.', 'Don Pascual vino en la mañana. ¡Por fin silencio! Bueno… en la cocina.');
+  T('ait.tap', 'The tap is still dripping. {eugenia} said she’d send the plumber… in March. Will you call him? His number’s on the fridge.', 'El grifo sigue goteando. Doña Eugenia dijo que mandaba al plomero… en marzo. ¿Le llamas tú? Su número está en el refri.');
+  T('ait.tapDone', '{pascual} came this morning. Silence at last! Well… in the kitchen.', 'Don Pascual vino en la mañana. ¡Por fin silencio! Bueno… en la cocina.');
   T('ait.bill', 'The electricity bill came. It’s so expensive! How do we split it?', 'Llegó el recibo de la luz. ¡Está carísimo! ¿Cómo lo dividimos?');
   T('ait.chat', 'Living with Noa is great: she labels everything, even the tea.', 'Vivir con Noa es lo máximo: le pone etiqueta a todo, hasta al té.');
   T('ivan.h1', 'Hey! Will you help me again? Tomorrow’s my environment exam: «Why are cities hotter than the countryside?» I don’t get it.', '¡Oye! ¿Me ayudas otra vez? Mañana tengo examen de medio ambiente: «¿Por qué las ciudades son más calurosas que el campo?» No le entiendo.');
   T('ivan.h2', 'An A in the exam! You explain better than the textbook.', '¡Saqué diez en el examen! Explicas mejor que el libro.');
-  T('noa.col', 'My column for {paper}: «Why did the rooftops bloom early?» Will you help me write it? Three things: the real cause, what the noise did, and what the gardeners are doing about it.', 'Mi columna para {paper}: «¿Por qué florecieron antes las azoteas?». ¿Me ayudas a escribirla? Tres cosas: la causa real, lo que hizo el ruido y lo que hacen los jardineros.');
+  T('noa.col', 'My column for {paper}: «Why did the rooftops bloom early?» Will you help me write it? Three things: the real cause, what the noise did, and what the gardeners are doing about it.', 'Mi columna para El Mediodía: «¿Por qué florecieron antes las azoteas?». ¿Me ayudas a escribirla? Tres cosas: la causa real, lo que hizo el ruido y lo que hacen los jardineros.');
   T('noa.colDone', 'It’s out! With your name next to mine.', '¡Ya salió! Con tu nombre junto al mío.');
   T('noa.chat3', 'Every night I write down what the voice says. It’s always things it heard… never anything of its own.', 'Cada noche apunto lo que dice la voz. Siempre son cosas que oyó… nunca algo suyo.');
   T('san2.hi', 'Look! I finished my other drawing: this time the voice has a friend.', '¡Mira! Ya terminé mi otro dibujo: esta vez la voz tiene un amigo.');
@@ -292,12 +294,12 @@
   T('olmos.aval.r', 'With pleasure. We need the gentleman to sign here and to show us some ID. The letter will be ready in ten minutes.', 'Con mucho gusto. Necesitamos que el señor firme aquí y que nos muestre una identificación. La carta queda lista en diez minutos.');
   // the flower stall (formal: an elder)
   S('camelia', { who: 'camelia', reg: 'formal', turns: [
-    { id: 'key', goal: 'Greet her, say that doña Eugenia left the roof key with her, and explain why you want to go up (the voice at night).', react: [R('r')] }] });
+    { id: 'key', goal: 'Greet her, say that {eugenia} left the roof key with her, and explain why you want to go up (the voice at night).', react: [R('r')] }] });
   T('camelia.key.a', 'Good morning. Flowers for the new room?', 'Buenos días. ¿Flores para el cuarto nuevo?');
-  T('camelia.key.s', 'Good morning. Doña Eugenia told us that ___', 'Buenos días. Doña Eugenia nos dijo que ___');
-  T('camelia.key.e', 'Doña Eugenia left the key with you. We want to go up to the roof.', 'Doña Eugenia le dejó la llave a usted. Queremos subir a la azotea.');
-  T('camelia.key.m', 'Good morning, doña Camelia. Doña Eugenia told us you had the key to the roof. We want to go up because at night you can hear a voice.', 'Buenos días, doña Camelia. Doña Eugenia nos dijo que usted tenía la llave de la azotea. Queremos subir porque de noche se oye una voz.');
-  T('camelia.key.r', 'A voice, eh? My grandson Santi says the same thing. Come with me: I look after the rooftop gardens.', 'Una voz, ¿eh? Mi nieto Santi dice lo mismo. Vengan conmigo: yo cuido los jardines de las azoteas.');
+  T('camelia.key.s', 'Good morning. {eugenia} told us that ___', 'Buenos días. Doña Eugenia nos dijo que ___');
+  T('camelia.key.e', '{eugenia} left the key with you. We want to go up to the roof.', 'Doña Eugenia le dejó la llave a usted. Queremos subir a la azotea.');
+  T('camelia.key.m', 'Good morning, {camelia}. {eugenia} told us you had the key to the roof. We want to go up because at night you can hear a voice.', 'Buenos días, doña Camelia. Doña Eugenia nos dijo que usted tenía la llave de la azotea. Queremos subir porque de noche se oye una voz.');
+  T('camelia.key.r', 'A voice, eh? My grandson {santi} says the same thing. Come with me: I look after the rooftop gardens.', 'Una voz, ¿eh? Mi nieto Santi dice lo mismo. Vengan conmigo: yo cuido los jardines de las azoteas.');
   // the causes, for Noa (casual)
   S('causas', { who: 'noa', reg: 'casual', turns: [
     { id: 'why', goal: 'Explain both causes to Noa ({causeEx}): why everything bloomed early (a hot March), and why there are pests (the noise scared the birds away).', need: ['cause'], react: [R('r')] }] });
@@ -308,7 +310,7 @@
   T('causas.why.r', 'Oh! So two things happening at the same time doesn’t mean one caused the other. That goes in my column!', '¡Ah! O sea: que dos cosas pasen al mismo tiempo no significa que una cause la otra. ¡Eso va en mi columna!');
   // the three jobs (casual): what each one is for
   S('iris', { who: 'iris', reg: 'casual', turns: [
-    { id: 'nest', goal: 'Tell Iris what the birdhouses are for: so that the birds come back ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] },
+    { id: 'nest', goal: 'Tell {iris} what the birdhouses are for: so that the birds come back ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] },
     { id: 'shade', goal: 'What is the shade cloth for? So that the sun doesn’t burn the plants ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] },
     { id: 'rain', goal: 'What is the rain barrel for? So that the rainwater isn’t wasted ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] }] });
   T('iris.nest.a', 'And the birdhouses? What are we putting them up for?', '¿Y las casitas? ¿Para qué las ponemos?');
@@ -332,25 +334,25 @@
   T('celes2.saw.a', 'What a surprise! Why the long faces? What happened?', '¡Qué milagro! ¿Y esas caras? ¿Qué pasó?');
   T('celes2.saw.s', 'At dusk we saw ___', 'Al atardecer vimos ___');
   T('celes2.saw.e', 'We saw a little blue bird. It repeated everything.', 'Vimos un pajarito azul. Repetía todo.');
-  T('celes2.saw.m', 'Don Celestino, at dusk we saw a little blue bird on the rooftops of the center. It looked just like {mimo}, and it repeated everything it heard.', 'Don Celestino, al atardecer vimos un pajarito azul en las azoteas del centro. Era igualito a {mimo}, y repetía todo lo que oía.');
+  T('celes2.saw.m', '{celes}, at dusk we saw a little blue bird on the rooftops of the center. It looked just like {mimo}, and it repeated everything it heard.', 'Don Celestino, al atardecer vimos un pajarito azul en las azoteas del centro. Era igualito a {mimo}, y repetía todo lo que oía.');
   T('celes2.saw.r', 'Blue…? Repeating everything? Oh my… Then it hatched.', '¿Azul…? ¿Que repetía todo? Ay, Dios mío… Entonces nació.');
   // the plumber, on the phone (formal)
   S('plomero', { who: 'pascual', reg: 'formal', phone: true, turns: [
-    { id: 'prob', goal: 'Say where you’re calling from and describe the problem: the kitchen tap in room 5B at El Vencejo drips day and night.', react: [R('r')] },
+    { id: 'prob', goal: 'Say where you’re calling from and describe the problem: the kitchen tap in room 5B at {vencejo} drips day and night.', react: [R('r')] },
     { id: 'when', goal: 'Ask him politely to come, and say when suits you ({condEx}).', need: ['cond'], react: [R('r')] }] });
-  T('plomero.prob.a', 'Don Pascual’s Plumbing, hello?', 'Plomería Don Pascual, ¿bueno?');
+  T('plomero.prob.a', '{pascual}’s Plumbing, hello?', 'Plomería Don Pascual, ¿bueno?');
   T('plomero.prob.s', 'Good afternoon, I’m calling from {vencejo}. ___', 'Buenas tardes, le llamo del Edificio El Vencejo. ___');
   T('plomero.prob.e', 'The kitchen tap drips.', 'El grifo de la cocina gotea.');
   T('plomero.prob.m', 'Good afternoon, I’m calling from {vencejo}, room 5B. The kitchen tap drips day and night.', 'Buenas tardes, le llamo del Edificio El Vencejo, cuarto 5B. El grifo de la cocina gotea día y noche.');
-  T('plomero.prob.r', 'Ah, 5B. Doña Eugenia mentioned it a month ago… When would suit you?', 'Ah, el 5B. Doña Eugenia me avisó hace un mes… ¿Cuándo le queda bien?');
+  T('plomero.prob.r', 'Ah, 5B. {eugenia} mentioned it a month ago… When would suit you?', 'Ah, el 5B. Doña Eugenia me avisó hace un mes… ¿Cuándo le queda bien?');
   T('plomero.when.a', 'When would suit you?', '¿Cuándo le queda bien que vaya?');
   T('plomero.when.s', 'Could you come ___?', '¿Podría venir ___?');
   T('plomero.when.e', 'Could you come tomorrow?', '¿Podría venir mañana?');
   T('plomero.when.m', 'Could you come tomorrow morning? We’re home from nine.', '¿Podría venir mañana en la mañana? Estamos en casa desde las nueve.');
-  T('plomero.when.r', 'Tomorrow at ten, then. And tell doña Eugenia I’m sending her the bill.', 'Mañana a las diez, entonces. Y dígale a doña Eugenia que la factura se la mando a ella.');
+  T('plomero.when.r', 'Tomorrow at ten, then. And tell {eugenia} I’m sending her the bill.', 'Mañana a las diez, entonces. Y dígale a doña Eugenia que la factura se la mando a ella.');
   // the electricity bill, with Aitana (casual)
   S('bill', { who: 'aitana', reg: 'casual', turns: [
-    { id: 'split', goal: 'Tell Aitana how much each of them pays: half each.', react: [R('r')] },
+    { id: 'split', goal: 'Tell {aitana} how much each of them pays: half each.', react: [R('r')] },
     { id: 'save', goal: 'Propose one thing so that the next bill is lower ({purpEx}{purpMood}).', need: ['purp'], react: [R('r')] }] });
   T('bill.split.a', 'So how much does each of us pay?', '¿Entonces cuánto paga cada una?');
   T('bill.split.s', 'Each of you pays ___', 'Cada una paga ___');
@@ -378,7 +380,7 @@
   T('ivan2.eff.r', 'A circle! Now I really get it. I owe you another coffee.', '¡Un círculo! Ahora sí entendí. Te debo otro café.');
   // Santi's second drawing (casual: a kid)
   S('santi2', { who: 'santi', reg: 'casual', turns: [
-    { id: 'why', goal: 'Tell Santi why you think the voice repeats everything ({causeEx}): nobody ever talked to it, so it only learned the noise.', need: ['cause'], react: [R('r')] }] });
+    { id: 'why', goal: 'Tell {santi} why you think the voice repeats everything ({causeEx}): nobody ever talked to it, so it only learned the noise.', need: ['cause'], react: [R('r')] }] });
   T('santi2.why.a', 'Why do you think the voice repeats everything?', '¿Por qué crees que la voz repite todo?');
   T('santi2.why.s', 'It repeats everything because ___', 'Repite todo porque ___');
   T('santi2.why.e', 'Because nobody ever talked to it.', 'Porque nadie le habló nunca.');
@@ -412,11 +414,12 @@
   const COL = { es: [{ want: { lemmas: ['marzo', 'calor', 'caluroso', 'temperatura', 'asfalto', 'florecer', 'flor'] }, en: 'the real cause (a hot March)' }, { want: { lemmas: ['ruido', 'pájaro', 'espantar', 'plaga', 'pulgón', 'irse'] }, en: 'what the noise did (the birds, the pests)' },
     { want: { lemmas: ['casita', 'malla', 'sombra', 'tambo', 'lluvia', 'agua', 'jardinero', 'voluntario', 'regresar', 'volver'] }, en: 'what the gardeners are doing about it' }] };
   T('col.title', 'Why did the rooftops bloom early?', '¿Por qué florecieron antes las azoteas?');
-  E('col.goal', 'Write Noa’s column ({min}–{max} words): the real cause, what the noise did, and what the gardeners are doing (with «para que»).');
+  E('col.goal', 'Write Noa’s column ({min}–{max} words): the real cause, what the noise did, and what the gardeners are doing (with {purpEx}).');
   T('col.s1', 'Since March ___', 'Como marzo ___'); T('col.s2', 'Because of the noise, ___', 'Por el ruido, ___'); T('col.s3', 'The gardeners ___ so that ___', 'Los jardineros ___ para que ___');
-  T('col.p1', 'The real cause: why everything bloomed early («como…», «porque…»).', 'La causa real: por qué todo floreció antes («como…», «porque…»).');
-  T('col.p2', 'What the noise did: the birds, the pests («por eso…»).', 'Lo que hizo el ruido: los pájaros, las plagas («por eso…»).');
-  T('col.p3', 'What the gardeners are doing, and what for («para que…»).', 'Lo que hacen los jardineros, y para qué («para que…»).');
+  // (the English names each language's own structure: {causeEx}, {purpEx})
+  T('col.p1', 'The real cause: why everything bloomed early ({causeEx}).', 'La causa real: por qué todo floreció antes («como…», «porque…»).');
+  T('col.p2', 'What the noise did: the birds, the pests.', 'Lo que hizo el ruido: los pájaros, las plagas («por eso…»).');
+  T('col.p3', 'What the gardeners are doing, and what for ({purpEx}{purpMood}).', 'Lo que hacen los jardineros, y para qué («para que…»).');
   T('col.board', 'Noa’s notes: March, the hottest in years · asphalt, air conditioners: an oven · since spring, no birds → aphids · birdhouses, shade cloth, rain barrel.', 'Las notas de Noa: marzo, el más caluroso en años · asfalto, aires acondicionados: un horno · desde la primavera, sin pájaros → pulgones · casitas, malla de sombra, tambo de lluvia.');
   T('col.model', 'Why did the rooftops bloom early? Not because of the noise. Since March was the hottest in years, the flowers opened a month early. The noise did something else: it scared the birds away, and that’s why there are more aphids now. The gardeners are putting up birdhouses so that the birds come back, and shade cloth so that the sun doesn’t burn the plants.',
     '¿Por qué florecieron antes las azoteas? No fue por el ruido. Como marzo fue el más caluroso en años, las flores se abrieron un mes antes. El ruido hizo otra cosa: espantó a los pájaros, y por eso ahora hay más pulgones. Los jardineros ponen casitas para que regresen los pájaros y una malla para que el sol no queme las plantas.');
@@ -434,11 +437,12 @@
     purp: { es: 'Say what it’s for with «para que» + the subjunctive: «para que vuelvan los pájaros», «para que no se quemen» («para + infinitive» is fine Spanish, but here the birds, the sun, the water do the action: «que» + the subjunctive).' },
     cause: { es: 'Link the cause and the effect: «porque…», «como…, …» at the start, «por eso…», «así que…».' },
   });
-  for (const k of ['purp', 'cause']) X.NEED[k] = Object.fromEntries(LANGS.map(l => [l, text => need3(k, text, l)]));
-  // (German: a «weil» / «da» / «damit» clause ends with its verb; the check, after the marker's)
-  function need3(kind, text, l) {
+  for (const k of ['purp', 'cause']) X.NEED[k] = Object.fromEntries(LANGS.map(l => [l, (text, r) => need3(k, text, l, r)]));
+  // (German: a «weil» / «da» / «damit» clause ends with its verb; the check, after the marker's. When the grader already caught that word
+  // order (r: a TALK result with an «order» error, its fix «zurückkommen» right), it isn't counted twice: one slip, a B, not a C)
+  function need3(kind, text, l, r) {
     let v = null; try { v = X.structCheck(kind, text, l); } catch (e) { v = null; }
-    if (l === 'de' && !v) { const o = deOrder(text, kind === 'purp' ? ['damit'] : ['weil']); if (o) return o; }
+    if (l === 'de' && !v) { const o = deOrder(text, kind === 'purp' ? ['damit'] : ['weil']); if (o) return r && (r.errors || []).some(e => /^order/.test(String(e.code || ''))) ? Object.assign(o, { dup: true }) : o; }
     return v;
   }
   // (each part of «… und …» ends with its own finite verb: «weil du zu viel Lärm gemacht hast», not «weil du hast … gemacht»; a word the
@@ -455,7 +459,10 @@
         if (ws.length < 2 || ws.some(x => x.unknown)) continue;
         const fin = ws.filter(x => x.pos === 'v' && x.f && x.f.person); if (!fin.length) continue;
         if (fin.includes(ws[ws.length - 1])) continue;
-        const vw = fin[0], moved = (part.slice(0, vw.s) + part.slice(vw.e)).replace(/\s+/g, ' ').trim() + ' ' + vw.t;
+        // (a separable verb's particle left at the end joins it again: «damit die Vögel kommen zurück» → «…zurückkommen»)
+        const vw = fin[0], rest = (part.slice(0, vw.s) + part.slice(vw.e)).replace(/\s+/g, ' ').trim();
+        const pm = rest.match(/^(.*?)\s*(?<![A-Za-zÀ-ÿ])(ab|an|auf|aus|bei|ein|fest|fort|her|herein|heraus|hin|hinauf|hinaus|hoch|los|mit|nach|um|vor|vorbei|weg|weiter|zu|zurück|zusammen)$/i);
+        const moved = pm ? `${pm[1]} ${pm[2].toLowerCase()}${vw.t}`.trim() : rest + ' ' + vw.t;
         return { sev: 'err', fix: vw.t, fixed: t.replace(part, moved), tip: `After «${m[2].toLowerCase()}», the verb goes to the end of its clause: «${m[2].toLowerCase()} ${moved}».` };
       }
     }
@@ -476,7 +483,9 @@
   // ------------------------------------------------------------ check (wave 3a's own tables, on top of MERTXT.check's)
   const NAMES3 = ['viejo', 'azoteas', 'vencejo', 'bank', 'cityhall', 'ahuy'], CARDS3 = ['ad', 'lease', 'bankLetter', 'callback', 'green', 'bill', 'santiDraw2'];
   function check3(langs = LANGS) {
-    const out = [];
+    const out = (X.DUPS || []).map(k => `a line key used twice: ${k}`);
+    // (a line in the language is shown as it is: only {mimo} is filled there (FIN.fillMimo); any other slot would show raw)
+    for (const [k, v] of Object.entries(X.L)) for (const l of langs) if (typeof v[l] === 'string' && /\{(?!mimo\})[A-Za-z]+(?::[A-Za-z0-9.]+)?\}/.test(v[l])) out.push(`${l}: line ${k} has a raw slot`);
     for (const l of langs) {
       for (const k of NAMES3) if ((X.NAMES[k] || {})[l] === undefined) out.push(`${l}: name ${k}`);
       for (const k of CARDS3) { const c = X.CARDS[k] || {}; if (!c[l]) out.push(`${l}: card ${k}`); if (!(c.tag || {})[l]) out.push(`${l}: card ${k}'s tag`); }
