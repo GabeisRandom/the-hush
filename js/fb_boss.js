@@ -866,9 +866,11 @@ const FBBOSS = (() => {
         setTimeout(() => { el.style.opacity = '0'; setTimeout(() => { el.remove(); res(tries); }, 650); }, api._.t.fastGag ? 50 : 2200);
       }
       setTimeout(() => { if (!over) inp.focus(); }, 60);
-      setTimeout(() => { if (!over && tries < 1) said(); }, 6500);
-      setTimeout(() => { if (!over && tries < 2) said(); }, 11000);
-      setTimeout(() => finish(), 15500);
+      // (said out loud, js/speak.js: these beats wait while the mic listens, so what you try to say still comes out as «…»)
+      const later = typeof SPEAK !== 'undefined' && SPEAK.setTimeout ? SPEAK.setTimeout : setTimeout;
+      later(() => { if (!over && tries < 1) said(); }, 6500);
+      later(() => { if (!over && tries < 2) said(); }, 11000);
+      later(() => finish(), 15500);
       if (api._.t.fastGag) setTimeout(() => finish(), 300);
     });
   }

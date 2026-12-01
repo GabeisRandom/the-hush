@@ -682,9 +682,14 @@ const CJK = (() => {
       });
     }
   }
+  // (spoken: the text came from speech (SPEAK, js/speak.js), not the keyboard. zh: each character also keeps its tone (tn) and every
+  // reading the dictionary has for it (al: 地 is dì and de), and matchAt lets one with the word's syllable and tone stand for it
+  // (他 / 她, 地 / 的); ja: kanji come as their reading (私 = わたし))
+  const spokenText = s => { try { return typeof SPEAK !== 'undefined' && !!SPEAK.spoken && !!SPEAK.spoken(s); } catch (e) { return false; } };
+  const readingsOf = ch => Object.keys(D.zh.chars.get(ch) || {});
   function typed(text, l) {
     l = l || lang();
-    const U = [], marks = [], s = String(text == null ? '' : text).normalize('NFKC');
+    const U = [], marks = [], s = String(text == null ? '' : text).normalize('NFKC'), sp = spokenText(s);
     const mark = m => { if (!marks[U.length] || m === '.') marks[U.length] = m; };
     let i = 0;
     while (i < s.length) {
@@ -694,11 +699,15 @@ const CJK = (() => {
         let j = i; while (j < s.length && isHan(s[j])) j++;
         if (l === 'zh') for (const p of lookup(s.slice(i, j), 'zh')) {
           const cs = [...p.s], sy = String(p.r || '').split(' ').filter(Boolean);
-          cs.forEach((ch, k) => U.push({ han: true, ch, syl: toneless(sy.length === cs.length ? sy[k] : topReading(ch)), raw: ch, grp: cs.length > 1 }));
+          cs.forEach((ch, k) => { const r = sy.length === cs.length ? sy[k] : topReading(ch); U.push(sp ? { han: true, ch, syl: toneless(r), raw: ch, grp: cs.length > 1, sp: true, tn: toneOf(r), al: readingsOf(ch) } : { han: true, ch, syl: toneless(r), raw: ch, grp: cs.length > 1 }); });
+        } else if (sp) for (const p of lookup(s.slice(i, j), 'ja')) {
+          const k = p.r ? toHira(p.r) : '';
+          if (k && /^[ぁ-ゖー]+$/.test(k)) [...k].forEach((x, n) => U.push({ k: x, raw: n ? '' : p.s, sp: true }));
+          else for (const ch of p.s) U.push({ han: true, ch, raw: ch, sp: true });
         } else for (const ch of s.slice(i, j)) U.push({ han: true, ch, raw: ch });
         i = j; continue;
       }
-      if (l === 'ja' && isKana(c) && c !== '・') { U.push({ k: toHira(c), raw: c }); i++; continue; }
+      if (l === 'ja' && isKana(c) && c !== '・') { U.push(sp ? { k: toHira(c), raw: c, sp: true } : { k: toHira(c), raw: c }); i++; continue; }
       if (l === 'zh' && /[A-Za-zÀ-ɏ̀-ͯ:]/.test(c)) { let j = i; while (j < s.length && /[A-Za-zÀ-ɏ̀-ͯ:'1-5]/.test(s[j])) j++; pinyinUnits(s.slice(i, j), U); i = j; continue; }
       if (l === 'ja' && /[A-Za-zāīūēōâîûêô'-]/.test(c)) {
         let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêô'-]/.test(s[j])) j++;
@@ -777,6 +786,11 @@ const CJK = (() => {
     }
     return q;
   }
+  const nameW = w => (w._nm !== undefined ? w._nm : (w._nm = /\|[^\]]*\p{Lu}/u.test(String(w.src || ''))));      // (a reading with a capital: a name)
+  // a spoken character u sounds like the word's k-th: one of its readings has that syllable, and that tone (a neutral or unknown
+  // tone, or a name, any)
+  const sameSound = (u, w, k) => [[u.syl, u.tn]].concat((u.al || []).map(r => [toneless(r), toneOf(r)]))
+    .some(([sy, tn]) => !!sy && sy === w.syl[k] && (!tn || !w.tone[k] || tn === w.tone[k] || nameW(w)));
   function matchAt(w, U, i, l, o = {}) {
     l = l || w.l;
     if (l === 'zh') {
@@ -786,15 +800,22 @@ const CJK = (() => {
       for (let k = 0; k < n; k++) {
         const u = U[i + k];
         if (!u || u.digit || u.bad) return null;
-        if (u.han) { if (u.ch === w.ch[k]) continue; if (o.homo && u.syl && u.syl === w.syl[k] && !u.grp) { homo = true; continue; } return null; }
+        if (u.han) {
+          if (u.ch === w.ch[k]) continue;
+          // (spoken: the same syllable and tone is the same word to the ear, 他 for 她, 地 for 的; a name's characters, any tone)
+          if (u.sp && sameSound(u, w, k)) continue;
+          if (o.homo && u.syl && u.syl === w.syl[k] && !u.grp) { homo = true; continue; }
+          return null;
+        }
         if (u.syl !== w.syl[k]) return null;
         if (u.toneTyped && u.tone && w.tone[k] && u.tone !== w.tone[k] && !/^[一不]$/.test(w.ch[k])) toneBad = true;
       }
       return { j: i + n, homo, toneBad, kana: false };
     }
     // all in kana (or rōmaji) first, the reading as one (みっつ: a っ where a kanji's reading ends), then kanji and kana mixed
+    // (spoken: kana for a kanji word is just how speech came out, never a kana spelling)
     const st = {}, hanW = w.segs.some(g => g.han);
-    if (U[i] && !U[i].han) { const q = kanaAt(w.kana, U, i, true, st); if (q > i) return { j: q, homo: false, toneBad: false, kana: hanW, short: !!st.short }; }
+    if (U[i] && !U[i].han) { const q = kanaAt(w.kana, U, i, true, st); if (q > i) return { j: q, homo: false, toneBad: false, kana: hanW && !U[i].sp, short: !!st.short }; }
     let p = i, kana = false;
     st.short = false;
     for (let s = 0; s < w.segs.length; s++) {
@@ -804,7 +825,7 @@ const CJK = (() => {
         for (let k = 0; k < cs.length; k++) if (!U[p + k] || !U[p + k].han || U[p + k].ch !== cs[k]) return null;
         p += cs.length; continue;
       }
-      if (g.han) kana = true;
+      if (g.han && !(U[p] && U[p].sp)) kana = true;
       const q = kanaAt(g.k, U, p, s === w.segs.length - 1, st);
       if (q < 0) return null;
       p = q;

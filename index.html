@@ -300,7 +300,7 @@
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
   #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.01.3", "built": "2026-12-01T18:13:28Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.01.4", "built": "2026-12-01T22:08:18Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -360,7 +360,7 @@
   <form id="command-form"><input id="command-input" autocomplete="off" spellcheck="false" placeholder="tell Mimo what to do…"><button type="submit">Say it</button></form>
   <div class="prow"><button id="command-help" type="button">I don’t know (?)</button><button id="command-cancel" type="button">Not now (Esc)</button></div>
 </div>
-<div id="ask" class="panel hidden"><div id="ask-title" class="ptitle"></div><form id="ask-form"><input id="ask-input" autocomplete="off" spellcheck="false"><button type="submit">OK</button></form></div>
+<div id="ask" class="panel hidden"><div id="ask-title" class="ptitle"></div><form id="ask-form"><input id="ask-input" autocomplete="off" spellcheck="false" data-nospeak><button type="submit">OK</button></form></div>
 <div id="card" class="card hidden"></div>
 <div id="letter" class="hidden"><div style="display:grid"><div class="paper"></div><button class="next">Next ▸</button></div></div>
 <div id="journal" class="hidden"></div>
@@ -387,6 +387,8 @@
 <!-- accents (P6a): the shared rule for graders (a missing accent never costs a grade) and the accent bar under every text box -->
 <script src="js/accents.js"></script>
 <script src="js/lang/cjk.js"></script>
+<!-- speaking (Settings → Speak your answers, off by default): the 🎤 on every answer box; before ui.js, so its keys come first -->
+<script src="js/speak.js"></script>
 <script src="js/lang/words.js"></script>
 <script src="js/dict/dict.js"></script>
 <!-- the dictionary packs (DESIGN.md 15, FLUENT.md) go here, right after dict.js: js/dict/es.js, pt.js, de.js, zh.js, ja.js -->

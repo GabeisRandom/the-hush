@@ -1199,8 +1199,11 @@
 
   // ---------------------------------------------------------------- what you typed, as units
   // zh: { syl (toneless), tone, toneTyped, han, ch, raw }; marks[i] = ',' or '.' before unit i
+  // (spoken: said out loud, js/speak.js: a zh character keeps its tone, dt, so one that sounds the same counts as the word's own,
+  // 他 for 她; ja kanji come as their reading, so kanji and kana stand for each other)
+  const spoken = s => { try { return typeof SPEAK !== 'undefined' && !!SPEAK.spoken && !!SPEAK.spoken(s); } catch (e) { return false; } };
   function zhUnits(text) {
-    const C = CJ(), U = [], marks = [], s = String(text == null ? '' : text).normalize('NFC');
+    const C = CJ(), U = [], marks = [], s = String(text == null ? '' : text).normalize('NFC'), sp = spoken(s);
     const mark = m => { if (!marks[U.length] || m === '.') marks[U.length] = m; };
     let i = 0;
     while (i < s.length) {
@@ -1210,7 +1213,7 @@
         for (const p of C.lookup(s.slice(i, j), 'zh')) {
           const cs = [...p.s], sy = String(p.r || '').split(' ').filter(Boolean);
           // grp: part of a longer word the engine knows (苹果): then it's that word, never a look-alike sound of ours
-          cs.forEach((c, k) => U.push({ han: true, ch: c, syl: C.toneless(sy.length === cs.length ? sy[k] : (C.lookup(c, 'zh')[0] || {}).r || ''), tone: 0, toneTyped: false, raw: c, grp: cs.length > 1 }));
+          cs.forEach((c, k) => { const r = sy.length === cs.length ? sy[k] : (C.lookup(c, 'zh')[0] || {}).r || ''; U.push({ han: true, ch: c, syl: C.toneless(r), tone: 0, toneTyped: false, raw: c, grp: cs.length > 1, sp, dt: sp ? C.toneOf(r) : 0, al: sp && C.dict ? Object.keys(C.dict.zh.chars.get(c) || {}) : null }); });
         }
         i = j; continue;
       }
@@ -1247,11 +1250,20 @@
   }
   // ja: { k (hiragana), han, ch, kata, roman, bad, raw }
   function jaUnits(text) {
-    const C = CJ(), U = [], marks = [], s = String(text == null ? '' : text).normalize('NFC');
+    const C = CJ(), U = [], marks = [], s = String(text == null ? '' : text).normalize('NFC'), sp = spoken(s);
     const mark = m => { if (!marks[U.length] || m === '.') marks[U.length] = m; };
     let i = 0;
     while (i < s.length) {
       const ch = s[i];
+      if (isHan(ch) && sp) {
+        let j = i; while (j < s.length && isHan(s[j])) j++;
+        for (const p of C.lookup(s.slice(i, j), 'ja')) {
+          const k = p.r ? C.toHira(p.r) : '';
+          if (k && /^[ぁ-ゖー]+$/.test(k)) [...k].forEach((x, n) => U.push({ han: false, ch: x, k: x, raw: n ? '' : p.s, sp: true }));
+          else for (const c of p.s) U.push({ han: true, ch: c, k: '', raw: c });
+        }
+        i = j; continue;
+      }
       if (isHan(ch)) { U.push({ han: true, ch, k: '', raw: ch }); i++; continue; }
       if (isKana(ch)) { U.push({ han: false, ch, k: C.toHira(ch), kata: /[ァ-ヾ]/.test(ch), raw: ch }); i++; continue; }
       if (/[A-Za-zāīūēōâîûêô'\-]/.test(ch)) {
@@ -1275,7 +1287,12 @@
     let homo = false, toneBad = false;
     for (let k = 0; k < n; k++) {
       const u = U[i + k];
-      if (u.han) { if (u.ch === e.ch[k]) continue; if (u.syl && u.syl === e.syl[k] && !u.grp) { homo = true; continue; } return null; }
+      if (u.han) {
+        if (u.ch === e.ch[k]) continue;
+        if (u.sp && [[u.syl, u.dt]].concat((u.al || []).map(r => [CJ().toneless(r), CJ().toneOf(r)])).some(([sy, t]) => !!sy && sy === e.syl[k] && (!t || !e.tone[k] || t === e.tone[k] || /\|[^\]]*\p{Lu}/u.test(String(e.src || ''))))) continue;      // (spoken: the same sound, 他 for 她, 地 for 的)
+        if (u.syl && u.syl === e.syl[k] && !u.grp) { homo = true; continue; }
+        return null;
+      }
       if (u.syl !== e.syl[k]) return null;
       if (u.toneTyped && u.tone && e.tone[k] && u.tone !== e.tone[k] && !/^[一不]$/.test(e.ch[k])) toneBad = true;     // (一 and 不 change tone in speech)
     }

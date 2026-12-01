@@ -404,7 +404,9 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
     const TM = { end: Date.now() + ms, out: false, cur: null, el: null, iv: 0 };
     const draw = () => { if (!TM.el) return; const s = Math.max(0, Math.ceil((TM.end - Date.now()) / 1000)); TM.el.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; TM.el.classList.toggle('low', s <= 60); };
     TM.attach = f => { if (!f || !f.top) return; const el = document.createElement('span'); el.className = 'clock'; el.title = 'Time left in this section'; f.top.insertBefore(el, f.top.querySelector('.ex-x')); TM.el = el; draw(); };
-    TM.iv = setInterval(() => { draw(); if (!TM.out && Date.now() >= TM.end) { TM.out = true; try { if (TM.cur) TM.cur(); } catch (e) { console.error('[exam] clock', e); } } }, 200);
+    // (Speaking, answered out loud (js/speak.js): the clock stops while the mic listens, so the speech service's delay never costs time)
+    let last = Date.now();
+    TM.iv = setInterval(() => { const n = Date.now(); if (sec.part === 'speak' && !TM.out && typeof SPEAK !== 'undefined' && SPEAK.listening) TM.end += n - last; last = n; draw(); if (!TM.out && Date.now() >= TM.end) { TM.out = true; try { if (TM.cur) TM.cur(); } catch (e) { console.error('[exam] clock', e); } } }, 200);
     TM.stop = () => clearInterval(TM.iv);
     return TM;
   }
@@ -445,7 +447,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
       const cards = speakCards(att, sec), timed = att.timed && sec.prep;
       f.body.innerHTML = `<h2>${E(secName(sec))}: prepare</h2><p class="note">${timed ? `You have <b>${sec.prep} minutes</b> to prepare, as in the real exam. Make notes if you like; then the talk starts.` : 'Take your time with the cards: press <b>Ready</b> when you want to start the talk.'}</p>`
         + (cards.length ? cards.map(t => typeof MOCKUI !== 'undefined' ? MOCKUI.cardHTML(t) : '').join('') : '<p>The examiner will ask you some questions.</p>')
-        + '<textarea class="notes" style="min-height:90px;margin-top:8px" placeholder="Your notes (they aren’t marked)…"></textarea>';
+        + '<textarea class="notes" style="min-height:90px;margin-top:8px" placeholder="Your notes (they aren’t marked)…" data-nospeak></textarea>';
       wireEN(f.body);
       f.body.querySelectorAll('canvas[data-pic]').forEach(cv => { try { drawPic(cv.dataset.pic, cv); } catch (e) { /* */ } });
       f.body.querySelectorAll('canvas[data-icon]').forEach(cv => { try { ICONS.draw(cv, cv.dataset.icon); } catch (e) { /* */ } });
@@ -701,7 +703,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
         + (t.prompt || []).map(l => `<p style="margin:0 0 6px">${lineHTML(l, { gloss: band <= 2 ? 2 : 0 })}</p>`).join('')
         + (form ? '' : `<ul class="pts">${(t.points || []).map(p => `<li>${lineHTML(p.t, { gloss: band <= 2 ? 2 : 0 })}</li>`).join('')}</ul>`)
         + (form ? '<p class="note">Fill in every field.</p>' : `<p class="note">Write about <b>${t.min}–${t.max} words</b>. Each point counts; so do your sentences’ grammar and variety.</p>`) + '</div>'
-        + (form ? `<div><div class="form">${form.map((fd, k) => `<label for="exf${k}">${T(EXAM._.lineOf(fd.label).t)}</label><input id="exf${k}" data-f="${k}" autocomplete="off" spellcheck="false">`).join('')}</div></div></div>`
+        + (form ? `<div><div class="form">${form.map((fd, k) => `<label for="exf${k}">${T(EXAM._.lineOf(fd.label).t)}</label><input id="exf${k}" data-f="${k}" autocomplete="off" spellcheck="false"${/^(name|number|email)$/.test(fd.kind || '') || (fd.want && fd.want.number != null && !fd.want.lemmas) ? ' data-nospeak' : ''}>`).join('')}</div></div></div>`
           : `<div><textarea spellcheck="false" placeholder="Write in ${E(EXAM.LANGNAME[L()] || 'the language')}…"></textarea><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span class="count">0 words</span></div></div></div>`);
       wireEN(f.body);
       f.body.querySelectorAll('canvas[data-pic]').forEach(cv => { try { drawPic(cv.dataset.pic, cv); } catch (e) { /* */ } });
@@ -765,6 +767,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
       f.foot.innerHTML = `<div class="say-row" style="flex:1;margin:0"><input class="say-in" autocomplete="off" spellcheck="false" placeholder="Answer in ${E(EXAM.LANGNAME[L()] || 'the language')}, in whole sentences…"><button class="btn main" type="button">Answer</button></div>`;
       const inp = f.foot.querySelector('.say-in'), btn = f.foot.querySelector('button');
       if (isC() && CJK.mode(L()) === 'chars' && CJK.attachIME) try { CJK.attachIME(inp); } catch (e) { /* */ }
+      if (typeof SPEAK !== 'undefined' && SPEAK.note) try { SPEAK.note(f.foot, 'exam'); } catch (e) { /* (speaking: a note on how, js/speak.js) */ }
       let waitR = null, quit = false;
       const add = (cls, html) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; log.appendChild(d); wireEN(d); d.scrollIntoView({ block: 'end' }); return d; };
       const them = async (ln, o = {}) => { if (!ln) return; add('them', lineHTML(ln, { gloss: band <= 2 ? 3 : 0 })); if (o.voice !== false) await speak(ln.t, 'examiner', band); else await sleep(200); };

@@ -741,6 +741,10 @@ const FIN = (() => {
     } catch (e) { console.error('[finale] setup', e); }
     if (typeof CH4 !== 'undefined') for (const r of CH4.ORDER) for (const w of ['past', 'future']) { CH4._.t.give(r, w); TIME.state(r, w).reported = true; }
     try { TIME.seen('ch4.open', true); } catch (e) { /* (Chapter 4's opening at the pond: long done by now) */ }
+    // (the Chapter 1 battle words a player has long known by the finale: colors, sizes, where one stands. Without them the battle's
+    // uniqueDesc has only a color, and the realm's model «¡Mimo golpeará al blanco!» can't tell the Hush from its white echoes; the
+    // playthrough bot's ?fin= runs. Test setup only: a real save learns them in Chapter 1)
+    try { if (typeof LEX !== 'undefined') for (const id of ['a.red', 'a.blue', 'a.green', 'a.yellow', 'a.white', 'a.big', 'a.small', 'p.left', 'p.middle', 'p.right']) if (LEX.item(id) && !LEX.taught(id)) LEX.attempt(id, { ok: true, hints: 0, ms: 3000, mode: 'teach' }); } catch (e) { /* */ }
     const f = g.state.flags;
     Object.assign(f, { bells: Math.max(f.bells || 0, 8), oldDoor: true, oldBag: true, towerLost: true, pastIn: true, pastDone: true, futureIn: true, futureDone: true });
     delete f.towerHealed;

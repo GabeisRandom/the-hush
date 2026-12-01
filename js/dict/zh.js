@@ -403,7 +403,8 @@
           // (a space typed inside a rarer word counts more: «nin yao dian» is 要 点, not 药店; «quan zhidao» 全 知道, not 全职 到)
           const nd = nudge(e);
           a.push({ e, c: 1 + 0.35 * (e.band - 1) + 0.9 * mis + 0.4 * neut + (e.band === 4 ? 0.6 : e.band === 3 ? 0.45 : 0.15) * gaps - (TOP.has(e.ch) ? 0.2 : 0) - LONGER * (L - 1) + nd + (e.pos === 'name' && L === 1 && !u.cap ? 0.4 : 0) - (e.pos === 'name' && u.cap && !mis && !sentStart(i) ? 0.3 : 0)
-            + (e.auto && mis ? 1.5 : 0), mis, nd });          // (a story's own word read with a tone that isn't its: «tā fàng» is 她放, not 塌方)
+            + (e.auto && mis ? 1.5 : 0)          // (a story's own word read with a tone that isn't its: «tā fàng» is 她放, not 塌方)
+            + (mis && gaps ? 0.6 : 0), mis, nd });          // (a wrong tone AND a space typed inside it: «quèshí shì sānyuè» is 是 三月, not 十三 月 «thirteen month»; the playthrough bot's pinyin run)
         }
         for (const [L, a] of ends) {
           a.sort((x, y) => x.c - y.c || x.e.n - y.e.n);

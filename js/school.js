@@ -1040,7 +1040,7 @@ const SCHOOL = (() => {
   // (the picture and the character on the left, the box on the right: the IME's list opens above the box and never hides them)
   async function typeIt(prompt, visual, expected, spell) {
     const P = PANEL, l = L();
-    P.body.innerHTML = `${prompt}<div class="sc-row">${visual}<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><input class="sc-in" autocomplete="off" spellcheck="false" placeholder="type it…"><div class="sc-note"></div></div></div>`;
+    P.body.innerHTML = `${prompt}<div class="sc-row">${visual}<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><input class="sc-in" autocomplete="off" spellcheck="false" placeholder="type it…" data-speak-as="reading"><div class="sc-note"></div></div></div>`;
     const chars = cmode() === 'chars';
     P.foot.innerHTML = `<span>${esc2(chars ? (l === 'zh' ? 'Pinyin, or pinyin + Space to pick the characters' : 'Rōmaji: it turns into kana as you type') : (l === 'zh' ? 'Pinyin (tones optional: ni3 = nǐ)' : 'Rōmaji'))} · Tab: a hint · ?: show me</span>`
       + '<span><button class="sc-btn light sc-hintb">Hint</button> <button class="sc-btn sc-check">Check</button></span>';

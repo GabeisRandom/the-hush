@@ -483,10 +483,12 @@
       submit(t);
     }
   }
-  // time slows while the window is open (the game clock only: the camera and the box keep real time)
+  // time slows while the window is open (the game clock only: the camera and the box keep real time). Said out loud (js/speak.js):
+  // it stops while the mic listens, for up to 3 s of each window, so the speech service's delay isn't counted against the dodge
   const up0 = B.update;
   B.update = function (dt, input) {
-    const k = S.live && S.res && !S.answered && !S.done ? S.slow : 1;
+    const live = S.live && S.res && !S.answered && !S.done;
+    const k = live ? S.slow * (typeof SPEAK !== 'undefined' && SPEAK.freeze ? SPEAK.freeze(S.res, dt, 3) : 1) : 1;
     up0.call(this, (dt || 0) * k, input);
     try { tick(); } catch (e) { console.error('[react] tick', e); }
   };

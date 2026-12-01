@@ -291,8 +291,10 @@ const KUNGFU = (() => {
     const bar = `<div class="gm-timer"><i style="animation:gmtime ${sec}s linear forwards"></i></div>`;
     let timer = null;
     const p = K.typeAns(prompt + bar, judge, o);
-    timer = setTimeout(() => { const R = K.RUN; if (!R || !R.wake) return; const inp = document.querySelector('#gm-panel .gm-in'); if (inp) { inp.disabled = true; inp.value = ''; } R.wake({ ok: false, timeout: true }); }, sec * 1000);
-    const r = await p; clearTimeout(timer); return r;
+    // (said out loud, js/speak.js: the clock and its bar stop while the mic listens)
+    const SP = typeof SPEAK !== 'undefined' && SPEAK.setTimeout ? SPEAK : null;
+    timer = (SP ? SP.setTimeout : setTimeout)(() => { const R = K.RUN; if (!R || !R.wake) return; const inp = document.querySelector('#gm-panel .gm-in'); if (inp) { inp.disabled = true; inp.value = ''; } R.wake({ ok: false, timeout: true }); }, sec * 1000);
+    const r = await p; (SP ? SP.clearTimeout : clearTimeout)(timer); return r;
   }
   function css() {
     if (document.getElementById('kf-css')) return;

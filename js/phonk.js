@@ -791,7 +791,7 @@ const PHONK = (() => {
       + `<div class="pk-beats">${'<i></i>'.repeat(16)}</div>`
       + `<div class="pk-who"><span>Kauã 🎤</span><span class="pk-mode">${BAT.easy ? 'easy: the beat waits for you' : 'Enter on the ★ beat'}</span></div>`
       + `<div class="pk-line pk-l1"></div><div class="pk-line pk-l2"></div><div class="pk-en"></div><div class="pk-help"></div>`
-      + `<form class="pk-form" autocomplete="off"><input class="pk-in" spellcheck="false" placeholder="your word…"><button class="pk-go" type="submit" title="Enter">Enter</button><span class="pk-turn"></span></form>`
+      + `<form class="pk-form" autocomplete="off"><input class="pk-in" spellcheck="false" placeholder="your word…" data-speak-noauto><button class="pk-go" type="submit" title="Enter">Enter</button><span class="pk-turn"></span></form>`
       + `<div class="pk-fb"></div><div class="pk-keys"><kbd>Enter</kbd> on the ★ beat · <kbd>Tab</kbd> a hint (costs half a point) · <kbd>F2</kbd> English · <kbd>Esc</kbd> stop</div>`;
     Object.assign(UIR, { beats: [...ui.querySelectorAll('.pk-beats i')], l1: ui.querySelector('.pk-l1'), l2: ui.querySelector('.pk-l2'), en: ui.querySelector('.pk-en'), help: ui.querySelector('.pk-help'),
       input: ui.querySelector('.pk-in'), turn: ui.querySelector('.pk-turn'), fb: ui.querySelector('.pk-fb'), round: ui.querySelector('.pk-round'), enBtn: ui.querySelector('[data-act="en"]') });
@@ -872,7 +872,8 @@ const PHONK = (() => {
     if (BAT.phase === 'intro') { if (b >= BAT.first) startRound(0, BAT.first); }
     if (BAT.phase === 'round') {
       const R = BAT.R, rel = b - R.rs;
-      if (!R.done && !BAT.easy && rel >= 14) submit(UIR.input.value, undefined, true);      // too late: whatever's typed, or nothing
+      // too late: whatever's typed, or nothing (said out loud, js/speak.js: a word still being heard gets until the round's last beat)
+      if (!R.done && !BAT.easy && rel >= 14 && !(rel < 16 && typeof SPEAK !== 'undefined' && SPEAK.listening)) submit(UIR.input.value, undefined, true);
       if (R.done && !R.dropped && b >= R.land) drop(R);
       if (R.done && b >= R.next) { if (BAT.i + 1 < BAT.L.rounds.length) startRound(BAT.i + 1, R.next); else { BAT.phase = 'outro'; BAT.outroAt = R.next; } }
     }

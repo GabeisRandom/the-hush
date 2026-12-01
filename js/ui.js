@@ -629,6 +629,8 @@ const UI = (() => {
         s += `<div class="krow"><span>${esc(KEYS.LABEL[a].replace('Mimo', UI.mimoName))}</span><button data-bind="${a}" class="${cap ? 'cap' : ''}">${cap ? 'Press a key…' : esc(KEYS.keys(a))}</button></div>`;
       }
     }
+    // Speak your answers (js/speak.js: off by default; its key, and sending by itself)
+    if (typeof SPEAK !== 'undefined' && SPEAK.settingsHTML) { try { s += SPEAK.settingsHTML(); } catch (e) { console.error('[settings] speak', e); } }
     s += `<h4>Options</h4>`
       + `<label class="krow"><span>Invert the camera's up and down</span><input type="checkbox" data-opt="invertY" ${KEYS.opts.invertY ? 'checked' : ''}></label>`
       + `<label class="krow"><span>Camera turning speed</span><input type="range" min="0.4" max="2" step="0.1" value="${KEYS.opts.camSpeed || 1}" data-opt="camSpeed"></label>`

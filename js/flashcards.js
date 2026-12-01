@@ -208,7 +208,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     const back = `<span class="fc-tag">${E(tag)}</span>${pic}<div class="fc-word ${sizeOf(word)}">${isC() ? CJK.html(LEX.src(id), { lang: L(), cap: false, ruby: 'always' }) : word}</div><div class="fc-en">${E(en)}</div>`
       + `<div class="fc-verdict"></div><div class="fc-tip"></div><button class="fc-say" title="Hear it">🔊</button>`;
     D.body.innerHTML = `<div class="fc-card"><div class="fc-in"><div class="fc-face fc-front">${front}</div><div class="fc-face fc-back">${back}</div></div></div>`
-      + `<form class="fc-ask" autocomplete="off"><input spellcheck="false" autocomplete="off"${l2e ? ' data-noacc' : ''} placeholder="${l2e ? 'What does it mean? (or just flip)' : `Type it in ${E(langName())}…`}"><button type="submit">${l2e ? 'Flip' : 'Check'}</button></form>`
+      + `<form class="fc-ask" autocomplete="off"><input spellcheck="false" autocomplete="off"${l2e ? ' data-noacc data-nospeak' : ''} placeholder="${l2e ? 'What does it mean? (or just flip)' : `Type it in ${E(langName())}…`}"><button type="submit">${l2e ? 'Flip' : 'Check'}</button></form>`
       + `<div class="fc-hint">${l2e ? 'Enter or Space: flip · or type the meaning first' : 'Enter: check · Tab: a hint · ?: I don’t know'}</div>`
       + `<div class="fc-rate hidden"><button class="knew" data-r="knew"><span>I knew it</span><small><kbd>1</kbd></small></button><button class="almost" data-r="almost"><span>Almost</span><small><kbd>2</kbd></small></button><button class="notyet" data-r="notyet"><span>Not yet</span><small><kbd>3</kbd></small></button></div>`;
     D.body.querySelectorAll('canvas[data-icon]').forEach(cv => { try { ICONS.draw(cv, cv.dataset.icon); } catch (e) { /* */ } });
