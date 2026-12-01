@@ -284,10 +284,14 @@ const UI = (() => {
             if (!slip) slip = { id, tone: info.tone };
           }
           if (!verb && slip) { verb = slip.id; setTimeout(() => toast(`${o.name || 'Mimo'} got it! Tone: «${slip.tone}»`), 300); }
+          // (the verb that does the job, heard anywhere in the sentence, wins over another one in it: «扔石头打中间的花瓶», throw a
+          // stone to hit the jar, is a throw, though 打 comes first in the verb list; the playthrough bot, 2026-12-01)
+          if (verb && o.answer && verb !== o.answer && LEX.item(o.answer)) { const info = {}; if (LEX.heard(o.answer, text, info) && !info.tone) verb = o.answer; }
           if (verb) CJK.used(text, LEX.src(verb), { lang });
         } else {
           const words = norm(text).replace(/[^a-z0-9ßäöü\s]/g, ' ').split(/\s+/).filter(Boolean);
           for (const id of o.verbs || []) if (LEX.item(id) && words.some(w => LEX.check(id, w).ok)) { verb = id; break; }
+          if (verb && o.answer && verb !== o.answer && LEX.item(o.answer) && words.some(w => LEX.check(o.answer, w).ok)) verb = o.answer;
         }
         done({ verb, text, ms: performance.now() - t0 });
       };

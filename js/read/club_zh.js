@@ -370,7 +370,7 @@ READ.add('zh', {
       club: {
         items: [
           { type: 'mc', ask: ['[陶|Táo] [家|jiā] [第一|dì yī] [次|cì] [来|lái] [照相馆|zhào xiàng guǎn] [的|de] [时候|shí hou] ， [有|yǒu] [几|jǐ] [个|gè] [人|rén] ？', 'How many of them were there the first time the Taos came to the studio?'], opts: [['[两|liǎng] [个|gè]', 'Two'], ['[三|sān] [个|gè]', 'Three'], ['[十一|shí yī] [个|gè]', 'Eleven']], key: 0 },
-          { type: 'tfn', ask: ['[孙子|sūn zi] [打|dǎ] [喷嚏|pēn tì] [的|de] [那|nà] [张|zhāng] [照片|zhào piàn] ， [程|Chéng] [师傅|shī fu] [不|bù] [喜欢|xǐ huan] 。', 'Master Cheng doesn’t like the photo with the grandson’s sneeze.'], key: false },
+          { type: 'tfn', ask: ['[孙子|sūn zi] [打喷嚏|dǎ pēn tì] [的|de] [那|nà] [张|zhāng] [照片|zhào piàn] ， [程|Chéng] [师傅|shī fu] [不|bù] [喜欢|xǐ huan] 。', 'Master Cheng doesn’t like the photo with the grandson’s sneeze.'], key: false },
           { type: 'mc', ask: ['[陶|Táo] [奶奶|nǎi nai] [为什么|wèi shén me] [带|dài] [来|lái] [一|yī] [张|zhāng] [旧|jiù] [照片|zhào piàn] ？', 'Why did Grandma Tao bring an old photo?'], opts: [['[想|xiǎng] [让|ràng] [陶|Táo] [爷爷|yé ye] [也|yě] [在|zài] [全家福|quán jiā fú] [里|lǐ]', 'So Grandpa Tao could be in the family portrait too'], ['[想|xiǎng] [送|sòng] [给|gěi] [程|Chéng] [师傅|shī fu]', 'To give it to Master Cheng'], ['[照片|zhào piàn] [坏|huài] [了|le] ， [要|yào] [修|xiū]', 'It was damaged and needed fixing']], key: 0 },
           { type: 'short', ask: ['[那|nà] [天|tiān] [最后|zuì hòu] [一|yī] [张|zhāng] [照片|zhào piàn] [里|lǐ] [是|shì] [谁|shéi] ？', 'Who is in the last photo that day?'], want: { lemmas: ['[程|Chéng]'] }, model: ['[程|Chéng] [师傅|shī fu] 。', 'Master Cheng.'] },
         ],

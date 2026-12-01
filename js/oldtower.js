@@ -46,7 +46,7 @@ const OLDTOWER = (() => {
     { region: 'the Mirror Lake', who: 'Lalo', key: 'lalo.demo' }, { region: 'Molinar', who: 'Marga', key: 'farmer.demo' },
     { region: 'the Quarry Caves', who: 'Pío (Cande’s canary)', key: 'c.pioDemo' }, { region: 'the Bloom Gardens', who: 'Flora', key: 'f.demo' },
     { region: 'the Frost Peaks', who: 'Lía', key: 'l.demo' }, { region: 'Port Brisa', who: 'Marino', key: 'mn.demo' },
-    { region: 'the Sunken Ruins', who: 'Tadeo', key: ['ruins.demo.dig', 'td.demo', 'tadeo.demo'] }, { region: 'the Gray Marsh', who: 'Lucero', key: 'marsh.demo.light' },
+    { region: 'the Sunken Ruins', who: 'Fermín', key: ['ruins.demo.dig', 'td.demo', 'tadeo.demo'] }, { region: 'the Gray Marsh', who: 'Lucero', key: 'marsh.demo.light' },
   ];
   const Cap = s => s.charAt(0).toUpperCase() + s.slice(1), poss = s => s + (/s$/.test(s) ? '’' : '’s');
   // mixed foes on the way up (floors 2, 5 and 7): kinds from every region, the ones this language's battle knows

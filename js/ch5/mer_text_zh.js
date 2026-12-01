@@ -389,8 +389,8 @@
       // the pharmacy (formal)
       'pharm.sym.a': '[下午好|xià wǔ hǎo] ， [年轻人|nián qīng rén] ！ [需要|xū yào] [什么|shén me] ？',
       'pharm.sym.s': '[我|wǒ] [的|de] [朋友|péng you] ___',
-      'pharm.sym.e': '[我|wǒ] [的|de] [朋友|péng you] [一整天|yī zhěng tiān] [打|dǎ] [喷嚏|pēn tì] ， [眼睛|yǎn jing] [很|hěn] [痒|yǎng] 。',
-      'pharm.sym.m': '[您好|nín hǎo] 。 [我|wǒ] [的|de] [朋友|péng you] [一整天|yī zhěng tiān] [打|dǎ] [喷嚏|pēn tì] ， [眼睛|yǎn jing] [很|hěn] [痒|yǎng] 。 [她|tā] [一|yī] [来|lái] [城里|chéng lǐ] [就|jiù] [开始|kāi shǐ] [了|le] 。',
+      'pharm.sym.e': '[我|wǒ] [的|de] [朋友|péng you] [一整天|yī zhěng tiān] [打喷嚏|dǎ pēn tì] ， [眼睛|yǎn jing] [很|hěn] [痒|yǎng] 。',
+      'pharm.sym.m': '[您好|nín hǎo] 。 [我|wǒ] [的|de] [朋友|péng you] [一整天|yī zhěng tiān] [打喷嚏|dǎ pēn tì] ， [眼睛|yǎn jing] [很|hěn] [痒|yǎng] 。 [她|tā] [一|yī] [来|lái] [城里|chéng lǐ] [就|jiù] [开始|kāi shǐ] [了|le] 。',
       'pharm.sym.r': '[听|tīng] [起来|qǐ lái] [像|xiàng] [花粉|huā fěn] [过敏|guò mǐn] 。 [今年|jīn nián] [市中心|shì zhōng xīn] [的|de] [屋顶|wū dǐng] [花园|huā yuán] [开花|kāi huā] [开|kāi] [得|de] [早|zǎo] 。 [给|gěi] ： [每天|měi tiān] [一片|yī piàn] ， [睡前|shuì qián] [吃|chī] 。',
       // Noa (casual)
       'noaAdv.adv.a': '[你|nǐ] [建议|jiàn yì] [我|wǒ] [怎么|zěn me] [做|zuò] ？',
@@ -513,7 +513,7 @@
     din: { din_est: { w: '[喷嚏|pēn tì]', en: 'sneeze', g: 'm', cl: '个', cls: ['个'] }, din_chis: { w: '[谣言|yáo yán]', en: 'bit of gossip', g: 'm', cl: '条', cls: ['条', '个'] },
       din_cura: { w: '[万能药|wàn néng yào]', en: 'cure-all', g: 'm', cl: '瓶', cls: ['瓶', '个'], name: '[万能药|Wàn néng yào]' }, din_tel: { w: '[传声筒|chuán shēng tǒng]', en: 'telephone', g: 'm', cl: '个', name: '[传声筒|Chuán shēng tǒng]' } },
     LORE: {
-      din_est: '[喷嚏|pēn tì] ： [一个|yī gè] [自己|zì jǐ] [跑掉|pǎo diào] [的|de] [阿嚏|ā tì] 。 [它|tā] [一|yī] [打|dǎ] [喷嚏|pēn tì] ， [旁边|páng biān] [的|de] [闹闹|nào nao] [就|jiù] [换|huàn] [位置|wèi zhì] 。 [说|shuō] [位置|wèi zhì] [之前|zhī qián] ， [再|zài] [看|kàn] [一眼|yī yǎn] 。',
+      din_est: '[喷嚏|pēn tì] ： [一个|yī gè] [自己|zì jǐ] [跑掉|pǎo diào] [的|de] [阿嚏|ā tì] 。 [它|tā] [一|yī] [打喷嚏|dǎ pēn tì] ， [旁边|páng biān] [的|de] [闹闹|nào nao] [就|jiù] [换|huàn] [位置|wèi zhì] 。 [说|shuō] [位置|wèi zhì] [之前|zhī qián] ， [再|zài] [看|kàn] [一眼|yī yǎn] 。',
       din_chis: '[谣言|yáo yán] ： [一条|yī tiáo] [被|bèi] [折|zhé] [了|le] [很多次|hěn duō cì] [的|de] [消息|xiāo xi] ， [折成|zhé chéng] [了|le] [纸|zhǐ] 。 [每|měi] [传|chuán] [一次|yī cì] ， [它|tā] [就|jiù] [换|huàn] [一个|yī gè] [颜色|yán sè] 。 [说|shuō] [颜色|yán sè] [之前|zhī qián] ， [再|zài] [看|kàn] [一眼|yī yǎn] 。',
       din_cura: '[万能药|Wàn néng yào] ： [候诊室|hòu zhěn shì] [里|lǐ] [喊|hǎn] [出来|chū lái] [的|de] [所有|suǒ yǒu] [偏方|piān fāng] ， [装|zhuāng] [进|jìn] [了|le] [一个|yī gè] [瓶子|píng zi] 。 [它|tā] [只|zhǐ] [懂|dǒng] [命令|mìng lìng] ； [只有|zhǐ yǒu] [建议|jiàn yì] [才|cái] [能|néng] [传|chuán] [到|dào] [它|tā] [那里|nà lǐ] 。',
       din_tel: '[传声筒|Chuán shēng tǒng] ： [一张|yī zhāng] [嘴|zuǐ] [传|chuán] [一张|yī zhāng] [嘴|zuǐ] [的|de] [所有|suǒ yǒu] [传言|chuán yán] ， [传|chuán] [到|dào] [最后|zuì hòu] [没人|méi rén] [知道|zhī dào] [谁|shéi] [说|shuō] [了|le] [什么|shén me] 。 [直接|zhí jiē] [对|duì] [它|tā] [说|shuō] [的|de] [话|huà] [会|huì] [变|biàn] [样|yàng] ； [让|ràng] [别人|bié rén] [转达|zhuǎn dá] [的|de] [话|huà] [才|cái] [能|néng] [传到|chuán dào] 。',

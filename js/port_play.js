@@ -816,7 +816,7 @@
   // the way here: west out of Alba, over the Reed River, to Remanso; then the road south from the village's south houses
   function wayIn() {
     const Y = G.sim.you, s = G.state, C = WORLD.L.crossing, K = typeof LAKE !== 'undefined' && LAKE.landmarks, dock = (K && K.riverDockEast) || C.east;
-    if (Y.x > C.x + 1) return Y.x > -50 ? { x: -53, z: -150 } : (s.flags.raftWest ? { x: C.x + 4, z: C.z } : dock);
+    if (Y.x > C.x + 1) return Y.x > -50 ? { x: -53, z: -150 } : dock;     // (the raft comes to your bank: story.js rideRaft)
     if (P.roadDist(Y.x, Y.z) > 7 && !inRegion(Y)) return SPOT.roadIn;
     const R = P.ROAD_PTS;
     let k = 0, bd = 1e9; R.forEach(([x, z], i) => { const d = Math.hypot(x - Y.x, z - Y.z); if (d < bd) { bd = d; k = i; } });

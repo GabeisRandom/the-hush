@@ -88,7 +88,7 @@ const QUESTS = (() => {
           done: s => !!s.flags.remanso,
           target: () => {
             const s = S(), Y = G.sim.you, C = WORLD.L.crossing, K = typeof LAKE !== 'undefined' && LAKE.landmarks, dock = (K && K.riverDockEast) || C.east;
-            if (Y.x > C.x + 1 && !s.flags.raftWest) return Y.x > -50 ? { x: -53, z: -150 } : dock; return { x: -146, z: -151 };
+            if (Y.x > C.x + 1) return Y.x > -50 ? { x: -53, z: -150 } : dock; return { x: -146, z: -151 };     // (the raft comes to your bank: story.js rideRaft)
           },
           hint: '{mimo} points west, past Alba’s west gate. There’s a river on the way.' },
         { get text() { const f = S().flags; return f.marina ? 'Find Marina in Remanso' : f.askedMarina ? 'Find Marina in Remanso: now you know where she is' : `Find Marina in Remanso. Ask a villager where she is: «${askQ('marina')}»`; },
@@ -706,7 +706,16 @@ body.on-title #qtip, body.on-title #qstamp, body.in-battle #qtip, body.in-battle
       let at, block;
       if (k >= 0) {
         const p = rest[k];
-        if (!p.marshAdopted) { const done0 = p.done; p.target = () => MARSH.wayIn(); p.hint = way; p.marshPointer = p.marshAdopted = true; p.done = s => !!(done0(s) || s.flags.marsh); }
+        if (!p.marshAdopted) {
+          // (region 7's own pointer knows the way out of the Sunken Ruins' canyon: Quino's ship, the only way back. While you're in
+          // the canyon its target and hint stay; anywhere else, the marsh's way in. The playthrough bot, 2026-12-01: the compass
+          // pointed over the sea at the old north road, with no word of the ship)
+          const done0 = p.done, t0 = p.target, h0 = p.hint;
+          const inRuins = () => { try { return typeof RUINS !== 'undefined' && !!RUINS.inBox && RUINS.inBox(G.sim.you.x, G.sim.you.z, 4); } catch (e) { return false; } };
+          p.target = () => (t0 && inRuins() ? t0() : MARSH.wayIn());
+          Object.defineProperty(p, 'hint', { get: () => (h0 && inRuins() ? h0 : way), configurable: true, enumerable: true });
+          p.marshPointer = p.marshAdopted = true; p.done = s => !!(done0(s) || s.flags.marsh);
+        }
         at = k + 1; block = steps;
       } else { at = rest.findIndex(s => s.oldtower); if (at < 0) at = rest.length; block = [pointer, ...steps]; }
       rest.splice(at, 0, ...block);

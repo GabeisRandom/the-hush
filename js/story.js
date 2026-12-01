@@ -749,7 +749,7 @@ const STORY = (() => {
     // Region 2: the river crossing, Remanso's people (ask them where things are), Marina, Bartolo
     const lk = G.lake;
     if (S.flags.hatched && Y0.x < -95 && Y0.x > -135 && Math.abs(Y0.z - WORLD.L.crossing.z) < 8) {
-      const D = DOCKS(), d = S.flags.raftWest ? D.west : D.east;
+      const D = DOCKS(), d = Y0.x < WORLD.L.crossing.x ? D.west : D.east;      // (on your own bank: rideRaft brings the raft over if it's on the other one)
       list.push({ x: d.x, z: d.z, r: 2.6, label: S.flags.raftUsed ? `«${exclaim(LEX.form('v.swim'))}»` : `Tell ${S.mimoName}`, run: raftScene });
     }
     if (lk && Y0.x < -95) {
@@ -1326,12 +1326,16 @@ const STORY = (() => {
   let rope = null;
   async function rideRaft() {
     const S = G.state, raft = G.lake && G.lake.objects && G.lake.objects.raft; if (!raft) return;
-    const D = DOCKS(), west = !!S.flags.raftWest, A = west ? D.raftWest : D.raftEast, B = west ? D.raftEast : D.raftWest, to = west ? D.east : D.west;
+    // (from the bank you're on: you can come back east without the raft, a lost fight's wake-up in Alba, and it would wait on the far
+    // bank out of reach; then Mimo swims over and tows it back first. The playthrough bot, 2026-12-01)
+    const west = G.sim.you.x < WORLD.L.crossing.x, far = !!S.flags.raftWest !== west;
+    const D = DOCKS(), A = west ? D.raftWest : D.raftEast, B = west ? D.raftEast : D.raftWest, to = west ? D.east : D.west;
     const dir = Math.sign(B.x - A.x), Y = G.sim.you, M = G.sim.mimo, root = G.cast.mimo.root, wy = WORLD.L.water;
     if (!rope) { rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 6), TK.toon('#d8c08a', { rim: 0 })); G.w3d.scene.add(rope); }
     // (lake.js keeps the raft's deck platform under the raft as it moves)
     const setAt = x => { raft.position.x = x; raft.position.z = A.z; };
     lock(true);
+    if (far) { M.hidden = true; Sound.play('jump'); await tween(1.6, k => setAt(lerp(B.x, A.x, k * k * (3 - 2 * k)))); }
     setAt(A.x); Y.x = A.x; Y.z = A.z; Y.yaw = dir < 0 ? -Math.PI / 2 : Math.PI / 2; G.sim.snap();
     G.cam.override = { pos: V(A.x - dir * 3, wy + 4.2, A.z + 8), look: V((A.x + B.x) / 2, wy + 0.6, A.z) };
     // Mimo hops into the water ahead of the raft and swims, pulling the rope
