@@ -294,7 +294,8 @@ const ISLE = (() => {
       pos: { under: ['xiamian', 'xiabian', 'dixia', 'xia'], top: ['shangmian', 'shangbian', 'shang'], inside: ['limian', 'libian', 'li'] },
       place: { oar: ['matou'], lantern: ['chuan'], rope: ['mutong', 'tong'] } },
     ja: { noun: { oar: ['ooru', 'oru', 'kai'], lantern: ['rantan'], rope: ['roopu', 'ropu', 'tsuna'] },
-      pos: { under: ['shita'], top: ['ue'], inside: ['naka'] },
+      // (canon folds «ou» into «o», so «の上» (no ue) comes out «noe»: without it «…船の上にあります» never said where; the playthrough bot)
+      pos: { under: ['shita'], top: ['ue', 'noe'], inside: ['naka'] },
       place: { oar: ['sanbashi'], lantern: ['fune', 'booto', 'boto'], rope: ['taru'] } },
   };
   const MODEL = {
@@ -409,7 +410,10 @@ const ISLE = (() => {
   }
   function gradeCJK(text, L) {
     const D = WC[L], c = typeof CJK !== 'undefined' && CJK.canon ? CJK.canon(text, L) : String(text || '').toLowerCase().replace(/[^a-z]/g, '');
-    const item = ITEMS.find(id => D.noun[id].some(w => c.includes(w)));
+    // (ja: the colour words go before the things are looked for: «kai» (櫂, an oar) is inside «akai» (赤い), so the model «ランタンは
+    // 赤い船の上にあります» was heard as the oar, never the lantern: a softlock at Bartolo's 3 things; the playthrough bot's ja run)
+    const cN = L === 'ja' ? c.replace(/akai|aoi|kiiroi|shiroi|kuroi|midori/g, ' ') : c;
+    const item = ITEMS.find(id => D.noun[id].some(w => cN.includes(w)));
     if (!item) return { ok: false, why: 'item' };
     const want = WANT[item], said = Object.keys(D.pos).find(k => D.pos[k].some(w => c.includes(w)));
     if (!said) return { ok: false, why: 'pos', item };
@@ -1029,11 +1033,13 @@ const ISLE = (() => {
     de: { left: ['links', 'linke', 'linken', 'linker', 'linkes', 'linkem'], right: ['rechts', 'rechte', 'rechten', 'rechter', 'rechtes', 'rechtem'], middle: ['mitte', 'mittlere', 'mittleren', 'mittlerer', 'mittleres', 'mittel'],
       top: ['auf', 'oben', 'drauf', 'darauf', 'obendrauf'], under: ['unter', 'unten', 'darunter'] },
     zh: { left: ['zuobian', 'zuomian'], right: ['youbian', 'youmian'], middle: ['zhongjian'], top: ['shangmian', 'shangbian', 'shang'], under: ['xiamian', 'xiabian', 'xia'] },
-    ja: { left: ['hidari'], right: ['migi'], middle: ['mannaka', 'chuuou', 'chuou'], top: ['ue'], under: ['shita'] },
+    // (ja is matched on CJK.canon, which folds «ou» into «o»: «の上» comes out «noe», «中央» «chuo»; without them the lamp's own frame
+    // «ランプの上に跳んで！» never said where, a softlock at the lighthouse lamp; the playthrough bot's ja run)
+    ja: { left: ['hidari'], right: ['migi'], middle: ['mannaka', 'chuuou', 'chuou', 'chuo'], top: ['ue', 'noe'], under: ['shita'] },
   };
   const NOUNW = {
     lamp: { es: ['lampara', 'farol', 'faro', 'luz'], pt: ['lampada', 'luminaria', 'lampiao', 'farol', 'luz'], de: ['lampe', 'licht', 'laterne', 'leuchte'], zh: ['deng'], ja: ['ranpu', 'raito', 'akari'] },
-    table: { es: ['mesa'], pt: ['mesa'], de: ['tisch'], zh: ['zhuozi', 'zhuo'], ja: ['teeburu', 'tsukue'] },
+    table: { es: ['mesa'], pt: ['mesa'], de: ['tisch'], zh: ['zhuozi', 'zhuo'], ja: ['teeburu', 'teburu', 'tsukue'] },     // (ja: canon folds «ee», テーブル is «teburu»)
   };
   function heard(text, L, table) {
     const out = new Set(), D = table;
