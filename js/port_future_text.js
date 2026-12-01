@@ -466,7 +466,7 @@ const PTFTXT = (() => {
     coach: L('It’s tomorrow! Plan what {mimo} will do: «{mimo} will jump…», «{mimo} will hit…». Knock the gray off its wings!', '¡Es el mañana! Planea lo que hará {mimo}: «{mimo} saltará…», «{mimo} golpeará…». ¡Quítale el gris de las alas!',
       'É o amanhã! Planeja o que o {mimo} vai fazer: «O {mimo} pulará…», «O {mimo} baterá…». Tira o cinza das asas dele!', 'Das ist das Morgen! Plane, was {mimo} tun wird: «{mimo} wird springen …», «{mimo} wird schlagen …». Klopf das Grau von seinen Flügeln!',
       '[这|zhè] [是|shì] [明天|míng tiān] ！ [说|shuō] {mimo} [要|yào] [做|zuò] [什么|shén me] ： “ {mimo} [会|huì] [跳|tiào] … ” “ {mimo} [会|huì] [打|dǎ] … ” 。 [把|bǎ] [它|tā] [翅膀|chì bǎng] [上|shang] [的|de] [灰|huī] [打|dǎ] [掉|diào] ！',
-      'これ は [明日|あした] だ ！ {mimo} が [何|なに] を する か [言|い]って ： 「 {mimo} が [跳|と]ぶ つもり … 」 。 [翼|つばさ] の [灰色|はいいろ] を はらって ！'),
+      'これ は [明日|あした] だ ！ {mimo} が [何|なに] を する か [言|い]って ： 「 {mimo} が [跳|と]ぶ つもり … 」 「 {mimo} が [叩|たた]く つもり … 」 。 [翼|つばさ] の [灰色|はいいろ] を はらって ！'),
     now: L('That’s today! Up here, tell tomorrow’s plans!', '¡Eso es hoy! ¡Aquí arriba, di los planes de mañana!', 'Isso é hoje! Aqui em cima, diz os planos de amanhã!', 'Das ist heute! Hier oben sag die Pläne von morgen!',
       '[那|nà] [是|shì] [今天|jīn tiān] ！ [在|zài] [这里|zhè lǐ] ， [说|shuō] [明天|míng tiān] [的|de] [计划|jì huà] ！', 'それ は [今日|きょう] だ よ ！ ここ で は 、 [明日|あした] の [予定|よてい] を [言|い]って ！'),
     ouch: L('Kraaa! My feathers…', '¡Kraaa! Mis plumas…', 'Kraaa! As minhas penas…', 'Kraaa! Meine Federn …', '[嘎|gā] ！ [我|wǒ] [的|de] [羽毛|yǔ máo] …', 'クアー ！ わたし の [羽|はね] が …'),

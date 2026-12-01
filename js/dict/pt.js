@@ -339,6 +339,9 @@ reunir|p:reúno,reúnes,reúne,reunimos,reunis,reúnem s:reúna,reúnas,reúna,r
     if (e.q && question && ctx.first && c.exact) s += 2.5;            // (Portuguese question words carry no accent: «Que horas são?»)
     // (R3) «o pôr do sol» (the sunset): «o» is the article, not «him» before the verb «pôr»
     if (W[i + 1] && (key(W[i + 1].t) === 'por' || key(W[i + 1].t) === 'nascer') && W[i + 2] && key(W[i + 2].t) === 'do' && W[i + 3] && key(W[i + 3].t) === 'sol' && /^(o|um|este|esse|aquele)$/.test(k)) s += (e.art || e.det) && !e.clitic ? 4 : e.clitic ? -4 : 0;
+    // (round 4) «passe» after an article, a possessive or a demonstrative, or with an adjective right after it («o passe», «meu passe»,
+    // «passe mensal ativado»), is the noun (a travel pass), not «passar»; «Passe o sal» and «que eu passe» stay the verb
+    if (k === 'passe' && ((pv && (pv.e.art || pv.e.det)) || nx.some(n => n.e.pos === 'adj' && n.exact))) s += e.pos === 'n' ? 3 : e.pos === 'v' ? -3 : 0;
     if (e.clitic && !c.exact) s -= 2;                                  // («nós» typed with its accent is never «nos»)
     if (e.pos === 'v' && LATIN.finite(f) && !clauseFinite(W, i)) s += 1.2;
     if ((e.det || e.art) && e.pos !== 'prep' && pv && (pv.e.pos === 'n' || pv.e.subj)) s -= 2;
@@ -1378,6 +1381,7 @@ limpar|v|clean
 lavar|v|wash
 tocar|v|touch; play (music)
 passar|v|pass; spend (time)
+passe|m|pass, travel card (passe mensal: monthly pass)
 mudar|v|change; move
 pôr|v|put
 colocar|v|put

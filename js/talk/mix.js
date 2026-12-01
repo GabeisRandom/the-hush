@@ -50,7 +50,8 @@ const MIX = (() => {
   // Polish round 4: names (a capitalized multi-word English name, whole or not at all), formal (es / pt commands in the subjunctive's
   // form, «¡Bajen!», «Voltem», and de «Gehen Sie» with its «Sie»), notDo (a verb whose English starts with "not" takes the "do" before
   // it: "They [合不来]")
-  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true, dir: true, mods: true, names: true, formal: true, notDo: true };
+  // The last leftovers: sepUnit (de: a verb with its particle right after it is one word, «Kommt zurück!», «Komm rein!»)
+  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true, dir: true, mods: true, names: true, formal: true, notDo: true, sepUnit: true };
   function ok() {
     try { return typeof UI !== 'undefined' && typeof UI.partsHTML === 'function' && typeof UI.fullLine === 'function' && typeof LEX !== 'undefined' && typeof LEX.weave === 'function' && typeof DICT !== 'undefined' && DICT.ready(); } catch (e) { return false; }
   }
@@ -584,6 +585,49 @@ const MIX = (() => {
     if (!nx || nx.t !== 'Sie' || nx.pos !== 'pron') return null;
     return subjectOf(T, i) === null && leadOf(T, i) && !questionAt(T, i, s) ? nx : null;
   }
+  // (the last leftovers, 2026-11-30) de: a verb with its particle right after it, or after a command's «Sie», is one word for the
+  // English's phrasal verb: «Kommt zurück!» "[Kommt zurück]!", «Komm rein!» "[Komm rein], dear", «Kommen Sie herein!», «Hör zu.»
+  // "[Hör zu]." Its particle is the pack's own (a separable verb: zurückkommen "come back", zuhören "listen"), or a direction adverb
+  // after a plain verb of moving (rein, herein, raus, hinauf…, after kommen, gehen, steigen…): the direction verb they make, read as
+  // round 3's are (dirOf: «reinkommen» is "come in", "get in", "come inside"). A particle further on («Er kommt morgen zurück»,
+  // «Mach die Tür auf») leaves the verb English, as before.
+  const DE_PRT = new Set(['herein', 'rein', 'hinein', 'heraus', 'raus', 'hinaus', 'herauf', 'rauf', 'hinauf', 'herunter', 'runter', 'hinunter', 'zurück']);
+  const MODES = ['en', 'new', 'tl'], lower2 = (a, b) => MODES[Math.min(MODES.indexOf(a), MODES.indexOf(b))];
+  // → the unit's candidate (x with its particle: t as the line writes it, e its meaning, unitSep { fin, prt, sie, adv }), or null
+  function sepUnitOf(x, TL, t) {
+    let j = x.k + 1, nx = TL.find(y => y.k === j), sie = false;
+    if (nx && nx.t === 'Sie' && nx.pos === 'pron') { sie = true; j++; nx = TL.find(y => y.k === j); }
+    if (!nx || nx.s == null || x.s == null) return null;
+    let e = null, adv = false;
+    if (nx.sep && nx.id === x.id) e = x.e;
+    else if (!nx.sep && nx.pos === 'adv' && DE_PRT.has(String(nx.t).toLowerCase()) && x.e && x.e.lemma) {
+      const lemma = String(nx.t).toLowerCase() + x.e.lemma, dv = dirOf({ id: 'de:' + lemma, pos: 'v' });
+      if (!dv) return null;
+      const verbs = DIR_BY[dv.d].filter(m => !dv.way || (dv.way === '<') === TOWARD.has(m));
+      if (!verbs.length) return null;
+      e = { id: 'de:' + lemma, lemma, pos: 'v', en: verbs[0] + ' ' + dv.d }; adv = true;
+    }
+    if (!e) return null;
+    return Object.assign({}, x, { t: t.slice(x.s, nx.end), e, kn: nx.k - x.k + 1, end: nx.end, unitSep: { fin: x, prt: nx, sie, adv } });
+  }
+  // may the unit stand for that English form there? A command («Komm zurück!» the pack reads as one; «Kommt zurück!» is the joined
+  // verb's present, zurückkommt, as DICT.inflect gives it; «Kommen Sie zurück!» its infinitive's; «Komm rein!» the plain verb's own
+  // command), or a statement with nothing between the verb and its particle ("He comes back", «Er kommt zurück»: the joined form
+  // through verbOK). Never after a helper ("Don't come back" stays English), nor a «Sie» outside a command.
+  function sepOK(k, w, T, i, tl, s) {
+    const U = w.unitSep, f = U.fin.f || {}, h = helperBefore(T, i);
+    if (doSupport(T, i) || MODAL.has(h) || DO.has(h) || HAVE.has(h) || BE.has(h)) return false;
+    const low = x => String(x == null ? '' : x).toLowerCase(), fin = low(U.fin.t), prt = low(U.prt.t);
+    const inf = F => { try { return low(DICT.inflect(U.fin.id, F)); } catch (e) { return ''; } };
+    if (k === 'base' && subjectOf(T, i) === null && leadOf(T, i) && !questionAt(T, i, s)) {
+      const form = U.adv ? fin : prt + fin;
+      if (U.sie) return form === inf({ tense: 'pres', mood: 'ind', person: 3, number: 'p' });
+      if (f.mood === 'imp' && f.person === 2) return true;
+      return U.adv ? commandOK(U.fin) : form === inf({ tense: 'pres', mood: 'ind', person: 2, number: 'p' });
+    }
+    if (U.sie) return false;
+    return verbOK(k, Object.assign({}, U.fin, { t: U.adv ? U.fin.t : prt + fin }), T, i, tl, s);
+  }
 
   // ------------------------------------------------------------ "have to" and phrasal verbs (polish round 2, 2026-11-29)
   // "have to / has to / had to" is a modal (must): its "have" is never a verb of having or being there. «tengo» (que), «tenho»
@@ -813,6 +857,7 @@ const MIX = (() => {
     const sepIds = new Set(TL.filter(x => x.sep).map(x => x.id));
     // (a fixed expression's words never come in on their own: the expression comes in whole, below, or not at all)
     const PC = isC() || !ON.phrase || first < 0 ? null : phraseCands(TL, force, w, T);
+    const unitPrt = new Set();                                          // (de: the particles a verb's unit took, sepUnitOf)
     for (const x of TL) {
       if (PC && PC.skip.has(x.k)) continue;
       if (!x.e || x.name || x.pos === 'name' || !CP.includes(x.pos) || (o.pos && !o.pos.includes(x.pos))) continue;
@@ -820,6 +865,18 @@ const MIX = (() => {
       // from…" would say "it" twice («Llámelo it»). The pack marks them (via 'clitic': «dámelo», «mírala», «tráemelo», «verte»,
       // «comiéndolo», «dime», pt «chame-o», «chamá-la»); a pt hyphen, or an es infinitive / gerund longer than itself, too.
       const clitic = !isC() && (x.via === 'clitic' || (x.pos === 'v' && /-/.test(x.t)) || (x.f && ((x.f.form === 'inf' && fold(x.t) !== fold(x.e.lemma)) || (x.f.form === 'ger' && /(me|te|se|lo|la|le|nos|los|las|les)$/.test(fold(x.t))))));
+      // (de: a verb with its particle right after it, «Kommt zurück!», «Komm rein!», «Hör zu.», one unit for the English's phrasal verb;
+      // a particle further on, «Er kommt morgen zurück», still leaves the verb English. The last leftovers, 2026-11-30)
+      if (unitPrt.has(x.k)) continue;                                   // (a unit's direction adverb: the unit has it, «Komm zurück»)
+      if (!clitic && !x.sep && !NOSWAP.has(x.id) && ON.sepUnit && L() === 'de' && x.pos === 'v') {
+        const U = sepUnitOf(x, TL, t);
+        if (U) {
+          unitPrt.add(U.unitSep.prt.k);
+          const md = force.has(x.id) ? 'new' : U.unitSep.adv ? lower2(mode(x.e, w), force.has(U.unitSep.prt.id) ? 'new' : mode(U.unitSep.prt.e, w)) : mode(x.e, w);
+          if (md !== 'en') cands.push(Object.assign({ md }, U));
+          continue;
+        }
+      }
       if (clitic || x.sep || sepIds.has(x.id) || NOSWAP.has(x.id)) continue;
       const md = force.has(x.id) ? 'new' : mode(x.e, w);
       if (md === 'en') continue;
@@ -848,7 +905,7 @@ const MIX = (() => {
           if (ON.dir && c.pos === 'v' && F.ws.length > 1 && F.ws[F.ws.length - 1] === 'out' && T[i + F.ws.length] && T[i + F.ws.length].low === 'of' && !T[i + F.ws.length].brk) continue;
           // (an added "came up with" / "come down with" is the idiom, an idea or a cold, never «subir», 上: it stays English)
           if (F.dir && /^(up|down)$/.test(F.ws[F.ws.length - 1]) && T[i + F.ws.length] && T[i + F.ws.length].low === 'with' && !T[i + F.ws.length].brk) continue;
-          if (c.pos === 'v' && !verbOK(F.k, c, T, i, t, full)) continue;
+          if (c.pos === 'v' && !(c.unitSep ? sepOK(F.k, c, T, i, t, full) : verbOK(F.k, c, T, i, t, full))) continue;
           if (c.pos === 'n' && !numberOK(F, c)) continue;
           const n = F.ws.length;
           let a0 = g.at.find(a => a.i === i && a.n === n);
@@ -961,7 +1018,7 @@ const MIX = (() => {
       if (Array.from({ length: v.n }, (_, d) => claim.get(i + d)).some(x => !x || x === 'x')) continue;
       const tok = T[i], end = T[i + v.n - 1].e;
       const p = partOf(v.c, full.slice(tok.s, end), tok.start);
-      const sie = v.c.pos === 'v' ? sieOf(v.c, T, i, full, TL) : null;     // (de: "[Gehen Sie] home!", polish round 4)
+      const sie = v.c.pos === 'v' && !v.c.unitSep ? sieOf(v.c, T, i, full, TL) : null;     // (de: "[Gehen Sie] home!", polish round 4)
       if (sie) p.s += ' ' + sie.t;
       let gap = tok.s > at ? full.slice(at, tok.s) : '';
       // (English "a" / "an" goes with the word that follows now: "an [viejos]" → "a [viejos]", "a [ojo]" → "an [ojo]". With ON.article
@@ -1277,7 +1334,7 @@ const MIX = (() => {
     ok, line, html, parts, tlHTML, note, words, ids, newWords, known, mode, taught, isTaught, iconOf, glossIn, isBe, baseline,
     _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS,
       units, phraseCands, enSets, EN_SET, DROP, ON, haveTo, particleOf, PHRASAL, PRT1, PRT2, VOWEL, dirOf, DIR_V, enNoun, enPOS,
-      nameRuns, capName, sameIn, formalCommand, englishy,
+      nameRuns, capName, sameIn, formalCommand, englishy, sepUnitOf, sepOK,
       clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); enPos = null; } },
   };
 })();

@@ -285,7 +285,8 @@
   // examples in it, so their words are never matched outside them). Whole in the language, as before: a line whose examples don't
   // pair up (a ja line with none), a line the weave already gives you whole (UI.fullLine), and a zh / ja line given as plain text
   // (alba_past_boss.js: no notation to read the words from).
-  const EX_TL = /«[^»]*»|“[^”]*”|「[^」]*」|『[^』]*』/g, EX_EN = /«[^»]*»/g;
+  // (de „…“ too, the last leftovers: APTXT.FIGHT.masks)
+  const EX_TL = /«[^»]*»|„[^“”]*[“”]|“[^”]*”|「[^」]*」|『[^』]*』/g, EX_EN = /«[^»]*»/g;
   // (o: the tests' learner, { force: ids, w: the weave }, passed on to the mix)
   function stationBubble(text, en, o = {}) {
     try {

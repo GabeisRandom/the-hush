@@ -575,7 +575,7 @@ const LPTXT = (() => {
       '[哼|hēng] … [我|wǒ] [拿走|ná zǒu] [了|le] [什么|shén me] ？ [什么|shén me] [也|yě] [没|méi] [拿|ná] ！', 'ふん … わし は [何|なに] を [飲|の]んだ ？ [何|なに] も [飲|の]んで おらん ！',
       { en_de: 'Pah… and what did I have in my mouth? Nothing!', en_zh: 'Hmph… and what did I take? Nothing!', en_ja: 'Hmph… and what did I swallow? Nothing!' }),
     answer: L('Tell him to his face what he did! «You made…», «You said…»', '¡Díselo a la cara! «Hiciste…», «Dijiste…»', 'Fala na cara dele! «Você fez…», «Você disse…»', 'Sag es ihm ins Gesicht! «Du warst…», «Du hast … gerufen»',
-      '[当面|dāng miàn] [告诉|gào su] [他|tā] ！ “ [你|nǐ] … [了|le] ”', '[本人|ほんにん] に [言|い]って あげて ！ 「 … [鳴|な]いた 」 「 … [言|い]った 」'),
+      '[当面|dāng miàn] [告诉|gào su] [他|tā] ！ “ [你|nǐ] [做|zuò] [了|le] … ” “ [你|nǐ] [说|shuō] [了|le] … ”', '[本人|ほんにん] に [言|い]って あげて ！ 「 … [鳴|な]いた 」 「 … [言|い]った 」'),
     sulk: L('Ribbit… hmph.', 'Croac… ¡bah!', 'Croac… hunf.', 'Quak … pah.', '[呱|guā] … [哼|hēng] 。', 'ケロ … ふん 。'),
     win: L('All right… it’s true. I brought this to my throne. A little voice… Here. I don’t want to be the only one making noise any more.',
       'Está bien… es verdad. Traje esto a mi trono. Una vocecita… Toma. Ya no quiero ser el único que hace ruido.',

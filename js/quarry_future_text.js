@@ -449,8 +449,9 @@ const QFTXT = (() => {
       '[光|ひかり] … まぶしい … [教|おし]えて 、 [上|うえ] から [来|き]た [人|ひと] 。 [上|うえ] に は [何|なに] が ある でしょう ？'),
     q2: L('And what time will it be up there? I lost count of the days…', '¿Y qué hora será allá arriba? Perdí la cuenta de los días…', 'E que horas serão lá em cima? Eu perdi a conta dos dias…', 'Und wie spät wird es da oben wohl sein? Ich habe die Tage nicht mehr gezählt …',
       '[上面|shàng miàn] [现在|xiàn zài] [几点|jǐ diǎn] [了|le] ？ [我|wǒ] [已经|yǐ jīng] [不|bù] [记得|jì de] [过|guò] [了|le] [几|jǐ] [天|tiān] …', '[上|うえ] は [今|いま] 、 [何時|なんじ] でしょう ？ [何日|なんにち] たった か 、 わからなく なった …'),
-    guess: L('Nobody knows: guess! «There’ll be…», «It’ll be…»', '¡Nadie lo sabe: adivina! «Habrá…», «Serán…»', 'Ninguém sabe: adivinha! «Haverá…», «Serão…»', 'Keiner weiß es: rate! «Da wird wohl … sein»',
-      '[没有|méi yǒu] [人|rén] [知道|zhī dào] ： [猜|cāi] [吧|ba] ！ “ [可能|kě néng] [有|yǒu] … ” “ [大概|dà gài] … ”', 'だれ も [知|し]らない ： [当|あ]てて ！ 「 … でしょう 」'),
+    // (the last leftovers: de / ja give both guesses too, "there'll be" and "it'll be", so the coach station pairs them one for one)
+    guess: L('Nobody knows: guess! «There’ll be…», «It’ll be…»', '¡Nadie lo sabe: adivina! «Habrá…», «Serán…»', 'Ninguém sabe: adivinha! «Haverá…», «Serão…»', 'Keiner weiß es: rate! «Da wird wohl … sein», «Es wird wohl … sein»',
+      '[没有|méi yǒu] [人|rén] [知道|zhī dào] ： [猜|cāi] [吧|ba] ！ “ [可能|kě néng] [有|yǒu] … ” “ [大概|dà gài] … ”', 'だれ も [知|し]らない ： [当|あ]てて ！ 「 … が ある でしょう 」 「 … でしょう 」'),
     win: L('Light… and eight o’clock… Then someday I’ll go up too. Here: I dug up this little voice. It sings about tomorrow.', 'Luz… y las ocho… Entonces algún día subiré yo también. Toma: desenterré esta vocecita. Canta sobre el mañana.',
       'Luz… e oito horas… Então um dia eu também vou subir. Toma: eu desenterrei essa vozinha. Ela canta sobre o amanhã.', 'Licht … und acht Uhr … Dann gehe ich eines Tages auch hinauf. Hier: Ich habe dieses Stimmchen ausgegraben. Es singt vom Morgen.',
       '[光|guāng] … [八|bā] [点|diǎn] … [那|nà] [总有一天|zǒng yǒu yī tiān] [我|wǒ] [也|yě] [会|huì] [上去|shàng qù] 。 [给|gěi] ， [我|wǒ] [挖|wā] [出|chū] [了|le] [这个|zhè ge] [小|xiǎo] [声音|shēng yīn] 。 [它|tā] [唱|chàng] [的|de] [是|shì] [明天|míng tiān] 。',

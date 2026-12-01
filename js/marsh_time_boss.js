@@ -25,7 +25,9 @@ const MHBOSS = (() => {
   const isC = () => lang() === 'zh' || lang() === 'ja';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fillM = s => (Q() ? Q().fillMimo(s, lang()) : String(s || '').replace(/\{mimo\}/g, 'Mimo'));
-  const lineOf = (TAB, key) => { const T = (TAB || {})[key] || {}, l = lang(); return [fillM(T[l] || T.es || T.en || ''), Q() ? Q().fillEn(T.en || '') : String(T.en || '')]; };
+  // (a line's English for this language when it has one, en_<lang>, as the marsh's own lines read it (time_marsh.js enOf): MHFTXT's
+  // condsi tip is each language's own grammar; the last leftovers)
+  const lineOf = (TAB, key) => { const T = (TAB || {})[key] || {}, l = lang(), en = T['en_' + l] || T.en || ''; return [fillM(T[l] || T.es || T.en || ''), Q() ? Q().fillEn(en) : String(en)]; };
   const RANK = 'SABCD';
   const LETTERS = { past: [], future: [] };
   function letter(w) { const L0 = LETTERS[w] || []; if (!L0.length) return 'B'; const avg = L0.reduce((a, x) => a + RANK.indexOf(x), 0) / L0.length; return RANK[Math.max(0, Math.min(4, Math.round(avg)))]; }

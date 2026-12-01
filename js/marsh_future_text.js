@@ -322,9 +322,16 @@ const MHFTXT = (() => {
     coach: L('It’s stone: plans bounce off it! Imagine it as something else: «If you were glass, {mimo} would hit you», «If you were sand, {mimo} would blow you away»!',
       '¡Es de piedra: los planes rebotan! Imagínala como otra cosa: «Si fueras de cristal, {mimo} te golpearía», «Si fueras de arena, {mimo} te soplaría».'),
     stone: L('CLANK! Stone doesn’t care about plans.', '¡CLANC! A la piedra no le importan los planes.'),
-    hint: L('Not a plan: a what-if! «If you were ice, {mimo} would hit you.»', '¡Un plan no, un «¿y si…?»! «Si fueras de hielo, {mimo} te golpearía».'),
+    // (the last leftovers: the English quotes «what-if» as every language quotes its own «¿y si…?», so the coach station's examples pair
+    // one for one, battle/flow.js stationBubble)
+    hint: L('Not a plan: a «what-if»! «If you were ice, {mimo} would hit you.»', '¡Un plan no, un «¿y si…?»! «Si fueras de hielo, {mimo} te golpearía».'),
     ouch: L('Crack… I’m cracking!', '¡Crac… me agrieto!'),
-    condsi: L('Never «-ría» right after «si»: «si fueras…», then «…golpearía».', 'Nunca «-ría» justo después de «si»: «si fueras…», y luego «…golpearía».'),
+    // (each language's tip is its own grammar: its English says the same, en_*, so the station shows and pairs that language's examples)
+    condsi: L('Never «-ría» right after «si»: «si fueras…», then «…golpearía».', 'Nunca «-ría» justo después de «si»: «si fueras…», y luego «…golpearía».', {
+      en_pt: 'Never «-ria» right after «se»: «se você fosse…», then «…bateria».',
+      en_de: 'In the «wenn» part, no «wird»: «wenn du … wärst», then «… würde {mimo} …».',
+      en_zh: 'No 了: it hasn’t happened yet, you’re imagining it. «If you were…, {mimo} would…»',
+      en_ja: 'Not the past form: it hasn’t happened yet. You’re imagining it. «If it were…, {mimo} would…»' }),
     mat_glass: L('Glass? …I’m glass!', '¿Cristal? …¡Soy de cristal!'),
     mat_ice: L('Ice? I’m ice… I’m melting!', '¿Hielo? Soy de hielo… ¡me derrito!'),
     mat_sand: L('Sand? I’m falling apart!', '¿Arena? ¡Me deshago!'),
@@ -340,7 +347,7 @@ const MHFTXT = (() => {
     curl: L('Stop… stop imagining! I used to guard this bell, and they rang it every evening. Then the gray came, and I turned to stone like everyone. And what if nobody listened to you up here? What would you do?',
       '¡Basta… basta de imaginar! Yo cuidaba esta campana, y la tocaban cada tarde. Luego llegó lo gris, y me quedé de piedra como todos. ¿Y si nadie te escuchara aquí arriba? ¿Qué harías?'),
     q2: L('Louder… And what if they laughed at you? What then?', 'Más alto… ¿Y si se rieran de ti? ¿Entonces qué?'),
-    answer: L('Answer its fear with a what-if: «If nobody listened to me, I’d…»', 'Contesta a su miedo con un «¿y si…?»: «Si nadie me escuchara, …»'),
+    answer: L('Answer its fear with a «what-if»: «If nobody listened to me, I’d…»', 'Contesta a su miedo con un «¿y si…?»: «Si nadie me escuchara, …»'),
     remember: L('Laugh with them… I never thought of that. The stone… it’s getting lighter.', 'Reírte con ellos… nunca se me ocurrió. La piedra… pesa menos.'),
     win: L('Long ago, in another fog, a man spoke to this bell. He said what he would do if they laughed again. Nobody heard it but me. Here: his voice. Let it go home.',
       'Hace mucho, en otra niebla, un hombre le habló a esta campana. Dijo lo que haría si volvieran a reírse. Nadie lo oyó, solo yo. Toma: su voz. Que vuelva a casa.'),

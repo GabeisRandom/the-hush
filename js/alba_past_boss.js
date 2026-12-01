@@ -93,7 +93,9 @@ const APBOSS = (() => {
   // ------------------------------------------------------------ the fight
   const line = (key, l = lang()) => { const L0 = T().FIGHT[key]; return [fillMimo(L0[l] || L0.en, l), String(L0.en || '').replace(/\{mimo\}/g, mimoName())]; };
   const enOf = (L0, l) => String((L0 && (L0['en_' + l] || L0.en)) || '');
-  function coach(K, key, dur = 3.0) { const [t, en] = line(key); K.say(FX.coachSt, plain(t), { cls: 'coach', en, dur }); }
+  // (the line as written, zh / ja in the notation, which the battle's bubbles show as the reading mode does (battle/ui.js say: CJK.html),
+  // so the coach station can mix it at your level, battle/flow.js stationBubble; it was plain text; the last leftovers)
+  function coach(K, key, dur = 3.0) { const [t, en] = line(key); K.say(FX.coachSt, t, { cls: 'coach', en, dur }); }
   async function whisper(K) {
     const l = lang(), W = T().WHISPERS[FX.cur], f = FX.f;
     if (f.h && f.h.L) f.h.L.whisper = 1;

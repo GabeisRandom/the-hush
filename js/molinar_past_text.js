@@ -694,7 +694,7 @@ const MPTXT = (() => {
     q2: L('Again, again! And did you climb all the way up here?', '¡Otra vez, otra vez! ¿Y subiste hasta aquí arriba?', 'De novo, de novo! E você subiu até aqui em cima?', 'Nochmal, nochmal! Und bist du bis hier oben hochgestiegen?',
       '[再|zài] [来|lái] ， [再|zài] [来|lái] ！ [你|nǐ] [是|shì] [一路|yī lù] [爬|pá] [上来|shàng lai] [的|de] [吗|ma] ？', 'もう [一回|いっかい] ！ もう [一回|いっかい] ！ ここ まで [登|のぼ]って きた の ？'),
     answer: L('Answer it! What did YOU do? «I pushed…»', '¡Contéstale! ¿Qué hiciste TÚ? «Empujé…»', 'Responde! O que VOCÊ fez? «Empurrei…»', 'Antworte! Was hast DU gemacht? «Ich habe …»',
-      '[回答|huí dá] [它|tā] ！ [你|nǐ] [做|zuò] [了|le] [什么|shén me] ？ “ [我|wǒ] … [了|le] ”', '[答|こた]えて あげて ！ あなた は [何|なに] を した ？'),
+      '[回答|huí dá] [它|tā] ！ [你|nǐ] [做|zuò] [了|le] [什么|shén me] ？ “ [我|wǒ] … [了|le] ”', '[答|こた]えて あげて ！ あなた は [何|なに] を した ？ 「 [押|お]した … 」'),
     giggle: L('Hee hee hee! You’re funny!', '¡Ji, ji, ji! ¡Qué gracioso!', 'Hi, hi, hi! Que engraçado!', 'Hihihi! Du bist lustig!', '[嘻嘻嘻|xī xī xī] ！ [你|nǐ] [真|zhēn] [好玩|hǎo wán] ！', 'えへへへ ！ おもしろい ！'),
     win: L('Okay, okay, I give up! Here… I found this shiny thing. It hums like a voice.', '¡Vale, vale, me rindo! Toma… encontré esta cosa brillante. Zumba como una voz.', 'Tá bom, tá bom, eu desisto! Toma… eu achei essa coisa brilhante. Ela zumbe como uma voz.', 'Okay, okay, ich gebe auf! Hier … ich habe dieses glänzende Ding gefunden. Es summt wie eine Stimme.',
       '[好|hǎo] [啦|la] ， [好|hǎo] [啦|la] ， [我|wǒ] [认输|rèn shū] ！ [给|gěi] … [我|wǒ] [找到|zhǎo dào] [了|le] [这个|zhè ge] [亮晶晶|liàng jīng jīng] [的|de] [东西|dōng xi] 。 [它|tā] [像|xiàng] [声音|shēng yīn] [一样|yī yàng] [嗡嗡|wēng wēng] [响|xiǎng] 。', 'わかった 、 わかった 、 まいった ！ はい … キラキラ した もの 、 [見|み]つけた ん だ 。 [声|こえ] みたい に ブーン って [鳴|な]る よ 。'),
