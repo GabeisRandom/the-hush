@@ -190,6 +190,7 @@ const PHONE = (() => {
   // a face: a chat member's own look first (members: { id: { look } }, TALKUI.face's format; found by the member's id or its
   // face key), for people who aren't bond people or townsfolk (信鸽's family, Don Fello's crew, Vó Dita's family…); then TALK's
   function lookOf(id) {
+    if (EXTRA[id] && EXTRA[id].look) { try { return typeof EXTRA[id].look === 'function' ? EXTRA[id].look() : EXTRA[id].look; } catch (e) { /* */ } }     // (a contact from another module: contact())
     const ms = (C() && C().members) || {};
     const mm = ms[id] && ms[id].look ? ms[id] : Object.values(ms).find(x => x && x.face === id && x.look);
     if (mm && mm.look) return typeof mm.look === 'function' ? mm.look() : mm.look;
@@ -251,6 +252,10 @@ const PHONE = (() => {
 #phone .task .rw { display: flex; gap: 6px; margin-top: 3px; align-items: center; } #phone .task .rw button { font: 800 11px "Segoe UI", sans-serif; border: 1.5px solid #2b2235; background: #fffaf0; border-radius: 9px; padding: 1px 8px; cursor: pointer; }
 #phone .task .rw small { margin-left: auto; font-size: 11px; opacity: .6; }
 #phone .inp { display: flex; gap: 7px; padding: 7px 9px 10px; background: var(--bg); align-items: center; }
+#phone .quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 9px 10px; background: var(--bg); border-top: 2px solid rgba(43,34,53,.08); max-height: 40%; overflow-y: auto; }
+#phone .quick button { font: 700 13px "Segoe UI", sans-serif; border: 2px solid var(--acc); color: #2b2235; background: #fff; border-radius: 16px; padding: 4px 11px; cursor: pointer; text-align: left; }
+#phone .quick button:hover, #phone .quick button:focus { background: var(--me); outline: none; } #phone .quick kbd { font: 800 10px "Segoe UI", sans-serif; border: 1.5px solid currentColor; border-radius: 4px; padding: 0 3px; margin-right: 5px; opacity: .7; }
+#phone .quick.busy button { opacity: .5; pointer-events: none; }
 #phone .inp input { flex: 1; min-width: 0; font: 600 16px "Segoe UI", sans-serif; padding: 8px 12px; border: 2px solid rgba(43,34,53,.2); border-radius: 20px; outline: none; background: #fff; } #phone .inp input:focus { border-color: var(--acc); }
 #phone .inp input:disabled { opacity: .55; } #phone .inp .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--acc); color: #fff; font: 900 18px "Segoe UI Symbol", sans-serif; cursor: pointer; flex: 0 0 auto; }
 #phone .gr { display: inline-block; font: 900 12px Bahnschrift, sans-serif; color: #fff; border: 2px solid #2b2235; border-radius: 99px; padding: 0 7px; margin-left: 5px; vertical-align: 1px; }
@@ -299,11 +304,11 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
       + `<div class="hdr"><button class="bk" title="Back">‹</button><div class="av"></div><div class="ttl"><b></b><small></small></div><button class="en" title="Help: each message in English">EN</button><button class="x" title="Close (Esc)">✕</button></div>`
       + `<div class="tabs hidden"><button data-v="list"></button><button data-v="moments"></button></div><div class="bd"></div><div class="lst hidden"></div><div class="typ"></div>`
       + `<div class="task hidden"><div class="k">Your reply</div><div class="g"></div><div class="h"></div><div class="rw"><button class="help" type="button">Help (Tab)</button><small></small></div></div>`
-      + `<div class="inp"><input spellcheck="false" autocomplete="off"><button class="send" title="Send">➤</button></div></div></div>`;
+      + `<div class="quick hidden"></div><div class="inp"><input spellcheck="false" autocomplete="off"><button class="send" title="Send">➤</button></div></div></div>`;
     document.body.appendChild(r);
     const q = s => r.querySelector(s);
     Object.assign(D, { root: r, scr: q('.scr'), clk: q('.clk'), app: q('.sb .app'), bk: q('.bk'), av: q('.hdr .av'), ttl: q('.ttl b'), sub: q('.ttl small'), en: q('.hdr .en'), x: q('.hdr .x'), tabs: q('.tabs'),
-      bd: q('.bd'), lst: q('.lst'), typ: q('.typ'), task: q('.task'), tg: q('.task .g'), th: q('.task .h'), help: q('.task .help'), note: q('.task small'), inp: q('.inp'), input: q('.inp input'), send: q('.inp .send') });
+      bd: q('.bd'), lst: q('.lst'), typ: q('.typ'), task: q('.task'), tg: q('.task .g'), th: q('.task .h'), help: q('.task .help'), note: q('.task small'), inp: q('.inp'), input: q('.inp input'), send: q('.inp .send'), quick: q('.quick') });
     if (typeof CJK !== 'undefined' && CJK.attachIME) CJK.attachIME(D.input);
     D.x.onclick = () => close();
     D.bk.onclick = () => list();
@@ -327,8 +332,17 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
   // ============================================================ chats and their messages (saved: G.state.talk.phone.chats)
   // a message: { from ('me' | a member), t, en, audio: { t, en, dur }, sticker, img, sys, gift: { t, en, coins, best, open },
   //              mimo: { diff, tips, model }, grade, miss, tm (the time shown), read, played, tr (transcript shown), n (order) }
-  const chatDef = id => ((C() && C().chats) || {})[id] || { title: id, members: [id] };
-  const member = k => ((C() && C().members) || {})[k] || { name: TALK.nameOf(k) || k, color: '#8a5a48', face: k };
+  // ------------------------------------------------------------ contacts from other modules (js/listener.js: the neighbor on the
+  // plaza's bench). PHONE.contact({ id, name() (zh / ja: the notation), sub() (a plain line under it), color, look() (TALKUI.face's),
+  // visible() → bool, quick() → [{ label, run(api) }] (buttons where the reply box goes; digits 1–9 press them), opened() }).
+  // api: { say({ t, en }) (their message, typing first while the chat's open), me(text, en) (yours, plain), word(w) (a word,
+  // highlighted with its English: { id, t, src, en }), note(text, html) (a plain note: a quest's own woven words), open }.
+  // PHONE.contactPost(id, { t, en }, { banner }) posts while it's shut.
+  // Their chat is saved like the others (G.state.talk.phone.chats[id]).
+  const EXTRA = {};
+  const extraOn = id => { const d = EXTRA[id]; if (!d) return null; try { return !d.visible || d.visible() ? d : null; } catch (e) { return null; } };
+  const chatDef = id => { const x = EXTRA[id]; if (x) { let t = id, sb = ''; try { t = x.name(); sb = x.sub ? x.sub() : ''; } catch (e) { /* */ } return { title: t, members: [id], sub: { en: sb }, face: id }; } return ((C() && C().chats) || {})[id] || { title: id, members: [id] }; };
+  const member = k => { const x = EXTRA[k]; if (x) { let n = k; try { n = x.name(); } catch (e) { /* */ } return { name: n, color: x.color || '#8a5a48', face: k, look: x.look }; } return ((C() && C().members) || {})[k] || { name: TALK.nameOf(k) || k, color: '#8a5a48', face: k }; };
   // a member's name as plain text in the mode (zh / ja names come in the notation), and as the notation for lines
   const nmP = k => (k === 'me' ? (skin().me || 'Me') : plain(member(k).name || k));
   const nmS = k => (k === 'me' ? (skin().you || 'you') : (member(k).name || k));
@@ -339,12 +353,13 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
   function visibleChats() {
     const defs = (C() && C().chats) || {}, ch = P().chats, out = [];
     for (const id of Object.keys(defs)) if ((ch[id] && ch[id].msgs.length) || (!defs[id].group && P().contacts[id])) out.push(id);
-    for (const id of Object.keys(ch)) if (!out.includes(id) && ch[id].msgs.length) out.push(id);
+    for (const id of Object.keys(ch)) if (!out.includes(id) && ch[id].msgs.length && (!EXTRA[id] || extraOn(id))) out.push(id);
+    for (const id of Object.keys(EXTRA)) if (!out.includes(id) && extraOn(id)) out.push(id);           // (contact(): there once visible)
     const last = id => { const m = (ch[id] && ch[id].msgs) || []; return m.length ? m[m.length - 1].n || 0 : -1; };
     return out.sort((a, b) => last(b) - last(a));
   }
   const unread = () => Object.values(P().chats || {}).reduce((s, c) => s + (c.unread || 0), 0);
-  const available = () => { try { return !!G && TALK.ready() && !!C() && (Object.keys(P().contacts).length > 0 || Object.values(P().chats).some(c => c.msgs.length)); } catch (e) { return false; } };
+  const available = () => { try { return !!G && ((TALK.ready() && !!C() && (Object.keys(P().contacts).length > 0 || Object.values(P().chats).some(c => c.msgs.length))) || (!!P() && Object.keys(EXTRA).some(extraOn))); } catch (e) { return false; } };
   function avatarHTML(id) {
     const d = chatDef(id);
     if (d.avatar && d.avatar.emoji) return { html: E(d.avatar.emoji), bg: d.avatar.bg || '#ffe3b0' };
@@ -370,6 +385,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     const gr = me && m.grade ? `<span class="gr g-${E(m.grade)}">${E(m.grade)}</span>` : '';
     const tm = `<span class="tm">${E(m.tm || '')}${me && k.read && m.read ? `<i>${E(k.read)}</i>` : ''}${gr}</span>`;
     if (m.bridge) return wrap(`<div class="m them bridge">${nm}<div class="tx">${bridgeHTML(m.bridge)}</div>${tm}</div>`);
+    if (m.note != null) return wrap(`<div class="m them note">${nm}<div class="tx" style="font-size:13.5px">${m.noteHTML || E(m.note)}</div>${tm}</div>`);     // (a contact's note: a quest's own words, woven)
     if (m.teach) {     // (new words before a question: the sentence that uses them, each highlighted, with its English and a picture)
       const tc = m.teach, ws = tc.words || [], mark = new Map(ws.map(w => [w.id, w.en]));
       const sent = tc.t ? (mixOn() ? MIX.tlHTML(tc.t, mark) : txt(tc.t)) : '';
@@ -704,7 +720,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
   function list(o = {}) {
     dom(); applySkin();
     if (S.pending) { const p = S.pending; S.pending = null; p.quit(); }
-    S.view = 'list'; S.cur = null; taskOff(); D.typ.textContent = '';
+    S.view = 'list'; S.cur = null; taskOff(); D.typ.textContent = ''; quickOff();
     D.bd.classList.add('hidden'); D.lst.classList.remove('hidden'); D.inp.classList.add('hidden'); D.bk.classList.add('hidden');
     const k = skin(); header(k.app, k.chats, { html: E(k.logo), bg: '#fff' }, true); tabs('list');
     const ids = visibleChats();
@@ -794,7 +810,46 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     taskOff(); D.input.placeholder = skin().msg;
     render(id); chip();
     c.msgs.forEach(m => { if (m.gift && m.gift.count > 1 && !m.gift.done) grabOthers(id, m); });      // (the others grab while you watch)
+    if (EXTRA[id]) { try { if (EXTRA[id].opened) EXTRA[id].opened(); } catch (e) { /* */ } quickOn(id); return; }
+    quickOff();
     const th = waitingIn(id); if (th) answer(th);
+  }
+  // a contact's buttons (contact(): quick), where the reply box goes; each one's run(api) posts, then the buttons come back
+  function quickOff() { if (D.quick) { D.quick.classList.add('hidden'); D.quick.innerHTML = ''; } }
+  function quickApi(id) {
+    const live = () => S.open && S.cur === id && S.view === 'chat';
+    return {
+      say: line => post(id, Object.assign({ who: id }, line), live()),
+      me(t, en) { push(id, { from: 'me', t: String(t || ''), en: en || '' }); setTimeout(() => readAll(id), T.fast ? 0 : 800); snd('click'); },
+      word(w) { push(id, { from: id, teach: { t: '', en: '', words: [{ id: w.id, t: w.t, src: w.src || null, en: w.en || '' }] } }); snd('pip'); },
+      note(text, html) { push(id, { from: id, note: String(text || ''), noteHTML: html || '' }); snd('pip'); },
+      get open() { return live(); },
+    };
+  }
+  function quickOn(id) {
+    const x = extraOn(id); dom();
+    if (!x || !x.quick) { quickOff(); return; }
+    D.inp.classList.add('hidden');
+    const api = quickApi(id); let items = [];
+    try { items = x.quick(api) || []; } catch (e) { console.error('[phone] quick', e); items = []; }
+    D.quick.innerHTML = items.map((b, i) => `<button data-q="${i}">${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}${E(b.label)}</button>`).join('');
+    D.quick.classList.remove('hidden', 'busy');
+    D.quick.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (S.quickBusy) return; S.quickBusy = true; D.quick.classList.add('busy');
+      try { await items[+b.dataset.q].run(api); } catch (e) { console.error('[phone] quick', e); }
+      S.quickBusy = false; if (G && G.save) G.save();
+      if (S.open && S.cur === id && S.view === 'chat') quickOn(id);
+    });
+  }
+  function contact(def) { if (def && def.id) { EXTRA[def.id] = def; chipKey = ''; } return def; }
+  // a contact's message while the phone is shut (or on another chat): it waits in the chat, with the 📱 banner
+  function contactPost(id, line, o = {}) {
+    if (!EXTRA[id] || !G || !G.state) return null;
+    const live = S.open && S.cur === id && S.view === 'chat';
+    const p = post(id, Object.assign({ who: id }, line), live);
+    if (!live && o.banner) { try { UI.toast(`📱 ${nmP(id)}: ${plain(line.t || line.en || '').slice(0, 48)}`, { now: S.open }); } catch (e) { /* */ } }
+    chip();
+    return p;
   }
   // ============================================================ 扫码: pay by scanning a shop's code (信鸽: Grandma Mei's Plum Garden)
   // PHONE.scanPay({ merchant: 'mei', dishes: [{ id: 'w.jiaozi', price: 4 }, …] }) → a Promise of what you bought ([{ id, n, price,
@@ -882,6 +937,9 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     keys = e => {
       if (!S.open) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (S.view === 'chat' && !S.pending) list(); else close(); }
+      else if (S.view === 'chat' && EXTRA[S.cur] && /^(Digit|Numpad)[1-9]$/.test(e.code) && document.activeElement !== D.input) {      // (a contact's buttons: 1–9)
+        const b = D.quick && D.quick.querySelectorAll('button')[+e.code.slice(-1) - 1]; if (b) { e.preventDefault(); e.stopPropagation(); b.click(); }
+      }
       else if (e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); if (S.pending) S.pending.help(); }
       else if (document.activeElement !== D.input && KEYS.map.phone && KEYS.map.phone.includes(e.code)) { e.preventDefault(); e.stopPropagation(); close(); }
     };
@@ -937,7 +995,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     });
   }
   return {
-    init, update, open, close, toggle, show, list, check, unread, available, art, SKINS, ART, scanPay, comment, moments,
+    init, update, open, close, toggle, show, list, check, unread, available, art, SKINS, ART, scanPay, comment, moments, contact, contactPost,
     get isOpen() { return S.open; }, get busy() { return S.open; },
     _: { T, fire, advance, answer, whenOK, waitingIn, chatState, threadById, post, push, billOf, splitShares, momentTurn, grab, giftCard, chatView, momentView, bridgeHTML,
       t: {

@@ -191,10 +191,14 @@ const QUESTS = (() => {
   function target() { const q = tracked(), st = q && current(q); return st && st.target ? st.target() : null; }
   // Compass and mini-map markers: the tracked goal first, then the main quest's (when a side quest is tracked). Other side
   // quests don't put pins on the map: they wait in the quest log.
+  // More pins from other modules, after the quests' own (QUESTS.pins: functions → a mark { x, z, kind, tracked } or null): the
+  // listener's rumor pin (js/listener.js), a side quest you haven't found yet that you asked her about: where its giver is.
+  const pins = [];
   function marks() {
     const t = tracked(), m = mainQ(), out = [];
     const add = (q, isT) => { const st = q && current(q), p = st && st.target && st.target(); if (p && isFinite(p.x) && isFinite(p.z)) out.push({ x: p.x, z: p.z, kind: q.kind === 'main' ? 'main' : 'side', tracked: isT }); };
     add(t, true); if (m && m !== t) add(m, false);
+    for (const f of pins) { let k = null; try { k = f(); } catch (e) { k = null; } if (k && isFinite(k.x) && isFinite(k.z)) out.push(k); }
     return out;
   }
   function hint() { const q = tracked(), st = q && current(q); return st ? st.hint || '' : ''; }
@@ -399,7 +403,7 @@ body.on-title #qtip, body.on-title #qstamp, body.in-battle #qtip, body.in-battle
 .qdone-row { font-size: 13px; font-weight: 600; opacity: .6; padding: 3px 2px; }`;
     (document.head || document.documentElement).appendChild(st);
   }
-  return { init(game) { G = game; quiet = true; }, LIST, tracked, track, objective, target, marks, hint, word, tick, html, current, reportDue,
+  return { init(game) { G = game; quiet = true; }, LIST, tracked, track, objective, target, marks, pins, hint, word, tick, html, current, reportDue,
     _: { stamps, showTip, hideTip, get stampQ() { return stampQ; }, mainQ } };
 })();
 

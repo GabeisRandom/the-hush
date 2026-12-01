@@ -403,7 +403,7 @@ const UI = (() => {
   // (any card or panel over the scene: the panels above, a talk, the phone and the full-screen games (flashcards, dominoes, the
   // family album, the festivals), the reader and the radio (#rd), Noa's letters, the journal, a card in the middle, a menu to choose
   // from. quests.js's "✓ TASK COMPLETE" stamp waits for them to close instead of drawing over them; polish round 2, 2026-11-29)
-  const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];
+  const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf|ls)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];     // (ls: the listener's panel, js/listener.js)
   const cardShown = () => CARDS.some(id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); });
   const cardUp = () => panelUp() || CARD_UP.test(document.body.className) || cardShown();
   // Toasts wait the same way (polish round 3, 2026-11-30): for everything cardUp() lists (the panels, the radio and the reader (#rd),

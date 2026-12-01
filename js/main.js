@@ -886,6 +886,8 @@
   if (typeof EXAM !== 'undefined' && EXAM.init) { try { EXAM.init(game); } catch (e) { console.error('[exam]', e); } }
   // life in Alba (js/life/, D2: the town hall and post office, pen pals, part-time jobs, town debates; LIFE.init inits them all)
   if (typeof LIFE !== 'undefined' && LIFE.init) { try { LIFE.init(game); } catch (e) { console.error('[life]', e); } }
+  // the listener (js/listener.js: the neighbor on the plaza's bench who knows who needs help; her panel, her chat, the rumor pin)
+  if (typeof LISTENER !== 'undefined' && LISTENER.init) { try { LISTENER.init(game); } catch (e) { console.error('[listener]', e); } }
   // the corner mini-map (minimap.js, like Lantern Delve's): reads the world, the towns, the quests and the foes
   game.foeMarks = () => groups.concat(roamers).filter(g => g.root.visible).map(g => ({ x: g.x, z: g.z, alert: g.alert }))
     .concat(boss.visible ? [{ x: boss.position.x, z: boss.position.z, alert: Math.hypot(sim.you.x - boss.position.x, sim.you.z - boss.position.z) < 14 ? 1 : 0 }] : []);
@@ -1055,6 +1057,7 @@
       if (typeof EXAM !== 'undefined' && EXAM.update && !titleOn) { try { EXAM.update(dt, t, you); } catch (e) { console.error('[exam]', e); EXAM.update = null; } }     // (the Academy's front, the letter when your level is ready)
       // (life in Alba: the town hall's front, pen pals' letters arriving, the jobs' work days, the month's debate)
       if (typeof LIFE !== 'undefined' && LIFE.update && !titleOn) { try { LIFE.update(dt, t, you); } catch (e) { console.error('[life]', e); LIFE.update = null; } }
+      if (typeof LISTENER !== 'undefined' && LISTENER.update && !titleOn) { try { LISTENER.update(dt, t, you); } catch (e) { console.error('[listener]', e); LISTENER.update = null; } }     // (her on the bench, the rumor pin, the thank-yous)
     }
     if (lake && lake.update) {   // the river, the lake and Remanso: drawn from Alba's west gate on
       lake.group.visible = !indoors() && (Math.hypot(Y.x + 165, Y.z + 150) < 175 || Math.hypot(Y.x - WORLD.L.island.x, Y.z - WORLD.L.island.z) < 175);     // (or out at Lighthouse Island, far across the grown lake)

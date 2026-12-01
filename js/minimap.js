@@ -943,6 +943,10 @@ body.on-title #minimap, body.in-battle #minimap { display: none !important; }
     if (typeof CARNAVAL !== 'undefined' && CARNAVAL.mapMark) {
       try { const m = CARNAVAL.mapMark(dpr); if (m && near(m.x, m.z)) { const [x, y] = P(m.x, m.z); if (onCard(x, y)) put(m.img, x, y); } } catch (e) { warnOnce('CARNAVAL.mapMark', e); }
     }
+    // the listener on her bench in the plaza (listener.js, every language): a teal badge with an open notebook
+    if (typeof LISTENER !== 'undefined' && LISTENER.mapMark) {
+      try { const m = LISTENER.mapMark(dpr); if (m && near(m.x, m.z)) { const [x, y] = P(m.x, m.z); if (onCard(x, y)) put(m.img, x, y); } } catch (e) { warnOnce('LISTENER.mapMark', e); }
+    }
     // Vó Dita on her chair by her door (familia.js, pt games): a coral badge with a speech bubble
     if (typeof FAMILIA !== 'undefined' && FAMILIA.mapMark) {
       try { const m = FAMILIA.mapMark(dpr); if (m && near(m.x, m.z)) { const [x, y] = P(m.x, m.z); if (onCard(x, y)) put(m.img, x, y); } } catch (e) { warnOnce('FAMILIA.mapMark', e); }
