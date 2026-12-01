@@ -3055,6 +3055,8 @@ casco|m|helmet
 carbón|m|coal
 hierro|m|iron
 plata|f|silver; money (casual)
+lingote|m|ingot, bar (of metal)
+plano|m|plan, blueprint; map; flat
 mineral|m|mineral
 veta|f|vein (of ore)
 polvo|m|dust
@@ -4737,7 +4739,7 @@ mandioca|f|cassava, manioc
 yerba|f|herb (yerba mate: the plant for mate)
 mate|m|mate (a South American herbal drink)
 tuna|f|prickly pear (the fruit of the nopal)
-chabacano|m|apricot (Mexico)
+chabacano|m|apricot; apricot tree (Mexico)
 brócoli|m|broccoli
 jamaica|f|hibiscus (agua de jamaica: hibiscus drink)
 huerta|f|vegetable garden

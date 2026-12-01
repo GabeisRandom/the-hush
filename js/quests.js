@@ -210,26 +210,63 @@ const QUESTS = (() => {
   // It never draws over a card or a panel (the radio's card, a letter, the journal, a talk: UI.cardUp): it waits for it to close,
   // and one already up when a card opens steps aside and comes back whole once it closes (without its chime again), the way the
   // toasts wait for UI.panelUp (polish round 2, 2026-11-29).
+  // Nor over a speech bubble (polish round 4, 2026-11-30): a line's, Mimo's, a thought, the kids' in their games (.bubble.on,
+  // #thought.on, #mg-ui .mg-bub; the battle hides the stamp, and the panels' own bubbles are cards). It waits while
+  // one is up and until none has been up for STAMP_CALM s, so it lands between two lines and not under the next one, and one already
+  // up steps aside when a bubble comes up over it (back quietly, like for a card). It never waits for bubbles more than STAMP_WAIT s
+  // of play in all: then it shows anyway, moved up or down to where no bubble is (STAMP_TOPS), and stays. A scene that ticks the
+  // quests between two lines on purpose (fb_realm.js stampClear, the dungeons' afterStamp) gets it there when no bubble has been up
+  // for STAMP_CALM s (after a fight, always); if one came just before, the stamp waits for the next line to go and comes after it.
+  const STAMP_CALM = 0.75, STAMP_WAIT = 25, STAMP_TOPS = ['31%', '13%', '78%'];
+  let calmT = 99, lookAt = 0;
+  // the speech bubbles on screen now: [DOMRect]
+  function bubbleRects() {
+    const out = [];
+    try {
+      for (const b of document.querySelectorAll('.bubble.on, #thought.on, #mg-ui .mg-bub')) {
+        if (!b.offsetWidth || b.closest('#qstamp')) continue;
+        // (not its opacity: a bubble fades in, so one just shown still reads 0 for a moment)
+        const cs = getComputedStyle(b); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight) out.push(r);
+      }
+    } catch (er) { /* (no DOM: the tests) */ }
+    return out;
+  }
+  // the stamp's own box (its rows, unscaled: the stamp's pop-in grows it for a moment), and whether a bubble is on it
+  function stampBox(e) { const r = e.getBoundingClientRect(); let w = 0; for (const c of e.children) w = Math.max(w, c.offsetWidth); const cx = (r.left + r.right) / 2; return { left: cx - w / 2, right: cx + w / 2, top: r.top, bottom: r.bottom }; }
+  const onIt = (e, rs) => { if (!rs.length) return false; const s = stampBox(e); return rs.some(b => b.left < s.right && s.left < b.right && b.top < s.bottom && s.top < b.bottom); };
+  function stepAside(it) {
+    const e0 = document.getElementById('qstamp');
+    stampTs.forEach(clearTimeout); stampTs = []; if (e0) { e0.classList.remove('on', 'out'); e0.style.top = ''; }
+    stampQ.unshift(Object.assign({}, it, { quiet: true })); stampCur = null; stampOn = false;
+  }
   function stamps() {
     let up = false; try { up = typeof UI !== 'undefined' && !!UI.cardUp && UI.cardUp(); } catch (er) { up = false; }
+    // (the time since the last look, for the calm and the cap: real time, at most half a second a look, so a paused game counts none)
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now(), dt = lookAt ? Math.min(0.5, Math.max(0, (now - lookAt) / 1000)) : 0; lookAt = now;
+    const rs = bubbleRects();
+    calmT = rs.length ? 0 : calmT + dt;
     if (stampOn) {
-      if (up && stampCur) {
-        const e0 = document.getElementById('qstamp');
-        stampTs.forEach(clearTimeout); stampTs = []; if (e0) e0.classList.remove('on', 'out');
-        stampQ.unshift(Object.assign({}, stampCur, { quiet: true })); stampCur = null; stampOn = false;
-      }
+      if (up && stampCur) stepAside(stampCur);
+      else if (stampCur && !stampCur.late && rs.length) { const e0 = document.getElementById('qstamp'); if (e0 && onIt(e0, rs)) stepAside(stampCur); }
       return;
     }
     if (!stampQ.length || up) return;
     const ch = document.getElementById('chapter'), fd = document.getElementById('fade');
     if ((ch && ch.classList.contains('on')) || (fd && +(fd.style.opacity || 0) > 0.05)) return;
+    const head = stampQ[0];
+    if ((head.waited || 0) < STAMP_WAIT && (rs.length || calmT < STAMP_CALM)) { head.waited = (head.waited || 0) + dt; return; }
     const it = stampQ.shift(), m = mainQ(), st = m && current(m), e = el('qstamp');
+    it.late = (it.waited || 0) >= STAMP_WAIT;
     e.innerHTML = `<div class="st">✓ TASK COMPLETE</div><div class="tx">${esc(it.text)}</div>` + (st ? `<div class="nx"><b>Next</b> ${UI.weave(fill(st.text, st))}</div>` : '');
+    e.style.top = '';
     e.classList.remove('on', 'out'); void e.offsetWidth; e.classList.add('on');
+    // (out of its time: where no bubble is, if there's such a place)
+    if (rs.length) for (const top of STAMP_TOPS) { e.style.top = top; if (!onIt(e, rs)) break; if (top === STAMP_TOPS[STAMP_TOPS.length - 1]) e.style.top = ''; }
     stampOn = true; stampCur = it;
     if (!it.quiet && typeof Sound !== 'undefined') { Sound.play('chest'); stampTs.push(setTimeout(() => Sound.play('chime'), 420)); }
     stampTs.push(setTimeout(() => { e.classList.add('out'); stampCur = null; }, 3400));
-    stampTs.push(setTimeout(() => { e.classList.remove('on', 'out'); stampOn = false; stampTs = []; }, 3900));
+    stampTs.push(setTimeout(() => { e.classList.remove('on', 'out'); e.style.top = ''; stampOn = false; stampTs = []; }, 3900));
   }
   // (it hangs just under the tracker, whatever the tracker's height: placed again every look while it's up)
   function placeTip() { const e = document.getElementById('qtip'), o = document.getElementById('objective'); if (!e || !o) return; const r = o.getBoundingClientRect(); e.style.top = ((o.classList.contains('on') && r.bottom > 0 ? r.bottom : 96) + 12) + 'px'; }

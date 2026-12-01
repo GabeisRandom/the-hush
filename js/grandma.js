@@ -509,7 +509,7 @@ const GRANDMA = (() => {
     const baked = bakeInto(g, k);
     const sprites = glows.map(q => { const s = glowSprite(q.c, q.s); s.position.set(q.x, q.y, q.z); g.add(s); return s; });
     const W = (lx, lz) => h.world(lx, lz);
-    return { g, baked, sprites, plaque, l: L(), mode: cmode(), h, menuSolid: W(mx, mz), menuAt: W(mx, mz + 0.9), signAt: W(dx, F + 1.2), door: W(dx, F + 0.75), doorIn: W(dx, F + 0.3) };
+    return { g, baked, sprites, plaque, l: L(), mode: cmode(), h, menuSolid: W(mx, mz), menuAt: W(mx, mz + 0.9), signAt: W(dx, F + 1.9), door: W(dx, F + 0.75), doorIn: W(dx, F + 0.9) };      // (the sign hangs over the door: Go in at the door, one step back to Read it)
   }
   const SOLID = { x: 1e5, z: 1e5, r: 0.42, grandma: true };       // the menu board's solid (WORLD.extra)
   function outdoor() {
@@ -525,7 +525,7 @@ const GRANDMA = (() => {
     if (vis) { const t = (G.w3d && G.w3d.time && G.w3d.time.value) || 0; OUT.sprites.forEach((s, i) => { s.material.opacity = 0.36 + 0.08 * Math.sin(t * 4.7 + i * 2.3); }); }
     if (!OUT.signed && typeof SIGNS !== 'undefined' && SIGNS.add) {
       OUT.signed = true;
-      SIGNS.add({ id: 'grandma-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 1.2, when: () => !inside, card: () => signCard() });
+      SIGNS.add({ id: 'grandma-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 0.9, when: () => !inside, card: () => signCard() });
       SIGNS.add({ id: 'grandma-menu', x: OUT.menuAt.x, z: OUT.menuAt.z, r: 1.3, when: () => !inside, card: () => { readMenu(); return menuCard(); } });
     }
   }

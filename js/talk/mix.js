@@ -29,6 +29,10 @@
 // Polish round 3 (2026-11-30): a verb whose own meaning holds a direction (subir, salir, 回来, 戻る…) is one word for the English's
 // plain verb of moving with that direction ("She [sube] to the [templo]" for "climbs up"); a run of modifiers before an English noun
 // isn't put in the line's order ("old [plata] ingots", never "[plata] [antiguo] ingots").
+// Polish round 4 (2026-11-30): a capitalized multi-word English name ("the Great Mill", "Port Brisa") is woven whole, as one part the
+// way the line writes it ("the [Gran Molino]", "[Puerto Brisa]"), or not at all, never "the Great [molino]"; es / pt commands to
+// «ustedes» / «usted» (vocês / você) weave, though their form is the subjunctive's («¡Bajen!», «Voltem»); a de «Sie» command keeps
+// its «Sie» ("[Gehen Sie] home!").
 
 const MIX = (() => {
   const L = () => (typeof LEX !== 'undefined' ? LEX.lang : 'es');
@@ -43,7 +47,10 @@ const MIX = (() => {
   // characters: two woven words that are next to each other in the line are written together, 很好)
   // Polish round 3: dir (a direction verb takes the English's plain verb of moving with its particle, "climbs up" «sube»), mods (a run
   // of modifiers before an English noun stays in the English order, only its last word woven)
-  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true, dir: true, mods: true };
+  // Polish round 4: names (a capitalized multi-word English name, whole or not at all), formal (es / pt commands in the subjunctive's
+  // form, «¡Bajen!», «Voltem», and de «Gehen Sie» with its «Sie»), notDo (a verb whose English starts with "not" takes the "do" before
+  // it: "They [合不来]")
+  const ON = { phrase: true, enSet: true, ingInf: true, jaTe: true, cjMerge: true, drop: true, haveTo: true, phrasal: true, order: true, article: true, cjJoin: true, dir: true, mods: true, names: true, formal: true, notDo: true };
   function ok() {
     try { return typeof UI !== 'undefined' && typeof UI.partsHTML === 'function' && typeof UI.fullLine === 'function' && typeof LEX !== 'undefined' && typeof LEX.weave === 'function' && typeof DICT !== 'undefined' && DICT.ready(); } catch (e) { return false; }
   }
@@ -202,6 +209,7 @@ const MIX = (() => {
   ('arise arose arisen|awake awoke awoken|bear bore born|beat beat beaten|become became become|begin began begun|bend bent bent|bite bit bitten|bleed bled bled|blow blew blown|break broke broken|bring brought brought|build built built|burn burnt burnt|buy bought bought|catch caught caught|choose chose chosen|come came come|cost cost cost|cut cut cut|dig dug dug|do did done|draw drew drawn|dream dreamt dreamt|drink drank drunk|drive drove driven|eat ate eaten|fall fell fallen|feed fed fed|feel felt felt|fight fought fought|find found found|fly flew flown|forget forgot forgotten|forgive forgave forgiven|freeze froze frozen|get got gotten|give gave given|go went gone|grow grew grown|hang hung hung|have had had|hear heard heard|hide hid hidden|hit hit hit|hold held held|hurt hurt hurt|keep kept kept|know knew known|lay laid laid|lead led led|learn learnt learnt|leave left left|lend lent lent|let let let|lie lay lain|light lit lit|lose lost lost|make made made|mean meant meant|meet met met|pay paid paid|put put put|quit quit quit|read read read|ride rode ridden|ring rang rung|rise rose risen|run ran run|say said said|see saw seen|seek sought sought|sell sold sold|send sent sent|set set set|shake shook shaken|shine shone shone|shoot shot shot|show showed shown|shut shut shut|sing sang sung|sink sank sunk|sit sat sat|sleep slept slept|slide slid slid|smell smelt smelt|speak spoke spoken|spend spent spent|spin spun spun|stand stood stood|steal stole stolen|stick stuck stuck|strike struck struck|swear swore sworn|sweep swept swept|swim swam swum|swing swung swung|take took taken|teach taught taught|tear tore torn|tell told told|think thought thought|throw threw thrown|understand understood understood|wake woke woken|wear wore worn|weep wept wept|win won won|write wrote written|fit fit fit|forbid forbade forbidden|bet bet bet|cast cast cast|spread spread spread|mistake mistook mistaken|overcome overcame overcome|dive dove dived')
     .split('|').forEach(s => { const [b, p, pp] = s.split(' '); IRR[b] = { p, pp }; });
   const BOTH = new Set(['learn', 'burn', 'dream', 'smell', 'light', 'hang', 'dive', 'show']);     // (irregular, and regular too)
+  const PP_IRR = new Set(Object.values(IRR).map(x => x.pp));                                     // (gone, done, seen, been…)
   const cvc = w => /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(w);
   function vForms(b) {
     const o = { base: [b], s: [], past: [], pp: [], ing: [] }, irr = IRR[b];
@@ -296,6 +304,14 @@ const MIX = (() => {
     const out = [], vs = variants(e), nOwn = vs.nOwn != null ? vs.nOwn : vs.length;
     for (let vi = 0; vi < vs.length; vi++) {
       const v = vs[vi], ws = v.split(' ');
+      // (a verb whose English starts with "not", zh 合不来 "not get along", 来不及: English says it with "do", "They don't get along",
+      // "They do not get along", so its forms take the "do" along, "They [合不来]", never "They do [合不来]"; polish round 4)
+      if (e.pos === 'v' && ON.notDo && ws[0] === 'not' && ws.length > 1) {
+        const F = vForms(ws[1]), rest = ws.slice(2), add = (w0, k) => out.push({ ws: w0.concat(rest), k });
+        for (const f of F.base) { add(['not', f], 'base'); add(["don't", f], 'base'); add(['do', 'not', f], 'base'); add(["doesn't", f], 's'); add(['does', 'not', f], 's'); add(["didn't", f], 'past'); add(['did', 'not', f], 'past'); }
+        for (const f of F.ing) add(['not', f], 'ing');
+        continue;
+      }
       if (e.pos === 'v') { const F = vForms(ws[0]), dir = vi >= nOwn; for (const k of ['base', 's', 'past', 'pp', 'ing']) for (const f of F[k]) out.push(dir ? { ws: [f].concat(ws.slice(1)), k, dir } : { ws: [f].concat(ws.slice(1)), k }); }
       else if (e.pos === 'n') { out.push({ ws, k: 'n' }); for (const p of plural(ws[ws.length - 1])) if (p !== ws[ws.length - 1]) out.push({ ws: ws.slice(0, -1).concat(p), k: 'npl' }); }
       else out.push({ ws, k: 'x' });
@@ -322,12 +338,13 @@ const MIX = (() => {
     return nameRe;
   }
   // (a «…» fact's English right after it, «tá ligado?» (you know?), is its gloss: never woven either, or it says it twice)
+  // (polish round 4: a sign's "·" or "•" between its items breaks like a comma: "Community garden · Way up")
   function enTokens(s) {
     const out = [], nm = bossNames(), re = new RegExp('«[^»]*»(?:\\s*\\([^()]*\\))?|' + (nm ? `((?<![\\p{L}'’])(?:the\\s+)?(?:${nm})(?![\\p{L}]))|` : '') + "\\p{L}+(?:['’]\\p{L}+)*", 'giu'); let m, last = 0;
     while ((m = re.exec(s))) {
       const gap = s.slice(last, m.index); last = m.index + m[0].length;
       if (m[0][0] === '«' || m[1]) { out.push({ guard: true, s: m.index, e: last, brk: true }); continue; }
-      out.push({ t: m[0], low: m[0].toLowerCase().replace(/’/g, "'"), s: m.index, e: last, brk: /[,.;:!?…—–()"“”]/.test(gap), start: !out.length ? !/\S/.test(s.slice(0, m.index).replace(/[¿¡"“'(«\s]/g, '')) : /[.!?:]["”']?\s*$/.test(gap.replace(/[¿¡"“'(«\s]+$/, '')) || (/…["”']?\s*$/.test(gap.replace(/[¿¡"“'(«\s]+$/, '')) && /^\p{Lu}/u.test(m[0])) });     // (after «…» a lowercase word goes on with the sentence: "had… sung")
+      out.push({ t: m[0], low: m[0].toLowerCase().replace(/’/g, "'"), s: m.index, e: last, brk: /[,.;:!?…—–()"“”·•]/.test(gap), start: !out.length ? !/\S/.test(s.slice(0, m.index).replace(/[¿¡"“'(«\s]/g, '')) : /[.!?:]["”']?\s*$/.test(gap.replace(/[¿¡"“'(«\s]+$/, '')) || (/…["”']?\s*$/.test(gap.replace(/[¿¡"“'(«\s]+$/, '')) && /^\p{Lu}/u.test(m[0])) });     // (after «…» a lowercase word goes on with the sentence: "had… sung")
     }
     return out;
   }
@@ -359,7 +376,9 @@ const MIX = (() => {
   const COORD = new Set(['and', 'or', 'but', 'then']);
   const NOTN = new Set([...STOP, ...CONJ, ...ADV, 'there', 'here', 'very', 'like', 'whoever', 'whatever', 'please', 'yes', 'no', 'oh', 'hey']);
   const LEADW = /^(hey|oh|ok|okay|please|now|so|well|look|listen|come|on|then|and|but|ah|ay|psst|yes|no|here|just|first|quick|quickly|together|always|never|again)$/;
-  const LYN = new Set('family fly jelly belly rally ally bully lily july italy reply supply holy ugly silly lonely lovely early only'.split(' '));
+  // (round 4: and the -ly adjectives, "monthly pass", "a friendly face": never an adverb that leaves a command's place, «passe»)
+  const LYN = new Set(('family fly jelly belly rally ally bully lily july italy reply supply holy ugly silly lonely lovely early only '
+    + 'monthly weekly yearly hourly nightly friendly lively elderly costly likely unlikely curly chilly woolly deadly jolly oily smelly hilly orderly timely').split(' '));
   const isAdv = w => ADV.has(w) || /^(hardly|barely|nearly|simply|actually|finally|suddenly|quietly|slowly|quickly|almost|probably|maybe|perhaps|soon|too|once|together|alone|gently|softly|loudly|rarely|seldom|truly|surely|certainly|again|now|then|first|well)$/.test(w) || (/ly$/.test(w) && w.length > 4 && !LYN.has(w));
   // a noun's number from its English: a name is one; men, children, people… are many; fish, sheep, deer either ('*')
   const nounNum = tok => (/^\p{Lu}/u.test(tok.t) && !tok.start ? 's' : /^(fish|sheep|deer)$/.test(tok.low) ? '*' : /(men|children|people|feet|teeth|mice|geese|police)$/.test(tok.low) ? 'p'
@@ -494,6 +513,9 @@ const MIX = (() => {
     // a participle: after have / be, after "the" / "a" ("a fried fish"), or on its own at a sentence's start ("Well played!"); never
     // for a simple past whose subject is somewhere before it ("…and [geblieben]", "he [gesagt]": German needs its «hat» / «ist»)
     if (f.form === 'part') return k === 'pp' && (HAVE.has(h) || BE.has(h) || /^(be|been|being|get|got)$/.test(h) || haveQ(T, i, s) || subj === 'noun' || (subj === null && startOf(T, i)));
+    // (es / pt: a command to «ustedes» / «usted» (vocês / você) has the present subjunctive's form, «¡Bajen!», «Vuelvan», «Desçam»,
+    // «Volte»: in a command's place in the English, and not after «que», «ojalá», «cuando»… in the line, it's that command; polish round 4)
+    if (ON.formal && f.mood === 'subj' && f.tense === 'pres' && formalCommand(k, w, T, i, s, subj, h, ds)) return true;
     if (f.mood === 'subj' || f.tense === 'fut' || f.tense === 'cond') return false;
     if (f.tense === 'perf') return k === 'pp';
     // a finite verb: a finite slot, the same time, the same person
@@ -537,6 +559,31 @@ const MIX = (() => {
   }
   // the sentence the verb at token i is in, up to it (for "Go and train": does it start with a subject?)
   function sentenceOf(T, i, s) { let j = i; while (j > 0 && !T[j].start) j--; return s.slice(T[j].s, T[i].s); }
+  // (polish round 4) es / pt: a present subjunctive that is a command to «ustedes» / «usted» (vocês / você): «¡Bajen!», «Vuelvan
+  // pronto», «Desçam», «Volte logo». The English slot is a command's (a bare verb with no subject, at its sentence's start or after
+  // "Please", "Come on,", or after "and" in a sentence that started with a command: "Come down and help!"), never a question or after a
+  // helper ("Don't…": the negative stays English, as a «tú» one does); and in the line it isn't the subjunctive of a clause: not after
+  // «que», «ojalá», «cuando», «tal vez», «no»…
+  const SUBORD = /^(que|ojala|oxala|cuando|quando|quizas|quiza|vez|talvez|aunque|embora|caso|si|se|como|donde|onde|mientras|enquanto|hasta|ate|antes|para|pra|no|nao|ni|nem)$/;
+  function formalCommand(k, w, T, i, s, subj, h, ds) {
+    const l = L();
+    if ((l !== 'es' && l !== 'pt') || k !== 'base' || ds || h === 'to' || MODAL.has(h) || DO.has(h) || HAVE.has(h) || BE.has(h) || questionAt(T, i, s)) return false;
+    const fold = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (SUBORD.test(fold(w.prev))) return false;
+    // (a form that is a noun too, pt «passe» (a pass), es «pase», is never taken for a command: "monthly pass" isn't "[passe]!")
+    try { if ((DICT.find(w.t) || []).some(e => e.pos === 'n')) return false; } catch (e) { /* */ }
+    const lead = subj === null && leadOf(T, i);
+    const andCmd = subj === 'coord' && !/^\s*(i|you|he|she|it|we|they|the|a|an|my|your|his|her|our|their)\b/i.test(sentenceOf(T, i, s));
+    return (lead || andCmd) && canAny(w, [[2, 'p', { mood: 'imp', tense: undefined }], [3, 's', { mood: 'imp', tense: undefined, formal: true }], [3, 'p', { mood: 'imp', tense: undefined, formal: true }]]);
+  }
+  // de: a «Sie» command, «Gehen Sie nach Hause!»: the verb shows with its «Sie» ("[Gehen Sie] home!"), never bare, which reads as an
+  // infinitive. → the «Sie» right after the verb at line word c (a command's place in the English, token i), or null
+  function sieOf(c, T, i, s, TL) {
+    if (!ON.formal || L() !== 'de' || !c || c.pos !== 'v' || !TL) return null;
+    const nx = TL.find(x => x.k === c.k + 1);
+    if (!nx || nx.t !== 'Sie' || nx.pos !== 'pron') return null;
+    return subjectOf(T, i) === null && leadOf(T, i) && !questionAt(T, i, s) ? nx : null;
+  }
 
   // ------------------------------------------------------------ "have to" and phrasal verbs (polish round 2, 2026-11-29)
   // "have to / has to / had to" is a modal (must): its "have" is never a verb of having or being there. «tengo» (que), «tenho»
@@ -581,6 +628,118 @@ const MIX = (() => {
     if (open || (!blank && !nx.guard && PRT_NEXT.has(nx.low))) return j;
     if (!blank && !nx.guard && /^(here|there|home|below|above)$/.test(nx.low)) return -1;          // ("look up there": where, not "look up")
     return j === i + 1 && PHR.has(phrasalBase(T[i].low) + ' ' + p.low) ? j : -1;
+  }
+
+  // ------------------------------------------------------------ names (polish round 4, 2026-11-30)
+  // A capitalized multi-word English name, a place or a title ("the Great Mill", "the Sunken Ruins", "the Bloom Gardens", "Port Brisa",
+  // "the Wall of Days", "Chinese New Year"), is woven whole or not at all: never "the Great [molino]", "the [gran] Mill", "the Sunken
+  // [ruinas]". It's whole when the line holds it as one unit: each of its capitalized words is a woven word, or the same word in the
+  // line ("Brisa" in «Puerto Brisa»), and those words sit together in the line with nothing but its little words between them («Torre
+  // del Reloj de Hielo», «Jardines en Flor», «大 の 風車»). Then it's one part, written the way the line writes it: "the [Gran Molino]",
+  // "the [Cuevas de la Cantera]". Otherwise all of it stays English. A boss's name never gets here (bossNames guards it whole).
+  // A name is two or more capitalized words in a row, or joined by "of" / "of the"; never "I", a word in capitals (a shout, "GO AWAY")
+  // or a heading's little word ("The", "Of"). A sentence's first word (or the first after a colon: "There’s a big port: Port Brisa")
+  // only when it's no word a sentence starts with: not a verb ("Bring Noa"), a pronoun, a little word, an adverb ("When I", "Since
+  // March", "Tomorrow I’ll", "It’s Noa"). Possessives stay English: "the Great Mill’s bell" (a possessive is never woven).
+  const SENT0 = new Set('since after before during until till from without about once though although unless whether every each some any many few both either neither tomorrow today yesterday tonight maybe perhaps'.split(' '));
+  function capName(x) {
+    if (!x || x.guard || !/^\p{Lu}/u.test(x.t) || /^i(?:'|$)/.test(x.low) || STOP.has(x.low)) return false;
+    const lt = x.t.replace(/[^\p{L}]/gu, '');
+    if (lt.length > 1 && lt === lt.toUpperCase()) return false;
+    if (!x.start) return true;
+    const w = x.low;
+    if (NOTN.has(w) || SENT0.has(w) || BE.has(w) || HAVE.has(w) || MODAL.has(w) || DO.has(w) || SUBJ[w] || CSUBJ[w] || LEADW.test(w) || isAdv(w) || /'/.test(w)) return false;
+    let V = null; try { V = enPOS().V; } catch (e) { V = null; }
+    return !(V && V.has(w));
+  }
+  // → [[first token, last token]] of each name in tokens first..last
+  function nameRuns(T, first, last) {
+    const out = [], link = j => j <= last && T[j] && !T[j].brk && !T[j].guard;
+    for (let a = first; a <= last; a++) {
+      if (!capName(T[a])) continue;
+      let b = a, n = 1;
+      for (;;) {
+        let j = b + 1;
+        if (link(j) && T[j].low === 'of') { j++; if (link(j) && T[j].low === 'the') j++; }
+        if (link(j) && capName(T[j])) { b = j; n++; } else break;
+      }
+      if (n >= 2) out.push([a, b]);
+      a = b;
+    }
+    return out;
+  }
+  // the places of an English word, as written, in the line: [{ s, end }] (es / pt / de: a name the line keeps, «Puerto Brisa»)
+  function sameIn(t, word) {
+    const out = [], w = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp(`(?<![\\p{L}\\p{N}])${w}(?![\\p{L}\\p{N}])`, 'gu');
+    let m; while ((m = re.exec(t))) out.push({ s: m.index, end: m.index + m[0].length, same: true });
+    return out;
+  }
+  // the little words a name may have between its words in the line: «del», «de la», «en», «que se»; の, 的
+  const NAME_GLUE = new Set(['det', 'prep', 'conj', 'pron', 'part', 'prt', 'particle']);
+  // zh / ja: the line's chunks, counted the way units() counts them (punctuation not at all): [{ k, src, rd (its reading, folded) }]
+  const foldRd = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  function chunksOf(t) {
+    const out = []; let k = 0;
+    for (const c of String(t).match(CJ_CHUNK) || []) {
+      const chars = CJK.chars(c, { lang: L() }).replace(/\s+/g, '');
+      if (!chars || /^[\p{P}\p{S}\d]+$/u.test(chars)) continue;
+      let rd = ''; try { rd = foldRd(CJK.roman(c, { lang: L() })); } catch (e) { rd = ''; }
+      out.push({ k: k++, src: c, rd });
+    }
+    return out;
+  }
+  // the name at tokens a..b: one claim for all of it (whole), or every claim in it undone (English). (TL: the line's words; t: the
+  // line; first..last: this stretch, which a name mustn't run past: the English around a stretch is a slot, which may be part of it)
+  function nameUnit(T, a, b, claim, TL, t, first, last) {
+    const cj = isC(), mem = [], same = [], CH = cj ? chunksOf(t) : null;
+    const undo = () => { for (let q = a; q <= b; q++) { const v = claim.get(q); if (v && v !== 'x') claim.set(q, 'x'); } };
+    let whole = !(a === first && a > 0 && T[a - 1] && !T[a].brk && !T[a - 1].guard) && !(b === last && T[b + 1] && !T[b + 1].brk && !T[b + 1].guard);
+    // (a claim that runs past the name's ends: not the name's own)
+    const ca = claim.get(a), cb = claim.get(b), cn = claim.get(b + 1);
+    if ((ca && ca !== 'x' && !ca.first) || (cb && cb !== 'x' && cn && cn !== 'x' && !cn.first && cn.c === cb.c)) whole = false;
+    for (let q = a; q <= b && whole; q++) {
+      if (!capName(T[q])) continue;                                    // ("of", "the" between its words)
+      const v = claim.get(q);
+      if (v && v !== 'x') { if (!mem.includes(v.c)) mem.push(v.c); continue; }
+      // (the same name in the line: as written, «Puerto Brisa»; zh / ja by its reading, "Grandpa Chen" «[陈|Chén] [爷爷|yé ye]»)
+      const at = cj ? CH.filter(c => c.rd && c.rd === foldRd(T[q].t)) : sameIn(t, T[q].t);
+      if (at.length) same.push(at); else whole = false;
+    }
+    if (!whole) { undo(); return; }
+    if (!mem.length || (mem.length === 1 && !same.length)) return;    // (nothing woven, or one word for all of it: 回来, «grano de oro»)
+    let unit = null;
+    if (cj) {
+      // zh / ja: its chunks one after the other (a name the line has by its reading too: the one next to the rest), with only の / 的
+      // between them
+      const spans = mem.map(c => ({ k: c.k, n: c.n || 1 }));
+      for (const at of same) { const mid = (Math.min(...spans.map(x => x.k)) + Math.max(...spans.map(x => x.k + x.n))) / 2; const c = at.slice().sort((x, y) => Math.abs(x.k - mid) - Math.abs(y.k - mid))[0]; spans.push({ k: c.k, n: 1 }); }
+      spans.sort((x, y) => x.k - y.k);
+      for (let j = 1; j < spans.length; j++) {
+        const g0 = spans[j - 1].k + spans[j - 1].n, g1 = spans[j].k; if (g1 < g0) { undo(); return; }
+        for (let k = g0; k < g1; k++) { const g = TL.find(x => x.k === k); if (!g || !NAME_GLUE.has(g.pos)) { undo(); return; } }
+      }
+      const k0 = spans[0].k, k1 = Math.max(...spans.map(x => x.k + x.n)), src = CH.filter(c => c.k >= k0 && c.k < k1).map(c => c.src).join(' ');
+      unit = { src, t: CJK.plain(src, { lang: L(), cap: false }), k: k0, kn: k1 - k0, key: CJK.chars(src, { lang: L() }).replace(/\s+/g, '') };
+    } else {
+      // es / pt / de: its words and the same words, in the line's order, with nothing but little words between them
+      const spans = mem.map(c => ({ s: c.s, end: c.end, c }));
+      for (const at of same) {                                         // (a word the line has twice: the place next to the rest)
+        const mid = (Math.min(...spans.map(x => x.s)) + Math.max(...spans.map(x => x.end))) / 2;
+        spans.push(at.slice().sort((x, y) => Math.abs(x.s - mid) - Math.abs(y.s - mid))[0]);
+      }
+      spans.sort((x, y) => x.s - y.s);
+      for (let j = 1; j < spans.length; j++) {
+        const g0 = spans[j - 1].end, g1 = spans[j].s; if (g1 < g0) { undo(); return; }
+        let gap = t.slice(g0, g1);
+        for (const x of TL) if (x.s >= g0 && x.end <= g1) { if (!NAME_GLUE.has(x.pos)) { undo(); return; } gap = gap.slice(0, x.s - g0) + ' '.repeat(x.end - x.s) + gap.slice(x.end - g0); }
+        if (/\S/.test(gap)) { undo(); return; }
+      }
+      const s0 = spans[0].s, e0 = spans[spans.length - 1].end, ks = mem.map(c => c.k);
+      unit = { t: t.slice(s0, e0), s: s0, end: e0, k: Math.min(...ks), kn: Math.max(...mem.map(c => c.k + (c.kn || 1))) - Math.min(...ks), key: t.slice(s0, e0).toLowerCase() };
+    }
+    const md = mem.some(c => c.md === 'new') ? 'new' : 'tl';
+    const nc = Object.assign({ unit: true, md, id: 'name:' + unit.key, pos: 'name', f: {}, e: null, name: false, via: '', sep: false, prev: '' }, unit);
+    for (let q = a; q <= b; q++) claim.set(q, { c: nc, n: b - a + 1, first: q === a, k: 'name' });
   }
 
   // ------------------------------------------------------------ fixed expressions (the polish pass, 2026-11-29)
@@ -682,7 +841,8 @@ const MIX = (() => {
         for (let i = first; i + F.ws.length - 1 <= last; i++) {
           if (T.slice(i, i + F.ws.length).some((x, j) => x.guard || x.low !== F.ws[j] || (j > 0 && x.brk))) continue;
           if (F.ws.length === 1 && STOP.has(T[i].low)) continue;
-          if (HAVE.has(T[i].low) && F.ws[0] === 'have' && T[i + 1] && /(ed|en)$/.test(T[i + 1].low)) continue;       // (have + a participle: a helper)
+          // (have + a participle: a helper; "has stopped", "had gone" too, not only "have …": never "time [ある] stopped", polish round 4)
+          if (HAVE.has(T[i].low) && /^(have|has|had|having)$/.test(F.ws[0]) && T[i + 1] && !T[i + 1].brk && (/(ed|en)$/.test(T[i + 1].low) || PP_IRR.has(T[i + 1].low))) continue;
           if (ON.haveTo && F.ws.length === 1 && haveTo(T, i)) continue;                 // (the modal "have to": never «tengo», ある)
           // ("comes out of the cave": "[sale] of the cave" doesn't read, so a verb that is "… out" leaves an "out of" English; round 3)
           if (ON.dir && c.pos === 'v' && F.ws.length > 1 && F.ws[F.ws.length - 1] === 'out' && T[i + F.ws.length] && T[i + F.ws.length].low === 'of' && !T[i + F.ws.length].brk) continue;
@@ -720,12 +880,22 @@ const MIX = (() => {
     // [abrir]", never "[quiere] to [abrir]". When that verb stays English, so does its "to": "He wanted to [singen] too", never
     // "He wanted [singen] too". Not when the line has its own little word there («voy a comer», «tengo que comer», «zu essen»),
     // or when the "to" is already part of another word ("know how to"). (A "to" that starts its clause goes too: "To [cantar]…")
-    const woven = q => { const v = claim.get(q); return !!v && v !== 'x'; };
+    // (woven: the token's claim is whole, none of its tokens lost to another word: in «… heraus! … «Sobald sie rauskommt…»» "comes
+    // out" was wanted by «kommt» and «rauskommt», so neither has it, and "out" isn't woven; polish round 4)
+    const woven = q => {
+      const v = claim.get(q); if (!v || v === 'x') return false;
+      let f = q; while (f > first && !claim.get(f).first) { f--; const z = claim.get(f); if (!z || z === 'x' || z.c !== v.c) return false; }
+      const h = claim.get(f); if (!h || h === 'x' || !h.first || h.c !== v.c) return false;
+      for (let d = 0; d < h.n; d++) { const z = claim.get(f + d); if (!z || z === 'x' || z.c !== v.c) return false; }
+      return true;
+    };
     for (const [q, v] of [...claim]) {
       if (v === 'x' || !v.first || v.k !== 'base' || !(v.c.f && v.c.f.form === 'inf') || q - 1 < first || claim.has(q - 1) || T[q - 1].low !== 'to' || T[q].brk || T[q - 1].guard) continue;
       if (TO_TL.test(fold(v.c.prev)) || /^(going|have|has|had|ought|used|able)$/.test((T[q - 2] || {}).low || '')) continue;
-      if (!(woven(q - 2) && !T[q - 1].brk) && !(T[q - 1].start || T[q - 1].brk || q - 1 === 0)) continue;
-      const n = v.n + 1; claim.set(q - 1, { c: v.c, n, first: true, k: v.k });
+      const own = T[q - 1].start || T[q - 1].brk || q - 1 === 0;
+      if (!(woven(q - 2) && !T[q - 1].brk) && !own) continue;
+      // (toBy: the woven verb it took its "to" for, checked again once the rules below have had their say)
+      const n = v.n + 1; claim.set(q - 1, { c: v.c, n, first: true, k: v.k, toBy: own ? -1 : q - 2 });
       for (let d = 0; d < v.n; d++) claim.set(q + d, { c: v.c, n, first: false, k: v.k });
     }
     // The same for "is" + -ing when the line has a plain present: «Inés me enseña» is "Inés [enseña] me", not "Inés is [enseña] me";
@@ -772,6 +942,16 @@ const MIX = (() => {
         if (pv) claim.set(pj, 'x');
       }
     }
+    // A capitalized multi-word English name ("the Great Mill", "Port Brisa"): whole, as one part the way the line writes it ("the [Gran
+    // Molino]"), or not at all, never "the Great [molino]" (above nameUnit; polish round 4)
+    if (ON.names) for (const [a, b] of nameRuns(T, first, last)) nameUnit(T, a, b, claim, TL, t, first, last);
+    // An infinitive that took its "to" for the woven verb before it gives the "to" back when a rule above sent that verb back to English:
+    // "comes out to [beißen]", never "comes out [beißen]" (polish round 4)
+    for (const [q, v] of [...claim]) {
+      if (v === 'x' || !v.first || v.toBy == null || v.toBy < 0 || woven(v.toBy) || !woven(q)) continue;
+      claim.delete(q);
+      for (let d = 1; d < v.n; d++) claim.set(q + d, { c: v.c, n: v.n - 1, first: d === 1, k: v.k });
+    }
     // (meta: each woven part's place in the line, k and kn words or chunks from there, its part of speech and its English tokens,
     // for putting an adjective and its noun in the line's order, and for writing zh / ja words together)
     let out = []; const tokPart = new Map(), glossed = new Set(), meta = new Map(); let at = off;
@@ -781,6 +961,8 @@ const MIX = (() => {
       if (Array.from({ length: v.n }, (_, d) => claim.get(i + d)).some(x => !x || x === 'x')) continue;
       const tok = T[i], end = T[i + v.n - 1].e;
       const p = partOf(v.c, full.slice(tok.s, end), tok.start);
+      const sie = v.c.pos === 'v' ? sieOf(v.c, T, i, full, TL) : null;     // (de: "[Gehen Sie] home!", polish round 4)
+      if (sie) p.s += ' ' + sie.t;
       let gap = tok.s > at ? full.slice(at, tok.s) : '';
       // (English "a" / "an" goes with the word that follows now: "an [viejos]" → "a [viejos]", "a [ojo]" → "an [ojo]". With ON.article
       // articles() does it below, for every woven word, once each is in its place)
@@ -810,6 +992,13 @@ const MIX = (() => {
     return s;
   }
   function partOf(c, enText, start) {
+    if (c.unit) {         // (a name, whole: the line's own words, as written; counted and glossed as one, polish round 4)
+      const p = { id: c.id, did: c.id, tl: true, en: enText.replace(/\s+/g, ' ') };
+      if (c.src) { p.src = c.src; p.cap = !!start; p.s = CJK.plain(c.src, { lang: L(), cap: p.cap }); p.len = CJK.len(c.src, { lang: L(), cap: p.cap }); }
+      else p.s = start ? c.t.charAt(0).toUpperCase() + c.t.slice(1) : c.t;
+      if (c.md === 'new' && wvOf(p) < 3) p.gl = p.en;
+      return p;
+    }
     const lx = lexOf(c.e), p = { id: lx || c.id, tl: true, en: enText.replace(/\s+/g, ' ') };
     if (lx) p.lex = lx; else p.did = c.id;
     if (c.src) {
@@ -865,6 +1054,10 @@ const MIX = (() => {
     }
     enPos = { N, V }; enPosKey = key; return enPos;
   }
+  // (polish round 4) does a «…» bit of an English line read as English: a little word or a word of the pack's English glosses ("Mimo
+  // jumped…", "Could you…, please?")? Or is it the language's own, a tip's «-ría», «si», «wenn», which a line in another language
+  // may put in another order? (battle/flow.js stationBubble pairs examples one for one only when they're English or the same)
+  function englishy(s) { let P = null; try { P = enPOS(); } catch (e) { P = null; } return (String(s || '').toLowerCase().replace(/’/g, "'").match(/[a-z']+/g) || []).some(w => STOP.has(w) || NOTN.has(w) || (P && (P.N.has(w) || P.V.has(w)))); }
   // is English token h a noun that ends its noun phrase (nx: the token after it)? Not before a determiner or an object pronoun: a
   // word the pack only has as a noun is a verb there, with its object ("gray stone seals the way in")
   function enNoun(h, nx, woven) {
@@ -1084,6 +1277,7 @@ const MIX = (() => {
     ok, line, html, parts, tlHTML, note, words, ids, newWords, known, mode, taught, isTaught, iconOf, glossIn, isBe, baseline,
     _: { variants, formsOf, vForms, plural, enTokens, verbOK, subjectOf, leadOf, canBe, jaOK, share, st, per, cache, TEACH_POS,
       units, phraseCands, enSets, EN_SET, DROP, ON, haveTo, particleOf, PHRASAL, PRT1, PRT2, VOWEL, dirOf, DIR_V, enNoun, enPOS,
+      nameRuns, capName, sameIn, formalCommand, englishy,
       clear() { cache.clear(); ucache.clear(); vcache.clear(); icache.clear(); hcache.clear(); enPos = null; } },
   };
 })();

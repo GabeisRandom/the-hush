@@ -99,7 +99,9 @@ const LIBRARY = (() => {
     for (const s of [-1, 1]) k.rod([sxw, sy + 0.5, sz + s * 0.55], [sxw, sy + 0.38, sz + s * 0.55], 0.012, '#2b2235', { ink: 0 });
     k.box(sxw, sy, sz, 0.08, 0.76, 1.44, '#2f5a4a');
     for (const s of [-1, 1]) { const m = ZHF.plane(1.36, 0.68, ptex); m.position.set(sxw + s * 0.045, sy, sz); m.rotation.y = s * HALF; g.add(m); }
-    const signRead = h.world(sxw, F + 1.25);
+    // (the Read point is right under the sign's middle, on the same line out from the wall as the door's «Go in» point, so the two split
+    // the street sideways: Go in at the door, Read under the sign. Its reach stays short so it never reaches over to the door)
+    const signRead = h.world(sxw, F + 0.9);
     // the chalkboard by the door (an A-frame: both faces)
     const mx = dx + 1.55 > h.b.w / 2 - 0.3 ? dx - 1.55 : dx + 1.55, mz = F + 0.85;
     const bcv = document.createElement('canvas'); bcv.width = 512; bcv.height = 640;
@@ -117,7 +119,7 @@ const LIBRARY = (() => {
     if (Math.abs(sx) < h.b.w / 2 - 0.3) { k.box(sx, 0.22, F + 0.45, 0.6, 0.44, 0.4, '#a8784e'); [['#c2412f', 0.12], ['#3f6fb5', 0.1], ['#e6a92e', 0.11]].forEach(([col, hgt], i) => k.box(sx, 0.48 + i * 0.11, F + 0.45, 0.46 - i * 0.06, hgt * 0.8, 0.32, col, { ink: 0.006, ry: i * 0.3 })); }
     const baked = ZHF.bake(g, k);
     const W = (lx, lz) => h.world(lx, lz);
-    return { g, baked, h, l: L(), menuSolid: W(mx, mz), boardAt: W(mx, mz + 0.9), signAt: signRead, door: W(dx, F + 0.8), doorIn: W(dx, F + 0.35), crate: W(sx, F + 0.45) };
+    return { g, baked, h, l: L(), menuSolid: W(mx, mz), boardAt: W(mx, mz + 0.9), signAt: signRead, door: W(dx, F + 0.8), doorIn: W(dx, F + 0.9), crate: Math.abs(sx) < h.b.w / 2 - 0.3 ? W(sx, F + 0.45) : null };
   }
   const SOLID = { x: 1e5, z: 1e5, r: 0.42, library: true };
   function outdoor() {
@@ -133,7 +135,7 @@ const LIBRARY = (() => {
     if (vis) { SOLID.x = OUT.menuSolid.x; SOLID.z = OUT.menuSolid.z; } else { SOLID.x = SOLID.z = 1e5; }
     if (!OUT.signed && typeof SIGNS !== 'undefined' && SIGNS.add) {
       OUT.signed = true;
-      SIGNS.add({ id: 'library-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 1.3, when: () => !inside && on(), card: () => signCard() });
+      SIGNS.add({ id: 'library-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 1.0, when: () => !inside && on(), card: () => signCard() });
       SIGNS.add({ id: 'library-board', x: OUT.boardAt.x, z: OUT.boardAt.z, r: 1.3, when: () => !inside && on(), card: () => boardCard() });
     }
   }

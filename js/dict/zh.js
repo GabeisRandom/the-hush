@@ -1527,6 +1527,52 @@
 过来 guò lái v3 come over
 过去#v guò qù v3 go over, pass by
 起来 qǐ lái v3 get up, rise
+爬上 pá shàng v3 climb up
+爬下 pá xià v3 climb down
+爬进 pá jìn v3 climb in, climb into
+爬出 pá chū v3 climb out
+走进 zǒu jìn v3 walk in, walk into
+走出 zǒu chū v3 walk out, walk out of
+走回 zǒu huí v3 walk back
+走上 zǒu shàng v3 walk up, walk onto
+走下 zǒu xià v3 walk down
+走过 zǒu guò v3 walk past, walk through
+跑回 pǎo huí v3 run back
+跑进 pǎo jìn v3 run in, run into
+跑出 pǎo chū v3 run out, run out of
+跑上 pǎo shàng v3 run up
+跑下 pǎo xià v3 run down
+跑过 pǎo guò v3 run past
+跳上 tiào shàng v3 jump up, jump onto
+跳下 tiào xià v3 jump down, jump off
+跳进 tiào jìn v3 jump in, jump into
+跳出 tiào chū v3 jump out, jump out of
+飞回 fēi huí v3 fly back
+飞上 fēi shàng v3 fly up
+飞进 fēi jìn v3 fly in, fly into
+飞出 fēi chū v3 fly out
+飞过 fēi guò v3 fly past, fly over
+爬上去 pá shàng qù v3 climb up (away)
+爬上来 pá shàng lái v3 climb up (toward here)
+爬下去 pá xià qù v3 climb down (away)
+走进去 zǒu jìn qù v3 walk in (away)
+走进来 zǒu jìn lái v3 walk in (toward here)
+走出去 zǒu chū qù v3 walk out (away)
+走出来 zǒu chū lái v3 walk out (toward here)
+走回去 zǒu huí qù v3 walk back (there)
+走回来 zǒu huí lái v3 walk back (here)
+跑回去 pǎo huí qù v3 run back (there)
+跑回来 pǎo huí lái v3 run back (here)
+跑进去 pǎo jìn qù v3 run in (away)
+跑进来 pǎo jìn lái v3 run in (toward here)
+跑出去 pǎo chū qù v3 run out (away)
+跑出来 pǎo chū lái v3 run out (toward here)
+跳下去 tiào xià qù v3 jump down (away)
+跳下来 tiào xià lái v3 jump down (toward here)
+跳上去 tiào shàng qù v3 jump up (onto)
+跳上来 tiào shàng lái v3 jump up (toward here)
+跳进去 tiào jìn qù v3 jump in (away)
+跳出来 tiào chū lái v3 jump out (toward here)
 离开 lí kāi v3 leave
 出发 chū fā v3 set off @travel
 到达 dào dá v4 arrive @travel
@@ -3089,6 +3135,9 @@
 来不及 lái bu jí v3 be too late to
 来得及 lái de jí v3 still have time to
 来自 lái zì v3 come from
+来得 lái de v4 come across as, turn out (so)
+合不来 hé bu lái v4 not get along
+合得来 hé de lái v4 get along
 浪费 làng fèi v3 waste
 浪漫 làng màn adj3 romantic
 冷静 lěng jìng adj3 calm

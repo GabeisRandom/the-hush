@@ -279,8 +279,38 @@
       return m && m.html ? m.html : null;
     } catch (e) { return null; }
   }
+  // (polish round 4) the time bosses' coach stations (Noa, Tadeo: a station of kind 'noa' / 'tadeo') talk at your level too, but
+  // what they show you to type stays whole in the language: each «…» example in the English is the line's own, one for one and in
+  // order (es / pt / de «…», zh “ … ”, ja 「 … 」), and the rest is mixed around them (STORY.mixHTML; the line it mixes from has no
+  // examples in it, so their words are never matched outside them). Whole in the language, as before: a line whose examples don't
+  // pair up (a ja line with none), a line the weave already gives you whole (UI.fullLine), and a zh / ja line given as plain text
+  // (alba_past_boss.js: no notation to read the words from).
+  const EX_TL = /«[^»]*»|“[^”]*”|「[^」]*」|『[^』]*』/g, EX_EN = /«[^»]*»/g;
+  // (o: the tests' learner, { force: ids, w: the weave }, passed on to the mix)
+  function stationBubble(text, en, o = {}) {
+    try {
+      if (typeof STORY === 'undefined' || !STORY.mixHTML || !hasLEX() || !en) return null;
+      const t = String(text), e = String(en), l = LEX.lang || (G && G.lang), cj = l === 'zh' || l === 'ja';
+      if (cj && !/\[[^\]|]+\|/.test(t)) return null;
+      const exT = t.match(EX_TL) || [], exE = e.match(EX_EN) || [];
+      if (exT.length !== exE.length) return null;
+      // (a tip's «-ría», «si» in the English is the Spanish line's own: another language may put its own in another order, «wenn» …
+      // «wird», so each English example pairs only if it reads as English, or is the very same as the line's)
+      const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+      if (exE.some((x, j) => !(MIX._.englishy && MIX._.englishy(x)) && fold(x) !== fold(exT[j]))) return null;
+      let k = 0;
+      const mixEn = e.replace(EX_EN, () => `«⟦${k++}⟧»`), mixT = t.replace(EX_TL, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+      const m = STORY.mixHTML(t, e, Object.assign({ key: 'coach:' + e, mixT, mixEn }, o.force ? { force: o.force } : {}, o.w != null ? { w: o.w } : {}));
+      if (!m || m.full || !m.html) return null;
+      const exHTML = s => (cj && typeof CJK !== 'undefined' ? CJK.html(s, { lang: l }) : UI.esc(s));
+      let html = m.html, ok = true;
+      exT.forEach((s, j) => { const ph = `«⟦${j}⟧»`; if (!html.includes(ph)) ok = false; else html = html.replace(ph, `<span class="ex">${exHTML(s)}</span>`); });
+      return ok ? html : null;
+    } catch (er) { return null; }
+  }
   function say(st, text, o = {}) {
     if (st && st === A.coach && o.en && !o.html && !o.demo && !o.whole) { const h = coachBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
+    else if (st && (st.kind === 'noa' || st.kind === 'tadeo') && st !== A.coach && o.en && !o.html && !o.demo && !o.whole) { const h = stationBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
     UI.say(st, text, G.t, o);
     if (st.kind !== 'you') { st.talk = 1; st.talkUntil = G.t + Math.min(1.3, (o.dur || 2) * 0.6); }
     // a voice: each kind of foe has its own (chirps, grunts, gibberish), a boss a bigger one; Mimo babbles (js/battle_fx.js)
@@ -3915,7 +3945,7 @@
   // for tests and tools
   _.api = {
     G, A, submit, press: pressTiming, next: () => { if (G.coachNext) G.coachNext(); else if (G.resultNext) G.resultNext(); }, knows, judge, ctx, targetable,
-    autoCommand, uniqueDesc, descOpts, maxRung, needOf, showWord, gradeOf, GRADES, theWord, results, targetTip,
+    autoCommand, uniqueDesc, descOpts, maxRung, needOf, showWord, gradeOf, GRADES, theWord, results, targetTip, stationBubble,
     eatSentence, pushExample, bestFood, bagFoods, attackVerbs, COINS,
     // where they stand: the word that tells a look-alike apart, the words the Coach would teach now, an example, the swap
     posNeeded, posKeysDue, posExample, frogsHop, order: P.order,

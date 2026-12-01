@@ -69,7 +69,7 @@ const PKPTXT = (() => {
       'Foi assim… Eu o encontrei encolhido perto do ninho da coruja, tão gelado que não conseguia falar. Enrolei ele no meu xale e o levei para a pousada.',
       'So war es … Ich habe ihn zusammengerollt beim Nest der Eule gefunden, so durchgefroren, dass er nicht sprechen konnte. Ich habe ihn in mein Schultertuch gewickelt und ins Gasthaus getragen.',
       '[就是|jiù shì] [这样|zhè yàng] … [我|wǒ] [在|zài] [猫头鹰|māo tóu yīng] [的|de] [窝|wō] [旁边|páng biān] [找到|zhǎo dào] [了|le] [他|tā] ， [他|tā] [缩|suō] [成|chéng] [一团|yī tuán] ， [冻|dòng] [得|de] [说|shuō] [不|bù] [出|chū] [话|huà] 。 [我|wǒ] [用|yòng] [披肩|pī jiān] [包|bāo] [住|zhù] [他|tā] ， [把|bǎ] [他|tā] [背|bēi] [回|huí] [了|le] [客栈|kè zhàn] 。',
-      'そう だった … ミミズク の [巣|す] の そば で 、 まるく なって いる の を [見|み]つけた 。 [寒|さむ]くて 、 [話|はな]せなかった 。 ショール で くるんで 、 [宿屋|やどや] まで [連|つ]れて [帰|かえ]った ん だ 。'),
+      'そう だった … フクロウ の [巣|す] の そば で 、 まるく なって いる の を [見|み]つけた 。 [寒|さむ]くて 、 [話|はな]せなかった 。 ショール で くるんで 、 [宿屋|やどや] まで [連|つ]れて [帰|かえ]った ん だ 。'),
     'master.chat1': L('Every new clock in Escarcha came off this bench. Every {w.pkp_gear}, every {w.pkp_dial}. I’m proud of them.',
       'Cada reloj nuevo de Escarcha salió de este banco. Cada engranaje, cada esfera. Estoy orgullosa de ellos.',
       'Cada relógio novo de Escarcha saiu desta bancada. Cada engrenagem, cada mostrador. Tenho orgulho deles.',
@@ -282,7 +282,7 @@ const PKPTXT = (() => {
       'Do outro lado! Agora para baixo, até o fundo. É lá que a coruja faz o ninho. Naquela noite eu ouvi o chamado dela.',
       'Drüben! Jetzt hinunter, ganz nach unten. Dort nistet die Eule. In jener Nacht habe ich ihren Ruf gehört.',
       '[过去|guò qù] [了|le] ！ [现在|xiàn zài] [往|wǎng] [下|xià] ， [到|dào] [最|zuì] [底|dǐ] 。 [猫头鹰|māo tóu yīng] [的|de] [窝|wō] [就|jiù] [在|zài] [那里|nà lǐ] 。 [那天|nà tiān] [晚上|wǎn shang] [我|wǒ] [听到|tīng dào] [了|le] [它|tā] [的|de] [叫声|jiào shēng] 。',
-      'わたれた ！ さあ 、 [下|した] へ 、 いちばん [底|そこ] まで 。 そこ に ミミズク の [巣|す] が ある 。 あの [夜|よる] 、 その [声|こえ] を [聞|き]いた 。'),
+      'わたれた ！ さあ 、 [下|した] へ 、 いちばん [底|そこ] まで 。 そこ に フクロウ の [巣|す] が ある 。 あの [夜|よる] 、 その [声|こえ] を [聞|き]いた 。'),
     'cave.boss': L('There… in its {w.pkp_den}. The storm itself, with eyes. And something inside it glows like a small, cold {w.pkp_breath}.',
       'Ahí… en su madriguera. La tormenta misma, con ojos. Y algo dentro de ella brilla como un aliento pequeño y frío.',
       'Ali… na toca dela. A própria tempestade, com olhos. E alguma coisa lá dentro brilha como um fôlego pequeno e frio.',
@@ -363,7 +363,7 @@ const PKPTXT = (() => {
       'A coruja dormia na sua tempestade. O menino estava encolhido perto do ninho… e eu o encontrei.',
       'Die Eule schlief in ihrem Sturm. Der Junge lag zusammengerollt bei ihrem Nest … und ich habe ihn gefunden.',
       '[猫头鹰|māo tóu yīng] [正在|zhèng zài] [它|tā] [的|de] [风暴|fēng bào] [里|lǐ] [睡觉|shuì jiào] 。 [男孩|nán hái] [缩|suō] [在|zài] [窝|wō] [旁边|páng biān] … [我|wǒ] [找到|zhǎo dào] [了|le] [他|tā] 。',
-      'ミミズク は [嵐|あらし] の [中|なか] で [眠|ねむ]って いました 。 [男|おとこ] の [子|こ] は [巣|す] の そば で まるく なって いました … そして 、 わたし が [見|み]つけました 。'),
+      'フクロウ は [嵐|あらし] の [中|なか] で [眠|ねむ]って いました 。 [男|おとこ] の [子|こ] は [巣|す] の そば で まるく なって いました … そして 、 わたし が [見|み]つけました 。'),
   };
   // the words each demonstration shows (glossed small where they stand); per language
   const MARKS = {
@@ -656,12 +656,13 @@ const PKPTXT = (() => {
       '[我|wǒ] [把|bǎ] [他|tā] [的|de] [小|xiǎo] [声音|shēng yīn] [藏|cáng] [在|zài] [风暴|fēng bào] [里|lǐ] ， [让|ràng] [那天|nà tiān] [晚上|wǎn shang] [永远|yǒng yuǎn] [不|bù] [结束|jié shù] 。 [拿|ná] [去|qù] [吧|ba] 。 [让|ràng] [早晨|zǎo chen] [来|lái] [吧|ba] 。',
       'あの [子|こ] の [小|ちい]さな [声|こえ] を 、 [嵐|あらし] の [中|なか] に しまって いた 。 あの [夜|よる] が [終|お]わらない よう に 。 [持|も]って いって 。 [朝|あさ] を [来|こ]させて あげて 。'),
   };
-  // the Blizzard Owl in the battle: a species of her own in every language (the word you aim at her with is the owl's; ja: ミミズク,
-  // a horned owl, since in フクロウ the Past's time parser reads ふく, «blow»)
+  // the Blizzard Owl in the battle: a species of her own in every language (the word you aim at her with is the owl's). ja: フクロウ
+  // again (polish round 4): the Past's time parser no longer reads a verb inside a creature's name or a katakana word (timebattle.js
+  // jaBlocks / jaWordOK), so its ふく isn't «blow» (吹く). ミミズク (a horned owl), her name before, still counts.
   const SPECIES = { es: { w: 'búho', pl: 'búhos', g: 'm', en: 'the Blizzard Owl' }, pt: { w: 'coruja', pl: 'corujas', g: 'f', en: 'the Blizzard Owl' },
-    de: { w: 'Eule', pl: 'Eulen', gen: 'Eule', g: 'f', en: 'the Blizzard Owl' }, zh: { w: '[猫头鹰|māo tóu yīng]', en: 'the Blizzard Owl', g: 'f', cl: '只', cls: ['只'] }, ja: { w: 'ミミズク', en: 'the Blizzard Owl', g: 'f' } };
+    de: { w: 'Eule', pl: 'Eulen', gen: 'Eule', g: 'f', en: 'the Blizzard Owl' }, zh: { w: '[猫头鹰|māo tóu yīng]', en: 'the Blizzard Owl', g: 'f', cl: '只', cls: ['只'] }, ja: { w: 'フクロウ', alt: ['ミミズク'], en: 'the Blizzard Owl', g: 'f' } };
   const NAMES = {
-    boss: L('the Blizzard Owl', 'el Búho de la Ventisca', 'a Coruja da Nevasca', 'die Sturmeule', '[暴风雪|bào fēng xuě] [猫头鹰|māo tóu yīng]', '[吹雪|ふぶき] ミミズク'),
+    boss: L('the Blizzard Owl', 'el Búho de la Ventisca', 'a Coruja da Nevasca', 'die Sturmeule', '[暴风雪|bào fēng xuě] [猫头鹰|māo tóu yīng]', '[吹雪|ふぶき] フクロウ'),
     hollow: L('the White Hollow', 'la Cueva Blanca', 'a Gruta Branca', 'die Weiße Höhle', '[白|bái] [冰洞|bīng dòng]', '[白|しろ] い [洞窟|どうくつ]'),
     plaque: L('Finished when it was snowing. Tobías', 'Lo terminé cuando nevaba. Tobías', 'Terminei quando nevava. Tobías', 'Fertig, als es schneite. Tobías',
       '[托比亚斯|Tuō bǐ yà sī] ： [下雪|xià xuě] [的|de] [时候|shí hou] [做完|zuò wán] 。', 'トビアス ： [雪|ゆき] の [日|ひ] に できた 。'),
@@ -673,7 +674,7 @@ const PKPTXT = (() => {
   const LORE = ['El Búho de la Ventisca: guardaba aquella noche dentro de su tormenta, para que nunca amaneciera.', 'A Coruja da Nevasca: guardava aquela noite dentro da tempestade, para que nunca amanhecesse.',
     'Die Sturmeule: Sie hielt jene Nacht in ihrem Sturm fest, damit es nie Morgen wurde.',
     '[暴风雪|bào fēng xuě] [猫头鹰|māo tóu yīng] ： [它|tā] [把|bǎ] [那天|nà tiān] [晚上|wǎn shang] [藏|cáng] [在|zài] [风暴|fēng bào] [里|lǐ] ， [让|ràng] [天|tiān] [永远|yǒng yuǎn] [不|bù] [亮|liàng] 。',
-    '[吹雪|ふぶき] ミミズク ： あの [夜|よる] を [嵐|あらし] の [中|なか] に しまって 、 [朝|あさ] が [来|こ]ない よう に して いた 。', 'The Blizzard Owl: it kept that night inside its storm, so the morning would never come.'];
+    '[吹雪|ふぶき] フクロウ ： あの [夜|よる] を [嵐|あらし] の [中|なか] に しまって 、 [朝|あさ] が [来|こ]ない よう に して いた 。', 'The Blizzard Owl: it kept that night inside its storm, so the morning would never come.'];
 
   // ------------------------------------------------------------ the words of long ago (PEAKT.registerWords: LEX items, kind 'word'; the
   // journal's "Peaks words"): W(key, en, es, pt, de, zh, ja, genders es·pt·de, plurals?, articles?). Every one is met in a line's slot
@@ -694,7 +695,7 @@ const PKPTXT = (() => {
     W('snowdrift', 'snowdrift', 'ventisquero', 'monte de neve', 'Schneewehe', '[雪堆|xuě duī]', '[吹|ふ]きだまり', 'mmf', PL('ventisqueros', 'montes de neve', 'Schneewehen')),
     W('trail', 'trail', 'sendero', 'trilha', 'Pfad', '[小路|xiǎo lù]', '[小道|こみち]', 'mfm'),
     W('waterfall', 'waterfall', 'cascada', 'cachoeira', 'Wasserfall', '[瀑布|pù bù]', '[滝|たき]', 'ffm'),
-    W('owl', 'owl', 'búho', 'coruja', 'Eule', '[猫头鹰|māo tóu yīng]', 'ミミズク', 'mff'),
+    W('owl', 'owl', 'búho', 'coruja', 'Eule', '[猫头鹰|māo tóu yīng]', 'フクロウ', 'mff'),
     W('storm', 'storm', 'tormenta', 'tempestade', 'Sturm', '[风暴|fēng bào]', '[嵐|あらし]', 'ffm'),
     W('midnight', 'midnight', 'medianoche', 'meia-noite', 'Mitternacht', '[半夜|bàn yè]', '[真夜中|まよなか]', 'fff'),
     W('fireplace', 'fireplace', 'chimenea', 'lareira', 'Kamin', '[壁炉|bì lú]', '[暖炉|だんろ]', 'ffm'),

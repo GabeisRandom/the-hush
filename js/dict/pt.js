@@ -816,6 +816,7 @@ daquilo|prep|of that (de + aquilo)
 nele|pron:nele=3s.m,nela=3s.f,neles=3p.m,nelas=3p.f|in him, in her, in it (em + ele)
 daqui|adv|from here (de + aqui)
 dali|adv|from there (de + ali)
+daí|adv|from there (de + aí); so, and then
 contra|prep|against
 durante|prep|during
 após|prep|after
@@ -3273,6 +3274,8 @@ protagonista|mf|main character, protagonist|per
 madeira|f|wood
 vidro|m|glass (the material)
 ferro|m|iron
+prata|f|silver
+lingote|m|ingot, bar (of metal)
 botão|m|button
 roubar|v|steal, rob
 desejar|v|wish, desire

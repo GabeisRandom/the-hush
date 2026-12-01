@@ -105,7 +105,7 @@ const ACADEMY = (() => {
     for (const s of [-1, 1]) { const x = dx + s * 0.85; if (Math.abs(x) > h.b.w / 2 - 0.2 || Math.abs(x - mx) < 0.6) continue; k.cyl(x, 0.22, F + 0.32, 0.2, 0.44, '#8a5a3a').cyl(x, 0.75, F + 0.32, 0.04, 0.6, '#6b4a2e').ball(x, 1.15, F + 0.32, 0.3, 0.32, 0.3, '#3f7a4a', { ink: 0.008 }); }
     const baked = ZHF.bake(g, k);
     const W = (lx, lz) => h.world(lx, lz);
-    return { g, baked, h, menuSolid: W(mx, mz), boardAt: W(mx, mz + 0.9), signAt: W(sxw, F + 1.25), door: W(dx, F + 0.8), doorIn: W(dx, F + 0.35) };
+    return { g, baked, h, menuSolid: W(mx, mz), boardAt: W(mx, mz + 0.9), signAt: W(sxw, F + 0.9), door: W(dx, F + 0.8), doorIn: W(dx, F + 0.9) };      // (the sign's Read point and the door's Go in point share a line out from the wall, so they split the street sideways)
   }
   const SOLID = { x: 1e5, z: 1e5, r: 0.42, academy: true };
   function outdoor() {
@@ -121,7 +121,7 @@ const ACADEMY = (() => {
     if (vis) { SOLID.x = OUT.menuSolid.x; SOLID.z = OUT.menuSolid.z; } else { SOLID.x = SOLID.z = 1e5; }
     if (!OUT.signed && typeof SIGNS !== 'undefined' && SIGNS.add) {
       OUT.signed = true;
-      SIGNS.add({ id: 'academy-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 1.3, when: () => !inside && on(), card: () => ({ tag: 'The sign at the corner', lines: [{ text: ac('name') || 'ACADEMIA', en: 'The Academy of Alba', look: { face: '#fbf3dc', edge: ACAD, ink: INK } }] }) });
+      SIGNS.add({ id: 'academy-sign', x: OUT.signAt.x, z: OUT.signAt.z, r: 1.0, when: () => !inside && on(), card: () => ({ tag: 'The sign at the corner', lines: [{ text: ac('name') || 'ACADEMIA', en: 'The Academy of Alba', look: { face: '#fbf3dc', edge: ACAD, ink: INK } }] }) });
       SIGNS.add({ id: 'academy-board', x: OUT.boardAt.x, z: OUT.boardAt.z, r: 1.3, when: () => !inside && on(), card: () => boardCard() });
     }
   }

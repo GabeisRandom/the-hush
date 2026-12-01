@@ -638,21 +638,27 @@ const FBBOSS = (() => {
     ST.shot('action', f, tgt, { yaw: 0.04, up: 1.0 });
     K.say(f, `${cry} ${where}`, { cls: 'foe shout boss hush', en: `${cryEn} (${seq.map(h => (h ? 'up high' : 'down low')).join(', then ')})`, dur: K.readTime(cryP + whereP) + 1.6 + n * 0.8 });
     K.emit('shout', { text: cryP, high: seq[0], foe: f, boss: true }); K.dodgeHint(true);
-    await K.wait(K.readTime(cryP + whereP) + 0.25);
-    for (let i = 0; i < n; i++) {
-      const high = seq[i];
-      K.emit('windup', { foe: f, high, boss: true });
-      await K.tween(P, high ? { lift: 1, gather: 0.3 } : { sweep: 0.35, gather: 0.3 }, 0.22, 'out');
-      const tp = K.timingWindow(BG.t + 0.7, high ? 'ArrowDown' : 'ArrowUp', () => ST.worldOf(tgt, 'mid'), { onPress: code => K.dodgeMove(tgt, code) });
-      if (high) await K.tween(P, { lift: 0.2, hit: 1 }, 0.45, 'in'); else await K.tween(P, { sweep: 1 }, 0.5, 'in');
-      const grade = await tp, c0 = BG.stats.counters || 0;
-      const ok = K.dodgeResult(f, tgt, grade, dmg, { puff: [tgt.x + 0.4, high ? 1.2 : 0.1, tgt.z, '#b9aee6'] });
-      if (!ok) { flash(0.75); BG.hitstop = 0.16; ST.shake(1.3, 1.0); snd('crunch'); } else { flash(0.25); ST.shake(0.6, 0.4); snd('swoosh'); }
-      if ((BG.stats.counters || 0) > c0) voiceAdd(K, 0.1);
-      await K.tween(P, { lift: 0, hit: 0, sweep: 0 }, 0.25, 'io');
-      if (BG.hearts <= 0) break;
-      if (i < n - 1) await K.wait(0.15);
-    }
+    // (polish round 4) its blows are shouted in one breath («¡Cállate! arriba … abajo»): a two-move answer («¡Agáchate y salta!»,
+    // «蹲下，然后跳») takes two of them in order, as for the armadillo's double attack (flow.js armaAttack, battle/react.js plan)
+    const RX = _ && _.react && typeof _.react.plan === 'function' ? _.react : null;
+    if (RX) RX.plan(n > 1 ? seq.slice() : null);
+    try {
+      await K.wait(K.readTime(cryP + whereP) + 0.25);
+      for (let i = 0; i < n; i++) {
+        const high = seq[i];
+        K.emit('windup', { foe: f, high, boss: true });
+        await K.tween(P, high ? { lift: 1, gather: 0.3 } : { sweep: 0.35, gather: 0.3 }, 0.22, 'out');
+        const tp = K.timingWindow(BG.t + 0.7, high ? 'ArrowDown' : 'ArrowUp', () => ST.worldOf(tgt, 'mid'), { onPress: code => K.dodgeMove(tgt, code) });
+        if (high) await K.tween(P, { lift: 0.2, hit: 1 }, 0.45, 'in'); else await K.tween(P, { sweep: 1 }, 0.5, 'in');
+        const grade = await tp, c0 = BG.stats.counters || 0;
+        const ok = K.dodgeResult(f, tgt, grade, dmg, { puff: [tgt.x + 0.4, high ? 1.2 : 0.1, tgt.z, '#b9aee6'] });
+        if (!ok) { flash(0.75); BG.hitstop = 0.16; ST.shake(1.3, 1.0); snd('crunch'); } else { flash(0.25); ST.shake(0.6, 0.4); snd('swoosh'); }
+        if ((BG.stats.counters || 0) > c0) voiceAdd(K, 0.1);
+        await K.tween(P, { lift: 0, hit: 0, sweep: 0 }, 0.25, 'io');
+        if (BG.hearts <= 0) break;
+        if (i < n - 1) { K.dodgeHint(true); await K.wait(0.15); }
+      }
+    } finally { if (RX) RX.plan(null); }
     await K.tween(P, { gather: 0 }, 0.3);
     await K.wait(0.2);
   }
