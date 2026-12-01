@@ -14,6 +14,8 @@
 const MH_FCHAPEL = (() => {
   if (typeof MOLMILL === 'undefined' || typeof MARSHT === 'undefined' || !MARSHT) return null;
   const M = MARSHT, T = () => MHFTXT, X = [-326, -300, -274, -248], Z = -306;
+  // (the task's frame in the save's language for the hint below: it had the Spanish «Si…, …-ría» in every language; the playthrough bot)
+  const frameIn = T0 => { const l = M.lang(), f = (T0 && T0.frame && T0.frame[l]) || '…'; return M.isCl(l) ? M.plainT(M.fillMimo(f, l)) : M.fillMimo(f, l); };
   const HW = MOLMILL.HW, HD = MOLMILL.HD, WH = MOLMILL.WH;
   const st = () => { const s = M.st('future'); return s.chapel || (s.chapel = {}); };
   const fS = () => M.st('future');
@@ -141,7 +143,7 @@ const MH_FCHAPEL = (() => {
   async function demoLucero(room, key) { const P = room.lucero; if (!P) return; M.lock(true); try { M.frame2(P.api, -1); await M.demo(P.api, T().DEMO[key], T().MARKS[key]); } finally { M.lock(false); } }
   async function imagine(room, taskKey, icon) {
     const r = await M.ask(T().TASKS[taskKey], { tips: T().TIPS, icon: icon || 'star' });
-    if (!r) { M.think('{lucero} is waiting, her lantern up. Imagine it out loud: «Si…, …-ría».', 4); return null; }
+    if (!r) { M.think(`{lucero} is waiting, her lantern up. Imagine it out loud: «${frameIn(T().TASKS[taskKey])}».`, 4); return null; }
     TIME.grade('mf.chapel.' + taskKey, r.letter); return r;
   }
   async function naveTask(room) {

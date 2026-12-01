@@ -124,10 +124,10 @@ class Sim {
   slide(x0, z0, x1, z1, y, r) {
     const ok = (x, z) => this.okAt(x, z, y);
     // (stranded where you couldn't have walked: any step toward shallower ground is allowed, so you can always get back to land)
-    if (!ok(x0, z0) && !this.okAt(x0, z0, y + 0.3)) { if (WORLD.terrainAt(x1, z1) >= WORLD.terrainAt(x0, z0) - 0.02) return WORLD.pushOut(x1, z1, r); return [x0, z0]; }
+    if (!ok(x0, z0) && !this.okAt(x0, z0, y + 0.3)) { if (WORLD.terrainAt(x1, z1) >= WORLD.terrainAt(x0, z0) - 0.02) return WORLD.pushOut(x1, z1, r, y); return [x0, z0]; }
     let x = x1, z = z1;
     if (!ok(x, z)) { if (ok(x1, z0)) z = z0; else if (ok(x0, z1)) x = x0; else { x = x0; z = z0; } }
-    [x, z] = WORLD.pushOut(x, z, r);
+    [x, z] = WORLD.pushOut(x, z, r, y);
     if (!ok(x, z)) { x = x0; z = z0; }
     return [x, z];
   }
@@ -165,7 +165,7 @@ class Sim {
     } else {
       M.y = this.ground(M.x, M.z, M.y);
       if (dist > 15) {
-        [M.x, M.z] = WORLD.pushOut(goal.x, goal.z, 0.3); M.y = this.ground(M.x, M.z);
+        [M.x, M.z] = WORLD.pushOut(goal.x, goal.z, 0.3, Y.y); M.y = this.ground(M.x, M.z);
         this.emit('poof', { x: M.x, z: M.z });
       } else if (M.copyJump > 0 && (M.copyJump -= dt) <= 0) {
         M.copyJump = -1;
@@ -174,7 +174,7 @@ class Sim {
       } else if (dist > (Y.speed > 0.5 || M.station ? 0.5 : 1.0) && (M.rest -= dt) <= 0) {
         const len = Math.min(dist, dist > 5 ? 3.2 : dist > 2.5 ? 2.2 : 1.4);
         let x1 = M.x + (gx / dist) * len, z1 = M.z + (gz / dist) * len;
-        [x1, z1] = WORLD.pushOut(x1, z1, 0.3);
+        [x1, z1] = WORLD.pushOut(x1, z1, 0.3, M.y);
         // (deep water stops a hop, unless there's a deck over it: Remanso's boardwalks, the docks)
         const t1 = WORLD.terrainAt(x1, z1);
         if ((t1 < DEEP || (WORLD.deepAt && WORLD.deepAt(x1, z1))) && !(this.ground(x1, z1, M.y + 1) > t1 + 0.2)) { x1 = M.x; z1 = M.z; }

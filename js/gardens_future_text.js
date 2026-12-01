@@ -361,7 +361,7 @@ const GFTXT = (() => {
       want: ASKP, alt: { zh: [['[请|qǐng]']], ja: ['ください'] }, aspect: ASKF, pres: ASKN,
       miss: { es: ['suelta', 'suéltalo'], pt: ['solta'], de: ['lass'], zh: ['[放开|fàng kāi]'], ja: ['はなせ'] } })),
     windows: T(ask({ title: 'It shut the glass with thorns. Ask it, politely, to open the windows.', words: ['w.gd_window'],
-      frame: { es: '¿___ abrir las ventanas, por favor?', pt: 'Você ___ abrir as janelas, por favor?', de: '___ du bitte die Fenster öffnen?', zh: '___ [打开|dǎ kāi] [窗户|chuāng hu] ？', ja: '[窓|まど] を [開|あ]けて ___ か ？' },
+      frame: { es: '¿___ abrir las ventanas, por favor?', pt: 'Você ___ abrir as janelas, por favor?', de: '___ du bitte die Fenster öffnen?', zh: '___ [打开|dǎ kāi] [窗户|chuāng hu] [吗|ma] ？', ja: '[窓|まど] を [開|あ]けて ___ か ？' },
       chips: { es: [['Podrías', 'could you']], pt: [['poderia', 'could']], de: [['Könntest', 'could you']], zh: [['[可以|kě yǐ]', 'could you (… 吗?)']], ja: [['いただけます', 'could you (very polite)']] },
       model: L('Could you open the windows, please?', '¿Podrías abrir las ventanas, por favor?', 'Você poderia abrir as janelas, por favor?', 'Könntest du bitte die Fenster öffnen?', '[可以|kě yǐ] [打开|dǎ kāi] [窗户|chuāng hu] [吗|ma] ？', '[窓|まど] を [開|あ]けて いただけます か ？'),
       want: ASKP, alt: { zh: [['[请|qǐng]']], ja: ['ください'] }, aspect: ASKF, pres: ASKN,

@@ -161,7 +161,9 @@ const UI = (() => {
       const body = L.parts ? partsHTML(L.parts, Math.floor(L.shown)) : L.full && L.html ? L.html : partial(L.text, Math.floor(L.shown));
       const english = L.full && L.en && showEn && L.en !== plainText(L.text || '') ? `<div class="en">${esc(L.en)}</div>` : '';
       el.className = 'bubble on' + (L.who === 'you' ? ' you' : '') + (L.hushed ? ' hushed' : '');
-      el.innerHTML = `<div class="who">${esc(L.name)}${tools}</div><div class="line">${body}</div>${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
+      // (a speaker's name in CJK.md's notation, «[寂静|jì jìng]» for the Hush, shows as the mode's plain text, never raw; the bot)
+      const who = isC() && /\[[^\]|]+\|[^\]]+\]/.test(L.name || '') ? CJK.plain(L.name, { lang }) : L.name;
+      el.innerHTML = `<div class="who">${esc(who)}${tools}</div><div class="line">${body}</div>${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
       if (L.full && L.text) words(L.text);          // count the words as seen once the line is out
     }
     el.classList.add('on');

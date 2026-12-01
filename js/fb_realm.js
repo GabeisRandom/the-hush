@@ -81,13 +81,20 @@ const FBREALM = (() => {
     { id: 'jetty', a: [0, 11.6, 0], b: [0, -6.2, 0], w: 3.6, open: () => true, jetty: true },
     { id: 'w1', a: [0, -6.2, 0], b: [0, -14.9, 0], w: 2.2, open: () => trial() > 1 },
     { id: 'w2', a: [0, -29.1, 0], b: [0, -41.7, 0], w: 2.2, open: () => trial() > 2 },
-    { id: 'w3', a: [-2.4, -57.8, 0], b: [-6.0, -67.6, -1.6], w: 2.2, open: () => trial() > 3 },
+    // (the playthrough bot, 2026-12-01: walking, T3 had two dead ends. Ramiro's jetty island touches the theater's island, but the
+    // walkable edges leave a gap, so w3j joins them once the boy has smiled. And w3 started behind the stage, which fills the island
+    // to its south edge: it now leaves from beside the stage, on the west)
+    { id: 'w3j', a: [7.2, -50.0, 0], b: [9.4, -50.0, 0], w: 2.2, open: () => trial() > 3 || (trial() === 3 && !!RS().t3.why) },
+    { id: 'w3', a: [-5.8, -54.6, 0], b: [-6.0, -67.6, -1.6], w: 2.2, open: () => trial() > 3 },
     { id: 'w4', a: [-4.4, -73.2, -1.6], b: [3.3, -78.9, -3.2], w: 2.0, open: () => !!RS().t4.g1 },
     { id: 'w5', a: [4.2, -83.8, -3.2], b: [-2.6, -88.9, -4.8], w: 2.0, open: () => !!RS().t4.g2 },
     { id: 'w6', a: [-3.8, -94.2, -4.8], b: [-1.2, -100.8, -7], w: 2.4, open: () => trial() > 4 },
   ];
   // things you can't walk through (x0, x1, z0, z1): the stage, the benches, the mirror's frame
-  const BLOCK = [[-4.7, 4.7, -57.7, -54.3], [-3.9, 3.9, -47.5, -46.6], [-3.9, 3.9, -45.0, -44.1], [-3.9, 3.9, -42.5, -41.6], [-2.9, 2.9, -22.35, -21.65]];
+  // (two rows of benches: a third, empty back row ran right across the end of the way in from the mirror, wider than the way and
+  // out to the island's edge, so walking in from T2 you were stopped behind it for good; only a load's spawn got you past it. The
+  // playthrough bot, 2026-12-01)
+  const BLOCK = [[-4.7, 4.7, -57.7, -54.3], [-3.9, 3.9, -47.5, -46.6], [-3.9, 3.9, -45.0, -44.1], [-2.9, 2.9, -22.35, -21.65]];
   // where a load (or a return) puts you, by trial
   const SPAWN = { 1: [0, 31.2, Math.PI, 0], 2: [0, -15.6, Math.PI, 0], 3: [0, -42.6, Math.PI, 0], 4: [-6.4, -68.6, Math.PI, -1.6], 5: [-1.4, -100.4, Math.PI, -7], 6: [-1.4, -100.4, Math.PI, -7] };
   // Lantern Night's lanterns on the jetty (the children's on the left, x < 0; the grown-ups' on the right): which is his?
@@ -326,8 +333,8 @@ const FBREALM = (() => {
     for (const s of [-1, 1]) { pcs.push({ geo: Gx().box, m: TK.M4(s * 4.75, 2.4, -7.4, 0.5, 4.8, 0.5), color: '#5a3f2a' }); pcs.push({ geo: Gx().box, m: TK.M4(s * 3.75, 2.6, -7.2, 1.6, 4.0, 0.12), color: '#a8423a' }); }
     pcs.push({ geo: Gx().box, m: TK.M4(0, 4.95, -7.4, 10.0, 0.6, 0.6), color: '#5a3f2a' });
     pcs.push({ geo: Gx().box, m: TK.M4(0, 4.4, -7.25, 9.0, 0.8, 0.12), color: '#a8423a' });
-    // the benches (three rows, facing the stage)
-    [3.0, 5.45, 7.95].forEach(dz => { pcs.push({ geo: Gx().box, m: TK.M4(0, 0.42, dz, 7.6, 0.1, 0.55), color: '#6a4c34' }); pcs.push({ geo: Gx().box, m: TK.M4(0, 0.75, dz + 0.28, 7.6, 0.55, 0.08), color: '#6a4c34' }); for (const s of [-1, 1]) pcs.push({ geo: Gx().box, m: TK.M4(s * 3.6, 0.2, dz, 0.1, 0.4, 0.5), color: '#5a3f2a' }); });
+    // the benches (two rows, facing the stage: see BLOCK)
+    [3.0, 5.45].forEach(dz => { pcs.push({ geo: Gx().box, m: TK.M4(0, 0.42, dz, 7.6, 0.1, 0.55), color: '#6a4c34' }); pcs.push({ geo: Gx().box, m: TK.M4(0, 0.75, dz + 0.28, 7.6, 0.55, 0.08), color: '#6a4c34' }); for (const s of [-1, 1]) pcs.push({ geo: Gx().box, m: TK.M4(s * 3.6, 0.2, dz, 0.1, 0.4, 0.5), color: '#5a3f2a' }); });
     g.add(TK.part(TK.merge(pcs), null, null, null, { mat: paperMat(I.uni, { map: paperTex() }), ink: 0.02 }));
     // each row's warm light (it comes on when that row's truth is told)
     [-47.05, -44.55, -42.05].forEach((z, r) => { const gl = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.6), new THREE.MeshBasicMaterial({ color: '#ffcf86', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); gl.rotation.x = -Math.PI / 2; gl.position.set(0, 0.03, z - ISLES.t3.z); g.add(gl); B.rows.push({ gl, k: 0, want: 0 }); });
@@ -765,6 +772,7 @@ const FBREALM = (() => {
       await FIN.say(boy.api, X().SCENE['boy.smile']);
       B.isles.t3.uni.want = 0; snd('chime');
       await wait(0.6);
+      await openWay('w3j');
       think(X().YOU.t3jetty, 5.5);
     } finally { lock(false); busy = false; G.cam.override = null; }
   }

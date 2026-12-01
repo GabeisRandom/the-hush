@@ -576,7 +576,7 @@ const MARSHT = (() => {
   const PSTEPS = [
     { _tt: true, text: 'The Gray Marsh: listen to Noa at the time crack on Candil’s south shore',
       why: 'Since the Sunken Ruins’ two echoes came home, something shimmers in Candil, where the boardwalk comes in. Noa’s voice is in it. (The old north road, past the cemetery’s gate.)',
-      done: s => seenIn(s, 'marsh.noa'), target: gateT, hint: '{mimo} sniffs the air on Candil’s south shore. A shimmer… and lamp oil?' },
+      done: s => seenIn(s, 'marsh.noa'), target: () => { const g = G(), Y = g && g.sim && g.sim.you; if (Y && typeof RUINS !== 'undefined' && RUINS.inBox && RUINS.inBox(Y.x, Y.z, 4) && RUINS.person) { const q = RUINS.person('quino'); if (q) return { x: q.x, z: q.z, hint: '{mimo} points at Quino’s ship: home first, then north.' }; } return gateT(); }, hint: '{mimo} sniffs the air on Candil’s south shore. A shimmer… and lamp oil?' },     // (from the Sunken Ruins' canyon: Quino's ship back first; the playthrough bot)
     { _tt: true, get text() { return fillEn('In the Past: find {luz}, the old lamplighter, at the Lantern House'); },
       get why() { return fillEn('Long ago, Candil stood on a clear lake. Last night was Lantern Night… and this morning a gray mist lies on the water, and the quiet young man who lived here is gone. {luz} taught him to light the lamps. Through the crack on the road in, or the one on the south shore.'); },
       done: s => !!sp(s).met, target: pastT('luz'), hint: '{mimo} points at an old woman with a lamplighter’s pole, by the tall tower in the middle of Candil.' },

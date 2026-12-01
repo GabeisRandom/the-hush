@@ -664,6 +664,10 @@ const WORLD = (() => {
       const k = gk(cx + 64, cz + 64); if (!GRID.has(k)) GRID.set(k, []); GRID.get(k).push(c);
     }
   }
+  // (the land's own solids: trees, rocks, logs, the station. They stand on the ground, so up in a room, which floats high over the
+  // far woods at y 300 (or Meridiana at 600), pushOut leaves them out: a tree below the drowned grotto's bridge was blocking the
+  // way to the throne. The playthrough bot, 2026-12-01)
+  C.forEach(c => { c.land = true; });
   C.forEach(addCollider);
   const extra = [];   // story things add solids here at runtime (NPCs, the chest, the fox)
   function pushOne(c, x, z, r) {
@@ -680,9 +684,9 @@ const WORLD = (() => {
     if (d < m && d > 1e-4) return [c.x + (dx / d) * m, c.z + (dz / d) * m];
     return [x, z];
   }
-  function pushOut(x, z, r) {
-    const l = GRID.get(gk(Math.floor(x / 8) + 64, Math.floor(z / 8) + 64));
-    if (l) for (const c of l) { if (Math.abs(x - c.x) > 9 || Math.abs(z - c.z) > 9) continue; [x, z] = pushOne(c, x, z, r); }
+  function pushOut(x, z, r, y) {
+    const l = GRID.get(gk(Math.floor(x / 8) + 64, Math.floor(z / 8) + 64)), up = y > 150;      // (y: where you stand; up in a room, the land's solids don't count)
+    if (l) for (const c of l) { if (Math.abs(x - c.x) > 9 || Math.abs(z - c.z) > 9 || (up && c.land)) continue; [x, z] = pushOne(c, x, z, r); }
     for (const c of extra) { if (Math.abs(x - c.x) > 9 || Math.abs(z - c.z) > 9) continue; [x, z] = pushOne(c, x, z, r); }
     return [clamp(x, L.bx0, L.bx1), clamp(z, L.bz0, L.bz1)];
   }

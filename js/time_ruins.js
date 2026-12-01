@@ -549,6 +549,13 @@ const RUINT = (() => {
     return c ? { x: c.x, z: c.z, hint: `{mimo} looks at the time crack: ${nm} is through there.` } : null;
   }
   const gateT = () => ({ x: CRACK.gate.x, z: CRACK.gate.z, hint: '{mimo} looks at the time crack by the beach. Noa’s voice is in it.' });
+  // (the canyon is only reached by Quino's ship: from anywhere else, the marker is on him at Port Brisa's long pier, not over the
+  // sea. The playthrough bot, 2026-12-01)
+  const byShip = t => () => {
+    const g = G(), Y = g && g.sim && g.sim.you;
+    if (Y && typeof RUINS !== 'undefined' && RUINS.inBox && !RUINS.inBox(Y.x, Y.z, 4) && typeof PORT !== 'undefined' && PORT.person) { const q = PORT.person('quino'); if (q) return { x: q.x, z: q.z, hint: '{mimo} points at Quino’s ship, at Port Brisa’s long pier: it sails to the Sunken Ruins.' }; }
+    return t();
+  };
   // examples inside English text (steps, quests, hints): each language's own, zh / ja in the mode's text
   const SX = {
     plup: { es: ['el río ya había bajado', 'alguien había abierto la puerta'], pt: ['o rio já tinha baixado', 'alguém tinha aberto a porta'], de: ['der Fluss war schon gesunken', 'jemand hatte die Tür geöffnet'],
@@ -574,7 +581,7 @@ const RUINT = (() => {
   const PSTEPS = [
     { _tt: true, text: 'The Sunken Ruins: listen to Noa at the time crack by the beach',
       why: 'Since Port Brisa’s two echoes came home, something shimmers at the head of the beach, where the gully goes up to the camp. Noa’s voice is in it. (Quino’s ship sails here from Port Brisa.)',
-      done: s => seenIn(s, 'ruins.noa'), target: gateT, hint: '{mimo} sniffs the air on the beach. A shimmer… and wet earth?' },
+      done: s => seenIn(s, 'ruins.noa'), target: byShip(gateT), hint: '{mimo} sniffs the air on the beach. A shimmer… and wet earth?' },
     { _tt: true, get text() { return fillEn('In the Past: find {professor}, at the temple’s trench'); },
       get why() { return fillEn('Long ago the canyon was green and the river still ran. The first dig had just found the temple’s door… and one night the river flooded. {professor} runs the dig. Through the crack in the old town, or the one by the beach.'); },
       done: s => !!sp(s).met, target: pastT('professor'), hint: '{mimo} points at a woman in a sun hat, by a trench in front of the temple.' },

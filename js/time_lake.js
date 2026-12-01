@@ -551,7 +551,7 @@ const LAKET = (() => {
       done: s => askedN(s) >= 3, target: () => via('past', () => (typeof LK_PAST !== 'undefined' && LK_PAST ? LK_PAST.target('asked') : null)), hint: '{mimo} tugs your sleeve toward someone who saw the boy.' },
     { _tt: true, text: 'Walk the dry sandbar to the little island, and get through the frogs’ grotto ({n}/3)', n: s => Math.min(3, sp(s).floors || 0),
       get why() { return fillEn(`The lake is low this winter: the sandbar runs from the end of the pier to the little island. Inside, {mimo} moves only in memories, and its verbs are irregular (${sx('mem')}).`); },
-      done: s => (sp(s).floors || 0) >= 3, target: pastT('door'), hint: '{mimo} looks out along the sandbar, at the little island.' },
+      done: s => (sp(s).floors || 0) >= 3, target: () => (sp(G().state).sent || (sp(G().state).floors || 0) > 0 ? pastT('door')() : pastT('ferryman')()), hint: '{mimo} looks out along the sandbar, at the little island.' },     // (the ferryman sends you first: till then the marker is on him, not on the grotto's shut mouth; the playthrough bot, 2026-12-01)
     { _tt: true, text: 'At the throne: tell the Frog King what he did, and free Elio’s echo',
       get why() { return fillEn(`The Frog King, young and very vain, croaks all night on the boy’s island. Find him among his look-alike guards, then tell him what he did: ${sx('told')}.`); },
       done: s => echoIn(s, 'past'), target: pastT('door'), hint: '{mimo} looks at the grotto’s mouth on the little island.' },

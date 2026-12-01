@@ -21,6 +21,10 @@ const PK_FTOWER = (() => {
   const shut = () => !!TIME.flag('now', 'pkShutters');
   const LY = M.LY;
   let K = null;
+  // advice's opening in the save's language (these English lines had the Spanish «{mimo}, yo que tú…» in every language; the
+  // playthrough bot, 2026-12-01): the same words as PKFTXT's 'order' line
+  const ADVICE = { es: '{mimo}, yo que tú…', pt: '{mimo}, no seu lugar, eu…', de: '{mimo}, an deiner Stelle würde ich …', zh: '{mimo} ， [要是|yào shi] [我|wǒ] [是|shì] [你|nǐ] …', ja: '{mimo} 、 わたし だったら …', en: '{mimo}, if I were you, I’d…' };
+  const adviceEx = () => { const l = M.lang(), t = M.fillMimo(ADVICE[l] || ADVICE.en, l); return M.isCl(l) ? M.plainT(t) : t; };
   // a sentence to Lía (a what-if, a guess, advice)
   async function task(key) {
     const r = await M.ask(T().TASKS[key], { tips: T().TIPS, icon: 'star' });
@@ -181,7 +185,7 @@ const PK_FTOWER = (() => {
     M.lock(true);
     try { M.shot(K.V(room.R.x - 2.6, K.Y0 + 3.0, room.R.z + 4.4), K.V(room.spot.x, K.Y0 + 1.6, room.spot.z)); await K.wait(0.6); M.frame2(room.guide.api); await M.say(room.guide.api, ln('tw.boss')); } finally { M.lock(false); }
     const r = typeof PKBOSS !== 'undefined' && PKBOSS ? await PKBOSS.fightCuckoo() : { outcome: 'win' };
-    if (!r || r.outcome !== 'win') { M.think(r && r.outcome === 'lose' ? 'Ouch… Catch your breath, then try again. Advice, not orders: «{mimo}, yo que tú…»!' : 'The cuckoo shrinks back into its frozen door.', 4.5); return; }
+    if (!r || r.outcome !== 'win') { M.think(r && r.outcome === 'lose' ? `Ouch… Catch your breath, then try again. Advice, not orders: «${adviceEx()}»!` : 'The cuckoo shrinks back into its frozen door.', 4.5); return; }
     s.boss = true; room.ckSolid.x = 1e5;
     M.lock(true);
     try {
@@ -246,7 +250,7 @@ const PK_FTOWER = (() => {
     const s = st();
     if (room.i === 1 && !s.ambush) {
       await K.wait(1.0);
-      await M.you('Snowballs tumbling down the stairs! Tomorrow, {mimo} only moves on advice: «{mimo}, yo que tú…».');
+      await M.you(`Snowballs tumbling down the stairs! Tomorrow, {mimo} only moves on advice: «${adviceEx()}».`);
       const r = typeof PKBOSS !== 'undefined' && PKBOSS && PKBOSS.fightAdvice ? await PKBOSS.fightAdvice({ foes: [{ kind: 'snowball', color: 'blue', size: 'small' }, { kind: 'snowball', color: 'green', size: 'small' }, { kind: 'hushling', color: 'blue', size: 'small' }], place: { x: 240, z: -271.6, biome: 'snow' } })
         : await TIME.fight({ foes: [{ kind: 'snowball', color: 'blue', size: 'small' }, { kind: 'snowball', color: 'green', size: 'small' }], place: { x: 240, z: -271.6, biome: 'snow' } });
       if (!r || r.outcome !== 'win') return false;

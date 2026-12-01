@@ -20,6 +20,9 @@
 const MH_FUT = (() => {
   if (typeof TIME === 'undefined' || typeof MARSHT === 'undefined' || !MARSHT) return null;
   const A = TIME.API, V = A.V, gy = A.gy, snd = A.snd, M = MARSHT, MS = MARSH, T = () => MHFTXT;
+  // (a task's frame in the save's language, for the lines that hint at it: they had the Spanish «Si…, …-ría» in every language;
+  // the playthrough bot, 2026-12-01)
+  const frameIn = T0 => { const l = M.lang(), f = (T0 && T0.frame && T0.frame[l]) || '…'; return M.isCl(l) ? M.plainT(M.fillMimo(f, l)) : M.fillMimo(f, l); };
   const G = () => A.G;
   const st = () => M.st('future');
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
@@ -217,7 +220,7 @@ const MH_FUT = (() => {
   async function wakeScene(id) {
     const s = st(), P = () => who(id); if (!P()) return;
     M.lock(true); try { M.frame2(P()); await wait(0.3); await M.say(P(), ln(id + '.stone')); } finally { M.lock(false); }
-    const r = await M.ask(T().TASKS[id], { tips: T().TIPS }); if (!r) { M.think('The stone is waiting. Imagine it out loud: «Si…, …-ría».', 4); return; }
+    const r = await M.ask(T().TASKS[id], { tips: T().TIPS }); if (!r) { M.think(`The stone is waiting. Imagine it out loud: «${frameIn(T().TASKS[id])}».`, 4); return; }
     TIME.grade('mf.' + id, r.letter);
     (s.woke || (s.woke = {}))[id] = r.letter; G().save();
     M.lock(true);
@@ -268,7 +271,7 @@ const MH_FUT = (() => {
     const s = st(), p = nowPerson('nieves'); if (!p) return;
     const q = { id: 'nieves', name: p.name || 'Nieves', x: p.x, y: p.y, z: p.z, top: 2.1 };
     M.lock(true); try { p.talking = true; M.frame2(q); await M.say(q, ln('warn.now')); } finally { p.talking = false; M.lock(false); }
-    const r = await M.ask(T().TASKS.warn, { tips: T().TIPS }); if (!r) { M.think('{nieves} is listening. The message, word for word: «Si alguien le enseñara…»', 4.5); return; }
+    const r = await M.ask(T().TASKS.warn, { tips: T().TIPS }); if (!r) { M.think(`{nieves} is listening. The message, word for word: «${frameIn(T().TASKS.warn)}»`, 4.5); return; }
     TIME.grade('mf.warn', r.letter);
     M.lock(true); try { p.talking = true; M.frame2(q); await M.say(q, ln('warn.done')); TIME.flag('now', 'mfWarn', true); TIME.refresh(); s.warnTold = true; G().save(); } finally { p.talking = false; M.lock(false); }
     G().state.coins = (G().state.coins || 0) + 6; UI.toast('+6 coins'); snd('chest');

@@ -63,8 +63,8 @@ const MER = (() => {
     return [x, z];
   }
   const p0 = WORLD.pushOut;
-  WORLD.pushOut = function (x, z, r) {
-    if (!inside || !cur || !BUILT[cur]) return p0.call(this, x, z, r);
+  WORLD.pushOut = function (x, z, r, y) {
+    if (!inside || !cur || !BUILT[cur]) return p0.call(this, x, z, r, y);
     const b = BUILT[cur], p = P();
     for (const c of b.solids) { if (Math.abs(x - c.x) > 16 || Math.abs(z - c.z) > 16) continue; [x, z] = pushOne(c, x, z, r); }
     for (const c of b.extra) { if (Math.abs(x - c.x) > 4 || Math.abs(z - c.z) > 4) continue; [x, z] = pushOne(c, x, z, r); }
