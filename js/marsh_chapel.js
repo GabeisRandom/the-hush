@@ -911,8 +911,8 @@ const MARSHMUSIC = (() => {
     const forms = [it[l], it.pl && it.pl[l], ...((it.alt && it.alt[l]) || [])].filter(Boolean);
     if (l === 'zh' || l === 'ja') {
       if (typeof CJK === 'undefined') return false;
-      const k = CJK.canon(String(text), l), raw = String(text).replace(/\s/g, '');
-      return forms.some(f => { const fk = CJK.canon(CJK.plain(f, { lang: l }), l), ch = CJK.chars ? String(CJK.chars(f, { lang: l })).replace(/\s/g, '') : ''; return (!!fk && k.includes(fk)) || (!!ch && raw.includes(ch)); });
+      const k = CJK.canonLoose(String(text), l), raw = String(text).replace(/\s/g, '');      // (loose: a は either way)
+      return forms.some(f => { const fk = CJK.canonLoose(CJK.plain(f, { lang: l }), l), ch = CJK.chars ? String(CJK.chars(f, { lang: l })).replace(/\s/g, '') : ''; return (!!fk && k.includes(fk)) || (!!ch && raw.includes(ch)); });
     }
     const said = ' ' + fold(text) + ' ';
     return forms.some(f => said.includes(' ' + fold(f) + ' '));

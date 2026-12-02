@@ -61,7 +61,7 @@ const TOWNLIFE = (() => {
   // (zh / ja keys: matched in the typed text or its pinyin / rōmaji, which has no spaces between words)
   const hasAny = (text, keys) => {
     if (!keys) return false;
-    if (cjkGame()) { const c = CJK.canon(text, realLang()) + ' ' + String(text); return keys.some(k => c.includes(/^[a-z ]+$/.test(k) ? k.replace(/ /g, '') : k)); }
+    if (cjkGame()) { const c = CJK.canon(text, realLang()) + ' ' + CJK.canonLoose(text, realLang()) + ' ' + String(text); return keys.some(k => c.includes(/^[a-z ]+$/.test(k) ? k.replace(/ /g, '') : k)); }      // (a は read either way: «ha» in a word, «wa» as the particle)
     const n = nn(text); return keys.some(k => n.includes(' ' + norm(k) + ' '));
   };
 
@@ -1959,7 +1959,7 @@ const TOWNLIFE = (() => {
   const keysOf = (ph, tl = ph.tl) => {
     if (!cjkGame()) return ph.keys || [tl];
     const l = realLang(), own = CJK.chars(tl, { lang: l }).replace(/[\s。、，！？：；「」“”…!?,.]/g, '');
-    return [...(ph.keys || []), own, CJK.canon(tl, l)].filter(Boolean);
+    return [...(ph.keys || []), own, CJK.canon(tl, l), CJK.canonLoose(tl, l)].filter(Boolean);
   };
   const enF = s => (s == null ? s : fillVars(enC(s)));          // (an English text of a zh / ja table: its «» in the mode)
   function phrasePanel(sm, ph, mode) {

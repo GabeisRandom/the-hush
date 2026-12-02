@@ -6,7 +6,8 @@
 //   parse(src) → tokens { s, r, kind: 'han' | 'kana' | 'punct' | 'latin' | 'slot' } · split(src) → raw token strings
 //   html(src, o) <ruby> HTML for the mode. o: { lang, mode, n (typewriter budget), ruby: true | 'always' | false, cap, expose }
 //   plain(src) the mode's plain text · roman(src) pinyin / rōmaji · chars(src) characters (speech) · len(src) for html's n
-//   canon(text, l) the key typed answers are compared by · same(a, b) · similar(a, b) 0..1 · contains(text, src)
+//   canon(text, l) the key typed answers are compared by (ja: the particle は «wa», a は in a word «ha») · canonLoose(text, l)
+//   (every は «wa», for comparing) · same(a, b) · similar(a, b) 0..1 · contains(text, src) (these three compare loosely)
 //   typed(text) → units · wordOf(src) · matchAt(word, units, i): character- and tone-aware matching (shop.js, LEX.heard)
 //   addSource(x) feeds the dictionary (strings, arrays, objects with zh / ja fields) · candidates(raw) (the IME's list)
 //   seen(src) · used(typed, expected) · known(ch) · learn(chars) (the script school) · mastery(ch) · stats() · THRESH
@@ -387,13 +388,19 @@ const CJK = (() => {
   }
   // Han written without brackets (typed answers, a slip in the data): the longest dictionary words, else each character's
   // most common reading. ja keeps its kana as they are. → [{ s, r }] (r '' when nothing is known)
-  function lookup(text, l) {
+  // o.dict (ja): a number + counter that is also a word with another reading takes that reading (十分: じゅうぶん "enough", not
+  // じゅっぷん "ten minutes"); same() tries it when the counter's reading doesn't match
+  function lookup(text, l, o) {
     ensure();
     const W = D[l].words, ch = [...text], out = [];
     for (let i = 0; i < ch.length;) {
       let hit = null;
       if (l === 'ja') {
         const nb = jaNumberAt(ch, i);
+        if (nb && nb.ctr && o && o.dict) {
+          const e = W.get(nb.s), alt = e && Object.keys(e.rs).map(toHira).find(r => r !== nb.r);
+          if (alt) { out.push({ s: nb.s, r: alt, n: nb.n }); i += nb.n; continue; }
+        }
         if (nb) {
           // (a longer dictionary word that starts with the number still wins when no counter follows: 一緒, 三日月)
           let dict = null;
@@ -458,10 +465,10 @@ const CJK = (() => {
     }
     return out;
   }
-  // ja: a word's segments with their hiragana [{ s, k, han }] (Han without a reading comes from the dictionary)
-  function jaSegs(t) {
+  // ja: a word's segments with their hiragana [{ s, k, han }] (Han without a reading comes from the dictionary; o: lookup's)
+  function jaSegs(t, o) {
     if (t.segs.every(g => g.r || !g.han)) return t.segs.map(g => ({ s: g.s, k: toHira(g.han ? g.r : g.s), han: g.han }));
-    return lookup(t.s, 'ja').map(p => ({ s: p.s, k: p.r || '', han: [...p.s].some(isHan) }));
+    return lookup(t.s, 'ja', o).map(p => ({ s: p.s, k: p.r || '', han: [...p.s].some(isHan) }));
   }
   // zh: a word's characters with their syllables [{ s, r }] (a bracket whose count is off keeps its reading whole)
   function zhChars(t) {
@@ -570,13 +577,19 @@ const CJK = (() => {
   // canon(text, l): the key answers are compared by (a key, not for showing). zh: toneless pinyin (ü = v = u), no spaces or
   // punctuation, tone digits dropped, characters through the dictionary. ja: rōmaji the same way: kana and katakana alike,
   // kanji through the dictionary, Hepburn = wāpuro (shi/si, tsu/tu, chi/ti, fu/hu, ji/zi, o/wo), long vowels collapsed
-  // (ō = ou = oo = oh = o), and は / へ / を = wa / e / o wherever they are (typed the wāpuro way too).
+  // (ō = ou = oo = oh = o), へ / を = e / o wherever they are, and は = «wa» as the particle but «ha» inside a word (2026-12-02:
+  // 晴れた is «hareta», はず «hazu», 今日は «kyowa»; the particle typed «ha» (wāpuro) is still «wa»: see haRun).
+  //   o.loose: the old key, every は «wa» (what same / similar / contains compare: a は read either way still matches)
+  //   o.dict: a number + counter that's also a word reads as the word (十分 じゅうぶん; lookup)
+  // canonLoose(text, l) = canon(text, l, { loose: true }).
   const defLang = text => (isCJK(lang()) ? lang() : guess(String(text == null ? '' : text)) || 'zh');
-  function canonKana(h) {
-    const loose = toHira(h).replace(/は/g, 'わ').replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
+  function canonKana(h, o) {
+    let loose = toHira(h);
+    if (!(o && o.ha)) loose = loose.replace(/は/g, 'わ');          // (o.ha: the caller already turned each particle は into わ)
+    loose = loose.replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
     return romaji(loose, { flat: true }).toLowerCase().replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1').replace(/[^a-z]/g, '');
   }
-  function canon(text, l) {
+  function canon(text, l, o) {
     l = l || defLang(text);
     const toks = expand(String(text == null ? '' : text), l, {});
     if (l === 'zh') {
@@ -587,19 +600,84 @@ const CJK = (() => {
       }
       return out;
     }
-    return canonKana(kanaOf(toks));
+    const loose = !!(o && o.loose);
+    return canonKana(kanaOf(toks, { ha: !loose, dict: !!(o && o.dict) }), { ha: !loose });
   }
-  // ja: a text as loose hiragana (kanji through the dictionary, rōmaji converted, は / へ / を as わ / え / お)
-  function kanaOf(toks) {
-    if (!Array.isArray(toks)) toks = expand(String(toks == null ? '' : toks), 'ja', {});
-    let kana = '';
-    for (const t of toks) {
-      if (t.segs) kana += jaSegs(t).map(g => g.k || g.s).join('');
-      else if (t.kind === 'latin') kana += toKana(t.s.replace(/[^a-zA-Z'\-āīūēōâîûêô]/g, ''), { final: true });
+  const canonLoose = (text, l) => canon(text, l, { loose: true });
+  // ja, the particle は or a は inside a word, in a run of kana (hiragana) with no kanji in it. before: something comes
+  // before the run in its word (a kanji's reading: 今日は, 来るはず), or a closing quote just before it (「感染」はなし). latin:
+  // the run was typed in rōmaji. → the run with each particle は as わ.
+  // Only what's sure is «ha»: a は that starts a word (a token of the notation, or a word typed alone: はず, はい, «hareta»),
+  // one after a lone お / ご (おはなし, ごはん), one before っ / ん / ー / a small kana (はっきり, ハート), and a few kana words:
+  // はず (はずだ, はずがない…), おはよう, はじめ / はじまる, 晴れ, はいはい. Anywhere else in the middle of a run of kana it's
+  // the particle, as it always was (わたしは, ではない, こんにちは, これはいい: a guess there would misread «これはやすい» as はやす).
+  // Typed in rōmaji, a word is what's between spaces, the way the game writes it («ohana», «oiharatta», «Haha ga»): «ha» inside
+  // one is in the word, and only a last «ha» is the particle («kyou ha», «kyouha», «deha arimasen»).
+  const HA_IN = [/^はず(?=[がだでのなじもは]|$)/, /^はじめ/, /^はじま[るっりられ]/, /^はれ(?=[たてるまなのでだ]|$)/];
+  function haRun(run, before, latin) {
+    if (run.indexOf('は') < 0) return run;
+    let out = '';
+    for (let j = 0; j < run.length; j++) {
+      const c = run[j];
+      if (c !== 'は') { out += c; continue; }
+      const rest = run.slice(j), nx = run[j + 1] || '';
+      let inWord;
+      if (run.length === 1) inWord = false;
+      else if (/^は+$/.test(run)) inWord = true;                     // (はは, «haha»: 母)
+      else if (latin) inWord = j < run.length - 1;
+      else inWord = /[っんーゃゅょぁぃぅぇぉゎ]/.test(nx) || HA_IN.some(re => re.test(rest)) || (j === 0 && !before)
+        || (j === 1 && !before && /[おご]/.test(run[0])) || (rest.startsWith('はよう') && run[j - 1] === 'お') || (rest.startsWith('はい') && run.slice(j - 2, j) === 'はい');
+      out += inWord ? 'は' : 'わ';
     }
-    return toHira(kana).replace(/は/g, 'わ').replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
+    return out;
   }
-  function same(a, b, l) { l = l || defLang(b); const x = canon(a, l); return !!x && x === canon(b, l); }
+  // a token's hiragana with each は decided: the particle → わ, in a word → は (a kanji's reading is all word: 晴れ; but kana a
+  // dictionary word carries after its kanji are read like any run: a «今日は» learned glued keeps its particle). after: the
+  // token comes right after a closing quote or bracket.
+  function haToken(t, segs, after) {
+    if (t.part === 'wa') return 'わ';
+    let out = '', run = '', before = !!after;
+    const flush = () => { if (run) out += haRun(run, before); run = ''; };
+    for (const g of segs) {
+      const k = toHira(g.k || g.s);
+      if (!g.han) { run += k; continue; }
+      flush();
+      const tail = (String(g.s).match(/[ぁ-ゖァ-ヺー]+$/) || [''])[0], tk = toHira(tail);
+      if (tk && tk.includes('は') && k.endsWith(tk) && k.length > tk.length) { out += k.slice(0, -tk.length); before = true; run = tk; continue; }
+      out += k; before = true;
+    }
+    flush();
+    return out;
+  }
+  // ja: a text as hiragana (kanji through the dictionary, rōmaji converted, へ / を as え / お; は as わ everywhere, or with o.ha
+  // only where it's the particle: haToken). o.dict: lookup's.
+  function kanaOf(toks, o) {
+    if (!Array.isArray(toks)) toks = expand(String(toks == null ? '' : toks), 'ja', {});
+    const ha = !!(o && o.ha), lo = o && o.dict ? { dict: true } : undefined;
+    let kana = '', close = false;
+    for (const t of toks) {
+      if (t.segs) { const segs = jaSegs(t, lo); kana += ha ? haToken(t, segs, close) : segs.map(g => g.k || g.s).join(''); }
+      else if (t.kind === 'latin') { const k = toHira(toKana(t.s.replace(/[^a-zA-Z'\-āīūēōâîûêô]/g, ''), { final: true })); kana += ha ? haRun(k, false, true) : k; }
+      close = t.kind === 'punct' && /[」』）)】〉》”’"]$/.test(t.s);
+    }
+    kana = toHira(kana);
+    if (!ha) kana = kana.replace(/は/g, 'わ');
+    return kana.replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
+  }
+  // (compared loosely, the way it always was: a は read as «wa» or «ha» either way still matches, so «hareta», «wareta», «kyou ha»
+  // and «kyou wa» all count; and a number + counter typed in kanji may be the word it also spells: 十分 for [十分|じゅうぶん])
+  const numCtr = s => /[〇零一二三四五六七八九十百千万]/.test(String(s == null ? '' : s));
+  function same(a, b, l) {
+    l = l || defLang(b);
+    const x = canonLoose(a, l);
+    if (!x) return false;
+    const y = canonLoose(b, l);
+    if (x === y) return true;
+    if (l !== 'ja' || !(numCtr(a) || numCtr(b))) return false;
+    for (const s of [a, b]) if (/\[[^\]|]+\|/.test(String(s))) addSource(String(s), l);          // (the expected word's own reading: [十分|じゅうぶん]; never what was typed)
+    const x2 = canon(a, l, { loose: true, dict: true }), y2 = canon(b, l, { loose: true, dict: true });
+    return x2 === y || x === y2 || x2 === y2;
+  }
   function lev(a, b) {
     let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
     for (let i = 1; i <= a.length; i++) {
@@ -611,7 +689,7 @@ const CJK = (() => {
   }
   function similar(a, b, l) {
     l = l || defLang(b);
-    const x = canon(a, l), y = canon(b, l);
+    const x = canonLoose(a, l), y = canonLoose(b, l);
     return x && y ? 1 - lev(x, y) / Math.max(x.length, y.length) : 0;
   }
   // zh: a text's toneless syllables (characters through the dictionary, letters segmented)
@@ -627,9 +705,9 @@ const CJK = (() => {
   // so «da» doesn't match inside «dan»; ja looks for the word's rōmaji in the whole.
   function contains(text, src, l) {
     l = l || defLang(src);
-    if (l === 'ja') {          // (kana first: collapsing long vowels can run words together, を + うって → "otte")
-      const k = kanaOf(src), w = canon(src, l);
-      return (!!k && kanaOf(text).includes(k)) || (!!w && canon(text, l).includes(w));
+    if (l === 'ja') {          // (kana first: collapsing long vowels can run words together, を + うって → "otte"; loose: a は either way)
+      const k = kanaOf(src), w = canonLoose(src, l);
+      return (!!k && kanaOf(text).includes(k)) || (!!w && canonLoose(text, l).includes(w));
     }
     const S = sylList(text), W = sylList(src);
     if (!W.length) return false;
@@ -1213,7 +1291,7 @@ const CJK = (() => {
 
   return { isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars,
-    canon, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
+    canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag,
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {

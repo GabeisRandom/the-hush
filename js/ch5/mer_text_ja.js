@@ -5,6 +5,18 @@
 // lines say わたし, never 僕 / 俺, and nothing calls the player 彼 or 彼女.
 (() => {
   if (typeof MERTXT === 'undefined') return;
+  // (2026-12-02, the ja audit's bug 7) is there a passive? Read by the ja dictionary: a verb in the passive (送られました, 書かれた,
+  // 発送された, 待たされた), or an ichidan / 来る verb's 〜られ (届けられました: there the passive is written like the potential).
+  // A verb that only ends like one (疲れた, 晴れた, 生まれた, 流れた, 離れて) isn't. With no pack: the old markers, on the text
+  // and its rōmaji.
+  const PASS_OLD = /[あかがさざただなはばぱまやらわ]れ(る|た|て|ま)|[kgsztdnhbpmyrw]are(ru|ta|te|ma)/i;
+  function passiveJa(text) {
+    const t = String(text == null ? '' : text);
+    let a = null;
+    try { const P = typeof DICT !== 'undefined' && DICT.pack ? DICT.pack('ja') : null; if (P) a = P.analyze(t); } catch (e) { a = null; }
+    if (!a || !a.words || !a.words.length) { let s = t; try { s += ' ' + CJK.canon(t, 'ja'); } catch (e) { /* */ } return PASS_OLD.test(s); }
+    return a.words.some(w => !!w && w.pos === 'v' && !!w.f && (w.f.pass || (w.f.pot && (w.cls === 'ichidan' || w.cls === 'kuru') && /られ/.test(String(w.form || '') + ' ' + String(w.read || '')))));
+  }
   MERTXT.add('ja', {
     NAMES: { street: '[灯台通|とうだいどお]り', home: '[灯台通|とうだいどお]り 12 [番地|ばんち]', pet: 'ことり[屋|や]', noise: '[騒音|そうおん]', din: 'ガヤガヤ', meg: '[大|だい]メガホン', preg: '[呼|よ]び[込|こ]み [大王|だいおう]' },
     STOPS: { centro: '[灯台町|とうだいちょう]', uni: '[大学前|だいがくまえ]', puerto: '[港|みなと] の [市場|いちば]', casa: '[灯台通|とうだいどお]り 12 [番地|ばんち]' },
@@ -212,10 +224,14 @@
     },
     // (checked on what you typed and on its rōmaji, run together: CJK.canon)
     NEED: {
-      passive: /[あかがさざただなはばぱまやらわ]れ(る|た|て|ま)|[kgsztdnhbpmyrw]are(ru|ta|te|ma)/i,
+      // (2026-12-02, the ja audit's bug 7) the passive is read by the dictionary (passiveJa below): a verb that only ends like one
+      // (疲れた, 晴れた, 生まれた, 流れた, 離れて) isn't one
+      passive: text => (passiveJa(text) ? null : { sev: 'miss' }),
       seq: /まず|それから|次に|最後に|最初に|そして|mazu|sorekara|tsugini|saigoni|saishoni|soshite/i,
       cond: /いただけ|いただき|もらえ|くださいません|でしょうか|ませんか|itadake|itadaki|morae|kudasaimasen|deshouka|masenka/i,
-      report: /と(言|い)って|と(言|い)い|という(こと|意味)|って(言|い)|そう(です|だ)|toitte|toii|toiukoto|toiuimi|tteitte|soudesu|souda/i,
+      // (bug 9: hearsay そうだ follows a plain form, 降るそうです, 高いそうです, 元気だそうです; the «looks like» そう follows a stem,
+      // 降りそうです, 高そう, 元気そう, and isn't a report. CJK.canon folds そう to «so»)
+      report: /と(言|い)って|と(言|い)い|という(こと|意味)|って(言|い)|[うくぐすつぬぶむるたいだ]\s*そう\s*(です|だ)|toitte|toii|toiukoto|toiuimi|tteitte|(?:u|[aiuo]i|ta|da)\s*sou?\s*(?:desu|da)/i,
     },
     NEED_TIP: {
       passive: 'Say what happened to it in the passive (〜られる / 〜される): «送られました» (okuraremashita), «図書館に届けられました».',

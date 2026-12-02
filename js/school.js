@@ -14,9 +14,13 @@
 // and the teacher's next line shows it happening. Progress: G.state.school (saved with the game); learned characters are
 // saved with LEX (lex.C). Rewards: a seal stamp, Mimo's brush hat, a certificate. In pinyin / rōmaji mode the school still
 // teaches the characters, and after the first lessons offers to switch to character mode (never forces it).
+// The course (DESIGN.md §21.35 S): after the first lessons (ja: three more katakana lessons, jk1–jk3), the characters all the
+// way, read from js/school_course_zh.js and js/school_course_ja.js (window.SCHOOL_COURSE): lessons of 6, units of 10 with a
+// seal each, new words as LEX items sc.<lang>.<n>, character cards for flashcards.js, the stamp book; see "the course" below.
 //   SCHOOL.init(game) · as a room (main.js ROOMS): .inside · .OUTSIDE · .interactables() · .update(dt, t) · .curiosities()
 //   · .target() · .enter() · .leave() · outdoors: .outdoor(dt, t) (main.js, every frame) · .claims(doorId) (interiors.js)
-//   · .hatOn() (main.js: the straw hat steps aside) · .mapMark(dpr) (minimap.js: a red seal on the door) · ._ (tests)
+//   · .hatOn() (main.js: the straw hat steps aside) · .mapMark(dpr) (minimap.js: a red seal on the door) · .course(lang)
+//   · .cardChars(lang) (flashcards.js) · ._ (tests: courseCheck(lang) → [] when clean, t.setupCourse(n))
 
 const SCHOOL = (() => {
   const INK = '#2b2235', PAPER = '#fffaf0', RED = '#c8322a';
@@ -189,6 +193,29 @@ const SCHOOL = (() => {
         { k: 'ブパー', tip: 'The dots work here too: フ → ブ (bu), ハ → パ (pa). In katakana, a long bar ー makes the sound before it long: ブルーノ is Bu-ruu-no.' }],
       words: [{ w: 'ミモ', en: 'Mimo', icon: 'sc_mimo' }, { w: 'ロサ', en: 'Rosa', icon: 'sc_rosa' }, { w: 'ノア', en: 'Noa', icon: 'letter' }, { w: 'ブルーノ', en: 'Bruno', icon: 'sc_bruno' }, { w: 'パン', en: 'bread', icon: 'bread' }],
       rounds: ['meet', 'pair', 'sound', 'word', 'type'] },
+    // (DESIGN.md §21.35 S: j6 met ten katakana; N5 needs them all, so three more lessons come before the kanji. Saves keep their
+    // done lessons: these show as new ones, and the kanji course opens after them.)
+    { id: 'jk1', title: 'Katakana: ア to ソ', blurb: 'The vowels, k and s, written sharp: アイス, ケーキ', kana: true, kata: true,
+      rows: [{ k: 'アイウエオ', tip: 'The vowels in katakana. ア you know from ノア; イ is two strokes, a person leaning on a stick.' },
+        { k: 'カキクケコ', tip: 'k + each vowel. カ is the hiragana か without its little stroke, and ケ is a sharp け.' },
+        { k: 'サシスセソ', tip: 'シ (shi) and ツ (tsu) are a famous pair: シ’s dots sit on the left, ツ’s on top. ソ and ン are a pair too.' }],
+      words: [{ w: 'アイス', en: 'ice cream', icon: 'icecream' }, { w: 'ケーキ', en: 'cake', icon: 'cake' }, { w: 'コイン', en: 'coin', icon: 'coin' }, { w: 'カエル', en: 'frog', icon: 'frog' }, { w: 'ソーダ', en: 'soda', icon: 'soda' }],
+      rounds: ['meet', 'pair', 'sound', 'word', 'type'] },
+    { id: 'jk2', title: 'Katakana: タ to ホ', blurb: 't, n and h: ハチ, テーブル, チーズ', kana: true, kata: true,
+      rows: [{ k: 'タチツテト', tip: 't + each vowel, with チ (chi) and ツ (tsu), like their hiragana twins.' },
+        { k: 'ナニヌネノ', tip: 'n + each vowel. ノ is one stroke: you know it from ノア.' },
+        { k: 'ハヒフヘホ', tip: 'h + each vowel. ヘ looks the same in hiragana and katakana!' }],
+      words: [{ w: 'ハチ', en: 'bee', icon: 'bee' }, { w: 'ニコ', en: 'Nico', icon: 'letter' }, { w: 'テーブル', en: 'table', icon: 'table' }, { w: 'チーズ', en: 'cheese', icon: 'cheese' }, { w: 'ドア', en: 'door', icon: 'door' }],
+      rounds: ['meet', 'pair', 'sound', 'word', 'type'] },
+    { id: 'jk3', title: 'Katakana: マ to ン, and the extras', blurb: 'The last katakana, the dots and the small ones: ジュース, チョコ', kana: true, kata: true,
+      rows: [{ k: 'マミムメモ', tip: 'm + each vowel. ミ and モ you know from ミモ!' },
+        { k: 'ヤユヨ', tip: 'y + a, u, o. Small ャ ュ ョ blend into the kana before them: チ + ョ = チョ (cho).' },
+        { k: 'ラリルレロ', tip: 'The tapped r. ロ is a plain little box.' },
+        { k: 'ワヲン', tip: 'ワ (wa), ヲ (o, rarely used) and ン (n). ン’s stroke rises from below; ソ’s falls from above.' },
+        { k: 'ガザダバパ', tip: 'The two dots and the circle work just like in hiragana: カ → ガ, ハ → バ → パ. A small ッ doubles the next sound: クッキー.' }],
+      extra: 'ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポッャュョァィゥェォヴ', extraShow: ['ガザダバパ', 'ッャュョ'],
+      words: [{ w: 'ランプ', en: 'lamp', icon: 'lamp' }, { w: 'ジュース', en: 'juice', icon: 'juice' }, { w: 'チョコ', en: 'chocolate', icon: 'chocolate' }, { w: 'クッキー', en: 'cookie', icon: 'cookie' }, { w: 'ポップコーン', en: 'popcorn', icon: 'popcorn' }],
+      rounds: ['meet', 'pair', 'sound', 'word', 'type'] },
     { id: 'j7', title: 'Kanji: trees and people', blurb: '木, 林, 森, 人, 休',
       items: [
         { c: '木', r: 'き', en: 'tree', icon: 'tree', pic: 1, hint: 'A tree: branches reaching up, roots reaching down. You know it: [木|き].' },
@@ -274,6 +301,15 @@ const SCHOOL = (() => {
       '[对了|duì le] ！ [你|nǐ] [想|xiǎng] [学|xué] [汉字|hàn zì] [吗|ma] ？ [林|Lín] [老师|lǎo shī] [是|shì] [书法家|shū fǎ jiā] 。 [他|tā] [家|jiā] [在|zài] [布鲁诺|Bù lǔ nuò] [的|de] [院子|yuàn zi] [对面|duì miàn] 。'],
       en: ['Teacher Lin teaches writing. His house is over there.', 'Oh, one more thing! Would you like to learn our characters? Teacher Lin is a calligrapher. His house is across from Bruno’s yard.'] },
     'sc.zh.bruno': { zh: ['[林|Lín] [老师|lǎo shī] [教|jiāo] [写|xiě] [字|zì] 。 [他|tā] [家|jiā] [就|jiù] [在|zài] [对面|duì miàn] 。'], en: ['Teacher Lin teaches writing. His house is right across the street.'] },
+    // the course (DESIGN.md §21.35 S)
+    'sc.zh.course': { zh: ['[我们|wǒ men] [继续|jì xù] [学|xué] [汉字|hàn zì] [吧|ba] 。', '[基础|jī chǔ] [课|kè] [你|nǐ] [都|dōu] [学|xué] [完|wán] [了|le] 。 [现在|xiàn zài] [每天|měi tiān] [学|xué] [几个|jǐ gè] [新|xīn] [字|zì] [吧|ba] 。'],
+      en: ['Let’s keep learning characters.', 'You’ve finished the basics. Now let’s learn a few new characters every day.'] },
+    'sc.zh.cend': { zh: ['[很|hěn] [好|hǎo] ！', '[很|hěn] [好|hǎo] ！ [这些|zhè xiē] [新|xīn] [字|zì] [现在|xiàn zài] [是|shì] [你|nǐ] [的|de] [了|le] 。'], en: ['Very good!', 'Very good! These new characters are yours now.'] },
+    'sc.zh.unit': { zh: ['[盖|gài] [个|gè] [章|zhāng] ！', '[十|shí] [课|kè] [都|dōu] [学|xué] [完|wán] [了|le] 。 [盖|gài] [个|gè] [章|zhāng] ！'], en: ['Time for a stamp!', 'All ten lessons done. Time for a stamp!'] },
+    'sc.zh.enough': { zh: ['[今天|jīn tiān] [够|gòu] [了|le] 。', '[今天|jīn tiān] [学|xué] [得|de] [够|gòu] [多|duō] [了|le] 。 [睡觉|shuì jiào] [的|de] [时候|shí hou] ， [脑子|nǎo zi] [也|yě] [在|zài] [记|jì] 。'],
+      en: ['That’s plenty for today.', 'You’ve learned plenty today. Your brain keeps remembering while you sleep.'] },
+    'sc.zh.cdone': { zh: ['[你|nǐ] [学|xué] [完|wán] [了|le] [全部|quán bù] [的|de] [课|kè] ！ [太|tài] [了不起|liǎo bu qǐ] [了|le] ！'], en: ['You’ve finished the whole course! That’s amazing!'] },
+    'sc.zh.gift': { zh: ['[送|sòng] [给|gěi] {mimo} [一|yī] [个|gè] [礼物|lǐ wù] 。'], en: ['A present for {mimo}.'] },
 
     'sc.ja.hi': { ja: ['こんにちは ！ [森|もり] です 。', 'こんにちは ！ [森|もり] です 。 ここ は [寺子屋|てらこや] 、 [小|ちい]さな [学校|がっこう] です よ 。'],
       en: ['{w.hello}! I’m Mori.', '{w.hello}! I’m Mori. This is a terakoya: a little school.'] },
@@ -301,6 +337,15 @@ const SCHOOL = (() => {
       'そう だ ！ [字|じ] を [読|よ]みたい です か ？ [森|もり] [先生|せんせい] の [寺子屋|てらこや] は 、 ブルーノ さん の [庭|にわ] の [向|む]かい です よ 。'],
       en: ['You can learn our letters at Mori-sensei’s little school.', 'Oh, one more thing! Would you like to read our letters? Mori-sensei’s terakoya, a little school, is across from Bruno’s yard.'] },
     'sc.ja.bruno': { ja: ['[森|もり] [先生|せんせい] の [寺子屋|てらこや] は 、 [向|む]かい です よ 。'], en: ['Mori-sensei’s little school is right across the street.'] },
+    // the course (DESIGN.md §21.35 S)
+    'sc.ja.course': { ja: ['[漢字|かんじ] の [勉強|べんきょう] を [続|つづ]けましょう 。', 'ひらがな と カタカナ は [終|お]わり です 。 これから は [漢字|かんじ] です よ 。 [少|すこ]しずつ 、 [毎日|まいにち] 。'],
+      en: ['Let’s keep studying kanji.', 'Hiragana and katakana are done. From now on, it’s kanji: a little at a time, every day.'] },
+    'sc.ja.cend': { ja: ['よく できました ！', 'よく できました ！ [新|あたら]しい [漢字|かんじ] は 、 もう あなた の もの です 。'], en: ['Well done!', 'Well done! These new kanji are yours now.'] },
+    'sc.ja.unit': { ja: ['はんこ を [押|お]します ！', '[十|じゅう] の レッスン が [全部|ぜんぶ] [終|お]わりました 。 はんこ を [押|お]します ！'], en: ['Time for a stamp!', 'All ten lessons are done. Time for a stamp!'] },
+    'sc.ja.enough': { ja: ['[今日|きょう] は もう [十分|じゅうぶん] です よ 。', '[今日|きょう] は もう [十分|じゅうぶん] です よ 。 [寝|ね]て いる [間|あいだ] に 、 [頭|あたま] が [覚|おぼ]えます 。'],
+      en: ['That’s plenty for today.', 'That’s plenty for today. Your head remembers while you sleep.'] },
+    'sc.ja.cdone': { ja: ['[全部|ぜんぶ] [終|お]わりました ！ [本当|ほんとう] に すごい です ！'], en: ['You’ve finished the whole course! Truly amazing!'] },
+    'sc.ja.gift': { ja: ['{mimo} に 、 プレゼント です 。'], en: ['A present for {mimo}.'] },
   };
   function registerLines() { if (typeof LINES !== 'undefined') for (const [k, v] of Object.entries(LT)) if (!LINES[k]) LINES[k] = v; }
   // the teacher's quick words in the lesson panel: [notation, English]
@@ -471,6 +516,7 @@ const SCHOOL = (() => {
   function outdoor() {
     if (!G) return;
     const want = isOn();
+    if (want) ensureCourse();                // (the course's words become LEX items once the game's language is known)
     if (want && (!OUT || OUT.l !== L())) {
       if (OUT) { G.w3d.scene.remove(OUT.g); OUT = null; }
       try { OUT = buildOutside(L()); } catch (e) { console.error('[school]', e); OUT = { g: new THREE.Group(), l: L(), broken: true }; }
@@ -723,6 +769,8 @@ const SCHOOL = (() => {
 
   // ============================================================ the chart on the north wall: what you've learned, in ink
   const KANA_ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'や・ゆ・よ', 'らりるれろ', 'わ・・・を', 'ん・・・・'];
+  const KATA_ROWS = KANA_ROWS.map(r => [...r].map(ch => (ch === '・' ? ch : String.fromCharCode(ch.charCodeAt(0) + 0x60))).join(''));
+  const isHanC = c => /[㐀-鿿豈-﫿]/.test(c);
   const known = c => typeof CJK !== 'undefined' && CJK.known(c, L());
   function drawChart() {
     if (!ROOM || !ROOM.chartCv) return;
@@ -739,21 +787,22 @@ const SCHOOL = (() => {
         if (on) seal(c, cx + cw * 0.34, cy + ch * 0.3, 20, '✓', 'sans-serif');
       });
     } else {
-      c.font = `700 40px ${FONT.ja}`; c.fillText('ひらがな', 230, 46); c.fillText('カタカナ ・ 漢字', 790, 46);
-      const cw = 52, rh = 62;
-      KANA_ROWS.forEach((row, ci) => [...row].forEach((x, ri) => {
+      // (hiragana on the left, katakana on the right, both by rows; the kanji are counted underneath)
+      c.font = `700 36px ${FONT.ja}`; c.fillText('ひらがな', 270, 44); c.fillText('カタカナ', 760, 44);
+      const cw = 44, rh = 56;
+      for (const [rows, x0] of [[KANA_ROWS, 30], [KATA_ROWS, 520]]) rows.forEach((row, ci) => [...row].forEach((x, ri) => {
         if (x === '・') return;
-        const cx = 40 + cw * (ci + 0.5), cy = 100 + rh * (ri + 0.5);
-        c.font = `700 44px ${FONT.ja}`; c.fillStyle = known(x) ? INK : 'rgba(43,34,53,0.13)'; c.fillText(x, cx, cy);
+        const cx = x0 + cw * (ci + 0.5), cy = 92 + rh * (ri + 0.5);
+        c.font = `700 38px ${FONT.ja}`; c.fillStyle = known(x) ? INK : 'rgba(43,34,53,0.13)'; c.fillText(x, cx, cy);
       }));
-      const more = 'アミモノロサルンブパ'.split('').concat('木林森人休日月明山川'.split(''));
-      more.forEach((x, i) => {
-        const cx = 640 + 66 * ((i % 5) + 0.5), cy = 110 + 76 * (Math.floor(i / 5) + 0.5);
-        c.font = `700 52px ${FONT.ja}`; c.fillStyle = known(x) ? INK : 'rgba(43,34,53,0.13)'; c.fillText(x, cx, cy);
-      });
+      const kn = (typeof CJK !== 'undefined' ? CJK.stats(l).known : []).filter(isHanC).length, Cj = course(l);
+      c.font = `700 30px ${FONT.ja}`; c.fillStyle = INK; c.textAlign = 'left';
+      c.fillText(`漢字 ${kn}${Cj ? ` / ${Cj.entries.length + 10}` : ''}`, 40, H - 40);
+      c.textAlign = 'center';
     }
-    const n = LESSONS().filter(Ls => S().done[Ls.id]).length;
-    c.font = '700 22px "Segoe UI", sans-serif'; c.fillStyle = 'rgba(43,34,53,0.6)'; c.textAlign = 'right'; c.fillText(`${n} / ${LESSONS().length} lessons`, W - 36, H - 34);
+    const n = LESSONS().filter(Ls => S().done[Ls.id]).length, Cn = course(l), cn = Cn ? Cn.lessons.filter(Ls => S().done[Ls.id]).length : 0;
+    c.font = '700 22px "Segoe UI", sans-serif'; c.fillStyle = 'rgba(43,34,53,0.6)'; c.textAlign = 'right';
+    c.fillText(`${n} / ${LESSONS().length} lessons${Cn ? ` · course ${cn} / ${Cn.lessons.length}` : ''}`, W - 36, H - 34);
     ROOM.chartTex.needsUpdate = true;
   }
 
@@ -859,6 +908,30 @@ const SCHOOL = (() => {
       #sc-panel .sc-score { font: 800 22px Bahnschrift, "Segoe UI", sans-serif; }
       #sc-panel .sc-stars { font-size: 34px; color: #d9a03a; letter-spacing: 4px; }
       #sc-panel .sc-learned { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      #sc-panel .sc-say-btn.sm { width: 28px; height: 28px; font-size: 13px; }
+      #sc-panel .sc-word.new { background: #fff3c4; box-shadow: inset 0 0 0 2px #d9a03a; }
+      #sc-panel .sc-word em { font: 900 10px Bahnschrift, "Segoe UI", sans-serif; font-style: normal; color: #fff; background: ${RED}; border-radius: 6px; padding: 1px 5px; }
+      #sc-panel .sc-rds { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+      #sc-panel .sc-rd { font-size: 22px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+      #sc-panel .sc-rd .k { font: 800 11px "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #fff; background: ${INK}; border-radius: 6px; padding: 1px 6px; }
+      #sc-panel .sc-rd i { font-style: normal; opacity: .5; } #sc-panel .sc-rd small { font: 700 13px "Segoe UI", sans-serif; color: ${RED}; }
+      #sc-panel .sc-uhead { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+      #sc-panel .sc-uhead b { font: 800 18px Bahnschrift, "Segoe UI", sans-serif; } #sc-panel .sc-uhead b small { font-size: 13px; opacity: .6; }
+      #sc-panel .sc-uprog { flex: 1; text-align: right; font-size: 13px; opacity: .7; }
+      #sc-panel .sc-ub { width: 34px; height: 30px; border: 2.5px solid ${INK}; border-radius: 9px; background: #fff; cursor: pointer; font: 800 13px "Segoe UI"; } #sc-panel .sc-ub:disabled { opacity: .3; cursor: default; }
+      #sc-panel .sc-useal { flex: 0 0 auto; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 6px; border: 2.5px dashed rgba(43,34,53,.35); color: rgba(43,34,53,.4); font-size: 21px; transform: rotate(-5deg); box-sizing: border-box; }
+      #sc-panel .sc-useal.on { background: ${RED}; border: 0; color: ${PAPER}; box-shadow: inset 0 0 0 3px ${RED}, inset 0 0 0 5px ${PAPER}; }
+      #sc-panel .sc-today { font-size: 13px; opacity: .75; text-align: center; padding: 2px; }
+      #sc-panel .sc-book { display: flex; flex-direction: column; gap: 8px; width: 100%; max-height: 52vh; overflow-y: auto; text-align: left; }
+      #sc-panel .sc-unit { background: #fff; border: 2px solid rgba(43,34,53,.14); border-radius: 12px; padding: 6px 10px; }
+      #sc-panel .sc-uh { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; } #sc-panel .sc-uh small { opacity: .6; font-size: 13px; }
+      #sc-panel .sc-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+      #sc-panel .sc-cell { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 6px; font-size: 21px; color: rgba(43,34,53,.22); background: #faf6ec; }
+      #sc-panel .sc-cell.k { color: ${INK}; background: #f3eadb; } #sc-panel .sc-cell.l { color: ${INK}; background: #fde4df; box-shadow: inset 0 0 0 2px ${RED}; }
+      #sc-panel .sc-legend { font-size: 12px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+      #sc-panel .sc-legend .sc-cell { width: 24px; height: 24px; font-size: 16px; }
+      #sc-panel .sc-mw { font-size: 26px; } #sc-panel .sc-mw ruby rt { font: 600 11px "Segoe UI", sans-serif; color: ${RED}; }
+      #sc-panel .sc-wd ruby rt { font: 600 10px "Segoe UI", sans-serif; color: ${RED}; }
       @keyframes scshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
       @keyframes scpop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
       @keyframes scfade { to { opacity: 0; } }
@@ -979,7 +1052,7 @@ const SCHOOL = (() => {
     return waitAnswer();
   }
   // match pairs: left items (pictures, sounds) with right items (characters). Keys: 1–n for the left, then a–… for the right.
-  async function match(prompt, pairs) {
+  async function match(prompt, pairs, o = {}) {
     const P = PANEL, n = pairs.length, KEYS_R = 'ABCDEF';
     let right = shuffle(pairs.map((p, i) => i));
     for (let k = 0; k < 8 && n > 1 && right.every((v, i) => v === i); k++) right = shuffle(right);      // (never straight across)
@@ -991,6 +1064,7 @@ const SCHOOL = (() => {
     let sel = null, left = n, bad = 0;
     const tryPair = async (li, rb) => {
       const ri = +rb.dataset.i, lb = Ls[li];
+      if (o.onPair) { try { o.onPair(li, ri === li); } catch (e) { console.error('[school] onPair', e); } }     // (the course's new words: each pairing is an attempt)
       if (ri === li) { lb.classList.remove('sel'); lb.classList.add('done'); rb.classList.add('done'); Sound.play('review'); left--; if (!left) { cheer(true); await sleep(700); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0, bad }); } }
       else { bad++; Sound.play('wrong'); rb.classList.add('wrong'); lb.classList.add('wrong'); cheer(false); setTimeout(() => { rb.classList.remove('wrong'); lb.classList.remove('wrong', 'sel'); }, 450); }
       sel = null;
@@ -1010,9 +1084,9 @@ const SCHOOL = (() => {
     return r.quit ? r : { ok: true, bad: r.bad || 0 };
   }
   // build a character from parts: tiles to click; when the slot holds the right parts, the character appears
-  async function build(prompt, target, parts, tray) {
+  async function build(prompt, target, parts, tray, it) {
     const P = PANEL;
-    P.body.innerHTML = `${prompt}<div class="sc-slot"></div><div class="sc-tiles">${tray.map((p, i) => `<button class="sc-tile" data-i="${i}"><kbd>${i + 1}</kbd><b class="sc-${L()}" lang="${TAG(L())}">${esc2(p)}</b><span>${esc2(PART[p] || '')}</span></button>`).join('')}</div><div class="sc-note"></div>`;
+    P.body.innerHTML = `${prompt}<div class="sc-slot"></div><div class="sc-tiles">${tray.map((p, i) => `<button class="sc-tile" data-i="${i}"><kbd>${i + 1}</kbd><b class="sc-${L()}" lang="${TAG(L())}">${esc2(p)}</b><span>${esc2(it ? partName(p) : PART[p] || '')}</span></button>`).join('')}</div><div class="sc-note"></div>`;
     P.foot.innerHTML = '<span>Click the parts (or 1–6) · Backspace: start over</span><button class="sc-btn light sc-clear">Start over</button>';
     const slot = P.body.querySelector('.sc-slot'), tiles = [...P.body.querySelectorAll('.sc-tile')];
     let got = [], bad = 0, done = false;
@@ -1038,8 +1112,10 @@ const SCHOOL = (() => {
   }
   // type it: the reading (pinyin / rōmaji), or the characters through the in-game IME; Tab: a hint, ?: show me
   // (the picture and the character on the left, the box on the right: the IME's list opens above the box and never hides them)
-  async function typeIt(prompt, visual, expected, spell) {
-    const P = PANEL, l = L();
+  // (o.precheck(v): a note instead of a miss, e.g. the course asking for the kanji after a right reading; the result also
+  // carries hints and ms, for LEX.attempt)
+  async function typeIt(prompt, visual, expected, spell, o = {}) {
+    const P = PANEL, l = L(), t0 = performance.now();
     P.body.innerHTML = `${prompt}<div class="sc-row">${visual}<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><input class="sc-in" autocomplete="off" spellcheck="false" placeholder="type it…" data-speak-as="reading"><div class="sc-note"></div></div></div>`;
     const chars = cmode() === 'chars';
     P.foot.innerHTML = `<span>${esc2(chars ? (l === 'zh' ? 'Pinyin, or pinyin + Space to pick the characters' : 'Rōmaji: it turns into kana as you type') : (l === 'zh' ? 'Pinyin (tones optional: ni3 = nǐ)' : 'Rōmaji'))} · Tab: a hint · ?: show me</span>`
@@ -1053,12 +1129,14 @@ const SCHOOL = (() => {
       if (!v) return;
       if (/^[?？]+$/.test(v)) { shown = true; hints = 3; note.textContent = `It’s «${spell}». Type it!`; inp.value = ''; say(expected); return; }
       // (typed as letters: the reading is enough; picked as characters with the IME: they must be these ones, not a homophone)
-      const han = /[㐀-鿿豈-﫿]/, want = CJK.chars(expected, { lang: l }).replace(/[\s。、！？]/g, '');
+      const pre = o.precheck ? o.precheck(v) : null;
+      if (pre) { note.textContent = pre; Sound.play('pip'); inp.focus(); return; }
+      const han =/[㐀-鿿豈-﫿]/, want = CJK.chars(expected, { lang: l }).replace(/[\s。、！？]/g, '');
       if ((!han.test(v) || v.replace(/[\s。、！？]/g, '') === want) && CJK.canon(v, l) === CJK.canon(expected, l)) {
         CJK.used(v, expected, { lang: l });
         inp.disabled = true; inp.classList.add('right'); Sound.play('review'); cheer(true);
         note.innerHTML = `${rubyHTML(expected, new Set(), { all: true })} = «${esc2(spell)}»`;
-        await sleep(1100); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0 && !shown && hints < 2 });
+        await sleep(1100); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0 && !shown && hints < 2, hints, bad, shown, ms: performance.now() - t0 });
       } else { bad++; Sound.play('wrong'); cheer(false); inp.classList.remove('wrong'); void inp.offsetWidth; inp.classList.add('wrong'); if (bad >= 2 && hints < 3) hint(); inp.select(); }
     };
     P.foot.querySelector('.sc-check').onclick = check;
@@ -1066,7 +1144,7 @@ const SCHOOL = (() => {
     inp.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); check(); } else if (e.key === 'Tab') { e.preventDefault(); hint(); } });
     KEYH = () => false;
     setTimeout(() => inp.focus(), 40);
-    RUN.cur = { kind: 'type', type: v => { inp.value = v; return check(); }, expected, spell };
+    RUN.cur = { kind: 'type', type: v => { inp.value = v; return check(); }, expected, spell, want: o.want || null };
     return waitAnswer();
   }
 
@@ -1260,15 +1338,15 @@ const SCHOOL = (() => {
   const nextLesson = () => LESSONS().find(Ls => !S().done[Ls.id]) || null;
   const ROUND_NAME = { meet: 'Meet them', match: 'Match', pair: 'Twins', listen: 'Listen', meaning: 'Meanings', sound: 'Sounds', word: 'Words you know', type: 'Type it', read: 'Out in the world', parts: 'Guess from the parts', build: 'Build it', spot: 'Spot the water' };
   async function runLesson(Ls) {
-    const list = LESSONS(), n = list.indexOf(Ls) + 1;
-    openPanel(`Lesson ${n} · ${Ls.title}`, Ls.blurb);
+    const list = LESSONS(), n = list.indexOf(Ls) + 1, head = Ls.course ? `${courseWord()} ${Ls.n} · ${Ls.title}` : `Lesson ${n} · ${Ls.title}`;
+    openPanel(head, Ls.blurb);
     RUN = { quit: false, wake: null, cur: null, lesson: Ls.id, round: null };
     try {
       let bad = 0;
       for (let i = 0; i < Ls.rounds.length; i++) {
         const kind = Ls.rounds[i]; RUN.round = kind;
         dots(Ls.rounds.length, i);
-        PANEL.title.innerHTML = `${esc2(`Lesson ${n} · ${Ls.title}`)}<small>${esc2(ROUND_NAME[kind] || '')}</small>`;
+        PANEL.title.innerHTML = `${esc2(head)}<small>${esc2(ROUND_NAME[kind] || '')}</small>`;
         const r = await ROUND[kind](Ls);
         if (!r || r.quit || RUN.quit) return { quit: true };
         bad += r.bad || 0;
@@ -1289,7 +1367,8 @@ const SCHOOL = (() => {
     panelSay(PRAISE[l][1][0], PRAISE[l][1][1]);
     P.body.innerHTML = `<div class="sc-q">You learned ${show.length > 8 ? 'these' : show.length === 1 ? 'it' : 'them'}!</div>`
       + `<div class="sc-learned">${show.map(c => `<div class="sc-grid sm"><span class="sc-big sc-fade sc-${l}" lang="${TAG(l)}"><ruby>${esc2(c)}<rt>${esc2(rt(c) || '')}</rt></ruby></span></div>`).join('')}</div>`
-      + (Ls.extra ? `<div class="sc-hint">…and the dotted ones (${hz('がざだばぱ')}…) and the small ones (${hz('っゃゅょ')}).</div>` : '')
+      + (Ls.extra ? `<div class="sc-hint">…and the dotted ones (${hz((Ls.extraShow || [])[0] || 'がざだばぱ')}…) and the small ones (${hz((Ls.extraShow || [])[1] || 'っゃゅょ')}).</div>` : '')
+      + (Ls.course && Ls.learn.length ? `<div class="sc-hint">New words: ${Ls.learn.map(x => rubyHTML(x.w, new Set(), { cls: 'sc-wd' })).join(' · ')}: ${esc2(mimoName())} has them now (F: flashcards).</div>` : '')
       + `<div class="sc-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`
       + `<div class="sc-note">${chars ? 'Their readings fade away everywhere now: in every line, sign and box.' : `In ${l === 'zh' ? 'character' : 'kana & kanji'} mode, their readings are gone for good (Settings → Writing).`}</div>`;
     Sound.play('learned');
@@ -1298,35 +1377,70 @@ const SCHOOL = (() => {
   }
 
   // ------------------------------------------------------------ the teacher's menu: the lessons (in order), the quick round, the chart, Mimo's hat
-  async function menu() {
-    const P = openPanel(nm().placeEn, `${doneCount()} / ${LESSONS().length} lessons`), st = S(), l = L(), list = LESSONS(), nx = nextLesson();
+  // (the course, DESIGN.md §21.35 S: once the first lessons are done they fold into one row, and the course shows a unit at a
+  // time, ◀ ▶ or [ ] to browse the units you've opened; the number keys pick the lessons you see)
+  async function menu(o = {}) {
+    const st = S(), l = L(), list = LESSONS(), nx = nextLesson(), C = ensureCourse(l);
+    const baseDone = list.every(Ls => st.done[Ls.id]), cdone = C ? C.lessons.filter(Ls => st.done[Ls.id]).length : 0;
+    const P = openPanel(nm().placeEn, `${doneCount()} / ${list.length} lessons${C ? ` · ${courseWord().toLowerCase()} ${cdone} / ${C.lessons.length}` : ''}`);
     RUN = { quit: false, wake: null, cur: null, menu: true };
-    panelSay(UI.lineFor(`sc.${l}.menu`, 1).text, 'What shall we learn today?');
-    const rows = [], keys = {};
-    list.forEach((Ls, i) => {
+    const inCourse = baseDone && C;
+    panelSay(UI.lineFor(`sc.${l}.${inCourse ? 'course' : 'menu'}`, inCourse && !st.course ? 2 : 1).text, inCourse ? (l === 'ja' ? 'Let’s keep studying kanji.' : 'Let’s keep learning characters.') : 'What shall we learn today?');
+    if (inCourse && !st.course) st.course = { at: Date.now() };
+    const rows = [], keys = {}; let kn = 0;
+    const keyOf = () => { kn++; return kn <= 9 ? String(kn) : kn === 10 ? '0' : ''; };
+    const showBase = !baseDone || o.base;
+    if (showBase) list.forEach((Ls, i) => {
       const done = !!st.done[Ls.id], isNext = Ls === nx, locked = !done && !isNext, cs = Ls.items ? Ls.items.map(it => it.c).join('') : kanaOf(Ls).replace('ー', '');
-      const k = locked ? '' : String(i + 1);
+      const k = locked ? '' : keyOf();
       if (k) keys['Digit' + k] = keys['Numpad' + k] = { pick: 'lesson', id: Ls.id };
       rows.push(`<button class="sc-lesson${isNext ? ' next' : ''}${locked ? ' locked' : ''}" data-id="${Ls.id}"${locked ? ' disabled' : ''}><span class="n">${k || '🔒'}</span>`
         + `<span class="t"><b>${esc2(Ls.title)}</b><span>${esc2(locked ? `Finish lesson ${i} first` : isNext ? 'Next: ' + Ls.blurb : Ls.blurb + ' · again?')}</span></span>`
         + `<span class="cs">${hz(cs.length > 8 ? cs.slice(0, 8) + '…' : cs)}</span><span class="st">${done ? '★'.repeat(st.stars[Ls.id] || 1) : ''}</span>`
-        + `${done && st.stamp ? `<span class="stamp sc-${l}" lang="${TAG(l)}">${l === 'zh' ? '学' : '学'}</span>` : '<span style="width:28px"></span>'}</button>`);
+        + `${done && st.stamp ? `<span class="stamp sc-${l}" lang="${TAG(l)}">学</span>` : '<span style="width:28px"></span>'}</button>`);
     });
+    else {
+      rows.push(`<button class="sc-lesson" data-x="base"><span class="n">K</span><span class="t"><b>The first lessons ✓</b><span>${list.length} lessons: ${l === 'ja' ? 'hiragana, katakana and the first kanji' : 'the first characters'} · again?</span></span>`
+        + `<span class="st">${'★'.repeat(Math.round(list.reduce((a, Ls) => a + (st.stars[Ls.id] || 1), 0) / list.length))}</span></button>`);
+      keys.KeyK = { pick: 'base' };
+    }
+    if (C && !baseDone) rows.push(`<button class="sc-lesson locked" disabled><span class="n">🔒</span><span class="t"><b>The ${courseWord().toLowerCase()} course: ${C.lessons.length} lessons, ${C.entries.length} characters</b><span>After the first ${list.length} lessons</span></span></button>`);
+    if (C && baseDone) {
+      const open = openUnit(C), u = Math.max(0, Math.min(open, o.unit != null ? o.unit : open)), U = C.units[u], cn = nextCourse(C);
+      const ud = U.lessons.filter(Ls => st.done[Ls.id]).length;
+      rows.push(`<div class="sc-uhead"><button class="sc-ub" data-x="uprev"${u > 0 ? '' : ' disabled'} title="The unit before ([)">◀</button>`
+        + `<span class="sc-useal${ud === U.lessons.length ? ' on' : ''}" lang="${TAG(l)}">${esc2(U.seal)}</span><b>Unit ${U.n} <small>of ${C.units.length}</small></b><span class="sc-uprog">${ud} / ${U.lessons.length}</span>`
+        + `<button class="sc-ub" data-x="unext"${u < open ? '' : ' disabled'} title="The next unit (])">▶</button></div>`);
+      if (u > 0) keys.BracketLeft = { pick: 'unit', unit: u - 1 };
+      if (u < open) keys.BracketRight = { pick: 'unit', unit: u + 1 };
+      RUN.unit = u;
+      U.lessons.forEach(Ls => {
+        const done = !!st.done[Ls.id], isNext = Ls === cn, locked = !done && !isNext, k = locked ? '' : keyOf();
+        if (k) keys['Digit' + k] = keys['Numpad' + k] = { pick: 'lesson', id: Ls.id };
+        rows.push(`<button class="sc-lesson${isNext ? ' next' : ''}${locked ? ' locked' : ''}" data-id="${Ls.id}"${locked ? ' disabled' : ''}><span class="n">${k || '🔒'}</span>`
+          + `<span class="t"><b>${esc2(courseWord())} ${Ls.n}</b><span>${esc2(locked ? `After ${courseWord().toLowerCase()} ${Ls.n - 1}` : (isNext ? 'Next: ' : '') + Ls.blurb + (done ? ' · again?' : ''))}</span></span>`
+          + `<span class="cs">${hz(Ls.items.map(it => it.c).join(''))}</span><span class="st">${done ? '★'.repeat(st.stars[Ls.id] || 1) : ''}</span>`
+          + `${done ? `<span class="stamp sc-${l}" lang="${TAG(l)}">${esc2(U.seal)}</span>` : '<span style="width:28px"></span>'}</button>`);
+      });
+      const t = todayCount();
+      rows.push(`<div class="sc-today">${esc2(nm().who)} suggests about ${PER_DAY} lessons a day${t ? `: ${t} today${t >= PER_DAY ? ', plenty! More is fine too.' : '.'}` : '.'}</div>`);
+    }
     const quickOk = doneCount() >= 2;
     rows.push(`<button class="sc-lesson${quickOk ? '' : ' locked'}" data-x="quick"${quickOk ? '' : ' disabled'}><span class="n">Q</span><span class="t"><b>Quick round</b><span>${quickOk ? `40 seconds, as many as you can${st.best ? ` · best: ${st.best}` : ''}` : 'After two lessons'}</span></span></button>`);
+    if (C) { rows.push(`<button class="sc-lesson" data-x="book"><span class="n">B</span><span class="t"><b>Your stamp book</b><span>Every character in the course, unit by unit: ${courseCounts(C).learned} / ${C.entries.length} learned</span></span></button>`); keys.KeyB = { pick: 'book' }; }
     rows.push(`<button class="sc-lesson" data-x="chart"><span class="n">C</span><span class="t"><b>Your characters</b><span>Everything you can read so far</span></span></button>`);
-    if (st.hat) rows.push(`<button class="sc-lesson" data-x="hat"><span class="n">H</span><span class="t"><b>${esc2(G.state.mimoName || 'Mimo')}’s brush hat: ${st.hatOn ? 'on' : 'off'}</b><span>Put it ${st.hatOn ? 'away' : 'on'}</span></span></button>`);
+    if (st.hat) rows.push(`<button class="sc-lesson" data-x="hat"><span class="n">H</span><span class="t"><b>${esc2(mimoName())}’s brush hat: ${st.hatOn ? 'on' : 'off'}</b><span>Put it ${st.hatOn ? 'away' : 'on'}</span></span></button>`);
     if (quickOk) keys.KeyQ = { pick: 'quick' };
     keys.KeyC = { pick: 'chart' }; if (st.hat) keys.KeyH = { pick: 'hat' };
     P.body.innerHTML = `<div class="sc-list">${rows.join('')}</div>`;
-    P.foot.innerHTML = '<span>A number, or click · Esc: not now</span><span></span>';
+    P.foot.innerHTML = `<span>A number, or click${C && baseDone ? ' · [ ]: units' : ''} · Esc: not now</span><span></span>`;
     P.body.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { if (!b.disabled && RUN && RUN.wake) RUN.wake({ pick: 'lesson', id: b.dataset.id }); }; });
-    P.body.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (!b.disabled && RUN && RUN.wake) RUN.wake({ pick: b.dataset.x }); }; });
+    P.body.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (b.disabled || !RUN || !RUN.wake) return; const x = b.dataset.x; RUN.wake(x === 'uprev' ? { pick: 'unit', unit: RUN.unit - 1 } : x === 'unext' ? { pick: 'unit', unit: RUN.unit + 1 } : { pick: x }); }; });
     KEYH = (e, inInput) => { if (inInput) return false; const v = keys[e.code]; if (v && RUN && RUN.wake) { RUN.wake(v); return true; } return false; };
     RUN.cur = { kind: 'menu', pick: v => RUN && RUN.wake && RUN.wake(v) };
     const r = await waitAnswer();
     RUN = null;
-    if (r && r.pick === 'lesson') r.Ls = list.find(Ls => Ls.id === r.id);
+    if (r && r.pick === 'lesson') r.Ls = lessonById(r.id);
     return r;
   }
   // everything you can read so far (from the menu, or Look at the chart)
@@ -1338,11 +1452,12 @@ const SCHOOL = (() => {
     if (l === 'zh') html = ZH.map(Ls => `<div class="sc-parts" style="justify-content:center">${Ls.items.map(it => cell(it.c, it.r)).join('')}</div>`).join('');
     else {
       html = `<div class="sc-parts" style="justify-content:center;max-width:700px">${KANA_ROWS.join('').replace(/・/g, '').split('').map(c => cell(c, romaOf(c))).join('')}</div>`
-        + `<div class="sc-parts" style="justify-content:center">${'アミモノロサルンブパ'.split('').map(c => cell(c, romaOf(c))).join('')}</div>`
+        + `<div class="sc-parts" style="justify-content:center;max-width:700px">${KATA_ROWS.join('').replace(/・/g, '').split('').map(c => cell(c, romaOf(c))).join('')}</div>`
         + `<div class="sc-parts" style="justify-content:center">${JA.filter(q => q.items).flatMap(q => q.items).map(it => cell(it.c, it.r)).join('')}</div>`;
     }
-    const st = typeof CJK !== 'undefined' ? CJK.stats(l) : { known: [] };
-    P.body.innerHTML = `<div class="sc-q">You can read ${st.known.length} ${l === 'zh' ? 'characters' : 'kana and kanji'}<small>Learned here, or by reading and typing them out in the world</small></div>${html}`;
+    const st = typeof CJK !== 'undefined' ? CJK.stats(l) : { known: [] }, C = course(l);
+    P.body.innerHTML = `<div class="sc-q">You can read ${st.known.length} ${l === 'zh' ? 'characters' : 'kana and kanji'}<small>Learned here, or by reading and typing them out in the world</small></div>${html}`
+      + (C ? `<div class="sc-hint">The course’s ${C.entries.length} characters are in the stamp book (B in ${esc2(nm().who)}’s list).</div>` : '');
     const r = await next('Close');
     RUN = null; closePanel();
     return r;
@@ -1350,7 +1465,7 @@ const SCHOOL = (() => {
 
   // ------------------------------------------------------------ the quick round: 40 seconds, as many as you can
   async function quickRound() {
-    const l = L(), st = S(), items = uniq(LESSONS().filter(Ls => st.done[Ls.id]).flatMap(itemsOf).map(it => it.c)).map(c => LESSONS().flatMap(itemsOf).find(it => it.c === c));
+    const l = L(), st = S(), all = ALL().filter(Ls => st.done[Ls.id]).flatMap(itemsOf), items = uniq(all.map(it => it.c)).map(c => all.find(it => it.c === c));
     if (items.length < 4) return;
     const P = openPanel('Quick round', '40 seconds');
     RUN = { quit: false, wake: null, cur: null };
@@ -1391,6 +1506,512 @@ const SCHOOL = (() => {
     } finally { RUN = null; closePanel(); }
   }
 
+  // ============================================================ the course (DESIGN.md §21.35 S, "the script school all the way")
+  // The data: js/school_course_zh.js and js/school_course_ja.js set window.SCHOOL_COURSE[lang] = { v, chars: [entry…] }, in
+  // CJK.md notation: zh { c, r (pinyin), en, parts?, hint?, words, learn? } · ja { c, on (katakana), kun (hiragana, okurigana after
+  // a dot), en, parts?, hint?, words, learn?, whole? }. No data: no course, and nothing else changes.
+  //   Lessons of 6 characters (5 when six would bring too many new words or two whole-word cards), units of 10 lessons, a seal
+  //   stamp per unit, a Mimo cosmetic at units 3 and 6 and at the end, coins. The course opens after the first lessons; each
+  //   lesson opens when the one before it is passed. The teacher suggests about 3 a day and never locks the next one.
+  //   The learn words become LEX items sc.<lang>.<n> (numbered in the data's order) for that language only, registered once the
+  //   game's language is known; a word another LEX item already teaches keeps that item. They're met in the lesson, matched,
+  //   typed, and passed into Mimo's memory (the F deck, the level page through their DICT headwords).
+  //   Learned characters join the F deck as character cards (flashcards.js reads SCHOOL.cardChars) and fill the stamp book.
+  const COURSE_PER = 6, UNIT = 10, PER_DAY = 3;
+  const CK = {}, REG = {};
+  const courseWord = () => (L() === 'ja' ? 'Kanji' : 'Characters');
+  const mimoName = () => (G && G.state && G.state.mimoName) || 'Mimo';
+  const todayN = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const todayCount = () => { const d = S().day; return d && d.d === todayN() ? d.n : 0; };
+  function courseData(l) { try { const d = window.SCHOOL_COURSE && window.SCHOOL_COURSE[l]; return d && Array.isArray(d.chars) && d.chars.length ? d : null; } catch (e) { return null; } }
+  // a course entry → an item the rounds can use: { c, en, parts, hint, r (a short reading), w (the main word), words, learn, whole, on, kun }
+  function itemOfEntry(e, l, i) {
+    const words = (Array.isArray(e.words) ? e.words : []).filter(w => typeof w === 'string' && w);
+    const it = { c: e.c, en: String(e.en || ''), parts: Array.isArray(e.parts) && e.parts.length ? e.parts.slice() : null, hint: String(e.hint || ''), kana: false, course: true, words, whole: !!e.whole, i };
+    if (l === 'zh') { it.r = String(e.r || ''); it.w = `[${e.c}|${it.r}]`; }
+    else {
+      it.on = Array.isArray(e.on) ? e.on.slice() : []; it.kun = Array.isArray(e.kun) ? e.kun.slice() : [];
+      it.r = (it.kun[0] ? it.kun[0].split('.')[0] : '') || (it.on[0] && typeof CJK !== 'undefined' ? CJK.toHira(it.on[0]) : '');
+      it.w = words.find(w => !/\s/.test(w)) || words[0] || `[${e.c}|${it.r}]`;
+    }
+    return it;
+  }
+  // the built course for a language (cached; rebuilt if the data object changes)
+  function course(l = L()) {
+    if (l !== 'zh' && l !== 'ja') return null;
+    const d = courseData(l); if (!d) return null;
+    if (CK[l] && CK[l].d === d && CK[l].len === d.chars.length) return CK[l];
+    const entries = [], byChar = new Map(), learn = [], learnByW = new Map();
+    let n = 0;
+    d.chars.forEach((e, i) => {
+      if (!e || typeof e.c !== 'string' || !e.c) return;
+      const it = itemOfEntry(e, l, i);
+      it.learn = (Array.isArray(e.learn) ? e.learn : []).filter(x => x && typeof x.w === 'string' && x.w).map(x => {
+        n++; const w = { n, id: `sc.${l}.${n}`, w: x.w, en: String(x.en || ''), c: e.c };
+        learn.push(w); if (!learnByW.has(x.w)) learnByW.set(x.w, w); return w;
+      });
+      entries.push(it); if (!byChar.has(it.c)) byChar.set(it.c, it);
+    });
+    const lessons = [], heavy = s => s.reduce((a, it) => a + it.learn.length, 0) > 9 || s.filter(it => it.whole).length >= 2;
+    for (let i = 0; i < entries.length;) {
+      let k = Math.min(COURSE_PER, entries.length - i);
+      if (k === COURSE_PER && heavy(entries.slice(i, i + k))) k = COURSE_PER - 1;
+      const left = entries.length - (i + k);
+      if (left > 0 && left < 3) k += left;                       // (no tiny last lesson)
+      const items = entries.slice(i, i + k), num = lessons.length + 1;
+      const Ls = { id: (l === 'ja' ? 'jc' : 'zc') + num, course: true, n: num, unit: Math.floor((num - 1) / UNIT), items, title: items.map(it => it.c).join(' '),
+        blurb: items.map(it => it.en.split(/[;,(]/)[0].trim()).join(', '), learn: items.flatMap(it => it.learn) };
+      Ls.rounds = ['cmeet', 'clisten', 'cmeaning'].concat(items.some(it => it.parts && it.parts.length >= 2) ? ['cparts'] : [], ['cwords', 'ctype', 'cread']);
+      items.forEach(it => { it.lesson = Ls.id; });
+      lessons.push(Ls); i += k;
+    }
+    const units = [];
+    lessons.forEach(Ls => { const u = units[Ls.unit] || (units[Ls.unit] = { n: Ls.unit + 1, lessons: [], seal: Ls.items[0].c }); u.lessons.push(Ls); });
+    units.forEach(u => { u.chars = u.lessons.flatMap(Ls => Ls.items.map(it => it.c)); });
+    const C = { l, d, len: d.chars.length, entries, byChar, learn, learnByW, lessons, units, parts: uniq(entries.flatMap(it => it.parts || [])) };
+    CK[l] = C;
+    return C;
+  }
+  // the learn words → LEX items (this language only), the IME's dictionary, the DICT headwords (a pack built before them re-links)
+  function ensureCourse(l = L()) {
+    const C = course(l);
+    if (!C || typeof LEX === 'undefined' || !LEX.register || typeof CJK === 'undefined') return C;
+    if (REG[l] === C) return C;
+    REG[l] = C;
+    try {
+      const key = src => CJK.plain(src, { lang: l, mode: 'chars' }).replace(/\s/g, '');
+      const have = new Map();
+      for (const id of LEX.ids()) { const it = LEX.item(id); if (it && typeof it[l] === 'string' && !/^sc\./.test(id)) have.set(key(it[l]), id); }
+      const add = [];
+      for (const x of C.learn) {
+        const own = have.get(key(x.w));
+        if (own) { x.id = own; x.shared = true; continue; }
+        x.id = `sc.${l}.${x.n}`;
+        if (!LEX.item(x.id)) add.push({ id: x.id, kind: 'word', [l]: x.w, en: x.en, school: true });
+      }
+      if (add.length) LEX.register(add);
+      CJK.addSource(C.entries.flatMap(it => it.words).concat(C.learn.map(x => x.w)), l);
+      if (typeof DICT !== 'undefined') { const p = DICT.pack(l); if (p && p.sync) p.sync(); }
+    } catch (e) { console.error('[school] course', e); }
+    return C;
+  }
+  const ALL = () => { const C = course(); return LESSONS().concat(C ? C.lessons : []); };
+  const lessonById = id => ALL().find(Ls => Ls.id === id) || null;
+  const nextCourse = C => (C ? C.lessons.find(Ls => !S().done[Ls.id]) || null : null);
+  // the last unit you can open: the one with your next lesson (all of them once the course is done)
+  const openUnit = C => { const nx = nextCourse(C); return nx ? nx.unit : C.units.length - 1; };
+  const mastery = c => (typeof CJK !== 'undefined' && CJK.mastery ? CJK.mastery(c, L()) : { known: false, learned: false });
+  function courseCounts(C) { let learned = 0, kn = 0; for (const it of C.entries) { const m = mastery(it.c); if (m.learned) learned++; if (m.known) kn++; } return { learned, known: kn }; }
+
+  // ------------------------------------------------------------ helpers the course's rounds share
+  // the parts' names: the radicals' meanings, a course character's English, or the sound it gives (from the hint)
+  const PART_JA = { '扌': 'hand', '忄': 'heart', '心': 'heart', '辶': 'road', '糸': 'thread', '言': 'words', '金': 'metal', '食': 'food', '礻': 'altar', '示': 'altar',
+    '衤': 'clothing', '阝': 'hill · town', '刂': 'knife', '刀': 'knife', '冫': 'ice', '犭': 'animal', '彳': 'road', '疒': 'sickness', '广': 'building', '尸': 'roof',
+    '囗': 'enclosure', '冖': 'cover', '癶': 'two feet', '罒': 'net', '攵': 'action', '殳': 'weapon', '卩': 'kneeling', '匚': 'box', '爫': 'hand', '灬': 'fire',
+    '耂': 'old', '夂': 'feet', '隹': 'bird', '頁': 'head', '貝': 'shell · money', '雨': 'weather', '竹': 'bamboo', '門': 'gate', '車': 'cart', '力': 'power',
+    '田': 'field', '虫': 'bug', '馬': 'horse', '鳥': 'bird', '羽': 'wings', '目': 'eye', '耳': 'ear', '足': 'foot', '走': 'run', '立': 'stand', '土': 'earth',
+    '石': 'stone', '王': 'king · jewel', '玉': 'jewel', '米': 'rice', '禾': 'grain', '豆': 'bean', '厶': 'private', '又': 'hand', '寸': 'hand', '欠': 'open mouth',
+    '止': 'foot · stop', '夕': 'evening', '穴': 'hole', '弓': 'bow', '舟': 'boat', '巾': 'cloth', '廾': 'two hands', '廴': 'stretch', '聿': 'brush', '斤': 'axe',
+    '斗': 'scoop', '矢': 'arrow', '戈': 'halberd', '自': 'self · nose', '革': 'leather', '髟': 'long hair', '歹': 'bones', '儿': 'legs', '匕': 'spoon', '几': 'table',
+    '丶': 'dot', '丿': 'stroke', '丨': 'line', '乚': 'hook', '亠': 'lid', '冂': 'frame', '凵': 'open box', '卜': 'divining', '彡': 'lines', '彐': 'broom hand',
+    '行': 'crossroads', '舌': 'tongue', '大': 'big', '小': 'small', '白': 'white', '一': 'one', '二': 'two', '十': 'ten', '八': 'eight', '九': 'nine', '七': 'seven',
+    '豕': 'pig', '羊': 'sheep', '牛': 'ox', '犬': 'dog', '見': 'see', '至': 'arrive', '亡': 'gone', '非': 'wrong', '比': 'compare', '牙': 'fang', '世': 'world',
+    '方': 'direction', '工': 'craft', '才': 'bar', '开': 'open', '共': 'together', '采': 'pick', '束': 'bundle', '首': 'head', '谷': 'valley', '尺': 'measure',
+    '旦': 'dawn', '且': '(a stand)', '其': '(that)', '亦': 'also', '云': 'cloud · say', '勺': 'ladle', '幺': 'thread', '戸': 'door', '是': 'right', '西': 'west',
+    '申': 'lightning (old)', '彔': '(carving)', '喬': 'tall', '叔': 'uncle', '亍': 'step', '兆': 'omen', '丁': 'nail', '甲': 'shell', '良': 'good', '奴': 'servant',
+    '豦': '(a beast)', '苗': 'seedling', '甬': '(a path)', '旨': 'tasty', '哥': 'singing', '乎': '(a call)', '屈': 'bend', '乍': 'sudden', '侖': 'order', '帚': 'broom',
+    '复': 'go back', '罙': 'deep', '昜': 'sunrise', '氐': 'base', '民': 'people', '夭': 'young', '洛': '(a river)', '憂': 'worry', '皮': 'skin', '則': 'rule', '坐': 'sit',
+    '到': 'arrive', '吉': 'luck', '勿': 'don’t', '孝': 'devoted', '戋': 'small', '翟': 'pheasant', '辟': '(a law)', '亜': 'sub-', '埶': 'plant', '亥': '(a boar)',
+    '隺': 'crane', '袁': 'robe', '爰': 'pull', '朋': 'friend', '奚': 'servant', '幾': 'how many', '求': 'seek', '敬': 'respect', '免': 'excuse', '朮': '(a plant)',
+    '固': 'hard', '曼': 'long', '戉': 'axe', '咼': 'twisted mouth', '巽': '(a pick)', '叚': 'borrow', '粦': '(will-o’-wisp)', '尹': 'ruler', '隼': 'falcon',
+    '喿': 'chirping', '曽': 'once', '蚤': 'flea', '啇': 'root', '畐': 'full jar', '昏': 'dusk', '吾': 'I', '肖': 'alike', '兼': 'both', '韋': 'leather', '夬': 'break',
+    '菐': 'thicket', '吏': 'official', '夅': 'step down', '舎': 'cottage', '竟': 'end', '艮': 'stubborn', '冒': 'risk', '廷': 'court', '垂': 'hang down', '更': 'again',
+    '延': 'stretch', '会': 'meet', '胡': 'beard', '氏': 'clan', '荅': 'beans', '永': 'forever', '巷': 'lane', '尭': 'tall', '童': 'child', '彦': 'gentleman' };
+  const partName = (p, it) => {
+    const snd = it && it.hint ? new RegExp(`${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} gives the sound (\\S+?)[.;]`).exec(it.hint) : null;
+    if (snd) return 'sound ' + snd[1];
+    const C = course(); const e = C && C.byChar.get(p);
+    return PART[p] || PART_JA[p] || (e ? e.en.split(/[;,]/)[0] : '');
+  };
+  const chipsHTML = it => (it.parts ? `<div class="sc-parts">${it.parts.map(p => `<span class="sc-chip"><b class="sc-${L()}" lang="${TAG(L())}">${esc2(p)}</b>${esc2(partName(p, it))}</span>`).join('<span>+</span>')}</div>` : '');
+  // a word's English: a learn word's own, or its DICT headword's
+  function glossOf(w, l = L()) {
+    const C = course(l), x = C && C.learnByW.get(w); if (x) return x.en;
+    try {
+      const p = typeof DICT !== 'undefined' && DICT.pack(l); if (!p || !p.find) return '';
+      const s = CJK.plain(w, { lang: l, mode: 'chars' }).replace(/\s/g, ''), f = p.find(w) || [];
+      const e = f.find(q => q.s === s) || f[0];
+      return e && e.en ? String(e.en).replace(/\s*\([^)]*[぀-ヿ㐀-鿿][^)]*\)/g, '').trim() : '';
+    } catch (e) { return ''; }
+  }
+  // a word read in a lesson: its DICT headword is met (the level page counts a headword you've met once Mimo knows its LEX word)
+  function metWord(w, l = L()) {
+    try {
+      const p = typeof DICT !== 'undefined' && DICT.met && DICT.pack(l); if (!p || !p.find) return;
+      const s = CJK.plain(w, { lang: l, mode: 'chars' }).replace(/\s/g, ''), e = (p.find(w) || []).find(q => q.s === s);
+      if (e) DICT.met(e.id, 'read');
+    } catch (e) { /* */ }
+  }
+  // the usual short reading of a character (ja: its kun, else its on, in hiragana), for the whole-word card
+  function usualOf(c) {
+    const C = course('ja'), e = C && C.byChar.get(c);
+    if (e) return [e.kun[0] && e.kun[0].replace('.', ''), e.on[0] && CJK.toHira(e.on[0])].filter(Boolean).join(' / ');
+    const b = JA.flatMap(Ls => Ls.items || []).find(it => it.c === c); return b ? b.r : '';
+  }
+  // ja: on readings (katakana) and kun readings (okurigana lighter), each with its rōmaji; zh: the pinyin
+  function readHTML(it) {
+    if (L() === 'zh') return `<div class="sc-read">${esc2(it.r)} <button class="sc-say-btn" data-say="${esc2(it.w)}">🔊</button></div>`;
+    const rom = k => CJK.romaji(CJK.toHira(k.replace('.', '')));
+    const on = it.on.map(o => `${esc2(o)} <small>${esc2(rom(o))}</small>`).join(' ・ '), kun = it.kun.map(k => { const [a, b] = k.split('.'); return `${esc2(a)}${b ? `<i>${esc2(b)}</i>` : ''} <small>${esc2(rom(k))}</small>`; }).join(' ・ ');
+    return `<div class="sc-rds">${on ? `<div class="sc-rd"><span class="k">on</span><span class="sc-ja" lang="ja">${on}</span></div>` : ''}${kun ? `<div class="sc-rd"><span class="k">kun</span><span class="sc-ja" lang="ja">${kun}</span></div>` : ''}`
+      + `<button class="sc-say-btn" data-say="${esc2(it.w)}" title="Hear a word with it">🔊</button></div>`;
+  }
+  const readShort = it => (L() === 'zh' ? it.r : `${it.r} · ${CJK.romaji(it.r)}`);
+  const wireSay = el => el.querySelectorAll('[data-say]').forEach(b => { b.onclick = e => { e.stopPropagation(); say(b.dataset.say); }; });
+  // n other items for a choice: this lesson's first, then the course before it, then the first lessons' characters
+  function othersC(Ls, it, n, ok = () => true) {
+    const C = course(), before = C ? C.lessons.slice(0, Math.max(0, C.lessons.indexOf(Ls))).flatMap(q => q.items) : [];
+    const pool = shuffle(Ls.items.filter(q => q.c !== it.c)).concat(shuffle(before.slice(-60)), shuffle(LESSONS().flatMap(q => q.items || [])));
+    const out = [], seen = new Set([it.c]);
+    for (const q of pool) { if (seen.has(q.c) || !ok(q)) continue; seen.add(q.c); out.push(q); if (out.length >= n) break; }
+    return out;
+  }
+  // do two meanings share a word? (then one can't be the other's wrong answer)
+  const STOP = new Set(['the', 'a', 'an', 'to', 'of', 'in', 'on', 'and', 'or', 'counts', 'thing', 'things', 'something', 'be', 'is']);
+  const wordsOf = s => String(s).toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-z]+/).filter(w => w.length > 2 && !STOP.has(w));
+  const overlap = (a, b) => { const A = new Set(wordsOf(a)); return wordsOf(b).some(w => A.has(w)) || String(a).trim() === String(b).trim(); };
+
+  // ------------------------------------------------------------ a line from the game to read (the read round), or an example word
+  const CORPUS = {};
+  function corpus(l) {
+    if (CORPUS[l]) return CORPUS[l];
+    const out = [], seen = new Set();
+    const addPair = (src, en) => {
+      if (typeof src !== 'string' || typeof en !== 'string' || !src || !en || seen.has(src)) return;
+      if (/\{(?!mimo\})/.test(src)) return;
+      let e = en; if (/\{/.test(e)) { try { e = UI.weavePlain ? UI.weavePlain(e, { english: true }) : e; } catch (x) { return; } }
+      if (/[{}]/.test(e) || e.length > 90) return;
+      let plain = ''; try { plain = CJK.plain(src, { lang: l, mode: 'chars' }); } catch (x) { return; }
+      const han = [...plain].filter(isHanC); if (han.length < 2 || plain.length > 26) return;
+      seen.add(src); out.push({ src, en: e, han: new Set(han), len: plain.length });
+    };
+    if (typeof LINES !== 'undefined') for (const k of Object.keys(LINES)) { const v = LINES[k]; if (!v || !v[l] || !v.en) continue; const a = [].concat(v[l]), b = [].concat(v.en); a.forEach((s, i) => addPair(s, b[i])); }
+    if (typeof LEX !== 'undefined') for (const id of LEX.ids()) { const it = LEX.item(id); if (it && it.kind === 'phrase' && typeof it[l] === 'string') addPair(it[l], it.en); }
+    CORPUS[l] = out;
+    return out;
+  }
+  function readQuestions(Ls, n) {
+    const l = L(), mine = new Set(Ls.items.map(it => it.c)), C = course(l);
+    const ok = c => mine.has(c) || mastery(c).known;
+    const all = corpus(l), lines = shuffle(all.filter(q => [...q.han].some(c => mine.has(c)) && [...q.han].every(ok))).slice(0, n);
+    const wrongOf = q => shuffle(all.filter(x => x !== q && Math.abs(x.len - q.len) < 10 && !overlap(x.en, q.en))).slice(0, 2).map(x => x.en);
+    const out = lines.map(q => ({ tag: 'A line you’ll hear in the game', src: q.src, en: q.en, wrong: wrongOf(q) })).filter(q => q.wrong.length === 2);
+    // (not enough lines yet: the lesson's own words, as signs)
+    const ws = shuffle(Ls.items.flatMap(it => it.words.map(w => ({ w, c: it.c })))).map(x => Object.assign(x, { en: glossOf(x.w) })).filter(x => x.en);
+    for (const x of ws) {
+      if (out.length >= n) break;
+      if (out.some(q => q.src === x.w || q.en === x.en)) continue;
+      const wrong = shuffle((C ? C.entries : []).flatMap(it => it.words).filter(w => w !== x.w)).slice(0, 30).map(w => glossOf(w)).filter(e => e && !overlap(e, x.en));
+      const two = uniq(wrong).slice(0, 2); if (two.length < 2) continue;
+      out.push({ tag: `A word with ${x.c}, on a sign`, src: x.w, en: x.en, wrong: two });
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ the course's rounds (each resolves { bad } or { quit })
+  async function wholeCard(it) {
+    const P = PANEL, w = it.words[0], rd = kanaOfSrc(w), g = glossOf(w);
+    const chs = [...CJK.chars(w, { lang: 'ja' })].filter(isHanC);
+    panelSay(null, 'A special one: this word has a reading of its own.');
+    P.body.innerHTML = `<div class="sc-q">A whole-word reading<small>Read it as one word, not character by character</small></div>`
+      + `<div class="sc-sign">${rubyHTML(w, new Set(), { all: true })}</div><div class="sc-mean"><span>${esc2(g)}</span> <button class="sc-say-btn" data-say="${esc2(w)}">🔊</button></div>`
+      + `<div class="sc-hint">«${esc2(rd)}» (${esc2(CJK.romaji(rd))}) belongs to the whole word. On their own: ${chs.map(c => `${hz(c)} ${esc2(usualOf(c))}`).join(' · ')}.</div>`;
+    wireSay(P.body); say(w);
+    return next();
+  }
+  Object.assign(ROUND_NAME, { cmeet: 'Meet them', clisten: 'Listen', cmeaning: 'Meanings', cparts: 'Parts', cwords: 'New words', ctype: 'Type it', cread: 'Read it' });
+  Object.assign(ROUND, {
+    // meet each character: readings, meaning, parts, its words (the new ones marked), and the whole-word cards
+    async cmeet(Ls) {
+      const P = PANEL, l = L();
+      panelSay(null, l === 'zh' ? 'Look at each one, hear it, and see its parts and its words.' : 'Look at each one: its readings, its parts and the words it makes.');
+      for (const it of Ls.items) {
+        it.learn.forEach(x => { try { if (LEX.item(x.id)) LEX.expose(x.id); } catch (e) { /* */ } metWord(x.w, l); });
+        it.words.forEach(w => metWord(w, l));
+        const ex = it.words.map(w => `<span class="sc-word">${rubyHTML(w, new Set(), { cls: 'wbig' })}<span>${esc2(glossOf(w))}</span><button class="sc-say-btn sm" data-say="${esc2(w)}">🔊</button></span>`).join('');
+        const nw = it.learn.filter(x => !it.words.includes(x.w)).map(x => `<span class="sc-word new"><em>NEW</em>${rubyHTML(x.w, new Set(), { cls: 'wbig' })}<span>${esc2(x.en)}</span><button class="sc-say-btn sm" data-say="${esc2(x.w)}">🔊</button></span>`).join('');
+        P.body.innerHTML = `<div class="sc-row">${gridHTML(it.c)}<div class="sc-info">${readHTML(it)}<div class="sc-mean"><span>${esc2(it.en)}</span></div>${chipsHTML(it)}<div class="sc-hint">${esc2(it.hint)}</div></div></div>`
+          + `<div class="sc-words">${ex}${nw}</div>`;
+        wireSay(P.body); say(it.w);
+        const r = await next(); if (r.quit) return r;
+        if (it.whole && l === 'ja' && it.words[0]) { const r2 = await wholeCard(it); if (r2.quit) return r2; }
+      }
+      return { bad: 0 };
+    },
+    // hear a word (ja) or the character (zh), pick the character
+    async clisten(Ls) {
+      const l = L();
+      panelSay(null, 'Listen, then pick the character you hear.');
+      return series(shuffle(Ls.items.slice()).slice(0, 4), it => {
+        const w = it.w, surf = CJK.chars(w, { lang: l }), rd = l === 'zh' ? it.r : kanaOfSrc(w);
+        const opts = shuffle([it].concat(othersC(Ls, it, 3, q => !surf.includes(q.c)))).map(q => ({ html: hz(q.c, 'ch'), value: q.c }));
+        setTimeout(() => say(w), 150);
+        const p = choice(`<div class="sc-q">Which one is in <span class="sc-read">«${esc2(rd)}${l === 'ja' ? ` · ${esc2(CJK.romaji(rd))}` : ''}»</span>? <button class="sc-say-btn" data-say="${esc2(w)}">🔊</button></div>`,
+          opts, it.c, { note: `${rubyHTML(w, new Set(), { all: true, cls: 'sc-read' })} ${esc2(glossOf(w) || it.en)}` });
+        wireSay(PANEL.body);
+        return p;
+      });
+    },
+    // see the character, pick its meaning (never two meanings that share a word)
+    async cmeaning(Ls) {
+      panelSay(null, 'What does it mean?');
+      return series(shuffle(Ls.items.slice()).slice(0, 4), it => {
+        const opts = shuffle([it].concat(othersC(Ls, it, 3, q => !overlap(q.en, it.en)))).map(q => ({ html: `<span>${esc2(q.en)}</span>`, value: q.en }));
+        return choice(`<div class="sc-q">What does it mean?</div>${gridHTML(it.c)}`, opts, it.en, { note: `${hz(it.c)} ${esc2(readShort(it))}: ${esc2(it.en)}` });
+      });
+    },
+    // build from the parts, then guess from the parts (taking turns)
+    async cparts(Ls) {
+      const withP = shuffle(Ls.items.filter(it => it.parts && it.parts.length >= 2)).slice(0, 3);
+      if (!withP.length) return { bad: 0 };
+      panelSay(null, 'Characters are made of parts. Put them together, or guess what they make.');
+      return series(withP.map((it, k) => ({ it, k })), ({ it, k }) => {
+        if (k % 2 === 0) {
+          const need = uniq(it.parts), decoy = shuffle((course() || { parts: [] }).parts.filter(p => !need.includes(p))).slice(0, Math.max(0, 6 - need.length));
+          return build(`<div class="sc-q">Build «${esc2(it.en)}» <small>${esc2(readShort(it))}</small></div>`, it.c, it.parts, shuffle(need.concat(decoy)), it);
+        }
+        const chips = it.parts.map(p => `<span class="sc-chip"><b class="sc-${L()}" lang="${TAG(L())}">${esc2(p)}</b>${esc2(partName(p, it))}</span>`).join('<span style="font-size:22px">+</span>');
+        const opts = shuffle([it].concat(othersC(Ls, it, 2, q => !overlap(q.en, it.en)))).map(q => ({ html: `<span>${esc2(q.en)}</span>`, value: q.en }));
+        return choice(`<div class="sc-q">These parts make one of today’s characters. What does it mean?</div><div class="sc-parts" style="justify-content:center">${chips}<span style="font-size:22px">= ?</span></div>`,
+          opts, it.en, { note: `${hz(it.c, 'sc-read')} ${esc2(it.hint || it.en)}` });
+      });
+    },
+    // the new words: match each to its meaning (every pairing goes to Mimo's memory)
+    async cwords(Ls) {
+      let ws = Ls.learn.map(x => ({ w: x.w, en: x.en, id: LEX.item(x.id) ? x.id : null }));
+      if (ws.length < 3) {
+        const more = shuffle(Ls.items.flatMap(it => it.words).filter(w => !/\s/.test(w) && !ws.some(x => x.w === w))).map(w => ({ w, en: glossOf(w) })).filter(x => x.en);
+        for (const x of more) { if (ws.length >= 3) break; if (!ws.some(y => overlap(y.en, x.en))) ws.push(x); }
+      }
+      if (ws.length < 2) return { bad: 0 };
+      panelSay(null, ws.some(x => x.id) ? 'New words! Match each one to its meaning.' : 'Match each word to its meaning.');
+      let bad = 0;
+      const groups = []; for (let k = 0; k < ws.length; k += 4) groups.push(ws.slice(k, k + 4));
+      if (groups.length > 1 && groups[groups.length - 1].length === 1) groups[groups.length - 2].push(groups.pop()[0]);     // (never a match of one: five in the last)
+      for (const grp of groups) {
+        const t0 = performance.now();
+        const r = await match('<div class="sc-q">Which word means what?</div>', grp.map(x => ({ left: `<span>${esc2(x.en)}</span>`, right: rubyHTML(x.w, new Set(), { cls: 'sc-mw' }) })),
+          { onPair: (i, ok) => { const x = grp[i]; if (x && x.id) try { LEX.attempt(x.id, { ok, hints: 0, ms: Math.max(1500, performance.now() - t0), mode: 'learn' }); } catch (e) { /* */ } } });
+        if (r.quit) return r; bad += r.bad || 0;
+      }
+      return { bad };
+    },
+    // type a new word (or a word with this lesson's characters) from its meaning: in characters, pick the kanji / hanzi with the IME
+    async ctype(Ls) {
+      const l = L(), chars = cmode() === 'chars';
+      const pool = shuffle(Ls.learn.filter(x => !/\s/.test(x.w)).map(x => ({ w: x.w, en: x.en, id: LEX.item(x.id) ? x.id : null })))
+        .concat(shuffle(Ls.items.map(it => it.words.find(w => !/\s/.test(w))).filter(Boolean).map(w => ({ w, en: glossOf(w) }))));
+      const list = []; for (const x of pool) { if (list.length >= 3) break; if (x.en && !list.some(y => y.w === x.w || overlap(y.en, x.en))) list.push(x); }
+      if (!list.length) return { bad: 0 };
+      panelSay(null, chars ? (l === 'zh' ? 'Type its pinyin, then pick the characters from the list.' : 'Type it in rōmaji, then Space to pick the kanji.') : (l === 'zh' ? 'Type its pinyin.' : 'Type it in rōmaji.'));
+      return series(list, x => {
+        const spell = CJK.roman(x.w, { lang: l, cap: false }), want = CJK.chars(x.w, { lang: l }).replace(/\s/g, ''), needHan = chars && [...want].some(isHanC);
+        let nudged = false;
+        const p = typeIt(`<div class="sc-q">Type it: «${esc2(x.en)}» <button class="sc-say-btn" data-say="${esc2(x.w)}">🔊</button><small>${x.id ? 'a new word' : 'a word with today’s characters'}</small></div>`,
+          `<div class="sc-grid sm">${hz('?', 'sc-big')}</div>`, x.w, spell, {
+            want: needHan ? want : null,
+            precheck: v => {
+              if (!needHan || nudged || /[㐀-鿿豈-﫿]/.test(v) || CJK.canon(v, l) !== CJK.canon(x.w, l)) return null;
+              nudged = true; return l === 'zh' ? 'Right sound! Now pick the characters: type the pinyin, then Space.' : 'Right reading! Now pick the kanji: type it, then press Space.';
+            } });
+        wireSay(PANEL.body);
+        return p.then(r => { if (x.id && r && !r.quit) { try { LEX.attempt(x.id, { ok: !!r.ok, hints: r.hints || 0, ms: Math.max(1500, r.ms || 6000), mode: 'learn' }); } catch (e) { /* */ } } return r; });
+      });
+    },
+    // read a line from the game (only characters you know, plus today's), or a sign with one of today's words
+    async cread(Ls) {
+      const qs = readQuestions(Ls, 2);
+      if (!qs.length) return { bad: 0 };
+      panelSay(null, 'Out in the world: what does it say?');
+      const hide = new Set(Ls.items.map(it => it.c));
+      return series(qs, q => choice(`<div class="sc-tag">${esc2(q.tag)}</div><div class="sc-sign">${rubyHTML(q.src, hide)}</div>`,
+        shuffle([q.en].concat(q.wrong)).map(en => ({ html: `<span>${esc2(en)}</span>`, value: en })), q.en, { note: rubyHTML(q.src, new Set(), { all: true }) }));
+    },
+  });
+
+  // ------------------------------------------------------------ a course lesson, then what it changes; the rewards
+  async function playCourseLesson(Ls) {
+    const st = S(), l = L(), C = ensureCourse(l), first = !st.done[Ls.id];
+    const r = await runLesson(Ls);
+    closePanel();
+    if (!r || r.quit) { UI.toast('Lesson stopped. Start it again any time.'); return; }
+    const chars = Ls.items.map(it => it.c);
+    CJK.learn(chars.join(''), l);
+    // (its new words are Mimo's now; one missed in the matching is shown and taught, like the teach box does)
+    for (const x of Ls.learn) { try { if (LEX.item(x.id) && LEX.st(x.id).stage < LEX.STAGE.LEARNING) LEX.learnt(x.id); } catch (e) { /* */ } }
+    st.done[Ls.id] = true; st.stars[Ls.id] = Math.max(st.stars[Ls.id] || 0, r.stars); st.last = Ls.id;
+    const d = todayN(); if (!st.day || st.day.d !== d) st.day = { d, n: 0 }; st.day.n++;
+    drawChart(); Sound.play('learned'); mimoSparkle(18);
+    if (G.save) G.save();
+    await tsay(lineKey('cend'), { full: true });
+    UI.toast(cmode() === 'chars' ? `✓ ${chars.join(' ')}: their readings fade away everywhere` : `✓ ${chars.join(' ')}: learned! In character mode their readings are gone`);
+    if (first) await courseRewards(Ls, C);
+    if (st.day.n === PER_DAY) await tsay(lineKey('enough'), { full: true });
+    if (G.save) G.save();
+  }
+  // Mimo's things from the course (TALK's cosmetics: the People page switches them): units 3 and 6, and the end
+  const GIFTS = [{ unit: 3, id: 'sc.seal', coins: 60, icon: '🔴' }, { unit: 6, id: 'sc.scroll', coins: 100, icon: '📜' }, { unit: 'end', id: 'sc.brush', coins: 200, icon: '🖌️' }];
+  function cosmetics() {
+    if (typeof TALK === 'undefined' || !TALK.cosmetic || typeof TK === 'undefined') return;
+    const Pt = (geo, col, pos, sc, o) => TK.part(geo, col, pos, sc, o || { ink: 0.005 });
+    const who = () => nm().en;
+    TALK.cosmetic('sc.seal', { name: { get en() { return `a red seal charm, from ${who()}`; } }, build(M) {
+      if (!M || !M.body) return null;
+      const g = new THREE.Group(); g.position.set(-0.11, 0.1, 0.3); g.rotation.set(-0.3, 0.25, 0.08);
+      g.add(Pt(TK.G.cyl || TK.G.sphere, '#2b2235', [0.02, 0.09, -0.02], [0.006, 0.16, 0.006], { ink: 0, rot: [0.4, 0, 0.3] }));
+      g.add(Pt(TK.G.box, RED, [0, 0, 0], [0.07, 0.07, 0.03], { ink: 0.005 }));
+      g.add(Pt(TK.G.box, '#fffaf0', [0, 0, 0.016], [0.045, 0.045, 0.004], { ink: 0 }));
+      g.add(Pt(TK.G.box, RED, [0, 0, 0.019], [0.03, 0.03, 0.004], { ink: 0 }));
+      M.body.add(g); return g;
+    } });
+    TALK.cosmetic('sc.scroll', { name: { get en() { return `a little scroll on the back, from ${who()}`; } }, build(M) {
+      if (!M || !M.body) return null;
+      const g = new THREE.Group(); g.position.set(0, 0.16, -0.3); g.rotation.set(0.25, 0, 0.12);
+      g.add(Pt(TK.G.cyl || TK.G.sphere, '#f6efdc', [0, 0, 0], [0.05, 0.3, 0.05], { ink: 0.006, rot: [0, 0, Math.PI / 2] }));
+      g.add(Pt(TK.G.cyl || TK.G.sphere, '#6b4a2e', [0.17, 0, 0], [0.03, 0.04, 0.03], { ink: 0.004, rot: [0, 0, Math.PI / 2] }));
+      g.add(Pt(TK.G.cyl || TK.G.sphere, '#6b4a2e', [-0.17, 0, 0], [0.03, 0.04, 0.03], { ink: 0.004, rot: [0, 0, Math.PI / 2] }));
+      g.add(Pt(TK.G.cyl || TK.G.sphere, RED, [0, 0, 0], [0.052, 0.025, 0.052], { ink: 0, rot: [0, 0, Math.PI / 2] }));
+      M.body.add(g); return g;
+    } });
+    TALK.cosmetic('sc.brush', { name: { get en() { return `a gold brush behind the ear, from ${who()}`; } }, build(M) {
+      const ear = M && M.ears && M.ears[0]; if (!ear) return null;
+      const g = new THREE.Group(); g.position.set(0.03, 0.08, 0.07); g.rotation.set(0.2, -0.3, -1.2);
+      g.add(Pt(TK.G.cyl || TK.G.sphere, '#e0b040', [0, 0, 0], [0.017, 0.2, 0.017], { ink: 0.005 }));
+      g.add(Pt(TK.G.cone || TK.G.sphere, '#1d1822', [0, -0.13, 0], [0.022, 0.06, 0.022], { ink: 0.004, rot: [Math.PI, 0, 0] }));
+      g.add(Pt(TK.G.sphere, RED, [0, 0.11, 0], [0.022, 0.022, 0.022], { ink: 0.004 }));
+      ear.add(g); return g;
+    } });
+  }
+  function giveCos(id) { try { if (typeof TALK !== 'undefined' && TALK.state && TALK._ && TALK._.COS[id] && !TALK.state.cos[id]) { TALK.state.cos[id] = { on: true, from: 'school' }; return TALK._.COS[id].name.en; } } catch (e) { console.error('[school] cosmetic', e); } return null; }
+  async function courseRewards(Ls, C) {
+    const st = S(), l = L(), cs = st.course || (st.course = {}); cs.units = cs.units || {};
+    const U = C.units[Ls.unit];
+    const pay = n => { G.state.coins = (G.state.coins || 0) + n; };
+    if (U && U.lessons.every(q => st.done[q.id]) && !cs.units[U.n]) {
+      cs.units[U.n] = true;
+      await tsay(lineKey('unit'), { full: true });
+      Sound.play('chest'); pay(30);
+      await UI.card(`<div class="tag">${esc2(nm().en)} · unit ${U.n} of ${C.units.length}</div>${cardSeal(U.seal, l)}<div class="big">Unit ${U.n}: stamped!</div>`
+        + `<div class="sub">${U.lessons.length} lessons, ${U.chars.length} characters. Its seal goes in your stamp book (B). 🪙 +30 <b>E</b></div>`, { kind: 'reveal' });
+      if (G.save) G.save();
+    }
+    const all = C.lessons.every(q => st.done[q.id]);
+    for (const g of GIFTS) {
+      const due = g.unit === 'end' ? all : !!cs.units[g.unit];
+      if (!due || (cs.gifts || (cs.gifts = {}))[g.id]) continue;
+      cs.gifts[g.id] = true;
+      if (g.unit === 'end') { await tsay(lineKey('cdone'), { full: true }); Sound.play('fanfare'); }
+      await tsay(lineKey('gift'), { full: true });
+      const name = giveCos(g.id); pay(g.coins); Sound.play('chest'); mimoSparkle(24);
+      await UI.card(`<div class="tag">A gift from ${esc2(nm().en)}${g.unit === 'end' ? ' · the whole course' : ` · ${g.unit} units`}</div><div style="font-size:48px;line-height:1.2">${g.icon}</div>`
+        + `<div class="big">${g.unit === 'end' ? (l === 'ja' ? 'Hanamaru, sensei!' : '好! Every lesson!') : 'For ' + esc2(mimoName())}</div>`
+        + `<div class="sub">${name ? `${esc2(name)}: ${esc2(mimoName())} wears it now (the People page has its switch).<br>` : ''}🪙 +${g.coins} coins <b>E</b></div>`, { kind: 'reveal' });
+      if (G.save) G.save();
+    }
+  }
+
+  // ------------------------------------------------------------ the stamp book: every course character, unit by unit
+  async function stampBook() {
+    const l = L(), C = ensureCourse(l), st = S();
+    const P = openPanel('Your stamp book', C ? `${C.units.length} units · ${C.entries.length} characters` : '');
+    RUN = { quit: false, wake: null, cur: null };
+    if (!C) { P.body.innerHTML = '<div class="sc-q">The course isn’t here yet.</div>'; const r = await next('Close'); RUN = null; closePanel(); return r; }
+    panelSay(null, 'Every character in the course, unit by unit. A finished unit gets its seal. Hover a character to see it again.');
+    const cnt = courseCounts(C), stats = CJK.stats(l), hanKnown = stats.known.filter(isHanC).length;
+    const cell = it => { const m = mastery(it.c); return `<span class="sc-cell sc-${l}${m.learned ? ' l' : m.known ? ' k' : ''}" lang="${TAG(l)}" title="${esc2(`${it.c} ${readShort(it)} · ${it.en}${m.learned ? ' · learned here' : m.known ? ' · you can read it' : ''}`)}">${esc2(it.c)}</span>`; };
+    const units = C.units.map(U => {
+      const done = U.lessons.filter(q => st.done[q.id]).length, full = done === U.lessons.length;
+      return `<div class="sc-unit"><div class="sc-uh"><span class="sc-useal${full ? ' on' : ''}" lang="${TAG(l)}">${esc2(U.seal)}</span><b>Unit ${U.n}</b><small>${done} / ${U.lessons.length} lessons</small></div>`
+        + `<div class="sc-cells">${U.lessons.flatMap(q => q.items).map(cell).join('')}</div></div>`;
+    }).join('');
+    P.body.innerHTML = `<div class="sc-q">${cnt.learned} of ${C.entries.length} course characters learned here<small>You can read ${cnt.known} of the course’s characters (learned here, or by reading) · ${hanKnown} ${l === 'ja' ? 'kanji' : 'characters'} known in all</small></div>`
+      + `<div class="sc-legend"><span class="sc-cell sc-${l} l">字</span> learned at the school <span class="sc-cell sc-${l} k">字</span> you can read it <span class="sc-cell sc-${l}">字</span> not yet</div>`
+      + `<div class="sc-book">${units}</div>`;
+    const r = await next('Close');
+    RUN = null; closePanel();
+    return r;
+  }
+  // for flashcards.js: the characters learned at the school (the course's and the first lessons' kanji / hanzi), with what a card shows
+  function cardChars(l = L()) {
+    const C = course(l), out = [];
+    const push = (c, en, read, words, extra) => { if (!out.some(x => x.c === c) && CJK.mastery(c, l).learned) out.push(Object.assign({ c, en, read, words: words || [] }, extra || {})); };
+    for (const Ls of (l === 'ja' ? JA : ZH)) for (const it of (Ls.items || [])) push(it.c, it.en, it.r, [it.w || `[${it.c}|${it.r}]`], { r: it.r });
+    if (C) for (const it of C.entries) push(it.c, it.en, l === 'zh' ? it.r : [it.on.join('・'), it.kun.map(k => k.replace('.', '')).join('・')].filter(Boolean).join(' · '), it.words, { on: it.on, kun: it.kun, r: it.r });
+    return out;
+  }
+
+  // ------------------------------------------------------------ the check (SCHOOL._.courseCheck(lang): [] when clean)
+  function resolves(p, w, l, exact) {
+    try {
+      const toks = exact ? [w] : w.split(' ').filter(t => /[㐀-鿿豈-﫿]/.test(t));
+      return toks.every(t => {
+        const f = p.find(t) || []; if (!f.length) return false;
+        if (!exact) return true;
+        const s = CJK.plain(t, { lang: l, mode: 'chars' }).replace(/\s/g, '');
+        return f.some(e => e.s === s || (e.lemma && CJK.plain(e.lemma, { lang: l, mode: 'chars' }).replace(/\s/g, '') === s));
+      });
+    } catch (e) { return false; }
+  }
+  function courseCheck(l) {
+    const out = [], d = courseData(l);
+    if (!d) return [`no course data for ${l} (window.SCHOOL_COURSE.${l})`];
+    const seen = new Set(), seenW = new Map(), p = typeof DICT !== 'undefined' ? DICT.pack(l) : null;
+    if (!p) out.push(`no DICT pack for ${l}`);
+    d.chars.forEach((e, i) => {
+      const at = `#${i + 1} ${e && e.c}`;
+      if (!e || typeof e.c !== 'string' || [...e.c].length !== 1 || !isHanC(e.c)) { out.push(`${at}: c must be one Han character`); return; }
+      if (seen.has(e.c)) out.push(`${at}: the character is in the course twice`);
+      seen.add(e.c);
+      if (!e.en || !String(e.en).trim()) out.push(`${at}: no en`);
+      else if (String(e.en).trim().split(/\s+/).length > 4) out.push(`${at}: en has more than 4 words`);
+      if (l === 'zh') { if (!e.r || !/^[a-zA-Züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+$/.test(e.r)) out.push(`${at}: r should be one pinyin syllable with its tone mark`); }
+      else {
+        if (!Array.isArray(e.on) || !Array.isArray(e.kun) || !(e.on.length + e.kun.length)) out.push(`${at}: no on / kun readings`);
+        (e.on || []).forEach(o => { if (!/^[ァ-ヶー]+$/.test(o)) out.push(`${at}: on «${o}» should be katakana`); });
+        (e.kun || []).forEach(k => { if (!/^[ぁ-ゖー]+(\.[ぁ-ゖ]+)?$/.test(k)) out.push(`${at}: kun «${k}» should be hiragana, okurigana after a dot`); });
+      }
+      if (e.hint && String(e.hint).trim().split(/\s+/).length > 12) out.push(`${at}: hint has more than 12 words`);
+      if (e.parts && (!Array.isArray(e.parts) || e.parts.some(x => typeof x !== 'string' || [...x].length !== 1))) out.push(`${at}: parts should be single characters`);
+      const words = Array.isArray(e.words) ? e.words : [];
+      if (!words.length || words.length > 3) out.push(`${at}: words should be 1–3 (${words.length})`);
+      const chk = (w, what, exact) => {
+        if (typeof w !== 'string' || !w) { out.push(`${at}: an empty ${what}`); return; }
+        const pr = CJK.validate(w, l); if (pr.length) out.push(`${at} ${what} ${w}: ${pr.join('; ')}`);
+        if (!CJK.chars(w, { lang: l }).includes(e.c)) out.push(`${at} ${what} ${w}: doesn’t use ${e.c}`);
+        if (p && p.find && !resolves(p, w, l, exact)) out.push(`${at} ${what} ${w}: not in DICT.pack('${l}')`);
+      };
+      words.forEach(w => chk(w, 'word', false));
+      const learn = Array.isArray(e.learn) ? e.learn : [];
+      if (learn.length > 2) out.push(`${at}: more than 2 learn words`);
+      learn.forEach(x => {
+        if (!x || !x.w || !x.en) { out.push(`${at}: a learn word needs w and en`); return; }
+        chk(x.w, 'learn', true);
+        if (seenW.has(x.w)) out.push(`${at} learn ${x.w}: also taught by ${seenW.get(x.w)}`);
+        seenW.set(x.w, e.c);
+        if (l === 'ja' && /alcohol|beer|wine|sake|drunk|smok|cigar|tobacco/i.test(x.en)) out.push(`${at} learn ${x.w}: no alcohol or smoking`);
+      });
+    });
+    const C = course(l);
+    if (!C || !C.lessons.length) out.push('the lessons don’t build');
+    else {
+      C.lessons.forEach(Ls => { if (Ls.items.length < 3 || Ls.items.length > 8) out.push(`${Ls.id}: ${Ls.items.length} characters`); if (!Ls.rounds.length) out.push(`${Ls.id}: no rounds`); });
+      C.units.forEach((U, i) => { if (!U || !U.lessons.length || U.lessons.length > UNIT) out.push(`unit ${i + 1} doesn’t build`); });
+      const base = new Set(LESSONS().flatMap(Ls => Ls.items ? Ls.items.map(it => it.c) : []));
+      C.entries.forEach(it => { if (base.has(it.c)) out.push(`${it.c}: already taught in the first lessons`); });
+    }
+    return out;
+  }
+
   // ============================================================ scenes
   // The teacher says a lines.js line over the room: the English weave, or the whole line with the English under it.
   // o.full: always the whole line (short ones, and the line right after a lesson, where the readings fade).
@@ -1417,18 +2038,23 @@ const SCHOOL = (() => {
     return lessonMenu();
   }
   async function lessonMenu() {
-    for (let guard = 0; guard < 12; guard++) {
-      const r = await menu();
+    let o = {};
+    for (let guard = 0; guard < 60; guard++) {
+      const r = await menu(o);
       if (!r || r.quit) { closePanel(); return; }
       if (r.pick === 'lesson' && r.Ls) { await playLesson(r.Ls); return; }
       if (r.pick === 'quick') { await quickRound(); return; }
       if (r.pick === 'chart') { await chartView(); continue; }
+      if (r.pick === 'book') { await stampBook(); o = {}; continue; }
+      if (r.pick === 'unit') { o = { unit: r.unit }; Sound.play('page'); continue; }
+      if (r.pick === 'base') { o = { base: !o.base }; Sound.play('page'); continue; }
       if (r.pick === 'hat') { const st = S(); st.hatOn = !st.hatOn; Sound.play('pip'); if (G.save) G.save(); continue; }
       closePanel(); return;
     }
   }
   // a lesson, then what it changes: CJK.learn, the teacher's line (its readings fading), the chart, the rewards
   async function playLesson(Ls) {
+    if (Ls.course) return playCourseLesson(Ls);
     const st = S(), l = L(), first = !st.done[Ls.id];
     const r = await runLesson(Ls);
     closePanel();
@@ -1659,10 +2285,12 @@ const SCHOOL = (() => {
           done: s => n(s) >= 2, target: door, hint: '{mimo} tugs you toward the school. Lesson time!' },
         { get text() { return L() === 'ja' ? 'Learn all the hiragana, for {mimo}’s brush hat ({n}/5)' : 'Earn {mimo}’s brush hat ({n}/4 lessons)'; }, n: s => Math.min(ZHQ(s) ? 4 : 5, n(s)),
           why: 'The teacher has a little brush hat for {mimo}, for a diligent student.', done: s => n(s) >= (ZHQ(s) ? 4 : 5), target: door, hint: '{mimo} points at the school. That hat!' },
-        { get text() { return `Finish every lesson ({n}/${L() === 'ja' ? 8 : 6})`; }, n: s => n(s),
+        { get text() { return `Finish every lesson ({n}/${(L() === 'ja' ? JA : ZH).length})`; }, n: s => n(s),
           why: 'The last lessons: the water radical, or katakana and the first kanji.', done: s => n(s) >= (ZHQ(s) ? ZH.length : JA.length), target: door, hint: '{mimo} points at the school.' },
       ],
       story: [
+        { when: s => !!(sc(s).course), get text() { const C = course(), done = (G && G.state && G.state.school && G.state.school.done) || {}, d = C ? C.lessons.filter(Ls => done[Ls.id]).length : 0;
+          return C ? `The ${courseWord().toLowerCase()} course goes on after the first lessons: ${C.lessons.length} lessons in ${C.units.length} units, a seal stamp for each unit (${d} done so far).` : 'The course goes on after the first lessons.'; } },
         { when: s => !!sc(s).met, get text() { return L() === 'ja' ? 'Across from Bruno’s yard, Mori-sensei (森: three trees) runs a terakoya, a little school, and teaches hiragana a row or two at a time, then katakana and the first kanji.' : 'Across from Bruno’s yard, Teacher Lin (林: two trees) teaches characters through their parts: 日 and 月 make 明, bright; three trees make a forest.'; } },
         { when: s => !!sc(s).stamp, text: 'You got your own seal stamp, «学»: learn.' },
         { when: s => !!sc(s).hat, text: '{mimo} wears a little brush hat now.' },
@@ -1707,7 +2335,8 @@ const SCHOOL = (() => {
       const R = RUN; if (!R || !R.cur) return 'none';
       const c = R.cur, k = c.kind;
       if (k === 'next') c.next(); else if (k === 'choice') c.pick(o.wrong ? (c.right + 1) % 3 : c.right); else if (k === 'match' || k === 'build') c.solve();
-      else if (k === 'type') await c.type(o.typed || c.spell); else if (k === 'quick') c.pick(c.right); else if (k === 'menu') c.pick(o.pick || { pick: 'lesson', id: (nextLesson() || {}).id });
+      else if (k === 'type') await c.type(o.typed || c.want || c.spell); else if (k === 'quick') c.pick(c.right);
+      else if (k === 'menu') c.pick(o.pick || { pick: 'lesson', id: (nextLesson() || nextCourse(course()) || {}).id });
       for (let i = 0; i < 40; i++) { await tick(100); if (!RUN || RUN.cur !== c) break; }
       return k + ' → ' + (RUN ? RUN.round + '/' + (RUN.cur && RUN.cur.kind) : 'done');
     }
@@ -1728,8 +2357,16 @@ const SCHOOL = (() => {
       return log;
     }
     async function enterNow() { STORY.run(() => enter()); await waitFor(() => inside && !busy, 8); return drive(); }
-    async function lesson(id, o = {}) { const Ls = LESSONS().find(q => q.id === id); STORY.run(() => playLesson(Ls)); await tick(300); return drive(o); }
-    return { setupAlba, waitFor, step, until, drive, enterNow, lesson };
+    async function lesson(id, o = {}) { const Ls = lessonById(id); STORY.run(() => playLesson(Ls)); await tick(300); return drive(o); }
+    // the course's tests: every base lesson done (so the course is open), and the course's first n lessons too
+    function setupCourse(n = 0) {
+      const st = S(), C = ensureCourse(); LESSONS().forEach(Ls => { st.done[Ls.id] = true; st.stars[Ls.id] = 3; });
+      CJK.learn(LESSONS().map(charsOf).join(''), L());
+      if (C) C.lessons.slice(0, n).forEach(Ls => { st.done[Ls.id] = true; st.stars[Ls.id] = 3; CJK.learn(Ls.items.map(it => it.c).join(''), L()); });
+      st.stamp = true; st.hat = true; st.met = true; st.told = st.told || 'rosa';
+      return C ? { lessons: C.lessons.length, units: C.units.length, next: (nextCourse(C) || {}).id } : null;
+    }
+    return { setupAlba, setupCourse, waitFor, step, until, drive, enterNow, lesson };
   })();
 
   // ============================================================ the game side
@@ -1740,6 +2377,7 @@ const SCHOOL = (() => {
     if (typeof INTERIORS !== 'undefined' && INTERIORS.claim) INTERIORS.claim(id => id === DOOR_ID && isOn());
     if (typeof STORY !== 'undefined') { STORY.extra = STORY.extra || []; if (!STORY.extra.includes(PROVIDER)) STORY.extra.push(PROVIDER); }
     if (typeof QUESTS !== 'undefined' && QUESTS.LIST && !QUESTS.LIST.some(q => q.id === 'school')) QUESTS.LIST.push(quest());
+    try { cosmetics(); } catch (e) { console.error('[school] cosmetics', e); }
   }
   return {
     init,
@@ -1762,9 +2400,13 @@ const SCHOOL = (() => {
     claims: id => id === DOOR_ID && isOn(),
     hatOn, mapMark,
     DOOR_ID, ROOM_AT: { x: X0, y: Y0, z: Z0 },
+    // the course (DESIGN.md §21.35 S): the built course of a language, and the learned characters for flashcards.js's cards
+    course: l => ensureCourse(l || L()), cardChars,
     // tests and tools
     _: { S: () => S(), ZH, JA, LT, LESSONS, charsOf, itemsOf, sources, runLesson, playLesson, menu, talk, meet, quickRound, chartView, rewards, offerMode, mention,
       tsay, drawChart, PROVIDER, house, outsideSpot, SPOT, get OUT() { return OUT; }, get ROOM() { return ROOM; }, get RUN() { return RUN; }, get PANEL() { return PANEL; },
-      panelOpen, closePanel, kanaOfSrc, nextLesson, doneCount, quest, t: TESTS },
+      panelOpen, closePanel, kanaOfSrc, nextLesson, doneCount, quest, t: TESTS,
+      courseCheck, ensureCourse, courseData, ALL, lessonById, nextCourse, stampBook, readQuestions, corpus, glossOf, cardChars, courseCounts, playCourseLesson, courseRewards,
+      get CK() { return CK; }, get REG() { return REG; }, GIFTS },
   };
 })();

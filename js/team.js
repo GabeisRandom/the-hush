@@ -74,7 +74,7 @@ const TEAM = (() => {
   }
   // zh / ja: what's compared: the CJK engine's key (toneless pinyin / rōmaji, no spaces; characters through its dictionary), and
   // the characters themselves (its dictionary doesn't always split a new form right: «を打とう»)
-  const key = (s, l) => (isC() ? CJK.canon(isC() && /\[/.test(s) ? CJK.plain(s, { lang: l }) : s, l) : fold(s).replace(/\s/g, ''));
+  const key = (s, l) => (isC() ? CJK.canonLoose(isC() && /\[/.test(s) ? CJK.plain(s, { lang: l }) : s, l) : fold(s).replace(/\s/g, ''));      // (loose: a は either way)
   const surf = (src, l) => (isC() && CJK.chars ? String(CJK.chars(src, { lang: l })).replace(/\s/g, '') : '');
   const typedHas = (text, src, l) => { const k = key(text, l), fk = key(src, l), sf = surf(src, l); return (!!fk && k.includes(fk)) || (!!sf && String(text).replace(/\s/g, '').includes(sf)); };
   let fed = false;

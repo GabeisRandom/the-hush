@@ -60,7 +60,7 @@ const HQ = (() => {
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
   const canonL = (s, l) => { let t = String(s || '').toLowerCase().normalize('NFC'); if (l === 'de') t = t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); return t.replace(/[¡!¿?.,;:«»"“”'’()…\-–—]/g, ' ').replace(/\s+/g, ' ').trim(); };
   const loose = (s, l) => { let t = canonL(s, l).normalize('NFD').replace(/[̀-ͯ]/g, ''); if (l === 'de') t = t.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); return t; };
-  const canonC = (s, l) => { try { return CJK.canon(String(s || ''), l); } catch (e) { return ''; } };
+  const canonC = (s, l) => { try { return CJK.canonLoose(String(s || ''), l); } catch (e) { return ''; } };      // (loose: a は either way)
   const EN_WORDS = new Set(['the', 'is', 'it', 'you', 'your', 'happy', 'thank', 'thanks', 'good', 'here', 'come', 'please', 'sorry', 'hello', 'night', 'morning', 'get', 'well', 'soon', 'for', 'what', 'name', 'trip', 'have', 'a', 'are', 'my', 'delicious', 'congratulations', 'sit', 'bye']);
   function grade(text, task, l = lang()) {
     const out = { g: null, note: '', english: false };

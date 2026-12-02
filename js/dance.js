@@ -38,7 +38,7 @@ const DANCE = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (src, o = {}) => (typeof CJK !== 'undefined' ? CJK.html(src, Object.assign({ lang: 'ja' }, o)) : esc(src));
   const JP = src => (typeof CJK !== 'undefined' ? CJK.plain(src, { lang: 'ja' }) : src);
-  const canon = s => { try { return CJK.canon(String(s), 'ja'); } catch (e) { return String(s).toLowerCase(); } };
+  const canon = s => { try { return CJK.canonLoose(String(s), 'ja'); } catch (e) { return String(s).toLowerCase(); } };      // (loose: a は either way)
   const same = (a, b) => { const x = canon(a); return !!x && x === canon(b); };
   const rnd = n => Math.floor(Math.random() * n);
   const pickOf = a => a[rnd(a.length)];

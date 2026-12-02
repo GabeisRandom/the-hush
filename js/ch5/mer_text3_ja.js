@@ -262,7 +262,9 @@
     // the structures: the markers (CJK.canon's rōmaji is read too, so either script counts)
     STRUCT: {
       // (〜ために is natural, a B with the tip, like the bird-scarer's fight: the target is 〜ように)
-      purp: /よう\s*に|様\s*に|you?ni/i,
+      // (2026-12-02, the ja audit's bug 8: not 今日に, whose rōmaji «kyoni» holds «yoni», nor お客様に / 皆様に: 様 is よう only after a
+      // verb or an adjective's ending)
+      purp: /よう\s*に|[うくぐすつぬぶむるいた]様\s*に|(?:^|[^kgnhbpmr])you?ni/i,
       cause: /から|ので|ため|だから|なので|それで|そのため|kara|node|tame|dakara|nanode|sorede/i,
     },
     NEED_TIP: {

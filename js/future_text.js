@@ -379,7 +379,7 @@ const FTXT = (() => {
     try {
       const raw = String(text || '').replace(/\s+/g, ''), ch = CJK.chars(src, { lang: l }).replace(/\s+/g, '');
       if (/[一-鿿]/.test(raw) && raw.includes(ch)) return raw.indexOf(ch);
-      const c = CJK.canon(text, l), w = CJK.canon(src, l); return w ? c.indexOf(w) : -1;
+      const c = CJK.canonLoose(text, l), w = CJK.canonLoose(src, l); return w ? c.indexOf(w) : -1;     // (loose: a は read either way)
     } catch (e) { return -1; }
   };
   const thingIn = (t, text, l) => { const th = (t.thing && t.thing[l]) || []; if (!th.length) return true; return isC(l) ? th.some(w => cjHas(text, w, l)) : th.some(w => fl(text).includes(fl(w))); };

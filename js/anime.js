@@ -54,7 +54,7 @@ const ANIME = (() => {
   const JP = (src, o = {}) => (typeof CJK !== 'undefined' ? CJK.plain(src, Object.assign({ lang: 'ja' }, o)) : src);
   const JR = src => (typeof CJK !== 'undefined' ? CJK.roman(src, { lang: 'ja' }) : src);
   const kanaOf = src => String(src).replace(/\[([^|\]]+)\|([^\]]+)\]/g, '$2');
-  const canon = s => { try { return CJK.canon(String(s), 'ja'); } catch (e) { return String(s).toLowerCase(); } };
+  const canon = s => { try { return CJK.canonLoose(String(s), 'ja'); } catch (e) { return String(s).toLowerCase(); } };      // (loose: a は either way)
   const same = (a, b) => { const x = canon(a); return !!x && x === canon(b); };
   const near = (a, b) => { try { return CJK.similar(a, b, 'ja'); } catch (e) { return 0; } };
 

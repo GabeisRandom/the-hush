@@ -65,13 +65,20 @@ const TALK = (() => {
       good: ['gut', 'super', 'toll', 'prima', 'klasse', 'schon', 'glucklich', 'froh', 'lecker', 'lieb', 'gerne', 'gern', 'mag', 'liebe', 'spitze', 'wunderbar', 'perfekt', 'entspannt'],
       bad: ['schlecht', 'mude', 'traurig', 'krank', 'langweilig', 'schrecklich', 'doof', 'blod', 'hasse', 'nervos', 'besorgt', 'furchtbar'] },
     zh: { yes: ['是', '对', '嗯', '好', '行', '可以', '当然', '是的', '对啊', '喜欢', '有', '会', '要', '想'], no: ['不', '没', '没有', '不是', '不要', '不行', '别'],
-      reason: ['因为', '所以', '因此', '由于', '既然', '要不然'], opinion: ['觉得', '认为', '我看', '看来', /我想(?!要|去|吃|喝|买|看|玩|做|学|回|睡|听|找|你|他|她|它|知道|问)/, '对我来说', '在我看来', '重要的是', '比较好'], compare: ['比', '更', '最', '没有那么', '一样'], weak: ['和', '跟', '还有'],
-      strong: ['因为', '所以', '但是', '可是', '如果', '然后', '虽然'],
+      reason: ['因为', '所以', '因此', '由于', '既然', '要不然'], opinion: ['觉得', '认为', '我看', '看来', /我想(?!要|去|吃|喝|买|看|玩|做|学|回|睡|听|找|你|他|她|它|知道|问)/, '对我来说', '在我看来', '重要的是', '比较好'],
+      // (2026-12-02, the zh audit) a comparison has two sides: A 比 B (not 比如 / 比赛 / 比方), A 跟 B 一样 / 差不多, A 没有 B 那么…, 不如,
+      // 越来越; 比较 and 更喜欢 / 宁可 (prefer, like es «prefiero»). 最 (most) or 更 / 一样 alone isn't one («我最喜欢猫»).
+      compare: [/比(?!如|赛|方|例|分|较)/, /比较(?!一下)/, /(?:跟|和|同|与|像)[^，。！？,.!?；;]{1,12}(?:一样|差不多)/, /没有[^，。！？,.!?；;]{1,12}(?:那么|这么|那样|这样)/, '不如', '越来越', /越[^，。！？,.!?；;]{1,6}越/, '更喜欢', '宁可', '宁愿'],
+      weak: ['和', '跟', '还有'],
+      strong: ['因为', '所以', '但是', '可是', '如果', '然后', '虽然', '而且', '不过'],      // (not 只要: «我只要一个» is "I only want one")
+      // (richness: a connector beyond a plain "and" earns an S; the zh pack marks only 此外 as one, so these are read off the text)
+      conn: ['但是', '可是', '不过', '而且', '并且', '虽然', '如果', '要是', '然后', '所以', '因为', '除了', '不但', '不仅', '即使', '就算', '不管', '无论', '既然', '于是', '另外', /只要[^。！？.!?]*就/, /一[^，。！？,.!?；;]{1,6}就/],
       huh: ['[什么|shén me] ？ [不好意思|bù hǎo yì si] ， [我|wǒ] [没|méi] [听懂|tīng dǒng] 。', 'Sorry? I didn’t catch that.'], again: ['[我|wǒ] [再|zài] [问|wèn] [一下|yī xià] ：', 'Let me ask again:'],
       q: ['', '？'], swap: { '我': '你', '我们': '你们', '我的': '你的' },
       good: ['好', '开心', '高兴', '喜欢', '不错', '棒', '好吃', '漂亮', '舒服', '快乐'], bad: ['累', '难过', '不好', '生病', '无聊', '讨厌', '担心', '难吃'] },
     ja: { yes: ['はい', 'ええ', 'うん', 'そう', 'もちろん', 'すき', '好き', 'ある', 'いる'], no: ['いいえ', 'いや', 'ううん', 'ぜんぜん', '全然', 'ない', 'じゃない'],
-      reason: ['から', 'ので', 'だから', 'それで', 'そのため', 'ため', 'なぜなら'], opinion: ['思う', 'と思', '思います', 'かな', 'と考え', 'とかんがえ', '私にとって', 'わたしにとって', 'ほうがいい', 'ほうが いい', '大切なのは', 'たいせつなのは', 'べき'], compare: ['より', 'ほう', '一番', 'いちばん', 'もっと'], weak: ['と', 'や'],
+      // (opinion: not «かな», which is wondering, 元気かな, and also hides inside かなしい, さかな, かならず)
+      reason: ['から', 'ので', 'だから', 'それで', 'そのため', 'ため', 'なぜなら'], opinion: ['思う', 'と思', '思います', 'と考え', 'とかんがえ', '私にとって', 'わたしにとって', 'ほうがいい', 'ほうが いい', '大切なのは', 'たいせつなのは', 'べき'], compare: ['より', 'ほう', '一番', 'いちばん', 'もっと'], weak: ['と', 'や'],
       strong: ['から', 'ので', 'けど', 'が', 'でも', 'たら', 'ば', 'なら', 'それから'],
       huh: ['え？ すみません 、 よく わかりません でした 。', 'Sorry? I didn’t quite get that.'], again: ['もう [一度|いちど] [聞|き]きます ね 。', 'Let me ask once more.'],
       q: ['', '？'], drop: ['私', 'わたし', 'ぼく', '僕', 'おれ', '俺', 'あたし'],
@@ -195,6 +202,8 @@ const TALK = (() => {
     time: { past: 'This one is about what happened: tell it in the past.', future: 'This one is about what’s coming: say what you’re going to do.', present: 'Answer about now, in the present.', hypo: 'This one is a “what if”: answer with “would”.' },
     reason: 'Add a reason (“because…”).', opinion: 'Say what you think (“I think…”).', compare: 'Compare the two (“more… than”, “better”).', min: 'Say a little more.',
   };
+  // a language's own wording of a tip, where the English one doesn't say what counts
+  const TIPS_L = { zh: { compare: 'Compare the two: «A 比 B + adjective» (火车比汽车舒服), «A 跟 B 一样…», «A 没有 B 那么…».' } };
   // Graded as if typed right (P6a, accents.js). A word typed without its accent can read as another word («ayude» for «ayudé», «e»
   // for «é», «se» for «sé»), and the answer then misses what was asked. So an answer that isn't an S is tried again with the
   // accents the dictionary knows on those words (one word at a time, a few at most), and the best reading counts; the words come
@@ -320,7 +329,7 @@ const TALK = (() => {
     // a missing shape is a real mistake (unless the pack already flagged the same thing: «ayer como» is its tense error)
     for (const k of out.missing) {
       if (k === 'time' && out.errors.some(e => /^tense/.test(e.code))) continue;
-      const tip = (opts.tips && opts.tips[k]) || (k === 'time' ? TIPS.time[want.time] : TIPS[k]) || 'Not quite what was asked.';
+      const tip = (opts.tips && opts.tips[k]) || (k === 'time' ? TIPS.time[want.time] : (TIPS_L[l] || {})[k] || TIPS[k]) || 'Not quite what was asked.';
       out.errors.push({ code: 'want.' + k, sev: 'major', at: null, fix: '', tip, want: true });
     }
     // (free: an accent slip, P6a's rule, and the bridge while it's free; they're tips, never a grade)
@@ -328,7 +337,7 @@ const TALK = (() => {
     // richness: two of a connector (not a plain "and"), two clauses, extra detail beyond what was asked, a word above your band
     const weak = D.weak || [];
     const R = out.richness;
-    R.connector = (a.connectors || []).some(c => !weak.includes(lemmaKey(c, l))) || saysAny(a, raw, D.reason, l);
+    R.connector = (a.connectors || []).some(c => !weak.includes(lemmaKey(c, l))) || saysAny(a, raw, D.reason, l) || (!!D.conn && saysAny(a, raw, D.conn, l));
     R.clauses = (a.clauses || 0) >= 2 || (a.verbs || []).length >= 2;
     const hitSet = new Set(out.hits), extra = contentWords(a).filter(w => !hitSet.has(w.i)).length;
     R.extra = extra >= (want.extra || 2) || (!want.number && out.numbers.length > 0 && extra >= 1);

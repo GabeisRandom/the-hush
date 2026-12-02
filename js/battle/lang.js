@@ -1246,7 +1246,7 @@
       measure: 'Measure words: after 这 (this), 那 (that) or a number comes a measure word: «[这|zhè] [只|zhī] [青蛙|qīng wā]», «[那|nà] [只|zhī] [蛾子|é zi]», «[一|yī] [个|gè] [苹果|píng guǒ]». Animals take 只, kernels and popcorn 颗, most other things 个.',
       ge: 'Measure words: 个 works for almost anything, but animals usually take 只: «[这|zhè] [只|zhī] [青蛙|qīng wā]».',
       yong: '“With” is 用 (or 拿), before the action: «[用|yòng] [石头|shí tou] [打|dǎ] [青蛙|qīng wā]». 和 and 跟 mean “together with”, like a friend coming along.',
-      verbform: 'A command is just the action: «[跳|tiào] ！», «[打|dǎ] [青蛙|qīng wā] ！». 了 says it already happened, and 在 or 着 that it’s going on right now.',
+      verbform: 'A command is just the action: «[跳|tiào] ！», «[打|dǎ] [青蛙|qīng wā] ！». 了 says it already happened, 在 that it’s going on right now, and 着 that a state lasts: «[开|kāi] [着|zhe]» (left open).',
       link: 'Jumping onto something: «[跳|tiào] [到|dào] … [身上|shēn shang]» or «[跳|tiào] [上|shàng] …»: «[跳|tiào] [到|dào] [红|hóng] [蛾子|é zi] [身上|shēn shang]». Or stomp on it: «[踩|cǎi] [红|hóng] [蛾子|é zi]».',
       baBare: 'With 把, the action usually gets a result: «[把|bǎ] [犰狳|qiú yú] [推倒|tuī dǎo]» (push it over), «[把|bǎ] [青蛙|qīng wā] [打|dǎ] [一下|yī xià]».',
       style: '',

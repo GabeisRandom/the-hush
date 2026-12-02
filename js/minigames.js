@@ -54,7 +54,7 @@ const MINIGAMES = (() => {
   const ESCH = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const esc = s => (cj() && typeof CJK !== 'undefined' && CJK.html ? CJK.html(String(s == null ? '' : s), { lang: lang() }) : ESCH(s));
   const plainTL = s => (cj() && typeof CJK !== 'undefined' && CJK.plain ? CJK.plain(String(s == null ? '' : s), { lang: lang() }) : String(s == null ? '' : s));
-  const canonCJ = (s, l = lang()) => { try { return typeof CJK !== 'undefined' && CJK.canon ? CJK.canon(String(s), l) : String(s).toLowerCase(); } catch (e) { return String(s).toLowerCase(); } };
+  const canonCJ = (s, l = lang()) => { try { return typeof CJK !== 'undefined' && CJK.canonLoose ? CJK.canonLoose(String(s), l) : String(s).toLowerCase(); } catch (e) { return String(s).toLowerCase(); } };      // (loose: a は either way)
   const pickL = (o, l = lang()) => (o[l] !== undefined ? o[l] : o.en !== undefined ? o.en : o.es);     // ({ es, pt, de, zh, ja, en }: a missing one shows the English, never another language)
 
   // ================================================================ places (plain data)

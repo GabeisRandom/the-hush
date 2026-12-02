@@ -317,7 +317,7 @@ const LPTXT = (() => {
       de: { ex: [['ich bin gegangen', 'I went'], ['ich bin gekommen', 'I came'], ['ich habe gerufen', 'I called'], ['ich habe gefunden', 'I found'], ['ich war · du warst', 'I was · you were'], ['ich hatte · ich konnte', 'I had · I could']],
         note: 'Many participles end in -en and change their vowel: gehen → gegangen, kommen → gekommen, rufen → gerufen, finden → gefunden. Moving somewhere takes «sein». And sein, haben and können are mostly told in the Präteritum: war, hatte, konnte.' },
       zh: { ex: [['[来|lái] [了|le]', 'came'], ['[回来|huí lai] [了|le]', 'came back'], ['[走|zǒu] [了|le]', 'left'], ['[去|qù] [过|guo]', 'have been (to)'], ['[见|jiàn] [过|guo]', 'have seen'], ['[没|méi] [去|qù] [过|guo]', 'have never been']],
-        note: '了 after a verb of moving: it happened (来了, 回来了, 走了). 过 after a verb: you have done it before, an experience (我去过那个岛: I’ve been to that island). Never: 没 + verb + 过.' },
+        note: '了 after a verb of moving: it happened (来了, 回来了, 走了). 过 after a verb: you have done it before, an experience (我去过那个岛: I’ve been to that island). Never done it: 没 + verb + 过 (没去过).' },
       ja: { ex: [['[行|い]く → [行|い]った', 'go → went'], ['[来|く]る → [来|き]た', 'come → came'], ['する → した', 'do → did'], ['[呼|よ]ぶ → [呼|よ]んだ', 'call → called'], ['[歩|ある]く → [歩|ある]いた', 'walk → walked'], ['[言|い]う → [言|い]った', 'say → said']],
         note: 'The plain past changes the verb’s end: -u, -tsu, -ru → -tta; -mu, -bu, -nu → -nda; -ku → -ita; -gu → -ida; -su → -shita. 行く is special: 行った. 来る → 来た, する → した.' } },
     mimo: { tag: 'Memories with irregular verbs',

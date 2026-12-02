@@ -1093,7 +1093,7 @@ const GRANDMA = (() => {
     for (const n of ['米莫', mn]) if (n) t = t.split(n).join('');
     return t.replace(/(吧|啊|呀|哦|啦)$/u, '').replace(/^(mimo|mi mo)/i, '');
   }
-  const canon = t => (typeof CJK !== 'undefined' ? CJK.canon(t, L()) : String(t).toLowerCase());
+  const canon = t => (typeof CJK !== 'undefined' ? CJK.canonLoose(t, L()) : String(t).toLowerCase());      // (loose: a は either way)
   function isOnly(text, list) {
     const t = bare(text); if (!t) return false;
     const han = /[㐀-鿿]/.test(t);

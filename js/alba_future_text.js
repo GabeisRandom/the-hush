@@ -822,7 +822,7 @@ if…, then… will ~ si + now, then the future ~ se + verb, then vai + verb ~ w
     try {
       const raw = String(text || '').replace(/\s+/g, ''), ch = CJK.chars(src, { lang: l }).replace(/\s+/g, '');
       if (hasHan(raw) && raw.includes(ch)) return raw.indexOf(ch);
-      const c = CJK.canon(text, l), w = CJK.canon(src, l); return w ? c.indexOf(w) : -1;
+      const c = CJK.canonLoose(text, l), w = CJK.canonLoose(src, l); return w ? c.indexOf(w) : -1;     // (loose: a は read either way)
     } catch (e) { return -1; }
   }
   const verbKey = v => fl(v).replace(/\s+/g, '').replace(/se$/, '');      // (reírse, reír → reir)

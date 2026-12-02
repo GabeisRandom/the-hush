@@ -76,7 +76,7 @@ const ROMANCE = (() => {
   const saysC = (text, src, l = lang()) => !!src && !!String(text || '').trim() && CJK.contains(String(text), src, l);
   // typed answers, compared loosely: no case, accents or punctuation (German ä = ae, ö = oe, ü = ue, ß = ss); zh / ja:
   // CJK.canon (toneless pinyin or rōmaji, characters through the dictionary)
-  const canon = (s, l = lang()) => { if (isC(l)) return CJK.canon(String(s || ''), l); let n = norm(String(s || '')); if (l === 'de') n = n.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/ß/g, 'ss'); return n.replace(/\s+/g, ' ').trim(); };
+  const canon = (s, l = lang()) => { if (isC(l)) return CJK.canonLoose(String(s || ''), l); let n = norm(String(s || '')); if (l === 'de') n = n.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/ß/g, 'ss'); return n.replace(/\s+/g, ' ').trim(); };
   const similar = (a, b) => { if (isC()) return CJK.similar(String(a || ''), String(b || ''), lang()); const x = canon(a), y = canon(b); if (!x || !y) return 0; return 1 - lev(x, y) / Math.max(x.length, y.length); };
   const pick = a => a[Math.floor(Math.random() * a.length) % a.length];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2661,8 +2661,8 @@ const ROMANCE = (() => {
   const hasHan = s => /[㐀-鿿]/.test(String(s || ''));
   // a phrase: right when its pinyin / rōmaji is (characters that only sound right, 同音字, pass as «close»)
   function phraseOkC(p, text, l) {
-    const t = CJK.canon(text, l); if (!t) return { ok: false, empty: !String(text || '').trim() };
-    const forms = [p[l]].concat((p.alt && p.alt[l]) || []).filter(Boolean), keys = forms.map(f => CJK.canon(f, l));
+    const t = CJK.canonLoose(text, l); if (!t) return { ok: false, empty: !String(text || '').trim() };
+    const forms = [p[l]].concat((p.alt && p.alt[l]) || []).filter(Boolean), keys = forms.map(f => CJK.canonLoose(f, l));
     if (keys.includes(t)) {
       const typed = hasHan(text) ? stripP(text) : '';
       return typed && !forms.some((f, k) => keys[k] === t && stripP(CJK.chars(f, { lang: l })) === typed) ? { ok: true, close: true } : { ok: true };
@@ -2676,7 +2676,7 @@ const ROMANCE = (() => {
     if (phraseOkC(PH['ph.love.salir'], text, l).ok) return true;
     if (l === 'zh') return ['[约会|yuē huì]', '[交往|jiāo wǎng]', '[在一起|zài yī qǐ]', '[女朋友|nǚ péng you]', '[男朋友|nán péng you]'].some(w => saysC(text, w, l))
       && ['[跟|gēn] [我|wǒ]', '[和|hé] [我|wǒ]', '[同|tóng] [我|wǒ]', '[我们|wǒ men]', '[做|zuò] [我|wǒ]', '[当|dāng] [我|wǒ]', '[我|wǒ] [的|de]'].some(w => saysC(text, w, l));
-    return /tsukia|deto|koibito|kanojoninat|kareshininat/.test(CJK.canon(text, l));
+    return /tsukia|deto|koibito|kanojoninat|kareshininat/.test(CJK.canonLoose(text, l));
   }
   // the confession: zh 爱你 → 'amo', 喜欢你 → 'quiero'; ja 愛してる → 'amo', 大好き → 'quiero' (said with 不 / じゃない: neither)
   function whichLoveC(text, l) {
@@ -2685,7 +2685,7 @@ const ROMANCE = (() => {
       if (['[爱|ài] [你|nǐ]', '[爱上|ài shàng] [你|nǐ]', '[爱|ài] [着|zhe] [你|nǐ]', '[爱|ài] [您|nín]'].some(w => saysC(text, w, l))) return 'amo';
       return ['[喜欢|xǐ huan] [你|nǐ]', '[喜欢|xǐ huan] [上|shàng] [你|nǐ]', '[喜欢|xǐ huan] [您|nín]'].some(w => saysC(text, w, l)) ? 'quiero' : null;
     }
-    const n = CJK.canon(text, l);
+    const n = CJK.canonLoose(text, l);
     if (/(suki|shite)(ja|jya|dewa|de wa)nai/.test(n)) return null;
     return /aishite/.test(n) ? 'amo' : /suki/.test(n) ? 'quiero' : null;     // (好きです, the textbook 告白, counts as much as 大好き)
   }
@@ -2699,7 +2699,7 @@ const ROMANCE = (() => {
       ask = q || ['[可以|kě yǐ]', '[能|néng]', '[吗|ma]', '[好不好|hǎo bù hǎo]', '[行不行|xíng bù xíng]', '[可不可以|kě bù kě yǐ]', '[能不能|néng bù néng]', '[愿意|yuàn yì]', '[介意|jiè yì]'].some(w => saysC(text, w, l));
       order = ['[把|bǎ] [手|shǒu] [给|gěi] [我|wǒ]', '[手|shǒu] [给|gěi] [我|wǒ]', '[给|gěi] [我|wǒ] [手|shǒu]', '[牵|qiān] [我|wǒ]', '[伸|shēn] [手|shǒu]', '[拉|lā] [我|wǒ]'].some(w => saysC(text, w, l));
     } else {
-      const n = CJK.canon(text, l);
+      const n = CJK.canonLoose(text, l);
       hand = /手/.test(text) || /tsuna|nigi/.test(n);
       ask = q || /(mo|de|te)i(desuka|ka|no|kana)?$|idesuka|kure(ru|nai|masuka|masenka)|morae|masenka|ka(na)?$|dame/.test(n);
       order = /tsunaide(kudasai|yo|ne)?$|tsunage|tsunago$|dashite|nigitte|nigire/.test(n);
@@ -2717,13 +2717,13 @@ const ROMANCE = (() => {
     const hasA = a => (zh && [...plainC(a)].length === 1 ? DEG_ZH.some(d => saysC(text, `${d} ${a}`, l)) : saysC(text, a, l));
     const iAdj = a => /い$/.test(plainC(a)) && !/^(きれい|綺麗)$/.test(plainC(a));
     const slipOf = a => (zh ? !NOUN_ZH.has(a) && ['[你|nǐ]', '[您|nín]'].some(y => saysC(text, `${y} [是|shì] ${a}`, l)) && !saysC(text, `${a} [的|de]`, l)
-      : iAdj(a) && new RegExp(CJK.canon(a, l) + 'da(?!ro|ke)').test(CJK.canon(text, l)));
+      : iAdj(a) && new RegExp(CJK.canonLoose(a, l) + 'da(?!ro|ke)').test(CJK.canonLoose(text, l)));
     for (const kind of ['love', 'meh', 'ok']) {
       const a = A[kind].find(hasA); if (!a) continue;
       if (!slipOf(a)) return { kind, adj: a };
       return zh ? { kind: 'slip', adj: `[你|nǐ] [是|shì] ${a}`, fix: `[你|nǐ] [很|hěn] ${a}`, good: kind } : { kind: 'slip', adj: `${a} だ`, fix: `${a} です`, good: kind };
     }
-    const said = zh ? ['[你|nǐ]', '[您|nín]'].some(y => saysC(text, y, l)) : /(desu|da|ne|yo|na)$/.test(CJK.canon(text, l));
+    const said = zh ? ['[你|nǐ]', '[您|nín]'].some(y => saysC(text, y, l)) : /(desu|da|ne|yo|na)$/.test(CJK.canonLoose(text, l));
     return said ? { kind: 'odd', adj: '' } : { kind: 'nostart' };
   }
   // a gift: the thing, a verb (zh 带 / 送 / 给你; ja 持ってきた / あげる / どうぞ), and zh its measure word (一朵花, not 一个花
@@ -2734,7 +2734,7 @@ const ROMANCE = (() => {
     if (!noun) return { noun: false, verb };
     if (l === 'zh') {
       const ok = (CL_OK_ZH[id] || [clZh(id), '[个|gè]']).concat('[些|xiē]'), fix = withArticle(id, l), used = MW_ZH.find(m => saysC(text, `${m} ${noun}`, l));
-      if (used) return { noun: true, verb, artOk: ok.some(c => CJK.canon(c, l) === CJK.canon(used, l)), fix };
+      if (used) return { noun: true, verb, artOk: ok.some(c => CJK.canonLoose(c, l) === CJK.canonLoose(used, l)), fix };
       if (NUMDET_ZH.some(d => saysC(text, `${d} ${noun}`, l))) return { noun: true, verb, artOk: false, fix };
       return { noun: true, verb, artOk: true, fix: null };
     }
@@ -2744,9 +2744,9 @@ const ROMANCE = (() => {
   // the bell's count: a number word (zh 七, 七下; ja 七, 七回, ななかい, はっかい…), never digits
   function judgeCountC(text, N, l) {
     if (/[0-9０-９]/.test(text)) return { digits: true };
-    const n = CJK.canon(text, l); if (!n) return { empty: true };
+    const n = CJK.canonLoose(text, l); if (!n) return { empty: true };
     for (let k = 20; k >= 1; k--) if (LEX.item('n.' + k) && LEX.heard('n.' + k, text)) return { n: k, ok: k === N };     // (17 before 7)
-    if (l === 'ja') for (const [k, forms] of Object.entries(COUNT_JA)) if (forms.some(f => n.includes(CJK.canon(f, l)))) return { n: +k, ok: +k === N };
+    if (l === 'ja') for (const [k, forms] of Object.entries(COUNT_JA)) if (forms.some(f => n.includes(CJK.canonLoose(f, l)))) return { n: +k, ok: +k === N };
     return { n: null };
   }
   function phraseOk(id, text) {

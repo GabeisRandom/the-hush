@@ -230,7 +230,7 @@ const FIN = (() => {
         let t = String(text).replace(/[\s、。，,.!！?？…]/g, '');
         if (/[぀-ヿ一-鿿]/.test(t)) {
           let a = t; for (const c of ch) a = a.replace(CJK.chars(c, { lang: lg }).replace(/\s+/g, ''), ''); if (!a || lg !== 'ja') return !a;
-          try { let k = CJK.canon(t, lg).replace(/[^a-z]/g, ''); for (const c of ch) k = k.replace(CJK.canon(c, lg).replace(/[^a-z]/g, ''), ''); return !k; } catch (e) { return false; }      // (ja typed in kana)
+          try { let k = CJK.canonLoose(t, lg).replace(/[^a-z]/g, ''); for (const c of ch) k = k.replace(CJK.canonLoose(c, lg).replace(/[^a-z]/g, ''), ''); return !k; } catch (e) { return false; }      // (ja typed in kana; loose: a は either way)
         }
         t = nrm(t).replace(/[^a-z]/g, ''); for (const c of ch) t = t.replace(nrm(CJK.roman(c, { lang: lg })).replace(/[^a-z]/g, ''), ''); return !t;
       }

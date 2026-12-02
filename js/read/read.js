@@ -94,7 +94,7 @@ const READ = (() => {
     connect: { es: ['porque', 'pero', 'cuando', 'entonces', 'despues', 'luego', 'aunque', 'mientras', 'por eso', 'asi que', 'tambien', 'ademas', 'si', 'que'], pt: ['porque', 'mas', 'quando', 'entao', 'depois', 'ai', 'embora', 'enquanto', 'por isso', 'tambem', 'alem disso', 'se', 'que'],
       de: ['weil', 'aber', 'wenn', 'als', 'dann', 'danach', 'obwohl', 'dass', 'deshalb', 'auch', 'ausserdem', 'denn'], zh: ['因为', '所以', '但是', '可是', '然后', '如果', '虽然', '还', '也', '后来'], ja: ['から', 'ので', 'でも', 'けど', 'それから', 'そして', 'たら', 'ながら', 'あと'] },
   };
-  const cjKey = (s, l) => { try { return CJK.canon(fill(s), l); } catch (e) { return NORM(s); } };
+  const cjKey = (s, l) => { try { return CJK.canonLoose(fill(s), l); } catch (e) { return NORM(s); } };      // (loose: a は either way, in the want and the answer alike)
   function hasAny(words, ctx) { return (words || []).some(w => hasWord(w, ctx)); }
   function hasWord(w, ctx) {
     // (zh / ja: the want inside the answer, on purpose: 星期 catches 星期六, 中国 catches 中国人, 日曜 catches 日曜日, as DESIGN §21.4 wants)

@@ -407,10 +407,10 @@ const DIN = (() => {
   // the Japanese verb in the battle's table whose dictionary or plain-imperative form this word is, as its te-form (in the player's script)
   function jaTe(w, L) {
     if (!L || !L.verbs || typeof CJK === 'undefined') return null;
-    const cw = String(CJK.canon(String(w || ''), 'ja') || '');
+    const cw = String(CJK.canonLoose(String(w || ''), 'ja') || '');      // (loose: a は either way)
     for (const v of Object.values(L.verbs)) for (const f of v.cj || []) {
       if (!Array.isArray(f) || !['dict', 'imp'].includes(f[1])) continue;
-      if (String(CJK.canon(f[0], 'ja') || '') !== cw) continue;
+      if (String(CJK.canonLoose(f[0], 'ja') || '') !== cw) continue;
       const te = (v.cj || []).find(x => Array.isArray(x) && x[1] === 'te' && (!x[2]));
       return te ? CJK.plain(te[0], { lang: 'ja' }) : null;
     }

@@ -17,7 +17,8 @@
 //   #匹,頭 counters · @food tags · =v.eat LEX ids · + / - (val) · %flags: vt (takes を) · act (an action: done で a place)
 //   · ni (existence or arrival: に a place) · place (a place you go to) · path (a way you go along) · tp / tf / tn (a
 //   past / future / other time word) · tni (a time that takes に: 三時, 月曜日) · q (question word) · conn · hyp · fut ·
-//   p1 p2 p3 (pronouns) · hon (さん, 先生) · ga (takes が for its object: 好き, わかる) · cop (です) · fill
+//   p1 p2 p3 (pronouns) · hon (さん, 先生) · ga (takes が for its object: 好き, わかる) · cop (です) · fill · noerr (a な-adjective in い
+//   whose い-adjective-looking forms aren't a slip: みたい, since 見たくない is 見る's)
 
 (() => {
   if (typeof DICT === 'undefined' || typeof CJK === 'undefined') return;
@@ -210,6 +211,23 @@
     V('te', 'たら', { cond: 'tara', asp: 'prog' }, 0.2); V('te', 'ても', { form: 'te', asp: 'prog', mo: true }, 0.2);
     V('cha', '', { chau: true, form: 'cha' }, 0.6);
     for (const x of ['なきゃ', 'なくちゃ', 'なくっちゃ']) V('a', x, { cond: 'ba', neg: true, must: true, casual: true });
+    // (2026-12-02, the ja audit's bug 3) the causative-passive, "be made to": 食べさせられた (cp: the causative's stem + られ) and the
+    // short godan one, 待たされた (cp2: the ない-stem + され; not for す-verbs: 話させられる); 〜たがる, "(someone) wants to";
+    // 〜にくい / 〜やすい, "hard / easy to", joined to the verb (読みにくい, 使いやすい); 〜そう, "looks like it will" (降りそう)
+    for (const k of ['cp', 'cp2'])
+      [['る', { tense: 'pres' }], ['ます', { tense: 'pres', polite: true }], ['ない', { tense: 'pres', neg: true }], ['ません', { tense: 'pres', polite: true, neg: true }],
+        ['た', { tense: 'past' }], ['ました', { tense: 'past', polite: true }], ['なかった', { tense: 'past', neg: true }], ['て', { form: 'te' }]]
+        .forEach(([x, f]) => V(k, x, Object.assign({ caus: true, pass: true }, f)));
+    [['たがる', { tense: 'pres' }], ['たがります', { tense: 'pres', polite: true }], ['たがった', { tense: 'past' }], ['たがらない', { tense: 'pres', neg: true }],
+      ['たがりません', { tense: 'pres', polite: true, neg: true }], ['たがって', { form: 'te' }], ['たがっている', { tense: 'pres', asp: 'prog' }],
+      ['たがっています', { tense: 'pres', polite: true, asp: 'prog' }], ['たがっていた', { tense: 'past', asp: 'prog' }], ['たがっていました', { tense: 'past', polite: true, asp: 'prog' }]]
+      .forEach(([x, f]) => V('i', x, Object.assign({ want: true, garu: true }, f)));
+    for (const [h, ease] of [['にく', 'hard'], ['やす', 'easy'], ['づら', 'hard']])
+      [['い', { tense: 'pres' }], ['いです', { tense: 'pres', polite: true }], ['かった', { tense: 'past' }], ['かったです', { tense: 'past', polite: true }],
+        ['くない', { tense: 'pres', neg: true }], ['くないです', { tense: 'pres', neg: true, polite: true }], ['くなかった', { tense: 'past', neg: true }],
+        ['くて', { form: 'te' }], ['く', { form: 'adv' }], ['そう', { form: 'sou' }]]
+        .forEach(([x, f]) => V('i', h + x, Object.assign({ ease }, f)));
+    V('i', 'そう', { form: 'sou' }, 0.1);
   }
   function verbEndings(st) {
     const out = [];
@@ -227,22 +245,23 @@
   function stems0(d, cls, kana) {
     if (cls === 'suru') {
       const P = d.slice(0, -2);
-      return { dict: d, i: P + 'し', a: P + 'し', zu: P + 'せ', te: P + 'して', pot: P + 'でき', pass: P + 'され', caus: P + 'させ', vol: P + 'しよう', ba: P + 'すれば', imp: P + 'しろ' };
+      return { dict: d, i: P + 'し', a: P + 'し', zu: P + 'せ', te: P + 'して', pot: P + 'でき', pass: P + 'され', caus: P + 'させ', cp: P + 'させられ', vol: P + 'しよう', ba: P + 'すれば', imp: P + 'しろ' };
     }
     if (cls === 'kuru') {            // (来る keeps its kanji and changes its reading: [来|き]ます, [来|こ]ない)
       const P = d.slice(0, -2), k = c => P + (kana ? c : '来');
-      return { dict: d, i: k('き'), a: k('こ'), zu: k('こ'), te: k('き') + 'て', pot: k('こ') + 'られ', pot2: k('こ') + 'れ', pass: k('こ') + 'られ', caus: k('こ') + 'させ', vol: k('こ') + 'よう', ba: k('く') + 'れば', imp: k('こ') + 'い' };
+      return { dict: d, i: k('き'), a: k('こ'), zu: k('こ'), te: k('き') + 'て', pot: k('こ') + 'られ', pot2: k('こ') + 'れ', pass: k('こ') + 'られ', caus: k('こ') + 'させ', cp: k('こ') + 'させられ', vol: k('こ') + 'よう', ba: k('く') + 'れば', imp: k('こ') + 'い' };
     }
     if (cls === 'ichidan') {
       const S = d.slice(0, -1);
-      return { dict: d, i: S, a: S, zu: S, te: S + 'て', pot: S + 'られ', pot2: S + 'れ', caus: S + 'させ', vol: S + 'よう', ba: S + 'れば', imp: S + 'ろ' };
+      return { dict: d, i: S, a: S, zu: S, te: S + 'て', pot: S + 'られ', pot2: S + 'れ', caus: S + 'させ', cp: S + 'させられ', vol: S + 'よう', ba: S + 'れば', imp: S + 'ろ' };
     }
     const last = d.slice(-1), R = ROWS[last];
     if (!R) return null;
-    const S = d.slice(0, -1), hon = last === 'る' && HON_ARU.test(d);
+    const S = d.slice(0, -1), hon = last === 'る' && HON_ARU.test(d), aru = d === 'ある';
     let te = S + TE[last];
     if (/(行|い|ゆ)く$/.test(d) && (d === '行く' || d === 'いく' || d === 'ゆく' || /行く$/.test(d))) te = S + 'って';
-    return { dict: d, i: hon ? S + 'い' : S + R[1], a: d === 'ある' ? '' : S + R[0], zu: d === 'ある' ? null : S + R[0], te, pot: S + R[3], pass: S + R[0] + 'れ', caus: S + R[0] + 'せ', vol: S + R[4] + 'う', ba: S + R[3] + 'ば', imp: hon ? S + 'い' : S + R[3] };
+    return { dict: d, i: hon ? S + 'い' : S + R[1], a: aru ? '' : S + R[0], zu: aru ? null : S + R[0], te, pot: S + R[3], pass: S + R[0] + 'れ', caus: S + R[0] + 'せ',
+      cp: aru || hon ? null : S + R[0] + 'せられ', cp2: aru || hon || last === 'す' ? null : S + R[0] + 'され', vol: S + R[4] + 'う', ba: S + R[3] + 'ば', imp: hon ? S + 'い' : S + R[3] };
   }
   function adjForms(e) {          // [surface, reading, f, cost] for an い- or な-adjective
     const out = [];
@@ -267,7 +286,7 @@
       ['ではありませんでした', { tense: 'past', neg: true, polite: true }], ['で', { form: 'te' }], ['なら', { cond: 'nara' }], ['でしょう', { mood: 'vol', polite: true }],
       ['じゃなくて', { form: 'te', neg: true }], ['ではなくて', { form: 'te', neg: true }], ['じゃなくても', { form: 'te', neg: true, mo: true }], ['さ', { form: 'noun' }]]
       .forEach(([x, f]) => out.push([S + x, R + x, f, 0]));
-    if (/い$/.test(S)) {        // a な-adjective that looks like an い-one (きれい, きらい): the forms learners make by mistake
+    if (/い$/.test(S) && !e.fl.noerr) {        // a な-adjective that looks like an い-one (きれい, きらい): the forms learners make by mistake (not みたい: 見たくない is 見る's)
       const s0 = S.slice(0, -1), r0 = R.slice(0, -1);
       [[S + 'くない', R + 'くない', { tense: 'pres', neg: true }, 'じゃない'], [s0 + 'くない', r0 + 'くない', { tense: 'pres', neg: true }, 'じゃない'],
         [S + 'かった', R + 'かった', { tense: 'past' }, 'だった'], [s0 + 'かった', r0 + 'かった', { tense: 'past' }, 'だった'],
@@ -560,10 +579,16 @@
         if (!t.segs) continue;
         grp++;
         let firstU = true;
-        for (const g of t.segs) for (const c of g.s) {
-          const s0 = text.length; text += c;
-          X.push(isHan(c) ? { k: 'han', ch: c, s: s0, e: text.length, gap: firstU, hard: firstU, grp } : { k: 'kana', ch: toHira(c), s: s0, e: text.length, gap: firstU, hard: firstU, grp, kata: /[ァ-ヺ]/.test(c) });
-          firstU = false;
+        for (const g of t.segs) {
+          let q = 0;
+          for (const c of g.s) {
+            const s0 = text.length; text += c;
+            const u = isHan(c) ? { k: 'han', ch: c, s: s0, e: text.length, gap: firstU, hard: firstU, grp } : { k: 'kana', ch: toHira(c), s: s0, e: text.length, gap: firstU, hard: firstU, grp, kata: /[ァ-ヺ]/.test(c) };
+            // (a bracket's reading rides on its first kanji, rd; the others are inside it, rdIn: disamb's readings pick the word)
+            if (u.k === 'han' && g.han && g.r) { if (!q) u.rd = toHira(g.r); else u.rdIn = true; }
+            X.push(u); q++;
+            firstU = false;
+          }
         }
       }
       return { text, X };
@@ -716,11 +741,27 @@
     // ------------------------------------------------------------ context: which of the words that read alike
     const R0 = t => (t && t.t === 'w' ? t.cands[0] : null);
     const pickR = (t, f) => { const k = t.cands.findIndex(f); if (k > 0) { const r = t.cands[k]; t.cands = [r].concat(t.cands.filter(x => x !== r)); } return k >= 0; };
+    // (2026-12-02) notation: the reading the brackets give a token (null when it starts or ends inside a bracket, or has no reading)
+    function rdOf(t, X) {
+      if (!X[t.i] || X[t.i].rdIn || (X[t.j] && X[t.j].rdIn)) return null;
+      let r = '', any = false;
+      for (let q = t.i; q < t.j; q++) {
+        const u = X[q];
+        if (u.k === 'kana') r += u.ch;
+        else if (u.k === 'han') { if (u.rd != null) { r += u.rd; any = true; } else if (!u.rdIn) return null; }
+        else return null;
+      }
+      return any ? r : null;
+    }
     function disamb(T, X) {
       for (let k = 0; k < T.length; k++) {
         const t = T[k];
         if (t.t !== 'w' || t.cands.length < 2) continue;
         const next = T[k + 1], nr = R0(next), pr = R0(T[k - 1]);
+        // (2026-12-02) in the notation, the reading written in the brackets picks between words written alike: [十分|じゅうぶん] is
+        // «enough», [十分|じゅっぷん] ten minutes, [軒|のき] the eaves, [方|かた] a person
+        const rd = rdOf(t, X);
+        if (rd && toHira(t.cands[0].r) !== rd && t.cands.some(r => toHira(r.r) === rd)) { pickR(t, r => toHira(r.r) === rd); continue; }
         // a particle can't come right before another particle: が を → 蛾 を (the moth); but の can (赤いのを, 行くのが)
         if (t.cands[0].e.pos === 'part' && t.cands[0].s !== 'の' && nr && nr.e.pos === 'part' && !/^(の|か|よ|ね|な|も|は|から|まで|だけ|しか|って)$/.test(nr.s) && t.cands.some(r => r.e.pos === 'n')) { pickR(t, r => r.e.pos === 'n'); continue; }
         // さん after a name or a noun is the honorific (also after a name the dictionary doesn't know: 航さん); before a counter it's 3
@@ -734,12 +775,47 @@
         if (pr && pr.e.pos === 'part' && pr.s === 'に' && t.cands[0].e.id === 'ja:買う' && t.cands.some(r => r.e.id === 'ja:勝つ')) { pickR(t, r => r.e.id === 'ja:勝つ'); continue; }
         // a potential form after を, or a potential て-form before ください / くれる / いる…, is another verb's plain form: «heya wo kaete»
         // is 変えて, not 買えて (the potential takes が)
+        // (and before ある / あげる: 開けてあります is 開ける, 〜てある, not 開く's potential; the ja audit's bug 4)
         const potOff = t.cands[0].f.pot && t.cands.some(r => r.e.pos === 'v' && !r.f.pot && !r.f.pass) && ((pr && pr.e.pos === 'part' && pr.s === 'を')
-          || (t.cands[0].f.form === 'te' && nr && (nr.e.id === 'ja:ください' || /^(くれ|くださ|もら|いただ|おく|おき|しま|み)/.test(nr.s))));
+          || (t.cands[0].f.form === 'te' && nr && (nr.e.id === 'ja:ください' || /^(くれ|くださ|もら|いただ|おく|おき|しま|み|あ)/.test(nr.s))));
         if (potOff) { pickR(t, r => r.e.pos === 'v' && !r.f.pot && !r.f.pass); continue; }
-        // and after が, the potential is the likely one: 車が入れない is "cars can't get in" (入る), not "don't put in" (入れる);
+        const afterGa = !!pr && pr.e.pos === 'part' && pr.s === 'が';
+        // (2026-12-02) a potential written exactly like another verb's own form (開けて: 開ける or 開く's potential; できる: できる or する's;
+        // 割れた: 割れる or 割る's) is that verb, unless が comes before and the verb takes を (車が入れない: 入る's potential, below)
+        const potTwin = t.cands[0].f.pot ? t.cands.find(r => r.e.pos === 'v' && !r.f.pot && !r.f.pass && r.e !== t.cands[0].e && r.s === t.cands[0].s) : null;
+        if (potTwin && !(afterGa && potTwin.e.fl.vt)) { pickR(t, r => r === potTwin); continue; }
+        // and after が, the potential is the likely one when the other verb takes を: 車が入れない is "cars can't get in" (入る), not
+        // "don't put in" (入れる); but 皿が割れた is 割れる (it broke), not "could split" (割る's potential)
         // with a を earlier in the clause (and no が), another verb's plain form is: 電話を一本かけました is 掛けました, not 書けました
-        if (pr && pr.e.pos === 'part' && pr.s === 'が' && t.cands[0].e.pos === 'v' && !t.cands[0].f.pot && t.cands.some(r => r.e.pos === 'v' && r.f.pot && r.e !== t.cands[0].e)) { pickR(t, r => r.e.pos === 'v' && r.f.pot); continue; }
+        // (but not a て-form before ある: 窓が開けてあります is 〜てある, the window has been opened)
+        if (afterGa && t.cands[0].e.pos === 'v' && !t.cands[0].f.pot && t.cands[0].e.fl.vt && !(t.cands[0].f.form === 'te' && nr && /^あ/.test(nr.s))
+          && t.cands.some(r => r.e.pos === 'v' && r.f.pot && r.e !== t.cands[0].e)) { pickR(t, r => r.e.pos === 'v' && r.f.pot); continue; }
+        // (2026-12-02) みたい: «like, seems» after a noun, a name or a plain form (猫みたい, 雨が降るみたい); after a particle, a て-form
+        // (〜てみたい: want to try) or nothing, 見る + たい
+        const mi = t.cands.find(r => r.e.id === 'ja:みたい');
+        if (mi) {
+          const pt0 = T[k - 1];
+          const like = !!pt0 && (pt0.t === 'name' || pt0.t === 'unk' || pt0.t === 'num' || (!!pr && pr.e.pos !== 'part' && (pr.e.pos !== 'v' || (pr.f.form !== 'te' && pr.f.form !== 'stem' && !pr.f.cond))));
+          if (like && t.cands[0] !== mi) { pickR(t, r => r === mi); continue; }
+          if (!like && t.cands[0] === mi && t.cands.some(r => r.e.id === 'ja:見る')) { pickR(t, r => r.e.id === 'ja:見る'); continue; }
+        }
+        // 十分 on its own: ten minutes (十分待った, あと十分), but «enough» after は / が / も (時間は十分, 時間が十分ある)
+        if (t.cands.some(r => r.e.id === 'ja:十分') && t.cands.some(r => r.f.counter)) {
+          const enough = !!pr && pr.e.pos === 'part' && /^(は|が|も)$/.test(pr.s), want = enough ? (r => r.e.id === 'ja:十分') : (r => !!r.f.counter);
+          if (!want(t.cands[0])) { pickR(t, want); continue; }
+        }
+        // 降り…, written alike for 降る (rain, snow) and 降りる (get off): 降る when the weather is what comes down (雨が降りそう)
+        if (t.cands.some(r => r.e.id === 'ja:降る') && t.cands.some(r => r.e.id === 'ja:降りる')) {
+          let wx = false;
+          for (let q = k - 1; q >= 0 && q >= k - 4 && T[q].t !== 'punct'; q--) { const x = R0(T[q]); if (x && x.e.tags.includes('weather')) { wx = true; break; } }
+          const want = wx ? 'ja:降る' : 'ja:降りる', s0 = t.cands[0].s;
+          if (t.cands[0].e.id !== want && t.cands.some(r => r.e.id === want && r.s === s0)) { pickR(t, r => r.e.id === want && r.s === s0); continue; }
+        }
+        // たこ before を / が + あげる / 飛ばす is the kite (凧), not the octopus
+        if (t.cands.some(r => r.e.id === 'ja:凧') && t.cands[0].e.id !== 'ja:凧' && nr && nr.e.pos === 'part' && /^(を|が)$/.test(nr.s)) {
+          const n2 = R0(T[k + 2]);
+          if (n2 && /^ja:(上げる|揚げる|飛ばす|飛ぶ)$/.test(n2.e.id)) { pickR(t, r => r.e.id === 'ja:凧'); continue; }
+        }
         if (t.cands[0].f.pot && t.cands.some(r => r.e.pos === 'v' && !r.f.pot && !r.f.pass && r.e !== t.cands[0].e)) {
           let wo = false;
           for (let q = k - 1; q >= 0; q--) { const x = T[q], r0 = R0(x); if (!x || x.t === 'punct' || (r0 && r0.e.pos === 'part' && r0.s === 'が')) break; if (r0 && r0.e.pos === 'part' && r0.s === 'を') { wo = true; break; } }
@@ -857,7 +933,12 @@
       // (なければ + なりません / いけません is "must", not "if")
       const must = (w, k) => w.f.cond === 'ba' && w.f.neg && real[k + 1] && (real[k + 1].id === 'ja:なる' || /^(いけ|行け|だめ|ダメ)/.test(real[k + 1].form || ''));
       if (real.some((w, k) => (w.f.cond && !must(w, k) && !w.f.must) || has(w, 'もし'))) addT('hypo');
-      if (preds.some(w => w.f.tense === 'past')) addT('past');
+      // (2026-12-02) 〜たほうがいい is advice, not the past: 早く寝たほうがいい (but 寝たほうがよかった, "should have", still is)
+      real.forEach((w, k) => {
+        if (w.pos === 'v' && w.f.tense === 'past' && !w.f.polite && real[k + 1] && real[k + 1].id === 'ja:方' && isPart(real[k + 2], 'が', 'は', 'も')
+          && real[k + 3] && /^ja:(いい|良い)$/.test(real[k + 3].id || '') && real[k + 3].f.tense !== 'past') w.f.advice = true;
+      });
+      if (preds.some(w => w.f.tense === 'past' && !w.f.advice)) addT('past');
       if (real.some(w => FL(w, 'fut')) || (real.some(w => FL(w, 'tf')) && preds.some(w => w.f.tense === 'pres'))) addT('future');
       if (preds.some(w => w.f.tense === 'pres' || w.f.mood)) addT('present');
       const lastW = real[real.length - 1];
@@ -916,6 +997,14 @@
           const ka = recs('から', r => r.e.pos === 'part' && r.s === 'から'), da = recs('だ', r => r.e.fl.cop && r.s === 'だ');
           if (ka.length && da.length) T.splice(k + 1, 1, { t: 'w', i: n.i, j: n.i + 2, cands: ka }, { t: 'w', i: n.i + 2, j: n.j, cands: da });
         }
+      }
+      // (2026-12-02) 〜し after a predicate is the particle, «and what's more» (高いし、遠いし; 行くし), never し the number 4
+      for (let k = 1; k < T.length; k++) {
+        const t = T[k], p = R0(T[k - 1]);
+        if (t.t !== 'num' || t.j - t.i !== 1 || X[t.i].ch !== 'し' || !p) continue;
+        if (!((p.e.pos === 'v' || p.e.pos === 'adj' || p.e.fl.cop) && (p.f.tense || p.f.mood) && (!p.f.form || p.f.form === 'dict'))) continue;
+        const si = recs('し', r => r.e.pos === 'part' && r.s === 'し');
+        if (si.length) T[k] = { t: 'w', i: t.i, j: t.j, cands: si };
       }
     }
     // 〜てる / 〜てた written with a space in the game's notation («住んで る», «言って た», «のせて た»): a て-form and the bit of 〜ている that's left
@@ -980,7 +1069,7 @@
       FORMS.set(e.id, L);
       return L;
     }
-    const FKEYS = ['tense', 'polite', 'neg', 'asp', 'want', 'pot', 'pass', 'caus', 'mood', 'cond', 'form', 'q', 'must', 'mo'];
+    const FKEYS = ['tense', 'polite', 'neg', 'asp', 'want', 'pot', 'pass', 'caus', 'mood', 'cond', 'form', 'q', 'must', 'mo', 'garu', 'ease'];
     function formOf(e, f) {
       const want = {};
       for (const k of FKEYS) if (f[k] !== undefined && f[k] !== false && !(k === 'form' && f[k] === 'dict')) want[k] = f[k];
@@ -1094,8 +1183,8 @@
             add('particle.no', w.f.neg ? 'major' : 'minor', sen[q], sen[q + 1], w.src, `${w.f.neg ? 'Before' : 'For advice, before'} ${Q(next2.src)} a verb's plain form goes straight in, with no ${Q('の')}: ${Q(w.src + ' ' + next2.src + ' が ' + at(q + 4).src)}.`);
             continue;
           }
-          // polite: a plain verb + です (行くです → 行きます; not a word in quotes: 「話す」です)
-          if (w.pos === 'v' && w.cls && !w.f.polite && (w.f.form === 'dict' || w.f.tense) && !w.f.want && next && FL(next, 'cop') && /^(です|でした)$/.test(next.form) && !(next2 && isPart(next2, 'か') && false) && sen[q + 1] === sen[q] + 1) {
+          // polite: a plain verb + です (行くです → 行きます; not a word in quotes: 「話す」です; 読みにくい です is an adjective's です)
+          if (w.pos === 'v' && w.cls && !w.f.polite && (w.f.form === 'dict' || w.f.tense) && !w.f.want && !w.f.ease && next && FL(next, 'cop') && /^(です|でした)$/.test(next.form) && !(next2 && isPart(next2, 'か') && false) && sen[q + 1] === sen[q] + 1) {
             const fx = reform(w, Object.assign({}, w.f, { polite: true, tense: has(next, 'でした') ? 'past' : w.f.tense || 'pres' }));
             if (fx) { add('polite.verb', 'minor', sen[q], sen[q + 1], fx, `A verb shows politeness itself: ${Q(fx)}.`); continue; }
           }
@@ -1191,6 +1280,10 @@
         const core = enBase(en);
         if (f.form === 'noun') return en;
         if (f.form === 'zu' || f.form === 'zuni') return 'without ' + enIng(en);
+        if (f.caus && f.pass) return (f.neg ? (f.tense === 'past' ? "wasn't made to " : "isn't made to ") : f.tense === 'past' ? 'was made to ' : f.form === 'te' ? 'made to ' : 'is made to ') + core;
+        if (f.garu) return (f.neg ? "doesn't want to " : f.tense === 'past' ? 'wanted to ' : 'wants to ') + core + ' (someone else)';
+        if (f.ease) return (f.neg ? 'not ' : '') + (f.tense === 'past' ? 'was ' : '') + (f.ease === 'easy' ? 'easy to ' : 'hard to ') + core;
+        if (f.form === 'sou') return 'looks like (it will) ' + core;
         if (f.must) return 'must ' + core + ' (casual)';
         if (f.chau && f.form !== 'te') return (f.tense === 'past' ? 'ended up ' : 'end up ') + enIng(en);
         if (f.want) return (f.neg ? (f.tense === 'past' ? "didn't want to " : "don't want to ") : f.tense === 'past' ? 'wanted to ' : 'want to ') + core;
@@ -1222,10 +1315,12 @@
       if (f.err) return 'should be ' + f.right;
       d.push(f.polite ? 'polite' : (f.tense || f.mood) && !f.cond ? 'plain' : '');
       if (f.asp === 'prog') d.push('ている');
-      if (f.want) d.push('たい (want to)');
+      if (f.garu) d.push('たがる (someone wants to)'); else if (f.want) d.push('たい (want to)');
+      if (f.ease) d.push(f.ease === 'easy' ? 'やすい (easy to)' : 'にくい (hard to)');
+      if (f.form === 'sou') d.push('そう (looks like)');
       if (f.pot) d.push('potential (can)');
-      if (f.pass) d.push('passive');
-      if (f.caus) d.push('causative');
+      if (f.caus && f.pass) d.push('causative-passive (made to)');
+      else { if (f.pass) d.push('passive'); if (f.caus) d.push('causative'); }
       if (f.neg && !f.must) d.push('negative');
       if (f.tense === 'past') d.push('past');
       if (f.form === 'te') d.push('て-form');
@@ -1695,7 +1790,7 @@
 忘れる わすれる vi1 forget %vt
 借りる かりる vi1 borrow %vt
 浴びる あびる vi1 take (a shower) %vt
-できる vi1 can, be able to; be made %ga
+できる vi1 can, be able to; be made %ga =w.lf_to_be_able
 降りる おりる vi1 get off @transport
 つける vi1 turn on %vt
 入れる いれる vi1 put in %vt
@@ -1856,7 +1951,7 @@
 守る まもる vg3 protect %vt
 戻る もどる vg2 go back %go,when
 眠る ねむる vg3 sleep
-要る いる vg2 need %ga
+要る いる vg2 need %ga =w.lf_to_need
 なる vg1 become
 やる vg2 do (casual) %vt
 かかる vg2 take (time, money)
@@ -2045,6 +2140,7 @@
 残念 ざんねん an2 a pity, too bad
 無理 むり an2 impossible, too much %cmp
 必要 ひつよう an2 necessary %cmp
+十分 じゅうぶん an2 enough, plenty =w.pkf_enough
 変 へん an2 strange
 ハンサム an2 handsome
 素敵 すてき an2 lovely +
@@ -2656,7 +2752,7 @@
 盆踊り ぼんおどり n4 Bon dance @music
 金魚すくい きんぎょすくい n4 goldfish scooping @hobby
 くじ n4 lottery ticket @hobby
-凧 たこ n3 kite =w.kite @hobby
+凧 たこ n3 kite =w.kite,w.gd_kite @hobby
 じゃんけん n2 rock-paper-scissors @hobby
 かくれんぼ n3 hide-and-seek @hobby
 鬼ごっこ おにごっこ n3 tag (the game) @hobby
@@ -2754,6 +2850,7 @@
 予定 よてい n2 plan, schedule (…予定です: a plan) %fut
 計画 けいかく n3 plan
 つもり n2 intention, plan (…つもり) %fut
+はず n2 expected (to), should (…はずだ: it should; …はずがない: it can't be)
 経験 けいけん n3 experience
 思い出 おもいで n2 memory
 理由 りゆう n2 reason
@@ -2780,10 +2877,12 @@
 時代 じだい n3 era, times @time
 頃 ころ n2 time, when (子供の頃)
 ため n2 for, in order to
+お陰 おかげ n3 thanks to (…のおかげで)
 方 ほう n2 side, direction (…の方が)
 方#kata かた n2 person (polite); way of (…方)
 気 き n2 spirit, mind (気をつける)
 様子 ようす n3 state, how something looks
+よう n2 like, as if; seems (…のようだ, …のように)
 場合 ばあい n3 case, situation
 全部 ぜんぶ n1 all, everything
 半分 はんぶん n2 half
@@ -2833,7 +2932,7 @@
 減る へる vg3 decrease
 届く とどく vg3 reach, arrive
 起こる おこる vg3 happen
-割れる われる vi3 break, crack
+割れる われる vi3 break, crack =w.ml_crack,w.lf_to_crack,w.gd_broken
 壊れる こわれる vi2 break (down)
 壊す こわす vg2 break (something) %vt
 汚れる よごれる vi3 get dirty
@@ -2973,6 +3072,7 @@
 壁 かべ n2 wall @home
 床 ゆか n3 floor @home
 屋根 やね n3 roof @home
+軒#noki のき n3 eaves (of a roof) =w.pkf_eaves @home %top
 門 もん n2 gate @home
 押し入れ おしいれ n3 closet @home
 棚 たな n3 shelf @home
@@ -3342,6 +3442,9 @@
 ござる vg3 (very polite) be, there is: ございます
 いらっしゃる vg3 (honorific) come, go, be: いらっしゃいます
 おっしゃる vg3 (honorific) say: おっしゃいます
+召し上がる めしあがる vg3 (honorific) eat, drink: 召し上がります %vt
+ご覧 ごらん n3 (honorific) a look (ご覧ください: please look)
+ご覧になる ごらんになる vg3 (honorific) see, look at, watch %vt
 なさる vg4 (honorific) do: なさいます
 替える かえる vi3 change, replace (one thing for another) %vt
 換える かえる vi4 exchange %vt
@@ -4895,6 +4998,8 @@
 不可 ふか n4 not allowed, no (返品不可: no returns)
 チキン n2 chicken (the meat) @food
 らしい ai3 seems, apparently (so I hear: 来るらしい)
+みたい an2 like, seems (…みたいだ: 猫みたい, 雨みたい) %noerr
+っぽい ai3 -ish, like (子供っぽい: childish)
 サンダル n3 sandals @clothes
 サラリー n4 salary @work
 版 はん n4 edition (正午版: the noon edition) @media
