@@ -58,8 +58,11 @@ const MOCK = (() => {
     },
     // HSK (the six-level format), levels 1–4. Each section is scaled to 100; a pass is 120 of 200 (HSK 1–2) or 180 of 300 (3–4),
     // with no minimum per section. HSK 1–3 recordings play twice, HSK 4 once. No speaking (the HSKK is a separate exam).
+    // band: what a paper's results count as (DICT.log) and how its writing is graded. Not the old official claim (HSK 3 = B1,
+    // HSK 4 = B2): these papers test 150–1,200 words, so HSK 1–2 count as A1, HSK 3 as A2 and HSK 4 as B1, like the zh pack's
+    // own bands (DESIGN.md 21.35, H).
     hsk: {
-      lang: 'zh', name: 'HSK', levels: ['1', '2', '3', '4'], band: { 1: 1, 2: 2, 3: 3, 4: 4 }, site: 'chinesetest.cn',
+      lang: 'zh', name: 'HSK', levels: ['1', '2', '3', '4'], band: { 1: 1, 2: 1, 3: 2, 4: 3 }, site: 'chinesetest.cn',
       sections: [
         { id: 'tingli', part: 'listen', name: '[听力|tīng lì]', en: 'Listening', max: 100, time: { 1: 15, 2: 25, 3: 35, 4: 30 }, tasks: { 1: 4, 2: 4, 3: 4, 4: 3 }, items: { 1: 20, 2: 35, 3: 40, 4: 45 }, plays: { 1: 2, 2: 2, 3: 2, 4: 1 } },
         { id: 'yuedu', part: 'read', name: '[阅读|yuè dú]', en: 'Reading', max: 100, time: { 1: 17, 2: 22, 3: 30, 4: 40 }, tasks: { 1: 4, 2: 4, 3: 3, 4: 3 }, items: { 1: 20, 2: 25, 3: 30, 4: 40 } },

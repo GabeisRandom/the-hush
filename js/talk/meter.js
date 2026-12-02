@@ -17,6 +17,30 @@ const METER = (() => {
   const MY = { es: ['My Spanish', 'Mi español'], pt: ['My Portuguese', 'Meu português'], de: ['My German', 'Mein Deutsch'],
     zh: ['My Chinese', '[我|wǒ] [的|de] [中文|zhōng wén]'], ja: ['My Japanese', 'わたし の [日本語|にほんご]'] };
   const txt = s => (isC() ? CJK.html(s, { lang: L(), ruby: 'always' }) : E(s));
+  // (DESIGN.md 21.35, H) zh / ja in their tests' own terms, by level (0 A0 … 4 B2), and the characters each level needs: ja from
+  // the JLPT's usual (unofficial) kanji counts, zh from HSK 3.0's characters for bands 1, 2, 4 and 5 (dict.js steps() has the words)
+  const TEST = {
+    ja: { name: 'JLPT', at: ['below N5', 'N5', 'N4', 'N3', 'N2'], chars: [0, 100, 300, 650, 1000], unit: 'kanji',
+      sizes: 'Japanese takes more words per level than Spanish, Portuguese or German: the JLPT levels N5, N4, N3 and N2 are often put at about 800, 1,500, 3,750 and 6,000 words' },
+    zh: { name: 'HSK 3.0', at: ['below band 1', 'band 1', 'band 2–3', 'band 4', 'band 5–6'], chars: [0, 300, 600, 1200, 1500], unit: 'characters',
+      sizes: 'Chinese takes more words per level than Spanish, Portuguese or German: HSK 3.0 (2021) puts bands 1, 2, 4 and 5 at 500, 1,272, 3,245 and 4,316 words' },
+  };
+  // the characters (kanji) you know, from CJK's mastery (a reading fades once it's known); the level they'd fit: 75% of a
+  // level's count, like the word steps
+  function charRow() {
+    const T = TEST[L()]; if (!T || typeof CJK === 'undefined' || !CJK.stats) return '';
+    let n = 0; try { n = CJK.stats(L()).known.filter(c => /[㐀-鿿豈-﫿]/.test(c)).length; } catch (e) { n = 0; }
+    const at = i => Math.round(T.chars[i] * 0.75);
+    let b = 0; for (let i = 1; i <= 4; i++) if (n >= at(i)) b = i;
+    const roman = CJK.mode && CJK.mode(L()) !== 'chars';
+    const nb = Math.min(4, b + 1);
+    const d = (b >= 4 ? `You know about <b>${num(n)}</b> ${T.unit}: that’s the top of what this game measures (${T.name} ${T.at[4]} uses about ${num(T.chars[4])}).`
+      : `You know about <b>${num(n)}</b> ${T.unit}. <b>Next, ${B[nb]}:</b> ${num(n)} / ${num(at(nb))}, so roughly ${num(Math.max(0, at(nb) - n))} to go (${T.name} ${T.at[nb]} uses about ${num(T.chars[nb])}).`)
+      + (roman ? ` You’re playing in ${L() === 'zh' ? 'pinyin' : 'rōmaji'}, so the game only counts the ones learned at the script school; switch to characters in Settings → Writing to learn them as you play.`
+        : ` <i>(A character is known once its reading fades: you’ve read it in a few lines and typed or picked it right, or learned it at the script school.)</i>`);
+    const lo = at(b), hi = b >= 4 ? lo : at(b + 1), pct = b >= 4 ? 100 : Math.round(Math.max(0, Math.min(1, (n - lo) / Math.max(1, hi - lo))) * 100);
+    return `<div class="mt-row"><span class="k">Characters</span><span class="b ${b ? '' : 'none'}">${B[b]}</span><span class="mt-bar"><i style="width:${pct}%"></i></span><span class="d">${d}</span></div>`;
+  }
   // shown once the language has a pack and either free talk here or something already measured (reading, listening…)
   const measured = () => { try { const J = DICT.toJSON(), l = L(); return Object.keys((J.M || {})[l] || {}).length > 0 || Object.values((J.LOG || {})[l] || {}).some(a => a && a.length); } catch (e) { return false; } };
   const on = () => { try { return typeof DICT !== 'undefined' && DICT.ready() && ((typeof TALK !== 'undefined' && TALK.ready()) || measured()); } catch (e) { return false; } };
@@ -110,9 +134,9 @@ const METER = (() => {
   function levelHTML() {
     css();
     if (!on()) return '<p class="empty">The level page needs this language’s dictionary, which isn’t in the game yet.</p>';
-    const b = DICT.bands(), v = b.vocab || { known: 0, familiar: 0, est: 0 }, my = MY[L()] || MY.es, S = DICT.WORD_STEPS;
+    const b = DICT.bands(), v = b.vocab || { known: 0, familiar: 0, est: 0 }, my = MY[L()] || MY.es, S = DICT.steps ? DICT.steps(L()) : DICT.WORD_STEPS, T = TEST[L()];
     let h = `<div class="mt"><div class="mt-top"><div class="mt-badge"><div><b>${B[b.overall]}</b><small>ESTIMATE</small></div></div><div><h3>${E(my[0])}<span>${txt(my[1])}</span></h3>`
-      + `<div class="mt-est"><b>Your level is an estimate from the words you’ve shown the game.</b> It also weighs how your answers went. You probably know more than it can see, and it moves as you play. ⏱ ${played()} played in this save.</div></div></div>`;
+      + `<div class="mt-est"><b>Your level is an estimate from the words you’ve shown the game.</b> It also weighs how your answers went. You probably know more than it can see, and it moves as you play.${T ? ` In ${T.name} terms that’s ${b.overall ? 'about ' : ''}<b>${T.at[b.overall]}</b>.` : ''} ⏱ ${played()} played in this save.</div></div></div>`;
     h += nextHTML();
     // (other modules' sections under the level bar: METER.sections, [fn() → html]; js/exam/ puts the certificates here)
     for (const f of METER_SECTIONS) { try { h += f() || ''; } catch (e) { console.error('[meter] section', e); } }
@@ -121,11 +145,15 @@ const METER = (() => {
       : `You know about <b>${num(v.known)}</b> headwords, and <b>${num(v.familiar)}</b> more are familiar (counted as half): about <b>${num(v.est)}</b>. <b>Next, ${B[b.words + 1]}:</b> ${num(v.est)} / ${num(nxt)} headwords, so roughly ${num(Math.max(0, nxt - v.est))} to go.`;
     const wpct = b.words >= 4 ? 100 : Math.round(Math.max(0, Math.min(1, (v.est - lo) / Math.max(1, nxt - lo))) * 100);
     h += `<div class="mt-row"><span class="k">Words</span><span class="b ${b.words ? '' : 'none'}">${B[b.words]}</span><span class="mt-bar"><i style="width:${wpct}%"></i></span><span class="d">${wd} <i>(A word is known when you’ve used it right, or ${E((G && G.state && G.state.mimoName) || 'Mimo')} knows it; familiar when you’ve met it in context a few times.)</i></span></div>`;
+    h += charRow();
     h += skillRow('talk', b.talk) + skillRow('read', b.read) + skillRow('listen', b.listen) + skillRow('write', b.write || 0);
     const ws = sampleWords();
     if (ws) h += `<h4 class="ph-h">Words you’ve been using and meeting</h4><div class="mt-words">${ws}</div>`;
     h += `<p class="note">How it’s worked out: each skill’s level is the highest band where your last five or more results at that band (or harder) average a B or better. Words: A1 from about ${num(S[1])} headwords you’ve shown, A2 ${num(S[2])}, B1 ${num(S[3])}, B2 ${num(S[4])}. `
-      + `(Common rule-of-thumb sizes are about 500, 1,000, 2,000 and 4,000 words; the steps here are lower because the game only counts the words you’ve shown it, which is less than you know.) The overall level never runs more than one step ahead of your words.</p>`;
+      + (T ? `(${T.sizes}. The steps here sit below those sizes by the same amounts as the other languages’ do, because the game only counts the words you’ve shown it, which is less than you know.)`
+        : `(Common rule-of-thumb sizes are about 500, 1,000, 2,000 and 4,000 words; the steps here are lower because the game only counts the words you’ve shown it, which is less than you know.)`)
+      + (T ? ` ${T.unit[0].toUpperCase() + T.unit.slice(1)}: each step is three quarters of what the ${T.name} level uses (${T.chars.slice(1).map(c => num(c)).join(', ')}), for the same reason.` : '')
+      + ` The overall level never runs more than one step ahead of your words.</p>`;
     return h + '</div>';
   }
   // the journal's strip over its tabs (ui.js UI.journalHead): play time, always; your level and the bar to the next, once the

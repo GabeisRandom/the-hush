@@ -159,8 +159,13 @@ const DICT = (() => {
   // sit below those sizes, but not far: A1 200, A2 650, B1 1,500, B2 3,000. (The packs have about 1,700–2,150 headwords now, so
   // B2 by words waits for the 4,000; the overall level can still reach B2 through your answers.) Nothing locks on these: free
   // talk's ranks also take Mimo's words (talk.js LEX_STEPS), whichever is higher.
+  // Chinese and Japanese need more words per level (DESIGN.md 21.35, H), so they have their own steps, at the same ratios to their
+  // tests' sizes (0.4 / 0.65 / 0.75 / 0.75): ja from the JLPT's usual (unofficial) N5 800 · N4 1,500 · N3 3,750 · N2 6,000;
+  // zh from HSK 3.0 (2021), band 1 500 · band 2 1,272 · band 4 3,245 · band 5 4,316 (band 3, 2,245, sits inside A2).
   const WORD_STEPS = [0, 200, 650, 1500, 3000];
-  function wordBand(lang = L()) { const v = vocab(lang).est; let b = 0; for (let i = 1; i < WORD_STEPS.length; i++) if (v >= WORD_STEPS[i]) b = i; return b; }
+  const LANG_STEPS = { zh: [0, 200, 825, 2430, 3240], ja: [0, 320, 975, 2800, 4500] };
+  const steps = (lang = L()) => LANG_STEPS[lang] || WORD_STEPS;
+  function wordBand(lang = L()) { const v = vocab(lang).est, S = steps(lang); let b = 0; for (let i = 1; i < S.length; i++) if (v >= S[i]) b = i; return b; }
   // overall: never more than one step above your vocabulary, and pulled toward the skills you've actually shown
   // (write: EX1's fourth skill; a skill you haven't shown (0) doesn't count, so a save with no writing yet keeps its old level)
   function overallOf(words, talk, read, listen, write = 0) {
@@ -170,7 +175,7 @@ const DICT = (() => {
   }
   function bands(lang = L()) {
     const words = wordBand(lang), talk = skillBand('talk', lang), read = skillBand('read', lang), listen = skillBand('listen', lang), write = skillBand('write', lang);
-    return { words, talk, read, listen, write, overall: overallOf(words, talk, read, listen, write), vocab: vocab(lang), next: WORD_STEPS[Math.min(4, words + 1)] };
+    return { words, talk, read, listen, write, overall: overallOf(words, talk, read, listen, write), vocab: vocab(lang), next: steps(lang)[Math.min(4, words + 1)] };
   }
   // How far your overall level is from the next one (the level page's and the journal's bar): the words that would lift it, from
   // where your words' band starts. { level, next, have, need, lo, pct (0..1), via: 'words' | 'answers' (only better answers can,
@@ -181,7 +186,7 @@ const DICT = (() => {
     let w = -1; for (let x = b.words + 1; x <= 4; x++) if (overallOf(x, b.talk, b.read, b.listen, b.write) > b.overall) { w = x; break; }
     const shown = [b.talk, b.read, b.listen, b.write].filter(x => x > 0), behind = shown.length > 0 && Math.round(shown.reduce((s, x) => s + x, 0) / shown.length) < b.words;
     if (w < 0) return { level: b.overall, next: b.overall + 1, have, need: null, lo: 0, pct: 1, via: 'answers', also: true };
-    const lo = WORD_STEPS[b.words], need = WORD_STEPS[w];
+    const lo = steps(lang)[b.words], need = steps(lang)[w];
     return { level: b.overall, next: b.overall + 1, have, need, lo, pct: Math.max(0, Math.min(1, (have - lo) / Math.max(1, need - lo))), via: 'words', also: behind };
   }
 
@@ -197,7 +202,7 @@ const DICT = (() => {
     LANGS, BANDS, register, pack, ready, size,
     entry, find, tokens, analyze, check, gloss, inflect, tagged,
     met, metAll, level, coverage, vocab, st,
-    log, skillBand, wordBand, bands, progress, overallOf, GRADE_SCORE, WORD_STEPS,
+    log, skillBand, wordBand, bands, progress, overallOf, GRADE_SCORE, WORD_STEPS, steps,
     toJSON, fromJSON, reset,
     get lang() { return L(); },
   };
