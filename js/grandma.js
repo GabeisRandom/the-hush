@@ -1165,6 +1165,7 @@ const GRANDMA = (() => {
       const done = [1, 2, 3, 4].filter(k => st.ch[k]);
       if (done.length) opts.push({ label: 'Practice a lesson again', sub: done.map(k => CH_TITLE[k].en).join(' · '), value: 'again' });
     }
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('mei')); } catch (e) { console.error('[grandma] QLINE', e); }     // (her quest line: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat with her', sub: chatTeaser(), value: 'chat' });
     opts.push({ label: `Recipe cards (${st.cards.length}/${CARDS.length})`, value: 'cards' });
     if (st.apron) opts.push({ label: `${G.state.mimoName || 'Mimo'}’s apron: ${st.wear === 'apron' ? 'take it off' : 'put it on'}`, value: 'wear' });
@@ -1186,6 +1187,7 @@ const GRANDMA = (() => {
       const pick = await UI.choose(`${nmPlain('gm')} · ${enName('place')}`, menuOptions());
       G.sim.lock = 0;
       if (pick == null) return;
+      if (pick && pick.run) { try { await pick.run(); } catch (e) { console.error('[grandma] QLINE', e); } return; }
       if (pick === 'order') { await order(); return; }
       if (pick === 'scan') { await scanPay(); return; }
       if (pick === 'chat') { await chat(); return; }

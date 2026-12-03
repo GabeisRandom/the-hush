@@ -854,9 +854,11 @@ body.ny-hud .bubble, body.ny-hud #thought, body.ny-hud .prompt, body.ny-hud #obj
     if (next) opts.push(next.gate(f) ? { label: `Chapter ${next.n}: ${next.title}`, sub: next.n === 2 && st.round ? `red envelopes: ${Object.values(st.hb).filter(Boolean).length}/5` : next.sub, value: 'next' } : { label: `Chapter ${next.n}: ${next.title}`, sub: `later: ${next.wait}`, value: 'wait' });
     if (st.ch[1]) opts.push({ label: 'The twelve animals again', value: 'zodiac' });
     if (st.ch[4]) opts.push({ label: 'Lantern riddles again', value: 'riddles' }, { label: 'A boat race on the pond', value: 'race' });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('longlong')); } catch (e) { console.error('[newyear] QLINE', e); }     // (his quest line: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat', value: 'chat' });
     if (st.band) opts.push({ label: st.bandOff ? `Put the dragon headband back on ${G.state.mimoName}` : `Take ${G.state.mimoName}’s dragon headband off`, value: 'band' });
     const v = await UI.choose(`${Pl(NAMES.kid)}: «${Pl('[嗷|áo] [呜|wū] ！ [玩|wán] [什么|shén me] ？')}» (Rawr! What shall we play?)`, opts);
+    if (v && v.run) { try { await v.run(); } catch (e) { console.error('[newyear] QLINE', e); } return; }
     if (v === 'next') return next.run();
     if (v === 'wait') return scene(async () => { standBy(); shotKid(); await say('kid', 'ny.kid.wait'); });
     if (v === 'zodiac') return chapter1();

@@ -1341,7 +1341,9 @@ ${best ? `<div class="why">Your best call: «${esc(best.said)}»</div>` : ''}`;
     opts.push({ label: 'The rules of 斗地主', value: 'rules' });
     if (st.rec.played) opts.push({ label: 'Your record at the table', sub: `${st.rec.won} won of ${st.rec.played} · ${st.rec.lordWon} as the landlord`, value: 'rec' });
     if (st.cap) opts.push({ label: st.capOff ? `Put the lucky cap back on ${mimo}` : `Take ${mimo}’s lucky cap off`, value: 'cap' });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('chen')); } catch (e) { console.error('[cards] QLINE', e); }     // (the table's quest line, Chen and Hu: DESIGN.md §21.35 wave 3)
     const v = await UI.choose(`${Pl(NAMES.chen)}: «${Pl('[来|lái] [玩|wán] [吗|ma] ？')}» (Want to play?)`, opts);
+    if (v && v.run) { try { await v.run(); } catch (e) { console.error('[cards] QLINE', e); } return; }
     if (v === 'next') return next.run();
     if (v === 'wait') { await scene(async () => { standBy(); shot(0); await say('chen', next.key || 'zc.chen.waitBell'); }); return; }
     if (v === 'play' || v === 'short') { const res = await runTable(v === 'short' || !st.ch[3] ? { short: true, sub: 'A short game: 8 cards each' } : { sub: 'The real game: 17 cards each' }); record(res); if (res.outcome === 'win') coins(res.results[0] && res.results[0].asLord ? 3 : 2); else if (res.outcome === 'lose') think('«' + Pl('[风水|fēng shuǐ] [轮流|lún liú] [转|zhuàn]') + '» (luck goes round), says Grandpa Chen.', 4); return; }

@@ -1566,9 +1566,11 @@ const SHOGI = (() => {
     const nx = CH.find(c => !st.ch[c.n]), opts = [];
     if (nx) opts.push(nx.gate(f) ? { label: `Chapter ${nx.n}: ${nx.title}`, sub: nx.sub(), value: 'next' } : { label: `Chapter ${nx.n}: ${nx.title}`, sub: `later: ${nx.wait}`, value: 'wait' });
     for (const c of CH) if (st.ch[c.n] && c.again) opts.push({ label: c.again, sub: c.n === 5 ? `${st.rec.won} won · ${st.rec.lost} lost · ${st.rec.drawn} drawn` : st.grade[c.n] ? `best grade: ${st.grade[c.n]}` : '', value: 'again' + c.n });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('shige')); } catch (e) { console.error('[shogi] QLINE', e); }     // (quest lines that go through him: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat', value: 'chat' });
     if (st.fan) opts.push({ label: `${mimoN()}’s fan: ${fanOn() ? 'put it away' : 'tuck it behind its ear'}`, value: 'fan' });
     const v = await UI.choose(`${JP(NAMES.sg)}: «${JP('[一局|いっきょく] 、 どう だ ？')}» (A game, then?)`, opts);
+    if (v && v.run) { try { await v.run(); } catch (e) { console.error('[shogi] QLINE', e); } return; }
     if (v === 'next') return nx.run();
     if (v === 'wait') return scene(async () => { standBy(); shotShige(); await sgSay('sg.wait'); });
     if (v === 'again5') return freeGame();

@@ -1566,8 +1566,10 @@ const ANIME = (() => {
     else if (n && st.ch5 !== 'go') opts.push({ label: 'What’s the next song?', sub: `She’s still practicing it: ${GATE_TEXT[n - 1]}`, value: 'locked' });
     if (Object.keys(st.songs).length) opts.push({ label: 'Sing a song again', sub: 'Any song you’ve learned, just the singing or the whole lesson', value: 'list' });
     if (st.band) opts.push({ label: st.bandOn ? `${G.state.mimoName}’s headband: take it off` : `${G.state.mimoName}’s headband: put it on`, value: 'band' });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('otoha')); } catch (e) { console.error('[anime] QLINE', e); }     // (her quest line: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat', value: 'chat' });
     G.sim.lock = 1; const pick = await UI.choose('Otoha', opts); G.sim.lock = 0;
+    if (pick && pick.run) { try { await pick.run(); } catch (e) { console.error('[anime] QLINE', e); } return; }
     if (pick === 'ch') return chapter(n);
     if (pick === 'locked') return ssay('otoha', 'an.locked');
     if (pick === 'list') return songList();

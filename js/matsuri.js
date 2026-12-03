@@ -1823,10 +1823,12 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
     const next = CH.find(c => !st.ch[c.n]), opts = [];
     if (next) opts.push(next.gate(f) ? { label: `Chapter ${next.n}: ${next.title}`, sub: next.sub(), value: 'next' } : { label: `Chapter ${next.n}: ${next.title}`, sub: `later: ${next.wait}`, value: 'wait' });
     for (const c of CH) if (st.ch[c.n] && c.again) opts.push({ label: c.again, sub: st.grade[c.n] ? `best grade: ${st.grade[c.n]}` : '', value: 'again' + c.n });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('natsu')); } catch (e) { console.error('[matsuri] QLINE', e); }     // (quest lines that go through her: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat', value: 'chat' });
     if (st.yuk) opts.push({ label: `${mimoN()}’s yukata: ${st.yukOn ? 'take it off' : 'put it on'}`, value: 'yuk' });
     if (st.mask) opts.push({ label: `${mimoN()}’s fox mask: ${hatOn() ? 'take it off' : 'put it on'}`, value: 'mask' });
     const v = await UI.choose(`${JP(NAMES.kid)}: «${JP('なに する ？')}» (What shall we do?)`, opts);
+    if (v && v.run) { try { await v.run(); } catch (e) { console.error('[matsuri] QLINE', e); } return; }
     if (v === 'next') return next.run();
     if (v === 'wait') return scene(async () => { standBy(); shotKid(); await kidSay('mt.wait'); });
     if (v && v.startsWith('again')) return CH[+v.slice(5) - 1].run();

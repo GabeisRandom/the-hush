@@ -853,8 +853,10 @@ const DANCE = (() => {
     if (st.ch >= 2) opts.push({ label: `${mn}’s dance`, sub: 'Call the steps for it, in words', value: 'call' });
     if (Object.keys(st.facts).length) opts.push({ label: 'Tell me a fact again', value: 'fact' });
     if (st.medal) opts.push({ label: st.medalOn ? `${mn}’s medal: take it off` : `${mn}’s medal: put it on`, value: 'medal' });
+    try { if (typeof QLINE !== 'undefined') opts.push(...QLINE.rows('susumu')); } catch (e) { console.error('[dance] QLINE', e); }     // (quest lines: his own, and Otoha's errands to him: DESIGN.md §21.35 wave 3)
     opts.push({ label: 'Chat', value: 'chat' });
     G.sim.lock = 1; const pick = await UI.choose('Susumu', opts); G.sim.lock = 0;
+    if (pick && pick.run) { try { await pick.run(); } catch (e) { console.error('[dance] QLINE', e); } return; }
     if (pick === 'ch') { const mid = st.losses[n] && n > 1 && n < 5 && (st.facts[n + '.0']); return mid ? retryBattle(n) : chapter(n); }
     if (pick === 'locked') return ssay('su.locked');
     if (pick === 'rematch') return rematch();
