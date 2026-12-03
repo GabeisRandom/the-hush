@@ -31,10 +31,17 @@
 //     and CJK.matchAt / the battle parser (battle/parser.js) read the mark. Free talk (TALK.judge, the exams' speaking) gets a
 //     re-reading with the want's own characters where they sound the same. Typed answers stay exactly as strict as before.
 //   • ja: kanji and kana for each other (私 / わたし, 食べる / たべる): CJK.typed reads spoken kanji by their reading.
+// Tone notes (zh, 2026-12-02, DESIGN.md §21.35 T): a spoken answer whose syllables are the answer's but with a tone off may still
+// count (CJK.canon compares toneless pinyin), so the "Heard:" line adds one: «Tone: you said mǎi, the answer has mài (4th tone:
+// falling)». Only in a box that knows its answer (wantOf: data-speak-want on the box or around it, the script school's typing
+// round, the teach box, the tell-Mimo box's verb, the flashcards, a battle's copy and teach steps), and never for 一 / 不, the
+// 3 + 3 change (nǐ hǎo said ní hǎo), a light tone, the same character, a character one of whose readings has the right tone,
+// or a name. SPEAK.toneDiff(text, want) is the comparison (the tone trainer's «Say it» uses it too: js/tones.js).
 // Timed boxes: SPEAK.listening; freeze(tok, dt, budget) (the battle dodge's clock stops while listening, 3 s a window);
 // setTimeout / clearTimeout (a timer that doesn't run while listening: kungfu's sparring, the final boss's gag); the exam's
 // speaking clock (exam_ui.js) and phonk's last beat wait for it too.
 //   SPEAK.on · supported() · listening · start(el) · stop() · toggle(el) · spoken(text) · shape(raw, l, mode) · numbers(text, l, mode)
+//   SPEAK.toneDiff(text, want, o) · toneNote(diff) (zh: the tones of what was heard against an answer, and the note's HTML)
 //   SPEAK.settingsHTML() (ui.js) · note(el) (the exams' speaking screens) · submitBox(el) · freeze · setTimeout / clearTimeout
 //   Tests (js/speak_test.js, loaded on demand, never by index.html): SPEAK.check() (static: every box in the templates is a language box
 //   or data-nospeak) · SPEAK._.tests(lang) (real panels, both modes for zh / ja) · SPEAK._.fake(spec) (a fake recognizer, same code
@@ -353,8 +360,152 @@ body.spk-listening #gm-panel .gm-timer i { animation-play-state: paused !importa
     if (l === 'zh') h = m === 'chars' ? `Heard: <span class="hz" lang="zh-Hans">${esc(text)}</span> · <span class="py">${esc(pinyinOf(text))}</span>` : `Heard: <span class="hz" lang="zh-Hans">${esc(numbers(hz, 'zh', 'chars').replace(/[。.]$/, ''))}</span> · <span class="py">${esc(text)}</span>`;
     else if (l === 'ja') h = m === 'chars' ? `Heard: <span class="hz" lang="ja">${esc(text)}</span> · <span class="py">${esc(romajiOf(text))}</span>` : `Heard: <span class="hz" lang="ja">${esc(numbers(hz, 'ja', 'chars').replace(/[。.]$/, ''))}</span> · <span class="py">${esc(text)}</span>`;
     else h = text !== raw ? `Heard: «${esc(raw)}» → «${esc(text)}»` : '🎤 Got it.';
+    // (zh: the syllables are the answer's but a tone is off: say which, when the box knows its answer)
+    let tn = '';
+    if (l === 'zh') {
+      const chars = m === 'chars' ? text : numbers(hz, 'zh', 'chars').replace(/[。.]$/, '');
+      LASTH = { text, raw: chars, at: now() };
+      try { const want = wantOf(s.el); if (want) { const d = toneDiff(text, want, { raw: chars }); if (d && d.found && d.diffs.length) tn = toneNote(d); } } catch (e) { console.error('[speak] tone', e); }
+    }
+    if (tn) h += ` · ${tn}`;
     h += auto(s) && !s.pending ? ' <small>· sending…</small>' : s.pending ? '' : ` <small>· Enter sends it${s.el.tagName === 'TEXTAREA' ? '' : ' (or fix it first)'}</small>`;
-    say(s.el, h, '', 8);
+    say(s.el, h, '', tn ? 14 : 8);
+  }
+
+  // ============================================================ tones (zh): what was heard against the box's answer
+  // The answer a box expects, only where the box knows it: a notation string, or a list of them (forms that all count), or null.
+  //   • data-speak-want on the box or a container: one notation string, or a JSON list of them (the tone trainer's «Say it»)
+  //   • the script school's typing round (school.js typeIt: its RUN.cur.expected)
+  //   • the teach box (ui.js UI.teach: the word Mimo asks about) and the tell-Mimo box (UI.command: o.answer, the verb that does the
+  //     job), both recorded by wrapUI
+  //   • the flashcards, English → the language (FLASH's current card)
+  //   • a battle's copy and teach steps (BATTLE._.api.G.pending: echo's answer, teach's forms)
+  const WANT = { teach: null, command: null };
+  let LASTH = null;
+  const lexSrcs = id => { try { if (typeof LEX === 'undefined' || !LEX.item(id)) return null; const a = [LEX.src(id)].concat(LEX.accepted ? LEX.accepted(id) : []).filter(x => typeof x === 'string' && x); return a.length ? [...new Set(a)] : null; } catch (e) { return null; } };
+  function wantOf(el) {
+    if (!el || el.nodeType !== 1) return null;
+    try {
+      const host = el.closest && el.closest('[data-speak-want]');
+      if (host) {
+        const v = String(host.getAttribute('data-speak-want') || '').trim();
+        if (/^\["/.test(v)) { const a = JSON.parse(v); return Array.isArray(a) && a.length ? a.map(String) : null; }
+        return v ? [v] : null;
+      }
+      if (el.matches && el.matches('#sc-panel input.sc-in') && typeof SCHOOL !== 'undefined' && SCHOOL._) {
+        const c = SCHOOL._.RUN && SCHOOL._.RUN.cur;
+        if (c && c.kind === 'type' && typeof c.expected === 'string' && c.expected) return [c.expected];
+      }
+      if (el.id === 'teach-input' && WANT.teach) return lexSrcs(WANT.teach);
+      if (el.id === 'command-input' && WANT.command) { const s = lexSrcs(WANT.command); return s ? s.slice(0, 1) : null; }
+      if (typeof FLASH !== 'undefined' && FLASH._ && FLASH._.t && FLASH._.t.state) {
+        const F = FLASH._.t.state(), c = F && F.cards && F.cards[F.i];
+        if (F && F.inp === el && c && c.dir === 'e2l' && c.id) return lexSrcs(c.id);
+      }
+      const B = typeof BATTLE !== 'undefined' && BATTLE._;
+      if (B && B.api && B.api.G && B.UI && B.UI.U && B.UI.U.e && B.UI.U.e.input === el) {
+        const p = B.api.G.pending;
+        if (p && p.kind === 'echo' && typeof p.answer === 'string' && p.answer) return [p.answer];
+        if (p && p.kind === 'teach') { const f = B.cj && B.cj.forms && B.api.G.L ? B.cj.forms(B.api.G.L, p.id) : []; return f.length ? f : typeof p.expect === 'string' && p.expect ? [p.expect] : null; }
+      }
+    } catch (e) { /* (no answer known) */ }
+    return null;
+  }
+  // the teach box and the tell-Mimo box keep their answers inside ui.js: note them as they open (UI loads after this file)
+  function wrapUI() {
+    if (typeof UI === 'undefined' || !UI) return;
+    const keep = (k, v, p) => { WANT[k] = v; const clear = () => { if (WANT[k] === v) WANT[k] = null; }; if (p && typeof p.then === 'function') p.then(clear, clear); return p; };
+    if (typeof UI.teach === 'function' && !UI.teach._spk) { const t0 = UI.teach; UI.teach = function (id) { return keep('teach', id || null, t0.apply(this, arguments)); }; UI.teach._spk = true; }
+    if (typeof UI.command === 'function' && !UI.command._spk) { const c0 = UI.command; UI.command = function (o) { return keep('command', (o && o.answer) || null, c0.apply(this, arguments)); }; UI.command._spk = true; }
+  }
+  // what was heard, syllable by syllable: [{ ch, syl (toneless), tone (0: light or unknown), typed (letters: a mark or a digit gave
+  // the tone), al: [the character's other readings], raw }]. Characters go through the dictionary in context, like pinyinOf.
+  const HAN = /[㐀-鿿豈-﫿〇]/;
+  function heardSyls(text) {
+    const out = [];
+    if (typeof CJK === 'undefined') return out;
+    const s = String(text == null ? '' : text).normalize('NFC');
+    const readings = ch => { try { return Object.keys((CJK.dict && CJK.dict.zh && CJK.dict.zh.chars && CJK.dict.zh.chars.get(ch)) || {}); } catch (e) { return []; } };
+    const push = (ch, r) => out.push({ ch, syl: CJK.toneless(r || ''), tone: CJK.toneOf(r || ''), typed: false, al: readings(ch), raw: r || '' });
+    for (const run of s.match(/[㐀-鿿豈-﫿〇]+|[^㐀-鿿豈-﫿〇]+/g) || []) {
+      if (HAN.test(run)) {
+        let ws = null;
+        try { if (typeof DICT !== 'undefined' && lang() === 'zh' && DICT.ready('zh')) { const a = DICT.analyze(run); ws = a && a.words; } } catch (e) { ws = null; }
+        if (ws && ws.length) {
+          for (const w of ws) {
+            if (w.punct || !HAN.test(String(w.t))) continue;
+            const cs = [...String(w.t)], e = w.id ? DICT.entry(w.id) : null, py = e && e.py ? String(e.py).split(' ').filter(Boolean) : null;
+            if (py && py.length === cs.length) cs.forEach((c, k) => push(c, py[k]));
+            else for (const p of CJK.lookup(String(w.t), 'zh')) { const pc = [...p.s], sy = String(p.r || '').split(' ').filter(Boolean); pc.forEach((c, k) => { if (HAN.test(c)) push(c, sy.length === pc.length ? sy[k] : ''); }); }
+          }
+        } else for (const p of CJK.lookup(run, 'zh')) { const pc = [...p.s], sy = String(p.r || '').split(' ').filter(Boolean); pc.forEach((c, k) => { if (HAN.test(c)) push(c, sy.length === pc.length ? sy[k] : ''); }); }
+        continue;
+      }
+      let U = [];
+      try { U = CJK.typed(run, 'zh').U || []; } catch (e) { U = []; }
+      for (const u of U) if (u.syl && !u.han && !u.digit && !u.bad) out.push({ ch: '', syl: u.syl, tone: u.tone || 0, typed: true, toneTyped: !!u.toneTyped, al: [], raw: u.raw || '' });
+    }
+    return out;
+  }
+  // the answer's syllables as written (tones, ü), one per character: from the notation's readings
+  function wantSyls(src) {
+    const out = [];
+    for (const m of String(src).matchAll(/\[([^\]|]+)\|([^\]]+)\]/g)) {
+      const cs = [...m[1]].filter(c => HAN.test(c)), sy = m[2].trim().split(/\s+/);
+      if (cs.length !== sy.length) return null;
+      cs.forEach((c, k) => out.push({ ch: c, r: sy[k] }));
+    }
+    return out;
+  }
+  const bareSyl = r => String(r).normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC');
+  // → { found (the answer's syllables are there), diffs: [{ k, said, want, tone, ch, heard }], unknown (syllables whose tone the
+  // text can't show: letters typed with no mark), heard (its pinyin), src (the form compared), span: [said, want] } or null
+  function toneDiff(text, want, o = {}) {
+    if (typeof CJK === 'undefined' || !CJK.wordOf) return null;
+    const raw = o.raw || (LASTH && LASTH.text === text && now() - LASTH.at < 600000 ? LASTH.raw : null);
+    const H = heardSyls(raw || text);
+    const heard = (() => { try { return raw || HAN.test(String(text)) ? pinyinOf(raw || text) : String(text); } catch (e) { return String(text); } })();
+    let best = null;
+    for (const src of [].concat(want || []).filter(x => typeof x === 'string' && x)) {
+      const W = CJK.wordOf(src, 'zh'), Ws = wantSyls(src);
+      if (!W || !W.syl || !W.syl.length) continue;
+      const n = W.syl.length, name = /\|[^\]]*\p{Lu}/u.test(src);
+      for (let a = 0; a + n <= H.length; a++) {
+        if (!W.syl.every((sy, k) => H[a + k].syl === sy)) continue;
+        const diffs = []; let unknown = 0;
+        for (let k = 0; k < n; k++) {
+          const h = H[a + k], wt = W.tone[k], ht = h.tone, wc = W.ch[k];
+          if (!wt) continue;                                                   // (the answer's light tone: anything goes)
+          if (!ht) { if (h.typed) unknown++; continue; }                       // (a light tone heard, or letters with no mark)
+          if (ht === wt) continue;
+          if (/^[一不]$/.test(wc) || /^[一不]$/.test(h.ch)) continue;           // (一 and 不 change tone in speech)
+          if (h.ch && h.ch === wc) continue;                                   // (the same character: the same word)
+          if (h.al.some(r => CJK.toneless(r) === W.syl[k] && CJK.toneOf(r) === wt)) continue;     // (one of its readings has that tone)
+          if (wt === 3 && ht === 2 && (W.tone[k + 1] === 3 || (H[a + k + 1] && H[a + k + 1].tone === 3))) continue;     // (3 + 3 → 2 + 3)
+          if (name) continue;                                                  // (a name's characters: any tone)
+          const ws = Ws && Ws[k] ? Ws[k].r : CJK.markTone(W.syl[k], wt);
+          diffs.push({ k, said: CJK.markTone(bareSyl(ws).toLowerCase(), ht), want: ws, tone: wt, ch: wc, heard: h.ch });
+        }
+        const span = n <= 4 ? [H.slice(a, a + n).map((h, k) => (h.tone ? CJK.markTone(bareSyl(Ws && Ws[k] ? Ws[k].r : W.syl[k]).toLowerCase(), h.tone) : bareSyl(Ws && Ws[k] ? Ws[k].r : W.syl[k]).toLowerCase())), (Ws || []).map(x => x.r)] : null;
+        const r = { found: true, diffs, unknown, heard, src, at: a, span };
+        if (!best || r.diffs.length + r.unknown < best.diffs.length + best.unknown) best = r;
+        if (!diffs.length && !unknown) break;
+      }
+      if (best && !best.diffs.length && !best.unknown) break;
+    }
+    return best || { found: false, diffs: [], unknown: 0, heard, src: null };
+  }
+  const TONE_NAME = { 1: 'high and level', 2: 'rising', 3: 'low, dipping', 4: 'falling' };
+  const TONE_ORD = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' };
+  const pyJ = a => (typeof CJK !== 'undefined' && CJK.pyJoin ? CJK.pyJoin(a) : a.join(''));
+  // «Tone: you said mǎi, the answer has mài (4th tone: falling)»
+  function toneNote(d) {
+    if (!d || !d.diffs || !d.diffs.length) return '';
+    const D = d.diffs;
+    const said = d.span && d.span[1] && d.span[1].length > 1 && d.span[1].length <= 4 ? pyJ(d.span[0]) : D.map(x => x.said).join(' · ');
+    const want = d.span && d.span[1] && d.span[1].length > 1 && d.span[1].length <= 4 ? pyJ(d.span[1]) : D.map(x => x.want).join(' · ');
+    const why = D.length === 1 ? `${TONE_ORD[D[0].tone]} tone: ${TONE_NAME[D[0].tone]}` : D.map(x => `${x.want}: ${TONE_ORD[x.tone]}, ${TONE_NAME[x.tone]}`).join(' · ');
+    return `Tone: you said <span class="py">${esc(said)}</span>, the answer has <span class="py">${esc(want)}</span> <small>(${esc(why)})</small>`;
   }
 
   // ============================================================ shaping: what the box gets
@@ -719,7 +870,7 @@ body.spk-listening #gm-panel .gm-timer i { animation-play-state: paused !importa
       }
       if (typeof KEYS !== 'undefined' && KEYS.capturing) return;
       const el = e.target, box = isBox(el) ? el : null, trusted = e.isTrusted || e._spk === 'test';
-      if (box && box !== focusEl && on() && document.activeElement === box) { focusEl = box; ui(); wrapTalk(); loop(); }      // (focused while the window wasn't)
+      if (box && box !== focusEl && on() && document.activeElement === box) { focusEl = box; ui(); wrapTalk(); wrapUI(); loop(); }      // (focused while the window wasn't)
       if (box && speakKey(e)) {
         if (!on()) { if (supported() && !offHint) { offHint = true; say(box, 'Speaking is off: Settings → <b>Speak your answers</b>.', '', 5); } return; }
         e.preventDefault(); e.stopImmediatePropagation();
@@ -737,7 +888,7 @@ body.spk-listening #gm-panel .gm-timer i { animation-play-state: paused !importa
   }
   function onFocusIn(e) {
     const el = e.target;
-    if (isBox(el) && on()) { focusEl = el; ui(); wrapTalk(); loop(); draw(); }
+    if (isBox(el) && on()) { focusEl = el; ui(); wrapTalk(); wrapUI(); loop(); draw(); }
     else if (focusEl && el !== focusEl) focusEl = null;
   }
   let btnDown = null;
@@ -786,7 +937,7 @@ body.spk-listening #gm-panel .gm-timer i { animation-play-state: paused !importa
     document.addEventListener('submit', onSubmit, true);
     document.addEventListener('input', onInput, true);
     document.addEventListener('compositionstart', e => { if (isBox(e.target)) { if (S && S.el === e.target) cancel(S, { why: 'typing', quiet: true }); forget(); } }, true);
-    W.addEventListener('load', () => { try { wrapTalk(); } catch (e) { /* */ } });
+    W.addEventListener('load', () => { try { wrapTalk(); wrapUI(); } catch (e) { /* */ } });
   }
 
   // ============================================================ Settings (ui.js), and the exams' speaking screens
@@ -872,10 +1023,10 @@ body.spk-listening #gm-panel .gm-timer i { animation-play-state: paused !importa
   const api = {
     get on() { return on(); }, supported, get listening() { return listening(); }, get state() { return S ? S.state : 'idle'; },
     start, toggle, stop: () => { if (S) stop(S); }, cancel: () => { if (S) cancel(S, { why: 'esc', restore: true, quiet: true }); },
-    spoken, remember, forget, shape, numbers, pinyinOf, romajiOf, isBox, freeze, setTimeout: sTimeout, clearTimeout: sClear,
+    spoken, remember, forget, shape, numbers, pinyinOf, romajiOf, isBox, freeze, setTimeout: sTimeout, clearTimeout: sClear, toneDiff, toneNote,
     settingsHTML, note, msg, submitBox, LOCALE,
     check: () => loadTests().then(ok => (ok ? SPEAKTEST.check() : ['js/speak_test.js could not be loaded'])),
-    _: { T, FQ, fake, FakeRec, respellZh, wrapTalk, genderOf, esNum, ptNum, deNum, zhNum, jaNum, clock, loadTests, tick, draw, get S() { return S; }, get REC() { return REC; }, get ui() { return UIx; },
+    _: { T, FQ, fake, FakeRec, respellZh, wrapTalk, wrapUI, wantOf, heardSyls, wantSyls, WANT, get lastHeard() { return LASTH; }, genderOf, esNum, ptNum, deNum, zhNum, jaNum, clock, loadTests, tick, draw, get S() { return S; }, get REC() { return REC; }, get ui() { return UIx; },
       get focus() { return focusEl; }, tests: l => loadTests().then(ok => (ok ? SPEAKTEST.tests(l) : { ok: false, why: 'js/speak_test.js could not be loaded' })) },
   };
   return api;

@@ -41,6 +41,24 @@ const METER = (() => {
     const lo = at(b), hi = b >= 4 ? lo : at(b + 1), pct = b >= 4 ? 100 : Math.round(Math.max(0, Math.min(1, (n - lo) / Math.max(1, hi - lo))) * 100);
     return `<div class="mt-row"><span class="k">Characters</span><span class="b ${b ? '' : 'none'}">${B[b]}</span><span class="mt-bar"><i style="width:${pct}%"></i></span><span class="d">${d}</span></div>`;
   }
+  // (DESIGN.md 21.35, G) the grammar lessons at the script school (js/gram.js): the points learned on the road to HSK 4 / JLPT N3, the
+  // next unit, and the grammar book (GRAM.open). The badge: the CEFR step whose points are all learned (HSK 1 · 2–3 · 4, N5 · N4 · N3).
+  function gramRow() {
+    if (!isC() || typeof GRAM === 'undefined' || !GRAM.summary) return '';
+    let s = null; try { s = GRAM.summary(L()); } catch (e) { return ''; }
+    if (!s || !s.total) return '';
+    const pct = Math.round((s.learned / s.total) * 100);
+    const book = (s.met || s.learned) ? ` <button class="mt-gbook" data-gram-book="1">📖 Your grammar book</button>` : '';
+    const d = !s.met && !s.learned ? `${E(s.who)} teaches grammar at the script school in Alba: ${num(s.total)} points on the road to ${s.top}, a unit at a time. Meet ${E(s.who)} there to start.`
+      : `<b>${num(s.learned)}</b> of ${num(s.total)} grammar points on the road to ${s.top}, learned with ${E(s.who)}. `
+        + (s.next ? `<b>Next: Unit ${s.next.unit} · ${CJK.html(s.next.title, { lang: L(), ruby: 'always', cap: false })}</b> (${E(String(s.next.en || '').replace(/\{mimo\}/g, (G && G.state && G.state.mimoName) || 'Mimo'))}).` : `That’s every point, up to ${s.top}.`) + book;
+    return `<div class="mt-row"><span class="k">Grammar</span><span class="b ${s.band ? '' : 'none'}">${B[s.band]}</span><span class="mt-bar"><i style="width:${pct}%"></i></span><span class="d">${d}</span></div>`;
+  }
+  // (the level page's buttons: the grammar book closes the journal and opens in the school's panel)
+  function wireLevel(el) {
+    const b = el && el.querySelector('[data-gram-book]');
+    if (b) b.onclick = () => { if (typeof UI !== 'undefined' && UI.onJournalClose) UI.onJournalClose(); setTimeout(() => { try { if (typeof GRAM !== 'undefined') GRAM.open(); } catch (e) { console.error('[meter] grammar book', e); } }, 60); };
+  }
   // shown once the language has a pack and either free talk here or something already measured (reading, listening…)
   const measured = () => { try { const J = DICT.toJSON(), l = L(); return Object.keys((J.M || {})[l] || {}).length > 0 || Object.values((J.LOG || {})[l] || {}).some(a => a && a.length); } catch (e) { return false; } };
   const on = () => { try { return typeof DICT !== 'undefined' && DICT.ready() && ((typeof TALK !== 'undefined' && TALK.ready()) || measured()); } catch (e) { return false; } };
@@ -78,6 +96,8 @@ const METER = (() => {
 .pp .pc .nx { font-size: 13px; line-height: 1.35; } .pp .pc .nx.ready { color: #13786b; font-weight: 700; }
 .pp .pc ul { margin: 2px 0 0; padding-left: 16px; font-size: 12.5px; line-height: 1.4; } .pp .cos button { border: 2px solid #2b2235; border-radius: 9px; background: #fffaf0; font: 800 12px "Segoe UI", sans-serif; padding: 1px 9px; cursor: pointer; margin-left: 6px; }
 .pp .cos button.on { background: #2b2235; color: #fffaf0; }
+.mt .mt-gbook { border: 2px solid #2b2235; border-radius: 9px; background: #fffaf0; font: 800 12px "Segoe UI", sans-serif; padding: 1px 9px; cursor: pointer; margin-left: 2px; }
+.mt .mt-gbook:hover { background: #fff3c4; }
 `;
   function css() { if (document.getElementById('meter-css')) return; const s = document.createElement('style'); s.id = 'meter-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -146,6 +166,7 @@ const METER = (() => {
     const wpct = b.words >= 4 ? 100 : Math.round(Math.max(0, Math.min(1, (v.est - lo) / Math.max(1, nxt - lo))) * 100);
     h += `<div class="mt-row"><span class="k">Words</span><span class="b ${b.words ? '' : 'none'}">${B[b.words]}</span><span class="mt-bar"><i style="width:${wpct}%"></i></span><span class="d">${wd} <i>(A word is known when you’ve used it right, or ${E((G && G.state && G.state.mimoName) || 'Mimo')} knows it; familiar when you’ve met it in context a few times.)</i></span></div>`;
     h += charRow();
+    h += gramRow();
     h += skillRow('talk', b.talk) + skillRow('read', b.read) + skillRow('listen', b.listen) + skillRow('write', b.write || 0);
     const ws = sampleWords();
     if (ws) h += `<h4 class="ph-h">Words you’ve been using and meeting</h4><div class="mt-words">${ws}</div>`;
@@ -202,7 +223,7 @@ const METER = (() => {
   }
 
   const TABS = [
-    { id: 'talk-level', label: () => (on() ? (MY[L()] || MY.es)[0] : null), html: () => levelHTML(), wire() { /* */ } },
+    { id: 'talk-level', label: () => (on() ? (MY[L()] || MY.es)[0] : null), html: () => levelHTML(), wire: el => wireLevel(el) },
     { id: 'talk-people', label: () => { try { return TALK.ready() && TALK.bonds().some(b => b.met) ? 'People' : null; } catch (e) { return null; } }, html: () => peopleHTML(), wire: el => wirePeople(el) },
   ];
   function init(game) {

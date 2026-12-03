@@ -15,7 +15,11 @@
 //   zh / ja (DESIGN.md §21.35 S): the characters learned at the script school (SCHOOL.cardChars) join as character cards, a few
 //   a round, on a schedule of their own (never words): recognize them (the reading or the meaning), or, in character mode, type
 //   them from their meaning and pick them with the IME.
-// State: G.state.flash { mode, sessions, cards, ch: { lang: { char: schedule } } } (the mode you last picked, totals, character cards).
+//   zh / ja (DESIGN.md §21.35 G): each grammar point learned at the school's grammar lessons (GRAM.learnedIds) is a grammar card,
+//   a few a round, on its own schedule too (never words): it asks one of the point's say items, the next one each time, typed
+//   (IME and 🎤 like any box) and graded by GRAM.grade (S–D).
+// State: G.state.flash { mode, sessions, cards, ch: { lang: { char: schedule } }, gr: { lang: { point id: schedule } } } (the mode you
+//   last picked, totals, character cards, grammar cards).
 //   FLASH.init(game) · open(mode?) · close() · deck() → { due, today, fresh, all } · FLASH._.t (tests)
 
 const FLASH = (() => {
@@ -49,6 +53,7 @@ const FLASH = (() => {
     out.today.sort((a, b) => (SS[a].due || 0) - (SS[b].due || 0));
     out.fresh.sort((a, b) => (SS[b].intro || SS[b].last || 0) - (SS[a].intro || SS[a].last || 0));
     out.ch = chDeck();                 // (zh / ja: the script school's characters, a deck of their own)
+    out.gr = grDeck();                 // (zh / ja: the grammar points learned there, another)
     return out;
   }
   // which way a card goes: words you've only met, and phrases, the first way (recognize, then flip); words Mimo knows, typed
@@ -68,6 +73,9 @@ const FLASH = (() => {
     // (character cards: the due ones, then a couple due later today, then ones just learned; a few a round, spread through it)
     const CD = D.ch, chs = uniqA(CD.due.concat(CD.today.slice(0, 2), CD.fresh)).slice(0, CH_MAX);
     chs.forEach((c, k) => cards.splice(Math.min(cards.length, 1 + k * 3), 0, { id: 'ch:' + c, char: c, kind: CD.due.includes(c) ? 'due' : CD.today.includes(c) ? 'today' : 'new', dir: chDir(c, mode) }));
+    // (grammar cards: the due ones, then one due later today, then ones just learned; always typed, whatever the mode)
+    const GD = D.gr, grs = uniqA(GD.due.concat(GD.today.slice(0, 1), GD.fresh)).slice(0, GR_MAX);
+    grs.forEach((id, k) => { const s = grPeek(id); cards.splice(Math.min(cards.length, 2 + k * 4), 0, { id: 'gr:' + id, gr: id, si: (s && s.k) || 0, kind: GD.due.includes(id) ? 'due' : GD.today.includes(id) ? 'today' : 'new', dir: 'e2l' }); });
     return cards;
   }
 
@@ -135,26 +143,78 @@ const FLASH = (() => {
     return { front, back, x };
   }
 
+  // ------------------------------------------------------------ grammar cards (DESIGN.md §21.35 G): the points learned at the script school's
+  // grammar lessons (GRAM.learnedIds). Their own schedule, never words: G.state.flash.gr[lang][id] = { st, str, due, ok, bad, seen, last,
+  // k (the say item it asks next) }, spaced like the character cards. A card asks one say item (in turn), typed, graded by GRAM.grade.
+  const GR_MAX = 4;
+  const grList = () => { try { return isC() && typeof GRAM !== 'undefined' && GRAM.learnedIds ? GRAM.learnedIds(L()) : []; } catch (e) { return []; } };
+  const grPoint = id => { try { return typeof GRAM !== 'undefined' ? GRAM.point(id, L()) : null; } catch (e) { return null; } };
+  const grPeek = id => { const f = (G && G.state && G.state.flash) || {}; return ((f.gr || {})[L()] || {})[id] || null; };
+  const grSt = id => { const f = save(), m = f.gr || (f.gr = {}), T = m[L()] || (m[L()] = {}); return T[id] || (T[id] = { st: 1, str: 0, due: 0, ok: 0, bad: 0, seen: 0, last: 0, k: 0 }); };
+  function grDeck() {
+    const t = now(), eod = endOfDay(), out = { due: [], today: [], fresh: [], all: [] };
+    for (const id of grList()) {
+      if (!grItem(id)) continue;
+      const s = grPeek(id); out.all.push(id);
+      if (!s || !(s.st >= 2)) out.fresh.push(id);
+      else if ((s.due || 0) <= t) out.due.push(id);
+      else if (s.due <= eod) out.today.push(id);
+    }
+    out.due.sort((a, b) => (grPeek(a).due || 0) - (grPeek(b).due || 0));
+    return out;
+  }
+  // the say item a card asks: its own (si), else the next in turn
+  function grItem(id, si) {
+    const p = grPoint(id), says = ((p && p.say) || []).filter(s => s && typeof s.model === 'string' && s.model && Array.isArray(s.want) && s.want.length);
+    if (!says.length) return null;
+    const s = grPeek(id), i = ((si != null ? si : (s && s.k) || 0) % says.length + says.length) % says.length;
+    return { p, it: says[i], i };
+  }
+  // one answer: the character cards' spacing; the next card asks the next say item
+  function grAttempt(id, r, ms = 4000) {
+    const s = grSt(id), t = now(), ok = r !== 'notyet', hinted = r === 'almost', quick = ms <= 9000;
+    s.seen++; s.last = t; s.k = (s.k || 0) + 1;
+    if (ok && !hinted) { s.ok++; s.str = s.str ? s.str * (quick ? 2.6 : 2.0) : (quick ? 90 : 45); s.st = Math.max(s.st, s.ok >= 2 ? 3 : 2); if (s.str > 3 * 86400 && s.ok >= 4) s.st = 4; }
+    else if (ok) { s.str = Math.max(30, (s.str || 30) * 1.15); s.st = Math.max(s.st, 2); }
+    else { s.bad++; s.str = Math.max(20, (s.str || 20) * 0.5); if (s.st > 2) s.st = 2; }
+    s.due = t + s.str;
+    return s;
+  }
+  const grSrc = (src, o) => { try { return CJK.html(src, Object.assign({ lang: L(), cap: false }, o || {})); } catch (e) { return E(src); } };
+  const grEn = s => E(String(s == null ? '' : s).replace(/\{mimo\}/g, mimoName()));
+  function gramCard(c) {
+    const g = grItem(c.gr, c.si), p = g ? g.p : grPoint(c.gr), it = g ? g.it : null;
+    const kind = `<span class="fc-kind ${c.again ? 'again' : c.kind}">${KIND[c.again ? 'again' : c.kind]}</span>`, title = p ? grSrc(p.title) : E(c.gr);
+    const front = `<span class="fc-tag">Grammar → say it</span>${kind}<div class="fc-gt">${title}</div><div class="fc-en sm">${grEn(it ? it.en : '')}</div>`
+      + (it && it.frame ? `<div class="fc-ex">${grSrc(it.frame)}</div>` : '') + `<div class="fc-small">type it in ${E(langName())}, with the pattern</div>`;
+    const back = `<span class="fc-tag">Grammar</span><div class="fc-gt">${title}</div><div class="fc-ex">${it ? grSrc(it.model, { ruby: 'always', cap: true }) : ''}</div>`
+      + `<div class="fc-small">${grEn(p ? p.en : '')}</div><div class="fc-verdict"></div><div class="fc-tip"></div>${it ? '<button class="fc-say" title="Hear it">🔊</button>' : ''}`;
+    return { front, back, p, it };
+  }
+
   // ------------------------------------------------------------ what a card shows
   const formOf = id => LEX.form(id, { article: true });
-  // (character cards' ids are 'ch:' + the character)
+  // (character cards' ids are 'ch:' + the character; grammar cards' 'gr:' + the point's id)
   const chOf = id => (/^ch:/.test(String(id)) ? String(id).slice(3) : null);
+  const grOf = id => (/^gr:/.test(String(id)) ? String(id).slice(3) : null);
   function wordHTML(id, o = {}) {
     const ch = chOf(id); if (ch) return `<span lang="${L() === 'zh' ? 'zh-Hans' : 'ja'}">${E(ch)}</span>`;
+    const gr = grOf(id); if (gr) { const p = grPoint(gr); return p ? grSrc(p.title) : E(gr); }
     const it = LEX.item(id) || {};
     if (isC()) return CJK.html(LEX.src(id), { lang: L(), cap: false, ruby: o.ruby });
     const w = formOf(id);
     return E(it.register === 'swear' && typeof UI !== 'undefined' && UI.swearText ? UI.swearText(w) : w);
   }
-  const sayIt = id => {
+  const sayIt = (id, si) => {
     try {
       if (typeof UI === 'undefined' || !UI.speak) return false;
       const ch = chOf(id); if (ch) { const x = chInfo(ch); return x && x.words[0] ? UI.speak(x.words[0]) : false; }
+      const gr = grOf(id); if (gr) { const g = grItem(gr, si); return g ? UI.speak(g.it.model) : false; }
       return UI.speak(isC() ? LEX.src(id) : LEX.form(id));
     } catch (e) { /* */ } return false;
   };
-  const iconOf = id => { if (chOf(id)) return ''; const it = LEX.item(id) || {}; return it.icon && typeof ICONS !== 'undefined' && ICONS.keys.includes(it.icon) ? it.icon : ''; };
-  const enOf = id => { const ch = chOf(id); if (ch) { const x = chInfo(ch); return x ? x.en : ''; } return String((LEX.item(id) || {}).en || ''); };
+  const iconOf = id => { if (chOf(id) || grOf(id)) return ''; const it = LEX.item(id) || {}; return it.icon && typeof ICONS !== 'undefined' && ICONS.keys.includes(it.icon) ? it.icon : ''; };
+  const enOf = id => { const ch = chOf(id); if (ch) { const x = chInfo(ch); return x ? x.en : ''; } const gr = grOf(id); if (gr) { const p = grPoint(gr); return p ? String(p.en || '').replace(/\{mimo\}/g, mimoName()) : ''; } return String((LEX.item(id) || {}).en || ''); };
   const sizeOf = s => { const n = String(s).replace(/<[^>]+>/g, '').length; return n > 34 ? 'xs' : n > 22 ? 's' : n > 13 ? 'm' : ''; };
   // a typed meaning against the card's English: 2 right, 1 close (a letter or two), 0 no
   function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
@@ -192,6 +252,7 @@ const FLASH = (() => {
 #fc .fc-word.fc-char { font: 400 84px "Yu Mincho", "Hiragino Mincho ProN", "KaiTi", "STKaiti", "Microsoft YaHei", serif; color: #2b2235; line-height: 1.05; }
 #fc .fc-back .fc-word.fc-char { font-size: 56px; } #fc .fc-read { font-size: 15px; font-weight: 700; color: #c2412f; opacity: .9; } #fc .fc-ex { font-size: 20px; }
 #fc .fc-ex rt { font-size: .5em; color: #6a5a7a; }
+#fc .fc-gt { font-size: 26px; color: #c2412f; line-height: 1.5; } #fc .fc-gt rt { font-size: .42em; color: #6a5a7a; } #fc .fc-en.sm { font-size: 18px; line-height: 1.3; }
 #fc .fc-word.m { font-size: 32px; } #fc .fc-word.s { font-size: 25px; } #fc .fc-word.xs { font-size: 20px; }
 #fc .fc-word rt { font-size: .42em; color: #6a5a7a; font-weight: 700; }
 #fc .fc-en { font: 23px/1.25 "Segoe Print", "Ink Free", cursive; color: #2c2b4a; }
@@ -251,11 +312,13 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     S = { mode, view: 'deck' };
     D.prog.classList.add('hidden'); D.sub.textContent = `${langName()} · ${Dk.all.length} in ${mimoName()}’s memory`;
     const CH = Dk.ch, chReady = Math.min(CH_MAX, CH.due.length + Math.min(2, CH.today.length) + CH.fresh.length);
-    const ready = Dk.due.length + Dk.today.length + Dk.fresh.length + chReady, n = Math.min(Math.max(TARGET, Dk.due.length), MAX, ready - chReady) + chReady;
+    const GR = Dk.gr, grReady = Math.min(GR_MAX, GR.due.length + Math.min(1, GR.today.length) + GR.fresh.length), extra = chReady + grReady;
+    const ready = Dk.due.length + Dk.today.length + Dk.fresh.length + extra, n = Math.min(Math.max(TARGET, Dk.due.length), MAX, ready - extra) + extra;
     const M = [['mix', 'Both ways', 'see it, or type it'], ['l2e', `${langName()} → English`, 'see it, recall it'], ['e2l', `English → ${langName()}`, 'type it']];
     D.body.innerHTML = `<div class="fc-deck"><h3>${ready ? `A round of ${n} card${n === 1 ? '' : 's'}` : 'Nothing to study yet'}</h3>`
       + `<div class="fc-counts"><div class="fc-count due"><b>${Dk.due.length}</b><span>due now</span></div><div class="fc-count"><b>${Dk.today.length}</b><span>later today</span></div><div class="fc-count new"><b>${Dk.fresh.length}</b><span>met, not learned</span></div></div>`
       + (CH.all.length ? `<p class="fc-note" style="margin:-4px 0 10px">✎ Characters from the script school: <b>${CH.due.length}</b> due, <b>${CH.fresh.length}</b> new, ${CH.all.length} in all. A few join each round${canPick() ? ' (read them, or type them with the IME)' : ''}.</p>` : '')
+      + (GR.all.length ? `<p class="fc-note" style="margin:-4px 0 10px">📐 Grammar from the script school: <b>${GR.due.length}</b> due, <b>${GR.fresh.length}</b> new, ${GR.all.length} in all. A few join each round: say it with the pattern.</p>` : '')
       + `<div class="fc-modes">${M.map(([k, t, s]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}"><b>${E(t)}</b><br><small>${E(s)}</small></button>`).join('')}</div>`
       + `<div class="fc-row">${ready ? '<button class="fc-go">Start (Enter)</button>' : ''}<button class="ghost fc-close">Close (Esc)</button></div>`
       + `<p class="fc-note">${ready ? `Due words first, then words you met lately. Your answers go into ${E(mimoName())}’s memory, so the whole game knows what you know. Typed answers forgive accents (the bar under the box types them).`
@@ -286,6 +349,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     const id = c.id, l2e = c.dir === 'l2e';
     let front, back;
     if (c.char) ({ front, back } = charCard(c));
+    else if (c.gr) ({ front, back } = gramCard(c));
     else {
       const icon = iconOf(id), word = wordHTML(id), en = enOf(id);
       const tag = l2e ? `${langName()} → English` : `English → ${langName()}`;
@@ -298,11 +362,11 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
         + `<div class="fc-verdict"></div><div class="fc-tip"></div><button class="fc-say" title="Hear it">🔊</button>`;
     }
     D.body.innerHTML = `<div class="fc-card"><div class="fc-in"><div class="fc-face fc-front">${front}</div><div class="fc-face fc-back">${back}</div></div></div>`
-      + `<form class="fc-ask" autocomplete="off"><input spellcheck="false" autocomplete="off"${l2e ? ' data-noacc data-nospeak' : ''} placeholder="${l2e ? (c.char ? 'Its meaning or a reading? (or just flip)' : 'What does it mean? (or just flip)') : c.char ? 'Type its reading, pick it…' : `Type it in ${E(langName())}…`}"><button type="submit">${l2e ? 'Flip' : 'Check'}</button></form>`
+      + `<form class="fc-ask" autocomplete="off"><input spellcheck="false" autocomplete="off"${l2e ? ' data-noacc data-nospeak' : ''} placeholder="${l2e ? (c.char ? 'Its meaning or a reading? (or just flip)' : 'What does it mean? (or just flip)') : c.char ? 'Type its reading, pick it…' : c.gr ? E(grPh(c)) : `Type it in ${E(langName())}…`}"><button type="submit">${l2e ? 'Flip' : 'Check'}</button></form>`
       + `<div class="fc-hint">${l2e ? 'Enter or Space: flip · or type the meaning first' : 'Enter: check · Tab: a hint · ?: I don’t know'}</div>`
       + `<div class="fc-rate hidden"><button class="knew" data-r="knew"><span>I knew it</span><small><kbd>1</kbd></small></button><button class="almost" data-r="almost"><span>Almost</span><small><kbd>2</kbd></small></button><button class="notyet" data-r="notyet"><span>Not yet</span><small><kbd>3</kbd></small></button></div>`;
     D.body.querySelectorAll('canvas[data-icon]').forEach(cv => { try { ICONS.draw(cv, cv.dataset.icon); } catch (e) { /* */ } });
-    D.body.querySelectorAll('.fc-say').forEach(b => { b.onclick = e => { e.preventDefault(); sayIt(id); }; });
+    D.body.querySelectorAll('.fc-say').forEach(b => { b.onclick = e => { e.preventDefault(); sayIt(id, c.si); }; });
     const form = D.body.querySelector('.fc-ask'), inp = form.querySelector('input');
     S.inp = inp;
     if (typeof CJK !== 'undefined' && CJK.attachIME && !l2e) CJK.attachIME(inp);
@@ -313,12 +377,15 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 40);
   }
   const card = () => (S && S.cards ? S.cards[S.i] : null);
+  // a grammar card's box: its frame, as plain text in the mode (else what to do)
+  const grPh = c => { const g = grItem(c.gr, c.si); try { if (g && g.it.frame) return CJK.plain(g.it.frame, { lang: L(), cap: false }); } catch (e) { /* */ } return `Say it in ${langName()}…`; };
   // the hint for a typed card: the first letter, then every other one, then all (like the teach box)
   function hint() {
     const c = card(); if (!c || c.dir !== 'e2l' || S.flipped) return;
     S.hints = Math.min(3, S.hints + 1);
-    const x = c.char ? chInfo(c.char) : null;
-    const spell = c.char ? (L() === 'zh' ? (x && x.read) || '' : CJK.romaji((x && x.r) || '')) : isC() ? CJK.roman(LEX.src(c.id), { lang: L(), cap: false }) : LEX.form(c.id);
+    const x = c.char ? chInfo(c.char) : null, g = c.gr ? grItem(c.gr, c.si) : null;
+    const spell = c.char ? (L() === 'zh' ? (x && x.read) || '' : CJK.romaji((x && x.r) || '')) : c.gr ? (g ? CJK.plain(g.it.model, { lang: L(), cap: false }) : '')
+      : isC() ? CJK.roman(LEX.src(c.id), { lang: L(), cap: false }) : LEX.form(c.id);
     const h = D.body.querySelector('.fc-hint');
     h.textContent = [...spell].map((ch, i) => (ch === ' ' ? ' ' : i === 0 || (S.hints >= 2 && i % 2 === 0) || S.hints >= 3 ? ch : '_')).join(' ');
     h.classList.add('given'); snd('click');
@@ -343,6 +410,20 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
       if (text.includes(x.c)) { S.pick = S.hints ? 'almost' : 'knew'; S.verdict = ['ok', S.hints ? '✓ Right, with a hint' : '✓ Right!']; try { CJK.used(x.c, x.c, { lang: L() }); } catch (e) { /* */ } }
       else if (!/[㐀-鿿豈-﫿]/.test(text) && !S.nudged) { S.nudged = true; const h = D.body.querySelector('.fc-hint'); h.textContent = 'Now pick the character: type its reading, then Space.'; h.classList.add('given'); return; }
       else { S.pick = 'notyet'; S.verdict = ['no', `«${text}»: not this one`]; snd('wrong'); }
+      flip(); return;
+    }
+    if (c.gr) {                        // (a grammar card: a sentence with the pattern, graded by GRAM.grade; a hint lowers the letter)
+      if (!text) return;
+      if (/^\s*[?？]+\s*$/.test(text) || /^(idk|i don'?t know|dunno)$/i.test(text)) { S.pick = 'notyet'; S.verdict = ['no', 'No problem: here it is.']; flip(); return; }
+      const g0 = grItem(c.gr, c.si); let g = null;
+      try { g = g0 ? GRAM.grade(g0.it, text, L()) : null; } catch (e) { g = null; }
+      S.typed = text;
+      if (g && g.ok) {
+        const letter = 'SABCD'[Math.min(4, 'SABCD'.indexOf(g.letter) + Math.min(2, S.hints))];
+        S.pick = letter === 'S' || (letter === 'A' && !S.hints) ? 'knew' : 'almost';
+        S.verdict = ['ok', `✓ ${letter}: ${S.hints ? 'right, with a hint' : g.kind === 'short' ? 'right! The whole sentence next time' : 'right!'}`];
+        try { if (CJK.mode(L()) === 'chars') CJK.used(text, g0.it.model, { lang: L() }); } catch (e) { /* */ }
+      } else { S.pick = 'notyet'; S.verdict = ['no', `«${text}»: not quite`]; S.tip = g && g.kind === 'no' ? String(g.tip || '').replace(/\{mimo\}/g, mimoName()) : ''; snd('wrong'); }
       flip(); return;
     }
     if (c.dir === 'l2e') {
@@ -380,7 +461,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     rt.querySelectorAll('button').forEach(b => b.classList.toggle('pick', b.dataset.r === S.pick));
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     snd('page');
-    if (c.dir === 'e2l') setTimeout(() => { if (S && S.view === 'card' && card() === c) sayIt(c.id); }, 350);
+    if (c.dir === 'e2l') setTimeout(() => { if (S && S.view === 'card' && card() === c) sayIt(c.id, c.si); }, 350);
   }
   // the result goes to LEX (LEX.attempt: the same schedule every review in the game uses)
   function rate(r) {
@@ -391,6 +472,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     const mode = c.kind === 'new' && c.dir === 'l2e' ? 'learn' : 'review';     // (a word only met, seen and recognized: Mimo has it now, not "knew it all along")
     try {
       if (c.char) chAttempt(c.char, r, ms);                               // (a character card: its own schedule, never a word)
+      else if (c.gr) grAttempt(c.gr, r, ms);                              // (a grammar card: the same, and its next say item)
       else if (r === 'knew') LEX.attempt(c.id, { ok: true, hints: 0, ms, mode });
       else if (r === 'almost') LEX.attempt(c.id, { ok: true, hints: 1, ms, mode });
       else LEX.attempt(c.id, { ok: false, hints: 0, ms, mode });
@@ -398,7 +480,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
     S.results.push({ id: c.id, r, dir: c.dir, kind: c.kind, again: !!c.again });
     snd(r === 'knew' ? 'review' : r === 'almost' ? 'pip' : 'click');
     // (a "not yet" comes back once, at the end of the round)
-    if (r === 'notyet' && !c.again && S.cards.length < MAX + 6 + CH_MAX) S.cards.push({ id: c.id, char: c.char, kind: c.kind, dir: c.dir === 'e2l' ? 'l2e' : c.dir, again: true });
+    if (r === 'notyet' && !c.again && S.cards.length < MAX + 6 + CH_MAX + GR_MAX) S.cards.push(c.gr ? { id: c.id, gr: c.gr, si: c.si, kind: c.kind, dir: 'e2l', again: true } : { id: c.id, char: c.char, kind: c.kind, dir: c.dir === 'e2l' ? 'l2e' : c.dir, again: true });
     S.i++;
     if (S.i >= S.cards.length) summary(); else showCard();
   }
@@ -415,7 +497,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
       + (first.length ? `<div class="fc-chips"><span class="chipk knew">✓ ${cnt('knew')} knew</span><span class="chipk almost">≈ ${cnt('almost')} almost</span><span class="chipk notyet">${cnt('notyet')} not yet</span></div>` : '')
       + (later.length ? `<div class="fc-note">${E(mimoName())} will ask about these again soon:</div><ul>${later.slice(0, 8).map(id => `<li><b>${wordHTML(id)}</b><span>${E(enOf(id))}</span><button data-say="${E(id)}" title="Hear it">🔊</button></li>`).join('')}</ul>` : '')
       + `<p class="fc-note">${first.length ? `${res.length} answer${res.length === 1 ? '' : 's'} in about ${mins} min of practice (it counts toward your play time)` : 'Nothing answered this time'}${nextTxt ? ' · ' + nextTxt : ''}.</p>`
-      + `<div class="fc-row">${Dk.due.length + Dk.today.length + Dk.fresh.length + Dk.ch.due.length + Dk.ch.fresh.length ? '<button class="fc-again">Another round (Enter)</button>' : ''}<button class="ghost fc-close">Close (Esc)</button></div></div>`;
+      + `<div class="fc-row">${Dk.due.length + Dk.today.length + Dk.fresh.length + Dk.ch.due.length + Dk.ch.fresh.length + Dk.gr.due.length + Dk.gr.fresh.length ? '<button class="fc-again">Another round (Enter)</button>' : ''}<button class="ghost fc-close">Close (Esc)</button></div></div>`;
     D.body.querySelectorAll('[data-say]').forEach(b => { b.onclick = () => sayIt(b.dataset.say); });
     const ag = D.body.querySelector('.fc-again'); if (ag) ag.onclick = () => start(S.mode);
     D.body.querySelector('.fc-close').onclick = () => close();
@@ -481,11 +563,11 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
   // ------------------------------------------------------------ the journal's Flashcards tab (ui.js UI.journalTabs)
   const TAB = {
     id: 'flash',
-    label: state => { if (!state || !state.flags || !state.flags.hatched) return null; const d = deck(), due = d.due.length + d.ch.due.length; return d.all.length || d.ch.all.length ? `🃏 Flashcards${due ? ` (${due})` : ''}` : null; },
+    label: state => { if (!state || !state.flags || !state.flags.hatched) return null; const d = deck(), due = d.due.length + d.ch.due.length + d.gr.due.length; return d.all.length || d.ch.all.length || d.gr.all.length ? `🃏 Flashcards${due ? ` (${due})` : ''}` : null; },
     html: () => {
       const d = deck(), f = save(), key = (() => { try { return KEYS.keys('cards').split(' / ')[0]; } catch (e) { return 'F'; } })();
       return `<div class="settings" style="max-width:560px"><h4>Flashcards · ${E(langName())}</h4>`
-        + `<div class="meter"><span>Due now</span><b style="font-size:20px">${d.due.length}</b><span>· later today ${d.today.length}</span><span>· met, not learned ${d.fresh.length}</span><span>· ${d.all.length} in ${E(mimoName())}’s memory</span>${d.ch.all.length ? `<span>· characters: ${d.ch.due.length} due, ${d.ch.all.length} from the script school</span>` : ''}</div>`
+        + `<div class="meter"><span>Due now</span><b style="font-size:20px">${d.due.length}</b><span>· later today ${d.today.length}</span><span>· met, not learned ${d.fresh.length}</span><span>· ${d.all.length} in ${E(mimoName())}’s memory</span>${d.ch.all.length ? `<span>· characters: ${d.ch.due.length} due, ${d.ch.all.length} from the script school</span>` : ''}${d.gr.all.length ? `<span>· grammar: ${d.gr.due.length} due, ${d.gr.all.length} points</span>` : ''}</div>`
         + `<p class="note">A short round (10–20 cards) from ${E(mimoName())}’s memory: the due ones first, then words you met lately. See the word and recall it, or see the English and type it. Your answers feed ${E(mimoName())}’s reviews, so the rest of the game knows what you know.${f.sessions ? ` You’ve done ${f.sessions} round${f.sessions === 1 ? '' : 's'} (${f.cards || 0} cards).` : ''}</p>`
         + `<button class="reset" data-fc-open="1" style="background:#21a493;color:#fff;border-color:#2b2235">🃏 Open the deck (${E(key)})</button></div>`;
     },
@@ -507,7 +589,7 @@ body.fc-open #objective, body.fc-open #compass, body.fc-open #minimap, body.fc-o
   return {
     init, open, close, deck, TAB,
     get isOpen() { return opened; },
-    _: { build, dirFor, enScore, usable, chDeck, chAttempt, chDir, chList, chHeard,
+    _: { build, dirFor, enScore, usable, chDeck, chAttempt, chDir, chList, chHeard, grDeck, grAttempt, grItem, grList,
       t: {
         state: () => S, get open() { return opened; },
         start: m => (opened ? start(m) : (open(m, { force: true }), start(m))),

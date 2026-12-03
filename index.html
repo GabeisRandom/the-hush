@@ -300,7 +300,7 @@
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
   #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.02.1", "built": "2026-12-02T07:43:42Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.02.2", "built": "2026-12-03T03:02:04Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -467,6 +467,12 @@
 <!-- the script school's courses (DESIGN.md §21.35 S): data only, read by school.js as window.SCHOOL_COURSE.zh / .ja -->
 <script src="js/school_course_zh.js"></script>
 <script src="js/school_course_ja.js"></script>
+<!-- the grammar lessons (DESIGN.md §21.35 G): the data (window.GRAM_DATA.zh / .ja), then GRAM; the tone trainer (T, zh). Both are rows in
+     the school's list (SCHOOL.extras) -->
+<script src="js/gram_zh.js"></script>
+<script src="js/gram_ja.js"></script>
+<script src="js/gram.js"></script>
+<script src="js/tones.js"></script>
 <script src="js/anime.js"></script>
 <script src="js/dance.js"></script>
 <script src="js/grandma.js"></script>
@@ -740,6 +746,8 @@
      with «y» (crits, and a slip breaks the chain); Mimo's lines and Noa's notebook pages mixed by the weave -->
 <script src="js/battle/react.js"></script>
 <script src="js/battle/chain.js"></script>
+<!-- grammar moves for zh / ja (DESIGN.md §21.35 G), unlocked by the school's grammar lessons -->
+<script src="js/battle/gram_moves.js"></script>
 <script src="js/mixlines.js"></script>
 <!-- the bosses' own themes, and the tough-fight switch to the language's boss theme (P6d, DESIGN.md 19) -->
 <script src="js/boss_music.js"></script>

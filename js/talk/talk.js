@@ -78,7 +78,11 @@ const TALK = (() => {
       good: ['好', '开心', '高兴', '喜欢', '不错', '棒', '好吃', '漂亮', '舒服', '快乐'], bad: ['累', '难过', '不好', '生病', '无聊', '讨厌', '担心', '难吃'] },
     ja: { yes: ['はい', 'ええ', 'うん', 'そう', 'もちろん', 'すき', '好き', 'ある', 'いる'], no: ['いいえ', 'いや', 'ううん', 'ぜんぜん', '全然', 'ない', 'じゃない'],
       // (opinion: not «かな», which is wondering, 元気かな, and also hides inside かなしい, さかな, かならず)
-      reason: ['から', 'ので', 'だから', 'それで', 'そのため', 'ため', 'なぜなら'], opinion: ['思う', 'と思', '思います', 'と考え', 'とかんがえ', '私にとって', 'わたしにとって', 'ほうがいい', 'ほうが いい', '大切なのは', 'たいせつなのは', 'べき'], compare: ['より', 'ほう', '一番', 'いちばん', 'もっと'], weak: ['と', 'や'],
+      // (compare, wave 2: a real comparison: AよりB, Bのほうが, ほうが + an adjective (歩くほうが速い), 一番, と同じ(ぐらい), ほど…ない,
+      // 比べて, もっと; not the advice ～たほうがいい / ～ないほうがいい, which is an opinion. Matched on the characters and on the
+      // words' lemmas, spaced: 方 が いい)
+      reason: ['から', 'ので', 'だから', 'それで', 'そのため', 'ため', 'なぜなら'], opinion: ['思う', 'と思', '思います', 'と考え', 'とかんがえ', '私にとって', 'わたしにとって', 'ほうがいい', 'ほうが いい', '大切なのは', 'たいせつなのは', 'べき'],
+      compare: ['より', /の\s*(?:ほう|方)\s*(?:が|は|も)/, /(?:ほう|方)\s*が\s*(?!い\s*い|よ\s*い|良\s*い|よ\s*かっ|良\s*かっ)[^\s。、！？!?.,]/, '一番', 'いちばん', /と\s*(?:同|おな)\s*じ|(?:同|おな)\s*じ\s*(?:ぐらい|くらい)/, /(?:比|くら)\s*べ/, /(?<!なる)ほど\s*[^。！？!?]{0,12}?(?:ない|ません)/, 'もっと'], weak: ['と', 'や'],
       strong: ['から', 'ので', 'けど', 'が', 'でも', 'たら', 'ば', 'なら', 'それから'],
       huh: ['え？ すみません 、 よく わかりません でした 。', 'Sorry? I didn’t quite get that.'], again: ['もう [一度|いちど] [聞|き]きます ね 。', 'Let me ask once more.'],
       q: ['', '？'], drop: ['私', 'わたし', 'ぼく', '僕', 'おれ', '俺', 'あたし'],
@@ -203,7 +207,8 @@ const TALK = (() => {
     reason: 'Add a reason (“because…”).', opinion: 'Say what you think (“I think…”).', compare: 'Compare the two (“more… than”, “better”).', min: 'Say a little more.',
   };
   // a language's own wording of a tip, where the English one doesn't say what counts
-  const TIPS_L = { zh: { compare: 'Compare the two: «A 比 B + adjective» (火车比汽车舒服), «A 跟 B 一样…», «A 没有 B 那么…».' } };
+  const TIPS_L = { zh: { compare: 'Compare the two: «A 比 B + adjective» (火车比汽车舒服), «A 跟 B 一样…», «A 没有 B 那么…».' },
+    ja: { compare: 'Compare the two: «A より B の ほう が + adjective» (車より電車のほうが速い), «A は B ほど…ない», «A が 一番…».' } };
   // Graded as if typed right (P6a, accents.js). A word typed without its accent can read as another word («ayude» for «ayudé», «e»
   // for «é», «se» for «sé»), and the answer then misses what was asked. So an answer that isn't an S is tried again with the
   // accents the dictionary knows on those words (one word at a time, a few at most), and the best reading counts; the words come

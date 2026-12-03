@@ -2924,7 +2924,8 @@
     const avg = log.length ? log.reduce((a, x) => a + GRADES[x.grade].score, 0) / log.length : 0;
     const bg = log.length ? ['D', 'C', 'B', 'A', 'S'][clamp(Math.floor(avg + 0.4), 0, 4)] : null;
     const b = log.map((x, i) => ({ x, i })).sort((p, q) => (GRADES[q.x.grade].score - GRADES[p.x.grade].score) || (q.x.said - p.x.said) || (q.x.words - p.x.words) || (q.i - p.i))[0];
-    const focusEN = { verbs: 'actions', colors: 'colors', positions: 'where', mixed: 'everything' }[G.focus];
+    const focusEN = { verbs: 'actions', colors: 'colors', positions: 'where', mixed: 'everything' }[G.focus]
+      || (/^tac:/.test(String(G.focus || '')) && _.tac && _.tac.INFO && (_.tac.INFO[G.focus.slice(4)] || {}).name) || 'practice';     // (a battle skill's practice: its name)
     const session = G.round > 1 ? `<div class="sub"><span class="lbl">This session</span> ${['S', 'A', 'B', 'C', 'D'].filter(k => s.grades[k]).map(k => `<span class="gc g${k}">${k}<small>×${s.grades[k]}</small></span>`).join('')}</div>` : '';
     const [t] = line('pWin');
     UI.result(`<div class="p-focus">Practice · ${focusEN} · round ${G.round}</div><h2>All down!</h2><div class="sub">${UI.esc(G.coachName)}: «${UI.esc(t)}»</div>`

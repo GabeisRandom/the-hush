@@ -291,7 +291,8 @@ const CJK = (() => {
     + '[玛丽娜|Mǎ lì nà] [巴托洛|Bā tuō luò] [拉洛|Lā luò] [莫甘娜|Mò gān nà] [但丁|Dàn dīng] [坡坡|Pō po] [奥罗拉|Ào luó lā] [阿尔巴|Ā ěr bā] '
     + '[磨坊镇|Mò fáng zhèn] [静水村|Jìng shuǐ cūn] [镜湖|Jìng hú] [寂静|Jì jìng] [古塔|gǔ tǎ]',
     ja: 'ミモ ロサ ブルーノ ノア マルタ ウーゴ シロ マルガ マリーナ バルトロ ラロ モルガナ ダンテ ポー オーロラ アルバ モリナール レマンソ '
-    + '[鏡湖|かがみこ] [静寂|せいじゃく] [古|ふる]い [塔|とう]' };
+    + '[鏡湖|かがみこ] [静寂|せいじゃく] [古|ふる]い [塔|とう] '
+    + '[拝見|はいけん]' };          // (拝見 is no name: a word read without brackets before any line registers it; Chapter 5 registers its lines only as they're shown)
   let scanned = false, lexN = -1;
   function ensure() {
     if (!scanned) {
@@ -495,7 +496,16 @@ const CJK = (() => {
     for (let i = 0; i < toks.length; i++) {
       const t = toks[i];
       let text, closeP = false, openP = false, name = false;
-      if (t.kind === 'punct') { text = asciiPunct(t.s); openP = OPENERS.includes(t.s[0]); closeP = !openP; }
+      if (t.kind === 'punct') {
+        text = asciiPunct(t.s); openP = OPENERS.includes(t.s[0]); closeP = !openP;
+        // (～ in rōmaji: a range between two words or numbers keeps a space on each side, 月曜日 ～ 土曜日 «getsuyōbi ~ doyōbi»;
+        // anywhere else it stands for a missing word, as in a pattern, and goes on the word after it: ～ から ～ まで «~kara ~made»;
+        // at the end of a line it stays on the word before it)
+        if (t.s === '～' || t.s === '〜') {
+          const pv = toks[i - 1], nx = toks[i + 1], word = x => !!x && (x.kind === 'han' || x.kind === 'latin');
+          if (word(pv) && word(nx)) { openP = false; closeP = false; } else if (nx && nx.kind !== 'punct') { openP = true; closeP = !!pv && /^[・　]$/.test(pv.s); }      // (・ is already a space)
+        }
+      }
       else if (t.kind === 'latin') { text = t.s; closeP = /^[,.!?;:)\]…]+$/.test(t.s); openP = /^[(\["“¿¡]+$/.test(t.s); }
       else text = t.segs ? romanWord(t, l) : t.s;
       if (!text) continue;
@@ -667,8 +677,12 @@ const CJK = (() => {
   // (compared loosely, the way it always was: a は read as «wa» or «ha» either way still matches, so «hareta», «wareta», «kyou ha»
   // and «kyou wa» all count; and a number + counter typed in kanji may be the word it also spells: 十分 for [十分|じゅうぶん])
   const numCtr = s => /[〇零一二三四五六七八九十百千万]/.test(String(s == null ? '' : s));
+  // (the same characters are the same sentence, whatever the dictionary reads a polyphone as on its own: 地 de / dì, 何 なん / なに.
+  // 2026-12-02, DESIGN.md §21.35 wave 2: a fix typed «他慢慢地说» missed [地|de])
+  const bareCh = s => String(s == null ? '' : s).replace(/[\s　、。，．,.!?！？「」『』（）()…~～・:：;；"'“”‘’]/g, '');
   function same(a, b, l) {
     l = l || defLang(b);
+    if (/[぀-ヿ㐀-鿿]/.test(String(a == null ? '' : a))) { const ca = bareCh(chars(a, { lang: l })); if (ca && ca === bareCh(chars(b, { lang: l }))) return true; }
     const x = canonLoose(a, l);
     if (!x) return false;
     const y = canonLoose(b, l);

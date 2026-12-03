@@ -733,6 +733,11 @@
     // ------------------------------------------------------------ the checks (only what's sure: a false alarm is far worse than a miss)
     const ANIMAL_CL = new Set(['只', '条', '头', '匹', '尾']);
     const THINGS = new Set(['food', 'drink', 'animal', 'clothes', 'home', 'transport', 'tech', 'school', 'shop', 'nature', 'music', 'sport', 'hobby', 'art', 'money']);
+    // order.zai: where-words that end a place (桌子上, 钟楼旁边), whole activities that never take 在 after them (他工作在医院 →
+    // 他在医院工作), and action verbs that don't either, once they have a thing as their object (我吃饭在家 → 我在家吃饭)
+    const ZAI_LOC = ['里', '上', '下', '边', '旁边', '附近', '前面', '后面', '外面', '里面', '上面', '下面', '对面', '中间', '门口', '这边', '那边'];
+    const ZAI_BARE = ['工作', '学习', '见面', '休息', '聊天', '上课', '上班', '游泳', '跑步', '跳舞', '唱歌', '睡觉', '开会', '散步', '购物', '做饭', '洗澡', '练习', '打工', '吃饭'];
+    const ZAI_OBJ = ['吃', '喝', '学', '买', '看', '读', '做', '写', '画', '打', '练', '教', '唱', '听', '说', '洗', '卖', '玩', '找', '拍', '等', '学习', '练习', '复习', '准备'];
     // a noun read from toneless pinyin that could be another word: no measure-word error unless every reading would have one
     function guessNoun(w, clCh) {
       if (!w.tl || !w.alts || !w.alts.length) return false;
@@ -820,6 +825,46 @@
             for (let r = ins; r < last; r++) parts.push(S(c[r]));
             const s2 = parts.join(' ');
             add('order.time', 'major', c[ins], c[last], s2, `Time words go before the verb: ${Q((ins ? S(c[0]) + ' ' : '') + s2)}.`);
+          }
+        }
+        // order: 在 + a place after the verb → before it (我吃饭在家 → 我在家吃饭). Only an action verb that never takes 在 after it
+        // (住 / 放 / 坐 / 站 / 躺 / 停 / 写 / 挂 / 掉 / 生 do: 住在阿尔巴, 写在纸上; those are never on the lists below), alone if it's a
+        // whole activity (工作, 见面, 睡觉), else with a thing as its object (not a person: «我看他在家» is «I think he's home»); nothing
+        // between but the object (我买的书在家 is right); a place that ends the clause; before the verb only its subject, adverbs and
+        // 想 / 要 / 喜欢… (我去吃饭在食堂 has no simple fix); never a verb typed in pinyin that could be 坐 / 住 (zuò zài is 坐在)
+        {
+          let z = -1;
+          for (let q = n - 1; q > 0; q--) if (has(at(q), '在')) { z = q; break; }
+          let last = n - 1;
+          while (z > 0 && last > z && (F(at(last), 'sfp') || has(at(last), '了'))) last--;
+          const place = z > 0 && last > z ? c.slice(z + 1, last + 1).map(k => ws[k]) : [];
+          const L = place[place.length - 1];
+          const placeOk = !!L && place.every(w => !w.unknown && !F(w, 'tp') && !F(w, 'tf') && !F(w, 'tn') && !w.tags.includes('time') && !w.tags.includes('body')
+              && !has(w, '心里', '身上') && (w.pos === 'n' || w.pos === 'pron' || w.name || w.pos === 'det' || w.pos === 'num' || w.num != null || w.pos === 'cl' || has(w, '的', ...ZAI_LOC)))
+            && (has(L, ...ZAI_LOC) || L.name || (L.pos === 'pron' && (L.tags.includes('place') || F(L, 'q')))
+              || (L.pos === 'n' && !L.tags.includes('people') && !(L.tags.includes('family') && !L.tags.includes('home'))));
+          if (placeOk) {
+            // (money or time as the object is «spend it on»: 花很多钱在衣服上 is right)
+            let j = z - 1, objN = 0, spend = false;
+            while (j >= 0) {
+              const w = at(j);
+              if (w.pos === 'n' && !w.unknown && !w.name && !w.tags.includes('people') && !w.tags.includes('family') && !F(w, 'tp') && !F(w, 'tf') && !F(w, 'tn')) {
+                if (w.tags.includes('money') || has(w, '钱', '时间', '精力', '心思', '功夫', '工夫')) spend = true;
+                objN++; j--; continue;
+              }
+              if (w.pos === 'num' || w.num != null || w.pos === 'cl' || w.pos === 'det' || (has(w, '了', '过') && F(w, 'asp') && j > 0 && at(j - 1).pos === 'v')) { j--; continue; }
+              break;
+            }
+            const V = at(j), ve = V && V.id ? E.get(V.id) : null;
+            const homo = !!V && !!V.py && !!ve && (bySyl.get(ve.syl[0]) || []).some(e => e.fl.zai && e.syl.length === ve.syl.length && e.syl.every((y, k) => y === ve.syl[k]));
+            const before = c.slice(0, Math.max(j, 0)).map(k => ws[k]);
+            const lead = before.every(w => w.pos !== 'v' || F(w, 'mod') || has(w, '喜欢', '爱', '想', '要', '打算', '准备', '开始', '应该', '可以', '能', '会'))
+              && !before.some(w => w.pos === 'prep' || has(w, '在', '正在', '是', '把', '被', '给', '跟', '和', '对', '为', '让', '叫'));
+            if (V && V.pos === 'v' && !V.unknown && !F(V, 'zai') && !homo && !spend && lead && !c.some(k => has(ws[k], '把', '被'))
+              && (has(V, ...ZAI_BARE) || (objN > 0 && has(V, ...ZAI_OBJ)))) {
+              const s2 = [...c.slice(z, last + 1), ...c.slice(j, z)].map(k => S(k)).join(' ');
+              add('order.zai', 'major', c[j], c[last], s2, `Where it happens goes before the verb, with ${Q('[在|zài]')}: ${Q([...c.slice(0, j).map(k => S(k)), s2].join(' '))}.`);
+            }
           }
         }
         // order: 也 before the subject (也我喜欢 → 我也喜欢)

@@ -1432,10 +1432,19 @@ const SCHOOL = (() => {
     if (st.hat) rows.push(`<button class="sc-lesson" data-x="hat"><span class="n">H</span><span class="t"><b>${esc2(mimoName())}’s brush hat: ${st.hatOn ? 'on' : 'off'}</b><span>Put it ${st.hatOn ? 'away' : 'on'}</span></span></button>`);
     if (quickOk) keys.KeyQ = { pick: 'quick' };
     keys.KeyC = { pick: 'chart' }; if (st.hat) keys.KeyH = { pick: 'hat' };
+    // other modules' rows (SCHOOL.extras: the grammar lessons, the tone trainer)
+    EXTRAS.forEach((x, i) => {
+      if (!x || (x.lang && x.lang !== l)) return;
+      const txt = v => { try { return String(typeof v === 'function' ? v() : v == null ? '' : v); } catch (e) { return ''; } };
+      let open = true; try { open = !x.ok || !!x.ok(); } catch (e) { open = false; }
+      const k = /^[A-Z]$/.test(x.key || '') && !keys['Key' + x.key] ? x.key : '';
+      if (k && open) keys['Key' + k] = { pick: 'extra', i };
+      rows.push(`<button class="sc-lesson${open ? '' : ' locked'}" data-x="extra:${i}"${open ? '' : ' disabled'}><span class="n">${open ? esc2(k) : '🔒'}</span><span class="t"><b>${esc2(txt(x.label))}</b><span>${esc2(txt(x.sub))}</span></span></button>`);
+    });
     P.body.innerHTML = `<div class="sc-list">${rows.join('')}</div>`;
     P.foot.innerHTML = `<span>A number, or click${C && baseDone ? ' · [ ]: units' : ''} · Esc: not now</span><span></span>`;
     P.body.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { if (!b.disabled && RUN && RUN.wake) RUN.wake({ pick: 'lesson', id: b.dataset.id }); }; });
-    P.body.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (b.disabled || !RUN || !RUN.wake) return; const x = b.dataset.x; RUN.wake(x === 'uprev' ? { pick: 'unit', unit: RUN.unit - 1 } : x === 'unext' ? { pick: 'unit', unit: RUN.unit + 1 } : { pick: x }); }; });
+    P.body.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { if (b.disabled || !RUN || !RUN.wake) return; const x = b.dataset.x; RUN.wake(x === 'uprev' ? { pick: 'unit', unit: RUN.unit - 1 } : x === 'unext' ? { pick: 'unit', unit: RUN.unit + 1 } : x.startsWith('extra:') ? { pick: 'extra', i: +x.slice(6) } : { pick: x }); }; });
     KEYH = (e, inInput) => { if (inInput) return false; const v = keys[e.code]; if (v && RUN && RUN.wake) { RUN.wake(v); return true; } return false; };
     RUN.cur = { kind: 'menu', pick: v => RUN && RUN.wake && RUN.wake(v) };
     const r = await waitAnswer();
@@ -2049,6 +2058,12 @@ const SCHOOL = (() => {
       if (r.pick === 'unit') { o = { unit: r.unit }; Sound.play('page'); continue; }
       if (r.pick === 'base') { o = { base: !o.base }; Sound.play('page'); continue; }
       if (r.pick === 'hat') { const st = S(); st.hatOn = !st.hatOn; Sound.play('pip'); if (G.save) G.save(); continue; }
+      if (r.pick === 'extra') {
+        const x = EXTRAS[r.i]; let back = null;
+        if (x && x.run) { RUN = { quit: false, wake: null, cur: null }; try { back = await x.run(KIT); } catch (e) { console.error('[school] extra ' + (x.id || r.i), e); } RUN = null; }
+        if (back === 'menu') { o = {}; continue; }
+        closePanel(); return;
+      }
       closePanel(); return;
     }
   }
@@ -2379,8 +2394,26 @@ const SCHOOL = (() => {
     if (typeof QUESTS !== 'undefined' && QUESTS.LIST && !QUESTS.LIST.some(q => q.id === 'school')) QUESTS.LIST.push(quest());
     try { cosmetics(); } catch (e) { console.error('[school] cosmetics', e); }
   }
+  // ------------------------------------------------------------ other modules' rows in the teacher's list (DESIGN.md §21.35 wave 2:
+  // the grammar lessons, the tone trainer). SCHOOL.extras.push({ id, key, lang, label, sub, ok, run }):
+  //   key: a capital letter for the list ('G'; one the list doesn't use already), lang: 'zh' / 'ja' / null (both),
+  //   label / sub: a string or () => string, ok(): false shows the row locked (sub says why), run(kit): the module's own screens.
+  // run(kit) is called with the school's panel open and a fresh RUN, so the kit works as it does for the lessons: the same panel,
+  // the number keys, Esc, the question kinds. Every wait goes through the kit (its question kinds, next, wait); a { quit: true }
+  // answer means Esc: stop and return. run resolves to 'menu' to come back to the list, anything else to leave it.
+  const EXTRAS = [];
+  const KIT = {
+    open: openPanel, close: closePanel, say: panelSay, cheer, dots,
+    choice, next, match, typeIt, wait: () => waitAnswer(),
+    keys(fn) { KEYH = fn; }, cur(o) { if (RUN) RUN.cur = o; },
+    hz, rubyHTML, esc: esc2, speak: say, tag: () => TAG(L()), lang: () => L(), mode: () => cmode(),
+    teacher: () => nm(), mimoName: () => mimoName(), shuffle,
+    get panel() { return PANEL; }, get quitting() { return !!(RUN && RUN.quit); },
+  };
   return {
     init,
+    // other modules' rows in the teacher's list, and the panel kit they use (see EXTRAS above)
+    extras: EXTRAS, kit: KIT,
     // as a room (main.js ROOMS; story.js asks the room you're in for its interactables)
     get inside() { return inside; },
     get OUTSIDE() { return inside ? outsideSpot() : null; },

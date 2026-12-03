@@ -1,8 +1,8 @@
 'use strict';
 // The final battle in Chinese (FB1; FBTXT.add), in CJK.md's notation ([字|pīnyīn], word by word): the Hush («[寂静|jì jìng]») and its
-// voice, Elio's, Noa's, Bruno's; the trials' pages, rungs (zh's own ladder: 了 → 过 → 以前 / 那时候 → 是…的 → 正在…的时候; 会 / 要 /
-// 打算 → 如果…就… → 要是…的话 → 希望 → 万一), slips (measure words, word order, 的) and masks; the graders' tips. The slip at the
-// concert is zh's own (大家 → 打架, finale_text_zh.js). Chains join with 然后.
+// voice, Elio's, Noa's, Bruno's; the trials' pages, rungs (zh's own ladder, each what its region taught: 了 → 过 → 以前 / 那时候 →
+// …的时候，正在… → 正在…的时候; 要 / 会 → 如果…就… → 要是…的话 → 希望 → 等…了，就…), slips (measure words, word order, 的) and
+// masks; the graders' tips. The slip at the concert is zh's own (大家 → 打架, finale_text_zh.js). Chains join with 然后.
 FBTXT.add('zh', {
   SPECIES: {
     fb_vessel: { w: '[寂静|jì jìng]', en: 'the Hush', g: 'm', cl: '个' },
@@ -123,9 +123,10 @@ FBTXT.add('zh', {
     'gardens.past': { refl: '[现在|xiàn zài] [花园|huā yuán] [很|hěn] [大|dà] ， [到处|dào chù] [都|dōu] [是|shì] [花|huā] 。', frame: '___ [花园|huā yuán] [很|hěn] [大|dà] ， [到处|dào chù] [都|dōu] [是|shì] [花|huā] 。', chips: [['[那时候|nà shí hou]', 'back then']],
       model: '[那时候|nà shí hou] [花园|huā yuán] [很|hěn] [大|dà] ， [到处|dào chù] [都|dōu] [是|shì] [花|huā] 。', want: ['[那时候|nà shí hou]'], alt: ['[以前|yǐ qián]'], pres: ['[现在|xiàn zài]'],
       en: { refl: 'Now the garden is big, and there are flowers everywhere.', model: 'Back then the garden was big, and there were flowers everywhere.' } },
-    'peaks.past': { refl: '[你|nǐ] [什么|shén me] [时候|shí hou] [来|lái] ？', frame: '[你|nǐ] ___ [什么|shén me] [时候|shí hou] [来|lái] ___ ？', chips: [['[是|shì]', '(it was…)'], ['[的|de]', '(…that)']],
-      model: '[你|nǐ] [是|shì] [什么|shén me] [时候|shí hou] [来|lái] [的|de] ？', want: [['[是|shì] [什么|shén me]', '[来|lái] [的|de]']], pres: [['[什么|shén me] [时候|shí hou] [来|lái] ？']],
-      en: { refl: 'When do you come? (about a visit that already happened)', model: 'When was it that you came?' } },
+    'peaks.past': { refl: '[我|wǒ] [正在|zhèng zài] [到|dào] [的|de] [时候|shí hou] ， [下|xià] [了|le] [雪|xuě] 。', frame: '[我|wǒ] [到|dào] ___ ， ___ [下雪|xià xuě] 。', chips: [['[的|de] [时候|shí hou]', 'when'], ['[正在|zhèng zài]', 'was going on']],
+      model: '[我|wǒ] [到|dào] [的|de] [时候|shí hou] ， [正在|zhèng zài] [下雪|xià xuě] 。', want: [['[的|de] [时候|shí hou]', '[在|zài] [下|xià]'], ['[的|de] [时候|shí hou]', '[正|zhèng] [下|xià]'], ['[的|de] [时候|shí hou]', '[下|xià] [着|zhe]']],
+      alt: [['[的|de] [时候|shí hou]', '[已经|yǐ jīng]'], ['[的|de] [时候|shí hou]', '[雪|xuě] [下|xià] [得|de]']], past: ['[下雪|xià xuě]', '[下|xià] [了|le] [雪|xuě]'],
+      en: { refl: 'When I was arriving, it snowed (what was going on and what happened, swapped).', model: 'When I arrived, it was snowing.' } },
     'port.past': { refl: '[我|wǒ] [做饭|zuò fàn] [了|le] ， [钟|zhōng] [响|xiǎng] [了|le] 。', frame: '[我|wǒ] ___ [做饭|zuò fàn] [的|de] [时候|shí hou] ， [钟|zhōng] [响|xiǎng] [了|le] 。', chips: [['[正在|zhèng zài]', 'right in the middle of']],
       model: '[我|wǒ] [正在|zhèng zài] [做饭|zuò fàn] [的|de] [时候|shí hou] ， [钟|zhōng] [响|xiǎng] [了|le] 。', want: ['[正在|zhèng zài] [做饭|zuò fàn]'], alt: ['[在|zài] [做饭|zuò fàn]'], past: ['[做饭|zuò fàn] [了|le]'],
       en: { refl: 'I cooked, and the bell rang.', model: 'I was cooking when the bell rang.' } },
@@ -140,9 +141,10 @@ FBTXT.add('zh', {
     'alba.future': { refl: '[明天|míng tiān] [我们|wǒ men] [在|zài] [广场|guǎng chǎng] [玩|wán] [了|le] 。', frame: '[明天|míng tiān] [我们|wǒ men] ___ [在|zài] [广场|guǎng chǎng] [玩|wán] 。', chips: [['[要|yào]', 'are going to'], ['[会|huì]', 'will']],
       model: '[明天|míng tiān] [我们|wǒ men] [要|yào] [在|zài] [广场|guǎng chǎng] [玩|wán] 。', want: ['[我们|wǒ men] [要|yào]'], alt: ['[我们|wǒ men] [会|huì]', '[我们|wǒ men] [打算|dǎ suàn]'], past: ['[玩|wán] [了|le]'],
       en: { refl: 'Tomorrow we played in the plaza.', model: 'Tomorrow we’re going to play in the plaza.' } },
-    'molinar.future': { refl: '[明天|míng tiān] [我|wǒ] [回|huí] [了|le] [磨坊|mò fáng] 。', frame: '[明天|míng tiān] [我|wǒ] ___ [回|huí] [磨坊|mò fáng] [帮忙|bāng máng] 。', chips: [['[打算|dǎ suàn]', 'plan to']],
-      model: '[明天|míng tiān] [我|wǒ] [打算|dǎ suàn] [回|huí] [磨坊|mò fáng] [帮忙|bāng máng] 。', want: ['[打算|dǎ suàn]'], alt: ['[要|yào] [回|huí]', '[会|huì] [回|huí]'], pres: ['[回|huí] [了|le]'],
-      en: { refl: 'Tomorrow I went back to the mill.', model: 'Tomorrow I plan to go back to the mill and help.' } },
+    'molinar.future': { refl: '[明天|míng tiān] [我|wǒ] [回|huí] [了|le] [磨坊|mò fáng] 。', frame: '[明天|míng tiān] [我|wǒ] ___ [回|huí] [磨坊|mò fáng] [帮忙|bāng máng] 。', chips: [['[会|huì]', 'will'], ['[要|yào]', 'going to']],
+      model: '[明天|míng tiān] [我|wǒ] [会|huì] [回|huí] [磨坊|mò fáng] [帮忙|bāng máng] 。', want: ['[会|huì] [回|huí]', '[要|yào] [回|huí]', '[会|huì] [去|qù]', '[要|yào] [去|qù]'],
+      alt: ['[打算|dǎ suàn]', '[准备|zhǔn bèi]', '[回|huí] [磨坊|mò fáng] [帮忙|bāng máng]', '[去|qù] [磨坊|mò fáng] [帮忙|bāng máng]'], past: ['[回|huí] [了|le]', '[去|qù] [了|le]', '[磨坊|mò fáng] [了|le]'],
+      en: { refl: 'Tomorrow I went back to the mill.', model: 'Tomorrow I’ll go back to the mill and help.' } },
     'lake.future': { refl: '[如果|rú guǒ] [我|wǒ] [有|yǒu] [时间|shí jiān] ， [我|wǒ] [做|zuò] [汤|tāng] [了|le] 。', frame: '[如果|rú guǒ] [我|wǒ] [有|yǒu] [时间|shí jiān] ， [我|wǒ] ___ [做|zuò] [汤|tāng] 。', chips: [['[就|jiù]', 'then']],
       model: '[如果|rú guǒ] [我|wǒ] [有|yǒu] [时间|shí jiān] ， [我|wǒ] [就|jiù] [做|zuò] [汤|tāng] 。', want: ['[我|wǒ] [就|jiù]'], past: ['[做|zuò] [汤|tāng] [了|le]'],
       en: { refl: 'If I have time, I made the soup.', model: 'If I have time, I’ll make the soup.' } },
@@ -158,9 +160,10 @@ FBTXT.add('zh', {
     'port.future': { refl: '[船|chuán] [回来|huí lai] [了|le] 。', frame: '___ [船|chuán] [能|néng] [回来|huí lai] 。', chips: [['[希望|xī wàng]', 'I hope']],
       model: '[希望|xī wàng] [船|chuán] [能|néng] [回来|huí lai] 。', want: ['[希望|xī wàng]'], alt: ['[但愿|dàn yuàn]'], pres: ['[回来|huí lai] [了|le]'],
       en: { refl: 'The boats came back (said as a fact).', model: 'I hope the boats can come back.' } },
-    'ruins.future': { refl: '[下雨|xià yǔ] [了|le] ， [灯笼|dēng long] [灭|miè] [了|le] 。', frame: '___ [下雨|xià yǔ] ， [灯笼|dēng long] [就|jiù] [会|huì] [灭|miè] 。', chips: [['[万一|wàn yī]', 'in case (it should)']],
-      model: '[万一|wàn yī] [下雨|xià yǔ] ， [灯笼|dēng long] [就|jiù] [会|huì] [灭|miè] 。', want: ['[万一|wàn yī]'], alt: ['[要是|yào shi]', '[如果|rú guǒ]'], pres: ['[灭|miè] [了|le]'],
-      en: { refl: 'It rained, and the lanterns went out.', model: 'If it should rain, the lanterns would go out.' } },
+    'ruins.future': { refl: '[天|tiān] [黑|hēi] [了|le] ， [我们|wǒ men] [点|diǎn] [了|le] [灯笼|dēng long] 。', frame: '___ [天|tiān] [黑|hēi] [了|le] ， [我们|wǒ men] ___ [点|diǎn] [灯笼|dēng long] 。', chips: [['[等|děng]', 'wait until'], ['[就|jiù]', 'then']],
+      model: '[等|děng] [天|tiān] [黑|hēi] [了|le] ， [我们|wǒ men] [就|jiù] [点|diǎn] [灯笼|dēng long] 。', want: [['[等|děng] [天|tiān] [黑|hēi]', '[就|jiù]'], ['[等到|děng dào] [天|tiān] [黑|hēi]', '[就|jiù]'], ['[一|yī] [黑|hēi]', '[就|jiù]']],
+      alt: ['[等|děng] [天|tiān] [黑|hēi]', '[等到|děng dào] [天|tiān] [黑|hēi]', ['[黑|hēi] [了|le]', '[就|jiù]'], ['[黑|hēi] [以后|yǐ hòu]', '[就|jiù]'], ['[黑|hēi] [的|de] [时候|shí hou]', '[就|jiù]']], past: ['[点|diǎn] [了|le]'], pres: ['[点|diǎn] [灯笼|dēng long]'],
+      en: { refl: 'It got dark, and we lit the lanterns (told as if it were already over).', model: 'Once it gets dark, we’ll light the lanterns.' } },
     'marsh.future': { refl: '[我|wǒ] [跟|gēn] [他|tā] [说话|shuō huà] [了|le] ， [一切|yī qiè] [变|biàn] [了|le] 。', frame: '___ [我|wǒ] [跟|gēn] [他|tā] [说话|shuō huà] ， [一切|yī qiè] ___ [会|huì] [改变|gǎi biàn] 。', chips: [['[要是|yào shi]', 'if'], ['[就|jiù]', 'then']],
       model: '[要是|yào shi] [我|wǒ] [跟|gēn] [他|tā] [说话|shuō huà] ， [一切|yī qiè] [就|jiù] [会|huì] [改变|gǎi biàn] 。', want: [['[要是|yào shi]', '[就|jiù] [会|huì]']], alt: [['[如果|rú guǒ]', '[就|jiù] [会|huì]']], pres: [['[变|biàn] [了|le]']],
       en: { refl: 'I talked to him, everything changed.', model: 'If I talked to him, everything would change.' } },
@@ -209,11 +212,11 @@ FBTXT.add('zh', {
   },
   RUNGNAMES: {
     'alba.past': '了 (le): what happened', 'molinar.past': '了 (le), about yourself', 'lake.past': '过 (guo): an experience', 'quarry.past': '以前 (yǐ qián): how it used to be',
-    'gardens.past': '那时候 (nà shí hou): how things were', 'peaks.past': '是…的 (shì…de): the details of something past', 'port.past': '正在…的时候 (zhèng zài…de shí hou): a scene, cut off',
+    'gardens.past': '那时候 (nà shí hou): how things were', 'peaks.past': '…的时候，正在… (…de shí hou, zhèng zài…): what was going on, not 了', 'port.past': '正在…的时候 (zhèng zài…de shí hou): a scene, cut off',
     'ruins.past': '已经…了 (yǐ jīng…le): what someone said had happened', 'marsh.past': 'the whole past, in one story',
-    'alba.future': '要 (yào) / 会 (huì): a plan', 'molinar.future': '打算 (dǎ suàn): what you plan to do', 'lake.future': '如果…，就… (rú guǒ…jiù…): if…, then…',
+    'alba.future': '要 (yào) / 会 (huì): a plan', 'molinar.future': '我会 / 我要 (wǒ huì / wǒ yào): what you’ll do', 'lake.future': '如果…，就… (rú guǒ…jiù…): if…, then…',
     'quarry.future': '可能 (kě néng): a guess', 'gardens.future': '可以…吗 (kě yǐ…ma), 想 (xiǎng): asking nicely', 'peaks.future': '要是…的话 (yào shi…de huà): advice',
-    'port.future': '希望 (xī wàng): a wish', 'ruins.future': '万一 (wàn yī): in case', 'marsh.future': '要是…，就会… (yào shi…jiù huì…): a what-if',
+    'port.future': '希望 (xī wàng): a wish', 'ruins.future': '等…了，就… (děng…le, jiù…): once…, then…', 'marsh.future': '要是…，就会… (yào shi…jiù huì…): a what-if',
     'mask.rosita': '没 (méi): what didn’t happen', 'mask.nacho': '是因为… (shì yīn wèi…): the reason', 'mask.felix': '要是…，就会… (yào shi…jiù huì…): would have',
     'mask.aurora': '每…都… (měi…dōu…): every one', 'mask.ramiro': 'measure words: 那只 (nà zhī)', 'task.why': '不是为了… (bù shì wèi le…): not in order to',
   },
@@ -227,7 +230,7 @@ FBTXT.add('zh', {
     irrF: 'If…, then…: 如果…，就…. «{form}»',
     habit: 'How it used to be, every day: 以前…都…. «{form}»',
     desc: 'How things were back then: 那时候. «{form}»',
-    swap: 'Asking about the details of something past: 是…的. «{form}»',
+    swap: 'What was going on: 正在 (or 在, 着); what happened: 了. «{form}»',
     prog: 'In the middle of it when something cut in: 正在…的时候. «{form}»',
     reported: 'She said it had already happened: 已经…了. «{form}»',
     guess: 'A guess about now: 可能 (or 应该). «{form}»',
@@ -235,7 +238,7 @@ FBTXT.add('zh', {
     advice: 'Advice, «if I were you»: 要是…的话. «{form}»',
     subj: 'A wish: 希望 (or 但愿). «{form}»',
     wishFut: 'A wish, not a prediction: «{form}»',
-    cuando: 'For something that might happen: 万一…，就…. «{form}»',
+    cuando: 'For something still to come: 等…了，就… (once…, then…). «{form}»',
     whatif: 'A what-if: 要是…，就会…. «{form}»',
     real: 'That one could really happen. A what-if needs: «{form}»',
     measure: 'Each thing has its measure word: 一只青蛙 (animals), 三本书 (books). «{form}»',
