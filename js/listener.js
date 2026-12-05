@@ -96,6 +96,7 @@ const LISTENER = (() => {
     gardens: s => !!(s.flags.gardens || s.flags.gardenGate || s.flags.melisa || bells(s) >= 4), peaks: s => !!(s.flags.peaks || s.flags.drift || s.flags.tobias || bells(s) >= 5),
     port: s => !!(s.flags.portGate || s.flags.port || s.flags.dora || bells(s) >= 6), ruins: s => !!(s.flags.ruins || s.flags.ruinsSlide || bells(s) >= 7),
     marsh: s => !!(s.flags.marsh || s.flags.marshFog || bells(s) >= 8), meridiana: s => !!(s.ch5 && (s.ch5.arrived || s.ch5.home)),
+    vespera: s => !!(s.ves && s.ves.arrived),      // (Vespera, js/ves/: its quest lines' place; ves_train.js tags them and keeps them out of the rumors)
   };
   const readOn = k => { try { return typeof READ !== 'undefined' && !!READ.on && !!READ.on(k); } catch (e) { return false; } };
   const startedId = id => { try { const q = QUESTS.LIST.find(x => x.id === id); return !!(q && q.started(G.state)); } catch (e) { return false; } };
@@ -162,10 +163,11 @@ const LISTENER = (() => {
   function from() {
     const Y = G.sim.you, room = G.indoorMod && G.indoorMod();
     if (room && typeof MER !== 'undefined' && room === MER) return { x: Y.x, z: Y.z, mer: true };
+    if (room && typeof VES !== 'undefined' && room === VES) return { x: Y.x, z: Y.z, ves: true };      // (Vespera, js/ves/ves_city.js: like Meridiana, a world of its own)
     if (room && room.OUTSIDE && !(typeof TIME !== 'undefined' && room === TIME)) return { x: room.OUTSIDE.x, z: room.OUTSIDE.z };
     return { x: Y.x, z: Y.z };
   }
-  const distTo = (p, place) => { if (!p) return 1e6; const f = from(); if (f.mer && place !== 'meridiana') return Math.hypot(p.x - STATION.x, p.z - STATION.z) + 400; return Math.hypot(p.x - f.x, p.z - f.z); };
+  const distTo = (p, place) => { if (!p) return 1e6; const f = from(); if (f.mer && place !== 'meridiana') return Math.hypot(p.x - STATION.x, p.z - STATION.z) + 400; if (f.ves && place !== 'vespera') return Math.hypot(p.x - STATION.x, p.z - STATION.z) + 400; return Math.hypot(p.x - f.x, p.z - f.z); };
   // where a rumor's pin goes: the way into its world (the nearest open crack), the giver, the quest's own first goal, its place
   function pinOf(q, m = meta(q)) {
     if (m.era) {
@@ -278,7 +280,7 @@ const LISTENER = (() => {
     if (ask) { if (R.n >= 3) max = true; else R.n++; }
     if (R.n >= 1) try { QUESTS.track(q.id, 'user'); } catch (e) { /* */ }
     const m = meta(q), goal = goalOf(q), crack = m.era && typeof TIME !== 'undefined' && TIME.world() === 'now';
-    const place = crack ? m.place : (from().mer ? 'meridiana' : regionAt(goal.x, goal.z)), era = crack ? m.era : null;
+    const place = crack ? m.place : (from().mer ? 'meridiana' : from().ves && m.place === 'vespera' ? 'vespera' : regionAt(goal.x, goal.z)), era = crack ? m.era : null;
     return { q, st, i, n: R.n, max, place, era, word: wordOf(st) };
   }
 

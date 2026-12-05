@@ -151,13 +151,58 @@ const GRAM = (() => {
   // its characters are in what you typed, or CJK.contains finds it (pinyin / rōmaji / kana typing); a list needs all of its fragments)
   function hasCJ(text, src, l) {
     if (typeof CJK === 'undefined') return false;
-    try { const ch = CJK.chars(src, { lang: l }).replace(/\s+/g, ''); if (/[぀-ヿ一-鿿]/.test(ch) && String(text || '').replace(/\s+/g, '').includes(ch)) return true; } catch (e) { /* */ }
+    try { const ch = CJK.chars(src, { lang: l }).replace(/\s+/g, ''); if (/[぀-ヿ一-鿿0-9]/.test(ch) && String(text || '').replace(/\s+/g, '').includes(ch)) return true; } catch (e) { /* */ }
     try { return !!CJK.contains(text, src, l); } catch (e) { return false; }
+  }
+  // numbers typed in digits (ASCII or full-width, 1,000 too) count as the language's own numerals, so «100块» says «一百块»:
+  // zh 100 一百, 15 十五, 1001 一千零一, 2 二 or 两 (两百, 两千…), 2026 also 二〇二六 / 二零二六; ja 100 百, 1000 千 or 一千, 10000 一万
+  const HD = '〇一二三四五六七八九';
+  function hanNum(n, l) {
+    const four = (m, first) => {      // 1 ≤ m < 10000, place by place
+      let s = '', gap = false;
+      for (const [u, c] of [[1000, '千'], [100, '百'], [10, '十'], [1, '']]) {
+        const d = Math.floor(m / u) % 10;
+        if (!d) { if (s) gap = true; continue; }
+        if (gap && l === 'zh') s += '零';
+        gap = false;
+        const bare = l === 'ja' ? d === 1 && u > 1 : u === 10 && d === 1 && !s && first;
+        s += (bare ? '' : HD[d]) + c;
+      }
+      return s;
+    };
+    if (!(n >= 0) || n >= 1e8 || n !== Math.floor(n)) return [];
+    if (n === 0) return l === 'zh' ? ['零', '〇'] : ['〇', 'ゼロ'];
+    let s;
+    if (n < 1e4) s = four(n, true);
+    else {
+      const a = Math.floor(n / 1e4), b = n % 1e4;
+      s = (l === 'ja' && a === 1 ? '一' : four(a, true)) + '万' + (b ? (l === 'zh' && b < 1000 ? '零' : '') + four(b, false) : '');
+    }
+    const out = [s];
+    if (l === 'zh') { const t = s.replace(/^二(?=[百千万])|(?<=[万])二(?=[千])/g, '两'); if (n === 2) out.push('两'); else if (t !== s) out.push(t); }
+    if (l === 'ja' && /^千/.test(s)) out.push('一' + s);
+    return out;
+  }
+  function numForms(text, l) {
+    const t = String(text || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    if (!/[0-9]/.test(t) || (l !== 'zh' && l !== 'ja')) return [t];
+    const runs = [];
+    const mk = k => t.replace(/[0-9](?:[0-9]|,(?=[0-9]{3}))*/g, run => {
+      const digits = run.replace(/,/g, ''), n = Number(digits), R = hanNum(n, l);
+      if (digits.length >= 3 && !run.includes(',')) for (const z of l === 'zh' ? ['〇', '零'] : ['〇']) R.push([...digits].map(d => d === '0' ? z : HD[+d]).join(''));
+      runs.push(R.length);
+      return R.length ? R[Math.min(k, R.length - 1)] : run;
+    });
+    const out = [t, mk(0)];
+    const most = Math.max(0, ...runs);
+    for (let k = 1; k < most && k < 4; k++) out.push(mk(k));
+    return [...new Set(out)];
   }
   function has(text, item, l) {
     if (Array.isArray(item)) return item.length > 0 && item.every(x => has(text, x, l));
     if (typeof item !== 'string' || !item.trim()) return false;
-    return hasCJ(text, item, l);
+    const srcs = /[0-9０-９]/.test(item) && !/\[/.test(item) ? numForms(item, l) : [item];
+    return numForms(text, l).some(t => srcs.some(s => hasCJ(t, s, l)));
   }
   const keyLen = (s, l) => { try { return CJK.canonLoose(str(s), l).length; } catch (e) { return str(s).length; } };
   // a say item: { en, frame?, model, want: [fragment | [fragments]], no?: [{ has: [fragments], tip }] }. The classic mistakes (no)
@@ -170,7 +215,7 @@ const GRAM = (() => {
     if (!item || !t) return { ok: false, letter: 'D', kind: t ? 'none' : 'empty', tip: '' };
     for (const n of Array.isArray(item.no) ? item.no : []) if (n && Array.isArray(n.has) && n.has.length && has(t, n.has, l)) return { ok: false, letter: 'D', kind: 'no', tip: str(n.tip) };
     if (!(Array.isArray(item.want) ? item.want : []).some(x => has(t, x, l))) return { ok: false, letter: 'D', kind: 'none', tip: '' };
-    const mk = keyLen(item.model, l), tk = keyLen(t, l);
+    const mk = keyLen(item.model, l), tk = Math.max(...numForms(t, l).map(f => keyLen(f, l)));
     if (mk && tk < mk * 0.5) return { ok: true, letter: 'A', kind: 'short', tip: `Right! The whole sentence for an S: «${plain(item.model, l)}»` };
     return { ok: true, letter: 'S', kind: 'right', tip: '' };
   }
@@ -1102,6 +1147,6 @@ body #sc-panel .gr-seal span { display: grid; place-items: center; width: 110px;
   return {
     init, data: l => data(l || LANG()), point, learned, learnedIds, grade, ask, card, open, summary,
     get busy() { return !!SESSION; },
-    _: { check, t: TT, LN, ROW, has, host, playLesson, menuScreen, bookScreen, cardView, runSchool, canOpen, get CUR() { return CUR; } },
+    _: { check, t: TT, LN, ROW, has, numForms, hanNum, host, playLesson, menuScreen, bookScreen, cardView, runSchool, canOpen, get CUR() { return CUR; } },
   };
 })();

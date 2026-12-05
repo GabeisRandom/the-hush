@@ -51,7 +51,8 @@
 //            then pick what it means (opts), or with no opts, type what you heard (graded like say: model t, want or [t])
 //   gram     { gram: 'times', say?: { …a say item… } }: a wave-2 grammar point (an id in gram_zh.js / gram_ja.js). Its card comes
 //            first unless GRAM.learned; then its say item is asked (default: the point's first say item).
-//   errand   { go: 'mila' | 'mei' | { x, z, label, r? }, why: 'Buy two jin of grapes at Mila’s stall.', label?: 'Grapes for Grandma' }
+//   errand   { go: 'mila' | 'mei' | { x, z, label, r? } | { spot: 'market.stall', label }, why: 'Buy two jin of grapes at Mila’s stall.',
+//            label?: 'Grapes for Grandma' }   ({ spot }: a named place in another module's own world, Vespera's for now: QLINE.spots)
 //            The panel closes, and the quest log (the compass, when you track it) points at the target. The steps after it run
 //            when you get there: a host (a row in its menu), a story / town NPC (an option on its Talk), or a spot outdoors (E
 //            there; label: the prompt). An errand can't be a chapter's last step. Send errands to people the player has surely
@@ -209,8 +210,14 @@ const QLINE = (() => {
   // the next chapter to play: the first not done (null when every written one is)
   const nextN = line => { for (const c of line.chapters) if (c && !isDone(line, c.n)) return c.n; return null; };
   const errandStep = (line, cur) => { if (!cur || !cur.go) return null; const ch = chapterOf(line, cur.n), st = ch && ch.steps[cur.at - 1]; return st && st.go != null ? st : null; };
+  // named spots in a module's own world (wave 4: Vespera, js/ves/): the module fills these in. at(name) → { x, z } in world coordinates
+  // (or where to go first, e.g. Alba's ticket office), known(name) → whether it's a real spot (the check), here(name) → whether the
+  // module shows its E prompt itself (then the outdoor PROVIDER leaves it alone)
+  const SPOTS = { at: null, known: null };
+  const spotPos = name => { try { return (SPOTS.at && SPOTS.at(name)) || null; } catch (e) { return null; } };
   // where an errand points: a host, a story / town NPC, or a spot
   function goPos(line, go) {
+    if (go && typeof go === 'object' && go.spot != null) return spotPos(go.spot);
     if (go && typeof go === 'object') return isFinite(go.x) && isFinite(go.z) ? { x: go.x, z: go.z } : null;
     if (HOSTS[go]) { try { return HOSTS[go].at(); } catch (e) { return null; } }
     return npcAt(go);
@@ -969,6 +976,17 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       return out;
     },
   };
+  // every open errand in the save's language: [{ line, go, label, why, run }] (a module with its own world, like Vespera's, shows the E
+  // prompts at its named spots from this; the outdoor PROVIDER above only does { x, z } spots)
+  function errands() {
+    const out = [], l = LANG(); if (!isCJ(l)) return out;
+    for (const line of LINES) {
+      if (line.lang !== l) continue;
+      const L = peekS(line), es = errandStep(line, L && L.cur); if (!es) continue;
+      out.push({ line: line.id, go: es.go, label: str(es.label || ''), why: str(es.why).replace(/\{mimo\}/g, mimoName()), run: () => resume(line.id) });
+    }
+    return out;
+  }
   // the librarian's menu (read/library.js: person.options), and the school's list (SCHOOL.extras): for the lines they host, and the
   // errands other lines send to them (a host with neither gets nothing)
   const wanted = hid => LINES.some(x => x.host === hid || (x.chapters || []).some(c => c && (c.steps || []).some(st => st && st.go === hid)));
@@ -1154,7 +1172,11 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
             if (s.label != null) txt(s.label, `${sat}: label`);
             if (j === steps.length - 1) add(`${sat}: an errand can’t be the last step (the steps after it run when you get there)`);
             const go = s.go;
-            if (go && typeof go === 'object') { if (!isFinite(go.x) || !isFinite(go.z)) add(`${sat}: a spot needs x and z`); if (typeof go.label !== 'string' || !go.label) wa(`${sat}: a spot’s label is its E prompt («Look» without one)`); }
+            if (go && typeof go === 'object' && go.spot != null) {
+              if (typeof go.spot !== 'string' || !SPOTS.known) add(`${sat}: spot «${go.spot}»: no module knows named spots`);
+              else if (!SPOTS.known(go.spot)) add(`${sat}: spot «${go.spot}» isn’t a named spot`);
+              if (typeof go.label !== 'string' || !go.label) wa(`${sat}: a spot’s label is its E prompt («Look» without one)`);
+            } else if (go && typeof go === 'object') { if (!isFinite(go.x) || !isFinite(go.z)) add(`${sat}: a spot needs x and z`); if (typeof go.label !== 'string' || !go.label) wa(`${sat}: a spot’s label is its E prompt («Look» without one)`); }
             else if (typeof go !== 'string' || !go) add(`${sat}: go should be a host id, a story / town NPC id, or { x, z, label }`);
             else if (HOSTS[go]) { if (!HOSTS[go].langs.includes(l)) add(`${sat}: ${HOSTS[go].en} isn’t in ${l} games`); }
             else {
@@ -1254,7 +1276,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   }
 
   return {
-    init, add, rows, open, resume, HOSTS, GATES,
+    init, add, rows, open, resume, HOSTS, GATES, spots: SPOTS, errands,
     lines: l => LINES.filter(x => !l || x.lang === l), line: id => BY.get(id) || null, status: (id, n) => (BY.get(id) ? status(BY.get(id), n) : { k: 'none' }),
     get busy() { return !!SESSION; },
     _: { check, used, taught, t: TT, ensure, wid, inText, wordsIn, tokens, textsOf, questOf, talkHook, PROVIDER, schoolRun, readingOf, LINES, get CUR() { return CUR; } },

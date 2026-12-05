@@ -445,6 +445,7 @@
       else g.root.visible = !(S.cleared || []).includes(g.gi) && lessons >= 2;
       if ((typeof PAST !== 'undefined' && PAST.inside) || (typeof TIME !== 'undefined' && TIME.world && TIME.world() !== 'now')) g.root.visible = false;      // (the Past and the Future: none of today's Hushlings in another world, time.js)
       if (typeof MER !== 'undefined' && MER && MER.inside) g.root.visible = false;      // (Meridiana's pads float above the map: the port's crabs below the hospital never jump you there)
+      if (typeof VES !== 'undefined' && VES && VES.inside) g.root.visible = false;      // (Vespera's pads too, js/ves/ves_city.js: its own layer at y 900)
       if (!g.root.visible) return;
       // far away: don't draw or move them (each one is dozens of little meshes, and the trees hide them anyway)
       if (Math.abs(Y.x - g.x) > 70 || Math.abs(Y.z - g.z) > 70) { g.root.visible = false; return; }
@@ -720,7 +721,8 @@
     if (!d || !d.state) return null;
     const st = d.state, f = st.flags || {}, cleared = (st.cleared || []).length;
     const tw = st.worlds && st.worlds.world, twR = { alba: 'Alba' }[st.worlds && st.worlds.region] || (st.worlds && st.worlds.region) || 'Alba';     // (time.js: the world the save is in)
-    const where = f.futureDone ? (tw === 'past' ? `The Past: ${twR}, long ago` : tw === 'future' ? `The Future: ${twR}, tomorrow` : 'After Chapter 3: the time cracks are open')
+    const where = st.ves && st.ves.inVes ? 'Vespera, the river town' : st.ch5 && st.ch5.inCity ? 'Meridiana, the city by the sea'      // (saved in one of the towns the train goes to: js/ves, js/ch5)
+      : f.futureDone ? (tw === 'past' ? `The Past: ${twR}, long ago` : tw === 'future' ? `The Future: ${twR}, tomorrow` : 'After Chapter 3: the time cracks are open')
       : f.futureIn ? 'The Future: Alba, if nobody speaks up'
       : f.pastDone ? 'The Past: through the Future’s door' : f.pastIn ? 'The Past: Alba, long ago' : f.towerLost ? 'The Old Tower: the tear into the Past' : f.oldDoor ? 'The Old Tower'
       : f.luceroEighth ? 'The Gray Marsh: on to the Old Tower' : f.marshFree ? 'The Gray Marsh: report to Lucero' : f.chapelOpen ? 'The Gray Marsh: the drowned chapel' : f.marshLantern ? 'The Gray Marsh: the causeway' : f.candil ? 'The Gray Marsh: Candil' : f.marsh ? 'The Gray Marsh' : f.portSixth ? 'Port Brisa: the big ship south' : f.portFree ? 'Port Brisa: report to Dora' : f.fortLanded ? 'Port Brisa: the sea fort' : f.ticket ? 'Port Brisa: call the fort boat' : f.dora ? 'Port Brisa: the sailors' : f.portGate ? 'Port Brisa' : f.portRoad ? 'The Brisa Road' : f.peaksFree ? 'On to Port Brisa' :f.towerOpen ? 'The Frost Peaks: the Ice Clock Tower' : f.tobias ? 'The Frost Peaks: Escarcha’s clocks' : f.peaks ? 'The Frost Peaks' : f.gardensFree ? 'On to the Frost Peaks' : f.greenOpen ? 'The Bloom Gardens: the great greenhouse' : f.melisa ? 'The Bloom Gardens: the flower show' : f.gardens ? 'The Bloom Gardens'
@@ -808,6 +810,7 @@
     typeof FINSTAGE !== 'undefined' && FINSTAGE,             // (finale_stage.js: the old theater's stage in all three times at once, Chapter 4's finale)
     typeof FBREALM !== 'undefined' && FBREALM,               // (fb_realm.js: inside the Hush, the final battle's trials and its heart, FB1)
     typeof MER !== 'undefined' && MER,                       // (js/ch5/mer_city.js: Meridiana, Chapter 5: the city's districts, a layer of its own at y 600)
+    typeof VES !== 'undefined' && VES,                       // (js/ves/ves_city.js: Vespera, the zh / ja river town after the ending: its pads, a layer of its own at y 900)
     typeof PAST !== 'undefined' && PAST,               // (past.js: the Past, Alba re-dressed as long ago; a room in this sense)
     typeof FUTURE !== 'undefined' && FUTURE,                 // (future.js: the Future, Alba re-dressed as tomorrow; a room in this sense)
     typeof TIME !== 'undefined' && TIME,                     // (time.js: another world of a region with no room of its own; after PAST and FUTURE, and a world's dungeons go before all three)
@@ -1091,6 +1094,7 @@
       : typeof LUCHA !== 'undefined' && LUCHA.inside && Sound.songs && Sound.songs.includes('lu_campana') ? 'lu_campana'      // (La Campana's Arenita: arena funk)
       : typeof DOENER !== 'undefined' && DOENER.inside && Sound.songs && Sound.songs.includes('de_doener') ? 'de_doener'      // (the Yıldız Grill's radio: a saz riff over boom-bap)
       : typeof MER !== 'undefined' && MER && MER.inside && MER.song() ? MER.song()      // (Meridiana, Chapter 5: each district's own song, js/ch5/mer_music.js)
+      : typeof VES !== 'undefined' && VES && VES.inside && VES.song() ? VES.song()      // (Vespera: each pad's own song, js/ves/ves_music.js; the ferry's while it rows)
       : typeof OLDTOWER !== 'undefined' && OLDTOWER.inside ? OLDTOWER.song()      // (the Old Tower: the climb; the clock room's music box)
       : typeof TIME !== 'undefined' && TIME.world && TIME.world() !== 'now' ? TIME.song()      // (the Past and the Future: each region's song for that world, time.js; Alba's are past.js's and future.js's)
       : typeof PAST !== 'undefined' && PAST.inside ? PAST.song()      // (the Past: Alba long ago; the festival)
