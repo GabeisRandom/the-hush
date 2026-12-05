@@ -834,7 +834,11 @@ const SCHOOL = (() => {
       #sc-panel .sc-body { min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 8px 0 6px; text-align: center; }
       #sc-panel .sc-q { font: 700 18px "Segoe UI", sans-serif; }
       #sc-panel .sc-q small { display: block; font-weight: 600; font-size: 14px; opacity: .65; margin-top: 2px; }
-      #sc-panel .sc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; opacity: .85; min-height: 30px; }
+      /* (the foot row, with Next / Check and its keys, stays in view when a long scene makes the card scroll: a small window, rōmaji;
+         opaque paper behind it, so the scrolling text doesn't show through, and the 85% ink on what's in it) */
+      #sc-panel .sc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; min-height: 30px;
+        position: sticky; bottom: -12px; z-index: 1; background: ${PAPER}; padding-bottom: 12px; margin-bottom: -12px; }
+      #sc-panel .sc-foot > * { opacity: .85; }
       #sc-panel .sc-zh { font-family: ${FONT.zh}; font-weight: 400; } #sc-panel .sc-ja { font-family: ${FONT.ja}; font-weight: 600; }
       #sc-panel .sc-grid { position: relative; width: 170px; height: 170px; flex: 0 0 auto; border: 3px solid ${RED}; background: #fffdf6; display: grid; place-items: center; box-sizing: border-box;
         background-image: linear-gradient(to right, transparent calc(50% - 1px), rgba(200,50,42,.35) calc(50% - 1px), rgba(200,50,42,.35) calc(50% + 1px), transparent calc(50% + 1px)),
