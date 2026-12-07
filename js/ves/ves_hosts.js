@@ -6,7 +6,11 @@
 //   QLINE.GATES['v.…']   v.arrive (you're in Vespera) · v.app (the main act's chapter 2: you're the guide's apprentice) · v.s4 / v.s10 /
 //                        v.s18 (that many chapters done in part 1's six lines) — the main act's chapters 3 and 5 wait on them ·
 //                        v.meet (10, and the market head's chapter 5: her notice calls the town meeting, the main act's chapter 4)
-//   VESQ.count(s)        part 1's line chapters done · VESQ.P1 the six lines' names · VESQ.testOpen(s) every gate open (test drivers)
+//                        part 2 (W-B2, «Workshops and the water stage»; the bible's §10): v.p2 (main act 1's chapter 5: part 1's story is
+//                        over) · v.craft (main act 2's chapter 2: part 2's six lines open) · v.t4 / v.t10 / v.t18 (that many chapters done
+//                        in part 2's six lines) · v.dress (10, and the stage master's chapter 5: the cast is complete, main act 2's chapter 4)
+//   VESQ.count(s)        part 1's line chapters done · VESQ.P1 the six lines' names · VESQ.count2(s) / P2 the same for part 2
+//   VESQ.testOpen(s)     every gate open (test drivers)
 //   VESQ.SPOTS / HOME    the town's named spots (errands' { spot }), and the spot each host stands at
 // Where a host stands is the town's business: VES.hostAt(id) → { x, z } in world coordinates while you're in Vespera. Anywhere
 // else a host's quest points at Alba's ticket office, the way there.
@@ -39,6 +43,14 @@ const VESQ = (() => {
   host('v.head', { names: { zh: 'Director Luo', ja: 'Miura-san' }, name: { zh: '[骆|Luò] [主任|zhǔ rèn]', ja: '[三浦|みうら] さん' }, seal: { zh: '市', ja: '市' }, where: 'by the notice board in Vespera’s night market' });
   host('v.ferry', { names: { zh: 'Uncle Hong', ja: 'Tatsu-san' }, name: { zh: '[洪|Hóng] [叔|shū]', ja: '[辰|たつ] さん' }, seal: { zh: '船', ja: '舟' }, where: 'at the market pier in Vespera' });
   host('v.stream', { names: { zh: 'Xingxing', ja: 'Mayu' }, name: { zh: '[星星|Xīng xing]', ja: 'マユ' }, seal: { zh: '星', ja: '映' }, where: 'on the bench by the night market’s big lantern in Vespera' });
+  // ------------------------------------------------------------ part 2, «Workshops and the water stage» (W-B2): the craft street, the water stage
+  // and the teahouse (the guide's second act is zh.vtown2 / ja.vtown2, his own host)
+  host('v.lantern', { names: { zh: 'Master Bian', ja: 'Sōsuke-san' }, name: { zh: '[卞|Biàn] [师傅|shī fu]', ja: '[宗助|そうすけ] さん' }, seal: { zh: '灯', ja: '灯' }, where: 'at the lantern workshop on Vespera’s craft street' });
+  host('v.boat', { names: { zh: 'Sister Cen', ja: 'Nagisa-san' }, name: { zh: '[岑|Cén] [姐|jiě]', ja: '[渚|なぎさ] さん' }, seal: { zh: '木', ja: '木' }, where: 'at the boatyard at the end of Vespera’s craft street' });
+  host('v.stage', { names: { zh: 'Teacher Xian', ja: 'Tsuruta-san' }, name: { zh: '[冼|Xiǎn] [老师|lǎo shī]', ja: '[鶴田|つるた] さん' }, seal: { zh: '戏', ja: '舞' }, where: 'on the water stage in Vespera’s old town' });
+  host('v.music', { names: { zh: 'A-Qin', ja: 'Hibiki' }, name: { zh: '[阿琴|Ā qín]', ja: '[響|ひびき]' }, seal: { zh: '琴', ja: '楽' }, where: 'in the music room on Vespera’s craft street' });
+  host('v.tea', { names: { zh: 'Granny Qi', ja: 'Yae-san' }, name: { zh: '[戚|Qī] [阿婆|ā pó]', ja: '[八重|やえ] さん' }, seal: { zh: '茶', ja: '茶' }, where: 'in the teahouse in Vespera’s old town' });
+  host('v.herb', { names: { zh: 'Doctor Wen', ja: 'Dr. Hamano' }, name: { zh: '[闻|Wén] [大夫|dài fu]', ja: '[浜野|はまの] [先生|せんせい]' }, seal: { zh: '药', ja: '薬' }, where: 'at the herb shop on Vespera’s craft street' });
 
   // ------------------------------------------------------------ the town's named spots (errands: go: { spot: 'market.stall', label }).
   // VES (ves_city.js) puts each one somewhere on its pad and answers QLINE.spots.at(name) with world coordinates; this list is what the
@@ -48,8 +60,14 @@ const VESQ = (() => {
     'old.pier', 'old.bridge', 'old.stage', 'old.willow', 'old.well', 'old.innDoor', 'old.shrine', 'old.teahouse',
     'market.gate', 'market.stall', 'market.board', 'market.table', 'market.pier', 'market.lamp', 'market.bench',
     'inn.desk', 'inn.room', 'inn.kitchen', 'inn.yard',
+    // part 2: the craft street (outdoors, on foot from the old town or by ferry) and the teahouse (indoors, through old.teahouse)
+    'craft.gate', 'craft.lantern', 'craft.music', 'craft.herb', 'craft.boatyard', 'craft.slip', 'craft.bench', 'craft.rack', 'craft.pier',
+    'tea.door', 'tea.counter', 'tea.table', 'tea.stage', 'tea.window', 'tea.garden',
   ];
-  const HOME = { 'v.guide': 'old.pier', 'v.kid': 'old.willow', 'v.inn': 'inn.desk', 'v.cook': 'market.stall', 'v.head': 'market.board', 'v.ferry': 'market.pier', 'v.stream': 'market.bench' };
+  const HOME = {
+    'v.guide': 'old.pier', 'v.kid': 'old.willow', 'v.inn': 'inn.desk', 'v.cook': 'market.stall', 'v.head': 'market.board', 'v.ferry': 'market.pier', 'v.stream': 'market.bench',
+    'v.lantern': 'craft.lantern', 'v.boat': 'craft.boatyard', 'v.stage': 'old.stage', 'v.music': 'craft.music', 'v.tea': 'tea.counter', 'v.herb': 'craft.herb',
+  };
   QLINE.spots.known = name => SPOTS.includes(name);
   // (until the town answers, or while you're anywhere else: Alba's ticket office, the way there)
   if (!QLINE.spots.at) QLINE.spots.at = name => { try { if (typeof VES !== 'undefined' && VES && VES.inside && VES.spotAt) { const p = VES.spotAt(name); if (p) return p; } } catch (e) { /* */ } return OFFICE(); };
@@ -76,6 +94,38 @@ const VESQ = (() => {
     get en() { return `${LANG() === 'ja' ? 'Miura-san' : 'Director Luo'}’s meeting notice (her chapter 5), and 10 chapters of Vespera’s other stories`; },
   };
   QLINE.GATES['v.s18'] = sk(18);
+
+  // ------------------------------------------------------------ part 2's gates (W-B2; the bible's §10.2), in the order main act 2 uses them
+  const P2 = ['vlantern', 'vboat', 'vstage', 'vmusic', 'vtea', 'vherb'];
+  // chapters done in part 2's six lines (the main act, vtown2, doesn't count)
+  function count2(s) {
+    const q = qlOf(s), l = (s && s.lang) || LANG(); let n = 0;
+    for (const k of P2) { const L = q[`${l}.${k}`]; if (L && L.ch) n += Object.keys(L.ch).length; }
+    return n;
+  }
+  const lineDone = (s, name, n) => { const l = (s && s.lang) || LANG(), L = qlOf(s)[`${l}.${name}`]; return !!(L && L.ch && L.ch[n]); };
+  QLINE.GATES['v.p2'] = { ok: s => testing(s) || lineDone(s, 'vtown1', 5), en: 'the market’s big night (the old guide’s chapter 5 of «Vespera’s new guide»)' };
+  QLINE.GATES['v.craft'] = { ok: s => testing(s) || lineDone(s, 'vtown2', 2), en: 'the old script (the old guide’s chapter 2 of «Workshops and the water stage»)' };
+  const tk = k => ({ ok: s => testing(s) || count2(s) >= k, en: `${k} chapters of the craft street’s stories` });
+  QLINE.GATES['v.t4'] = tk(4); QLINE.GATES['v.t10'] = tk(10);
+  // (the six lines run side by side, so a chapter that leans on another line's event waits for it; each gate's text names it)
+  const who = (zh, ja) => (LANG() === 'ja' ? ja : zh);
+  // the boatwright slips on the wet slipway in her chapter 2; the doctor's chapter 2 is the visit the evening after
+  QLINE.GATES['v.sprain'] = { ok: s => testing(s) || lineDone(s, 'vboat', 2), get en() { return `${who('Sister Cen', 'Nagisa-san')}’s fall on the slipway (her chapter 2)`; } };
+  // the stage master's read-through (his chapter 5) completes the cast: the band's first rehearsal with the whole cast (the
+  // musician's chapter 5) comes after it
+  QLINE.GATES['v.cast'] = { ok: s => testing(s) || lineDone(s, 'vstage', 5), get en() { return `${who('Teacher Xian', 'Tsuruta-san')}’s read-through (his chapter 5)`; } };
+  // main act 2's chapter 4 is the dress rehearsal: the cast complete (the stage master's chapter 5), the carp float launched (the
+  // boatwright's chapter 5) and the band's first rehearsal behind them (the musician's chapter 5)
+  QLINE.GATES['v.dress'] = {
+    ok: s => testing(s) || (count2(s) >= 10 && lineDone(s, 'vstage', 5) && lineDone(s, 'vboat', 5) && lineDone(s, 'vmusic', 5)),
+    get en() { return `${who('Teacher Xian', 'Tsuruta-san')}’s read-through, ${who('Sister Cen', 'Nagisa-san')}’s launch and ${who('A-Qin', 'Hibiki')}’s first rehearsal (each one’s chapter 5)`; },
+  };
+  // main act 2's chapter 5 is the hundred carp lanterns: the lantern maker's carp lantern (his chapter 5) is their model
+  QLINE.GATES['v.t18'] = {
+    ok: s => testing(s) || (count2(s) >= 18 && lineDone(s, 'vlantern', 5)),
+    get en() { return `18 chapters of the craft street’s stories, ${who('Master Bian', 'Sōsuke-san')}’s carp lantern among them (his chapter 5)`; },
+  };
 
   // ------------------------------------------------------------ the test drivers: QLINE._.t.setup(line, n) opens the town's gates too
   function testOpen(s) { s.ves = s.ves || {}; s.ves.arrived = true; s.ves.testGates = true; }
@@ -124,5 +174,5 @@ const VESQ = (() => {
     c.restore();
   });
 
-  return { P1, SPOTS, HOME, count, testOpen, OFFICE };
+  return { P1, P2, SPOTS, HOME, count, count2, testOpen, OFFICE };
 })();

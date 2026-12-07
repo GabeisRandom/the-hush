@@ -1,0 +1,377 @@
+'use strict';
+// Doctor Wen's quest line (zh games only; DESIGN.md §21.35 wave 4, W-B2, Vespera part 2; the story bible is catchup/vespera_bible.md
+// §10). The data format is in js/qline.js's header; check it with QLINE._.check('zh'). Doctor Wen (闻大夫, host v.herb): about 40,
+// back from ten years as an ER doctor at Zhengwu City's hospital to run his late grandfather's herb shop on the craft street (闻氏药铺:
+// the wall of little drawers, the hand scale, the pulse pillow) and see patients. Calm, dry humor, worries about everyone's sleep.
+// He says 你 to you, and you say 您 to him. Nobody genders the player. His advice stays sensible and everyday (rest, ice, water,
+// sleep, see a doctor when it doesn't get better), never scary.
+// ⚑ Kept for the other lines: the sprain (ch2) is zh.vboat's chapter 2 seen the next evening, on the follow-up visit he promised.
+// One rainy evening Sister Cen slipped on the wet slipway with a plank and twisted her LEFT ankle (the plank went in the canal, she
+// nearly did too): a sprain, nothing broken; rest three days, ice wrapped in a towel fifteen minutes at a time, a bandage, the foot
+// up, no hot soak for the first two days (her father's remedy), an X-ray if it isn't better in a few days. The next evening he finds
+// her working on a homemade crutch; his fix is sitting work for her hands: carving. She carves the little wooden carp (her chapter
+// 5's keepsake, «Doctor Wen's idea»). ⚑ Check-up day (ch5): he finally gets Grandpa Yu (v.guide) to have his back looked at.
+// Cast: 栾奶奶 (Granny Luan, who can't sleep since the town went quiet), 小勇 (Xiaoyong, 9, a fake cough), 小濮 (Xiao Pu, a botany
+// student from Zhengwu City with hay fever), 阿彪 (A-Biao, a young stagehand who faints at a rehearsal).
+// Chapter 1 «药铺»: the wall of drawers and their smells (闻, «to smell»: a good name for the job), his ten years in the ER, sitting
+// in. Granny Luan can't sleep since the river dropped (the town is too quiet): how long (失眠了三个月了), sleep is like a cat, three
+// habits, no sleeping pills on your own, chrysanthemum tea. Errand: her tea, left on the counter, to the bench by the water
+// (craft.bench), where she counts lanterns instead of sheep. Back: Xiaoyong's fake cough the night before a maths test, and a very
+// bitter bowl of tea (良药苦口).
+QLINE.add({
+  id: 'zh.vherb', lang: 'zh', host: 'v.herb',
+  title: '[闻|Wén] [大夫|dài fu] [的|de] [药铺|yào pù]', en: 'Doctor Wen’s Herb Shop',
+  cast: {
+    luan: { zh: '[栾|Luán] [奶奶|nǎi nai]', en: 'Granny Luan' },
+    xiaoyong: { zh: '[小勇|Xiǎo yǒng]', en: 'Xiaoyong' },
+    pu: { zh: '[小|Xiǎo] [濮|Pú]', en: 'Xiao Pu' },
+    abiao: { zh: '[阿彪|Ā biāo]', en: 'A-Biao' },
+  },
+  chapters: [
+    {
+      n: 1, gate: 'v.craft', title: '[药铺|yào pù]', en: 'The herb shop',
+      words: [
+        [1, '[灵|líng]', 'sharp, keen (a nose); working (a remedy)', 4],
+        [2, '[急诊|jí zhěn]', 'emergency (room), the ER', 4],
+        [3, '[旁听|páng tīng]', 'sit in on, attend as a listener', 4],
+        [4, '[熟悉|shú xī]', 'familiar; get to know (熟悉了: you know them now)', 3],
+        [5, '[症状|zhèng zhuàng]', 'symptom', 4],
+        [6, '[失眠|shī mián]', 'can’t sleep, have insomnia', 4],
+        [7, '[疲劳|pí láo]', 'tired, worn out', 4],
+        [8, '[难看|nán kàn]', 'ugly; (a face) look awful', 3],
+        [9, '[在我看来|zài wǒ kàn lái]', 'in my view', 3],
+        [10, '[恐怕|kǒng pà]', 'I’m afraid (that)', 3],
+        [11, '[心理|xīn lǐ]', 'the mind, state of mind (心理上的事: something in the mind)', 4],
+        [12, '[睡眠|shuì mián]', 'sleep', 4],
+        [13, '[服用|fú yòng]', 'take (medicine)', 4],
+        [14, '[朵|duǒ]', '(for flowers, clouds): 三朵菊花, three chrysanthemums', 3],
+        [15, '[中央|zhōng yāng]', 'center, middle', 3],
+        [16, '[嗨|hāi]', 'hi, hey', 3],
+        [17, '[调皮|tiáo pí]', 'naughty, mischievous', 3],
+        [18, '[故意|gù yì]', 'on purpose', 3],
+        [19, '[假|jiǎ]', 'fake', 3],
+      ],
+      phrases: [
+        { k: 1, t: '[良药苦口|liáng yào kǔ kǒu] 。', en: 'Good medicine tastes bitter.', note: 'What’s good for you isn’t always pleasant (the old saying goes on: 利于病, «but it cures the illness»). Doctor Wen, handing a fake cough a bowl of very bitter tea.' },
+      ],
+      steps: [
+        { who: 'v.herb', t: '[请|qǐng] [进|jìn] 。 [你|nǐ] [就是|jiù shì] [俞|Yú] [爷爷|yé ye] [说|shuō] [的|de] [那|nà] [个|gè] [新|xīn] [导游|dǎo yóu] [吧|ba] ？ [我|wǒ] [姓|xìng] [闻|Wén] ， [闻|wén] [味道|wèi dào] [的|de] [闻|wén] 。 [开|kāi] [药铺|yào pù] [的|de] [人|rén] [姓|xìng] [闻|Wén] ， [很|hěn] [合适|hé shì] [吧|ba] ？', en: 'Come in. You must be the new guide Grandpa Yu told me about? My name’s Wen: 闻, as in «to smell». A good name for someone who runs an herb shop, don’t you think?' },
+        { who: 'v.herb', t: '[这|zhè] [面|miàn] [墙|qiáng] [上|shang] [全|quán] [是|shì] [小|xiǎo] [抽屉|chōu ti] ， [一|yī] [个|gè] [抽屉|chōu ti] [一|yī] [种|zhǒng] [药|yào] 。 [我|wǒ] [爷爷|yé ye] [的|de] [鼻子|bí zi] [特别|tè bié] [灵|líng] ： [闭|bì] [上|shang] [眼睛|yǎn jing] [闻|wén] [一|yī] [闻|wén] ， [就|jiù] [知道|zhī dào] [是|shì] [哪|nǎ] [种|zhǒng] [药|yào] 。', en: 'This whole wall is little drawers: one herb to a drawer. My grandfather had a very sharp nose: he’d close his eyes, take a sniff, and know which herb it was.' },
+        { say: { en: 'Ask Doctor Wen (politely, with 您) whether his nose is that sharp too.', frame: '[您|nín] [的|de] [鼻子|bí zi] ___ ？', model: '[您|nín] [的|de] [鼻子|bí zi] [也|yě] [这么|zhè me] [灵|líng] [吗|ma] ？',
+          want: ['[灵|líng]'] } },
+        { who: 'v.herb', t: '[我|wǒ] ？ [我|wǒ] [在|zài] [正午城|Zhèng wǔ chéng] [的|de] [医院|yī yuàn] [做|zuò] [了|le] [十|shí] [年|nián] [急诊|jí zhěn] [医生|yī shēng] ， [每天|měi tiān] [只|zhǐ] [闻|wén] [到|dào] [消毒水|xiāo dú shuǐ] [的|de] [味道|wèi dào] 。 [我|wǒ] [的|de] [鼻子|bí zi] [早|zǎo] [就|jiù] [不|bù] [灵|líng] [了|le] 。', en: 'Me? I was an ER doctor at Zhengwu City’s hospital for ten years: all I smelled, every day, was disinfectant. My nose stopped being sharp long ago.' },
+        { who: 'v.herb', t: '[后来|hòu lái] [爷爷|yé ye] [老|lǎo] [了|le] ， [药铺|yào pù] [没|méi] [人|rén] [管|guǎn] ， [我|wǒ] [就|jiù] [回来|huí lai] [了|le] 。 [你|nǐ] [想|xiǎng] [学|xué] [的话|de huà] ， [今天|jīn tiān] [就|jiù] [在|zài] [这里|zhè lǐ] [旁听|páng tīng] [吧|ba] 。 [这些|zhè xiē] [味道|wèi dào] ， [你|nǐ] [慢慢|màn màn] [就|jiù] [熟悉|shú xī] [了|le] 。', en: 'Then Grandfather got old and nobody was minding the shop, so I came back. If you want to learn, sit in and listen here today. These smells: you’ll get to know them, bit by bit.' },
+        { word: 3, en: 'sit in and listen (while the doctor sees patients)' },
+        { who: 'luan', t: '[闻|Wén] [大夫|dài fu] … [我|wǒ] [昨天|zuó tiān] [又|yòu] [一|yī] [夜|yè] [没|méi] [睡着|shuì zháo] 。', en: 'Doctor Wen… I didn’t sleep a wink again last night.' },
+        { who: 'v.herb', t: '[栾|Luán] [奶奶|nǎi nai] ， [又|yòu] [失眠|shī mián] [了|le] ？ [您|nín] [坐|zuò] ， [慢慢|màn màn] [说|shuō] 。 [都|dōu] [有|yǒu] [什么|shén me] [症状|zhèng zhuàng] ？', en: 'Granny Luan, insomnia again? Have a seat and take your time. What are the symptoms?' },
+        { who: 'luan', t: '[晚上|wǎn shang] [睡|shuì] [不|bù] [着|zháo] ， [早上|zǎo shang] [特别|tè bié] [疲劳|pí láo] 。 [已经|yǐ jīng] [三|sān] [个|gè] [月|yuè] [了|le] ！ [你|nǐ] [看|kàn] [我|wǒ] [的|de] [脸色|liǎn sè] ， [多|duō] [难看|nán kàn] ！', en: 'I can’t get to sleep at night, and in the morning I’m so worn out. It’s been three months! Look at my face: how awful it looks!' },
+        { gram: 'how_long', say: { en: 'Doctor Wen is writing up her record. Tell him how long it’s been: Granny Luan has had insomnia for three months now.', frame: '[栾|Luán] [奶奶|nǎi nai] ___ 。', model: '[栾|Luán] [奶奶|nǎi nai] [失眠|shī mián] [了|le] [三|sān] [个|gè] [月|yuè] [了|le] 。',
+          want: [['[失眠|shī mián] [了|le]', '[个|gè] [月|yuè]'], ['[失眠|shī mián]', '[个|gè] [月|yuè] [了|le]']], no: [{ has: ['[个|gè] [月|yuè] [失眠|shī mián]'], tip: 'How long goes after the verb: 失眠了三个月(了).' }] } },
+        { who: 'luan', t: '[自从|zì cóng] [河|hé] [水|shuǐ] [少|shǎo] [了|le] ， [镇|zhèn] [上|shang] [太|tài] [安静|ān jìng] [了|le] 。 [没有|méi yǒu] [船|chuán] [声|shēng] ， [也|yě] [没有|méi yǒu] [水|shuǐ] [声|shēng] 。 [太|tài] [安静|ān jìng] [了|le] ， [我|wǒ] [反而|fǎn ér] [睡|shuì] [不|bù] [着|zháo] 。', en: 'Ever since the river dropped, the town’s been too quiet. No boats, no sound of water. It’s so quiet that I can’t sleep, of all things.' },
+        { who: 'v.herb', t: '[在我看来|zài wǒ kàn lái] ， [您|nín] [的|de] [身体|shēn tǐ] [没|méi] [问题|wèn tí] 。 [恐怕|kǒng pà] [是|shì] [心理|xīn lǐ] [上|shang] [的|de] [事|shì] ： [您|nín] [躺|tǎng] [在|zài] [床|chuáng] [上|shang] ， [一直|yī zhí] [在|zài] [等|děng] [河|hé] [水|shuǐ] [的|de] [声音|shēng yīn] 。', en: 'In my view, there’s nothing wrong with your body. I’m afraid it’s something in the mind: you lie in bed, waiting for the sound of the river.' },
+        { who: 'v.herb', t: '[睡眠|shuì mián] [就|jiù] [像|xiàng] [猫|māo] ， [你|nǐ] [越|yuè] [追|zhuī] [它|tā] ， [它|tā] [越|yuè] [跑|pǎo] 。 [我|wǒ] [有|yǒu] [三|sān] [个|gè] [办法|bàn fǎ] ， [您|nín] [仔细|zǐ xì] [听|tīng] 。', en: 'Sleep is like a cat: the more you chase it, the more it runs. I have three tips; listen carefully.' },
+        { listen: { t: '[每天|měi tiān] [同|tóng] [一|yī] [个|gè] [时间|shí jiān] [睡觉|shuì jiào] ， [下午|xià wǔ] [别|bié] [喝|hē] [浓茶|nóng chá] ， [白天|bái tiān] [多|duō] [出去|chū qu] [走|zǒu] [一|yī] [走|zǒu] 。', en: 'Go to bed at the same time every day, no strong tea in the afternoon, and get out for a walk in the daytime.',
+          opts: ['Same bedtime every day, no strong tea after noon, and a walk in the daytime.', 'Strong tea before bed, and a long nap every afternoon.', 'Stay in bed all day until sleep comes.'], a: 0 } },
+        { who: 'v.herb', t: '[还有|hái yǒu] ， [安眠药|ān mián yào] [不能|bù néng] [自己|zì jǐ] [随便|suí biàn] [服用|fú yòng] 。 [我|wǒ] [先|xiān] [给|gěi] [您|nín] [一|yī] [包|bāo] [菊花|jú huā] [茶|chá] ： [睡觉|shuì jiào] [以前|yǐ qián] ， [用|yòng] [热|rè] [水|shuǐ] [泡|pào] [三|sān] [朵|duǒ] 。 [一|yī] [个|gè] [月|yuè] [以后|yǐ hòu] [还|hái] [睡|shuì] [不|bù] [好|hǎo] ， [再|zài] [来|lái] [找|zhǎo] [我|wǒ] 。', en: 'And no taking sleeping pills on your own. For now, here’s a packet of chrysanthemum tea: before bed, steep three flowers in hot water. If you’re still sleeping badly in a month, come back and see me.' },
+        { who: 'luan', t: '[好|hǎo] [好|hǎo] [好|hǎo] 。 [那|nà] [我|wǒ] [去|qù] [河边|hé biān] [的|de] [长椅|cháng yǐ] [上|shang] [数|shǔ] [灯笼|dēng long] [去|qù] 。 [数|shǔ] [羊|yáng] [没|méi] [用|yòng] ， [数|shǔ] [灯笼|dēng long] [试|shì] [一下|yī xià] ！', en: 'All right, all right. I’m off to the bench by the water to count lanterns, then. Counting sheep doesn’t work: I’ll give lanterns a try!' },
+        { who: 'v.herb', t: '… [她|tā] [的|de] [菊花|jú huā] [茶|chá] [又|yòu] [忘|wàng] [在|zài] [柜台|guì tái] [上|shang] [了|le] 。 [你|nǐ] [给|gěi] [她|tā] [送|sòng] [过去|guò qu] [吧|ba] 。 [告诉|gào su] [她|tā] ： [三|sān] [朵|duǒ] ， [不是|bù shì] [三十|sān shí] [朵|duǒ] 。', en: '…She’s left her chrysanthemum tea on the counter again. Take it over to her, would you? And tell her: three flowers, not thirty.' },
+        { go: { spot: 'craft.bench', label: 'Granny Luan, counting lanterns' }, label: 'Tea for Granny Luan', why: 'Granny Luan left her chrysanthemum tea on Doctor Wen’s counter. Take it to her on the bench by the water, under the drying lanterns, and tell her how to make it.' },
+        { who: 'luan', t: '[哎呀|āi yā] ， [我|wǒ] [的|de] [茶|chá] ！ [谢谢|xiè xie] [你|nǐ] 。 [你|nǐ] [看|kàn] ， [中央|zhōng yāng] [那|nà] [盏|zhǎn] [灯笼|dēng long] [最|zuì] [亮|liàng] ， [我|wǒ] [从|cóng] [它|tā] [开始|kāi shǐ] [数|shǔ] 。 [一|yī] 、 [二|èr] 、 [三|sān] … [哎|āi] ， [闻|Wén] [大夫|dài fu] [是|shì] [怎么|zěn me] [说|shuō] [的|de] ？', en: 'Oh my, my tea! Thank you. Look: the lantern in the middle is the brightest; I start counting from that one. One, two, three… Oh, what was it Doctor Wen said?' },
+        { say: { en: 'Tell Granny Luan how to make it: three chrysanthemum flowers in hot water, before bed.', frame: '[睡觉|shuì jiào] [以前|yǐ qián] ， ___ 。', model: '[睡觉|shuì jiào] [以前|yǐ qián] ， [用|yòng] [热|rè] [水|shuǐ] [泡|pào] [三|sān] [朵|duǒ] [菊花|jú huā] 。',
+          want: ['[三|sān] [朵|duǒ]', '[朵|duǒ] [菊花|jú huā]'] } },
+        { who: 'luan', t: '[三|sān] [朵|duǒ] ， [不是|bù shì] [三十|sān shí] [朵|duǒ] 。 [哈哈|hā hā] ， [记住|jì zhù] [了|le] 。 [你|nǐ] [快|kuài] [回去|huí qu] [吧|ba] ： [我|wǒ] [刚才|gāng cái] [看见|kàn jiàn] [小勇|Xiǎo yǒng] [一边|yī biān] [咳嗽|ké sou] [一边|yī biān] [笑|xiào] ， [往|wǎng] [药铺|yào pù] [跑|pǎo] [过去|guò qu] [了|le] 。', en: 'Three flowers, not thirty. Ha ha, got it. Now hurry back: I just saw Xiaoyong running off toward the herb shop, coughing and laughing at the same time.' },
+        { go: 'v.herb', label: 'Back to the herb shop', why: 'Granny Luan has her tea. Go back to Doctor Wen’s herb shop: a coughing (and laughing) kid is on the way there.' },
+        { who: 'xiaoyong', t: '[嗨|hāi] ， [闻|Wén] [大夫|dài fu] ！ [咳|ké] [咳|ké] [咳|ké] ！ [我|wǒ] [咳嗽|ké sou] [得|de] [好|hǎo] [厉害|lì hai] ！ [明天|míng tiān] [肯定|kěn dìng] [不能|bù néng] [上学|shàng xué] [了|le] ！', en: 'Hi, Doctor Wen! Cough cough cough! I’m coughing really badly! I definitely can’t go to school tomorrow!' },
+        { who: 'v.herb', t: '[来|lái] ， [我|wǒ] [听|tīng] [一下|yī xià] 。 … [不|bù] [发烧|fā shāo] ， [嗓子|sǎng zi] [不|bù] [红|hóng] ， [肺|fèi] [也|yě] [没|méi] [问题|wèn tí] 。 [小勇|Xiǎo yǒng] ， [明天|míng tiān] [学校|xué xiào] [有|yǒu] [什么|shén me] ？', en: 'Come here, let me have a listen. …No fever, the throat isn’t red, and the lungs are fine. Xiaoyong, what’s on at school tomorrow?' },
+        { who: 'xiaoyong', t: '… [数学|shù xué] [考试|kǎo shì] 。 [咳|ké] … [咳|ké] 。', en: '…A maths test. Cough… cough.' },
+        { pick: { q: 'What’s really wrong with Xiaoyong?', opts: ['Nothing: the cough is fake, because of tomorrow’s maths test.', 'A bad cold: he needs a week in bed.', 'An allergy to the herbs in the drawers.'], a: 0,
+          why: 'No fever, a normal throat, fine lungs… and a maths test tomorrow.' } },
+        { who: 'v.herb', t: '[你|nǐ] [这个|zhè ge] [调皮|tiáo pí] [的|de] [孩子|hái zi] ， [是|shì] [故意|gù yì] [咳|ké] [的|de] [吧|ba] ？ [假|jiǎ] [咳嗽|ké sou] 。 [好|hǎo] ， [我|wǒ] [正好|zhèng hǎo] [有|yǒu] [一|yī] [种|zhǒng] [药|yào] ， [专门|zhuān mén] [治|zhì] [假|jiǎ] [咳嗽|ké sou] 。 [来|lái] ， [把|bǎ] [这|zhè] [碗|wǎn] [茶|chá] [喝|hē] [了|le] 。', en: 'You naughty kid: you’re coughing on purpose, aren’t you? A fake cough. Well, I happen to have a medicine just for fake coughs. Here: drink up this bowl of tea.' },
+        { who: 'xiaoyong', t: '[哇|wā] ！ [好|hǎo] [苦|kǔ] ！ [好|hǎo] [苦|kǔ] ！ … [咦|yí] ？ [我|wǒ] [不|bù] [咳嗽|ké sou] [了|le] ！', en: 'Whoa! So bitter! So bitter! …Huh? I’ve stopped coughing!' },
+        { who: 'v.herb', t: '[良药苦口|liáng yào kǔ kǒu] 。 [回家|huí jiā] [复习|fù xí] [数学|shù xué] [吧|ba] 。 [不会|bù huì] [的|de] [题|tí] [就|jiù] [去|qù] [问|wèn] [老师|lǎo shī] ， [不用|bù yòng] [咳嗽|ké sou] 。', en: 'Good medicine tastes bitter. Off home and revise your maths. Any question you can’t do, go and ask your teacher: no coughing required.' },
+        { say: { en: 'Xiaoyong is at the door. Tell him (kindly): no more coughing on purpose.', frame: '[小勇|Xiǎo yǒng] ， ___ 。', model: '[小勇|Xiǎo yǒng] ， [以后|yǐ hòu] [别|bié] [故意|gù yì] [咳嗽|ké sou] [了|le] 。',
+          want: ['[故意|gù yì]', '[假|jiǎ] [咳嗽|ké sou]', '[假|jiǎ] [咳|ké]'] } },
+        { who: 'xiaoyong', t: '[知道|zhī dào] [了|le] ！ [闻|Wén] [大夫|dài fu] [的|de] [茶|chá] [比|bǐ] [数学|shù xué] [还|hái] [可怕|kě pà] ！ [再见|zài jiàn] ！', en: 'Got it! Doctor Wen’s tea is even scarier than maths! Bye!' },
+        { who: 'v.herb', t: '[第一|dì yī] [天|tiān] [旁听|páng tīng] ， [你|nǐ] [做|zuò] [得|de] [不错|bù cuò] 。 [累|lèi] [了|le] [吧|ba] ？ [今天|jīn tiān] [早|zǎo] [点|diǎn] [睡|shuì] 。 [这个|zhè ge] [镇|zhèn] [上|shang] [的|de] [人|rén] ， [睡眠|shuì mián] [都|dōu] [不|bù] [够|gòu] 。', en: 'Not bad for your first day sitting in. Tired? Go to bed early tonight. Nobody in this town gets enough sleep.' },
+      ],
+    },
+    // ---------------------------------------------------------------- 2 «复诊»: ⚑ the sprain, the evening after zh.vboat ch2 (gate
+    // 'v.sprain', so her fall always comes first: he thanks you for fetching him and recaps it). He packs an ice pack and a crutch the shop
+    // rents out; at the boatyard (craft.boatyard) she's working, hopping on a bamboo pole she made into a crutch. Less swollen, not a
+    // fracture; a cut on her palm she rinsed in the canal (germs: wash it clean, a plaster, changed daily); 伤筋动骨一百天, but hers
+    // needs three days, not a hundred. Her hands can't keep still, so his fix: sit and carve something small; you suggest a little
+    // wooden carp (her chapter 5's keepsake). Xiaoyu's get-well card; non-slip strips for the slipway; an X-ray if still swollen in a
+    // few days. Back at the shop: the record, and his bet that she won't really rest.
+    {
+      n: 2, gate: 'v.sprain', title: '[复诊|fù zhěn]', en: 'The follow-up visit',
+      words: [
+        [20, '[肿|zhǒng]', 'swollen; swell (肿了: it’s swollen)', 4],
+        [21, '[租|zū]', 'rent', 3],
+        [22, '[冰敷|bīng fū]', 'put ice on (an injury)', 4],
+        [23, '[靠|kào]', 'lean on; rely on', 4],
+        [24, '[却|què]', 'but, yet', 3],
+        [25, '[可|kě]', '(for emphasis) really, do: 你可别…, don’t you dare…', 3],
+        [26, '[那样|nà yàng]', 'like that', 3],
+        [27, '[骨折|gǔ zhé]', 'fracture; break a bone', 4],
+        [28, '[伤口|shāng kǒu]', 'wound, cut', 4],
+        [29, '[细菌|xì jūn]', 'germs, bacteria', 4],
+        [30, '[感染|gǎn rǎn]', 'infect; get infected', 4],
+        [31, '[受伤|shòu shāng]', 'get hurt', 4],
+        [32, '[伤|shāng]', 'wound, injury (养伤: rest an injury)', 4],
+        [33, '[同情|tóng qíng]', 'feel for, sympathize', 3],
+        [34, '[治疗|zhì liáo]', 'treat (an illness); treatment', 4],
+        [35, '[也就是说|yě jiù shì shuō]', 'that is to say', 4],
+        [36, '[亲爱|qīn ài]', 'dear (亲爱的岑姐: Dear Sister Cen)', 3],
+        [37, '[预防|yù fáng]', 'prevent', 4],
+        [38, '[片子|piàn zi]', '(X-ray) film, scan (拍片子: get an X-ray)', 4],
+      ],
+      phrases: [
+        { k: 2, t: '[伤筋动骨一百天|shāng jīn dòng gǔ yī bǎi tiān] 。', en: 'Sinews and bones take a hundred days.', note: 'An old saying: a bad injury to the bones or sinews takes about a hundred days to heal, so be patient with it. Doctor Wen says it to Sister Cen, then adds that hers isn’t that bad: three days’ rest will do.' },
+      ],
+      steps: [
+        { who: 'v.herb', t: '[你|nǐ] [来|lái] [得|de] [正好|zhèng hǎo] 。 [谢谢|xiè xie] [你|nǐ] [昨天|zuó tiān] [晚上|wǎn shang] [跑|pǎo] [来|lái] [叫|jiào] [我|wǒ] 。 [我|wǒ] [要|yào] [去|qù] [船坞|chuán wù] [看|kàn] [岑|Cén] [姐|jiě] 。 [你|nǐ] [也|yě] [看见|kàn jiàn] [了|le] ： [昨天|zuó tiān] [晚上|wǎn shang] [下|xià] [大|dà] [雨|yǔ] ， [她|tā] [搬|bān] [着|zhe] [木板|mù bǎn] [走|zǒu] [滑道|huá dào] ， [脚|jiǎo] [一|yī] [滑|huá] ， [左|zuǒ] [脚踝|jiǎo huái] [扭伤|niǔ shāng] [了|le] 。', en: 'You’ve come at just the right time. Thank you for running over to fetch me last night. I’m off to the boatyard to see Sister Cen. You saw it too: last night, in the pouring rain, she was carrying a plank down the slipway; her foot slipped, and she sprained her left ankle.' },
+        { who: 'v.herb', t: '[木板|mù bǎn] [掉|diào] [进|jìn] [了|le] [河|hé] [里|lǐ] ， [她|tā] [差点|chà diǎn] [也|yě] [掉|diào] [进去|jìn qu] 。 [我|wǒ] [说|shuō] [过|guò] [今天|jīn tiān] [晚上|wǎn shang] [再|zài] [去|qù] [看看|kàn kan] 。 [昨天|zuó tiān] [她|tā] [的|de] [脚|jiǎo] [肿|zhǒng] [得|de] [像|xiàng] [个|gè] [馒头|mán tou] 。', en: 'The plank went in the canal, and she nearly went in after it. I said I’d come back this evening to have a look. Last night her foot was swollen up like a steamed bun.' },
+        { pick: { q: 'What happened to Sister Cen last night?', opts: ['She slipped on the wet slipway and sprained her left ankle.', 'She fell off her boat and broke her arm.', 'She cut her foot on a saw.'], a: 0,
+          why: '左脚踝扭伤了: she sprained her left ankle, on the slipway, in the rain.' } },
+        { who: 'v.herb', t: '[来|lái] ， [帮|bāng] [我|wǒ] [拿|ná] [着|zhe] [这|zhè] [根|gēn] [拐杖|guǎi zhàng] 。 [药铺|yào pù] [的|de] [拐杖|guǎi zhàng] [可以|kě yǐ] [租|zū] ， [一|yī] [天|tiān] [两|liǎng] [块|kuài] [钱|qián] 。 [她|tā] [一定|yī dìng] [用|yòng] [得|de] [上|shàng] 。', en: 'Here, carry this crutch for me. You can rent the shop’s crutches: two yuan a day. She’s bound to need one.' },
+        { who: 'v.herb', t: '[还有|hái yǒu] [冰袋|bīng dài] 。 [冰敷|bīng fū] ， [一|yī] [次|cì] [十五|shí wǔ] [分钟|fēn zhōng] 。 [不|bù] [知道|zhī dào] [她|tā] [敷|fū] [了|le] [没有|méi yǒu] … [走|zǒu] [吧|ba] 。', en: 'And an ice pack. Ice on it, fifteen minutes at a time. I wonder whether she’s done it… Let’s go.' },
+        { go: { spot: 'craft.boatyard', label: 'Sister Cen’s ankle' }, label: 'The follow-up visit', why: 'Go with Doctor Wen to the boatyard at the end of the craft street and look at Sister Cen’s sprained ankle. Bring the crutch.' },
+        { who: 'mimo', t: '[你|nǐ] [看|kàn] ！ [岑|Cén] [姐|jiě] [在|zài] [干活|gàn huó] ！ [她|tā] [靠|kào] [着|zhe] [一|yī] [根|gēn] [竹竿|zhú gān] ， [一|yī] [跳|tiào] [一|yī] [跳|tiào] [的|de] …', en: 'Look! Sister Cen’s working! She’s leaning on a bamboo pole, hopping along…' },
+        { who: 'v.boat', t: '[哟|yō] ， [闻|Wén] [大夫|dài fu] ， [帮手|bāng shǒu] ！ [你们|nǐ men] [看|kàn] ， [我|wǒ] [自己|zì jǐ] [做|zuò] [了|le] [一|yī] [根|gēn] [拐杖|guǎi zhàng] 。 [租|zū] ？ [不用|bù yòng] [租|zū] ！ [我|wǒ] [是|shì] [做|zuò] [船|chuán] [的|de] ！', en: 'Oh, Doctor Wen, helper! Look: I made myself a crutch. Rent one? No need! I build boats!' },
+        { who: 'v.herb', t: '[岑|Cén] [姐|jiě] ， [你|nǐ] [的|de] [脚|jiǎo] [还|hái] [肿|zhǒng] [着|zhe] ， [却|què] [在|zài] [这里|zhè lǐ] [跳|tiào] [来|lái] [跳|tiào] [去|qù] 。 [你|nǐ] [可|kě] [别|bié] [再|zài] [那样|nà yàng] [走|zǒu] [了|le] 。 [坐|zuò] [下|xià] 。', en: 'Sister Cen, your foot’s still swollen, and yet here you are hopping about. Don’t you dare walk like that again. Sit down.' },
+        { gram: 'zhiyou', say: { en: 'Back Doctor Wen up. Tell Sister Cen: only if she rests properly will her foot get better (只有…才…).', frame: '[只有|zhǐ yǒu] ___ 。', model: '[只有|zhǐ yǒu] [好好|hǎo hǎo] [休息|xiū xi] ， [你|nǐ] [的|de] [脚|jiǎo] [才|cái] [能|néng] [好|hǎo] 。',
+          want: [['[只有|zhǐ yǒu]', '[休息|xiū xi]', '[才|cái]']], no: [{ has: ['[只有|zhǐ yǒu]', '[就|jiù]'], tip: '只有 pairs with 才: 只有好好休息，脚才能好.' }] } },
+        { who: 'v.boat', t: '[好|hǎo] [好|hǎo] [好|hǎo] ， [我|wǒ] [坐|zuò] 。 [冰敷|bīng fū] ？ [我|wǒ] [敷|fū] [了|le] ！ [敷|fū] [了|le] [一|yī] [次|cì] 。 [太|tài] [冰|bīng] [了|le] ！', en: 'All right, all right, I’m sitting. Ice? I did ice it! Once. It was way too cold!' },
+        { who: 'v.herb', t: '[一|yī] [次|cì] … [我|wǒ] [看看|kàn kan] 。 [好|hǎo] ， [比|bǐ] [昨天|zuó tiān] [好|hǎo] [一点|yī diǎn] 。 [骨头|gǔ tou] [不|bù] [疼|téng] ， [脚趾|jiǎo zhǐ] [也|yě] [能|néng] [动|dòng] ， [不是|bù shì] [骨折|gǔ zhé] 。 … [咦|yí] ， [你|nǐ] [的|de] [手|shǒu] [怎么|zěn me] [了|le] ？', en: 'Once… Let me see. Right: a bit better than yesterday. The bone doesn’t hurt and you can move your toes: it isn’t a fracture. …Hm? What happened to your hand?' },
+        { word: 27, en: 'fracture (and her ankle isn’t one)' },
+        { who: 'v.boat', t: '[这个|zhè ge] ？ [昨天|zuó tiān] [滑倒|huá dǎo] [的|de] [时候|shí hou] ， [木板|mù bǎn] [刮|guā] [了|le] [一下|yī xià] 。 [小|xiǎo] [伤口|shāng kǒu] ， [没事|méi shì] 。 [我|wǒ] [用|yòng] [河|hé] [水|shuǐ] [冲|chōng] [了|le] [冲|chōng] 。', en: 'This? When I slipped yesterday, the plank scraped it. A little cut, it’s nothing. I rinsed it off in the canal.' },
+        { who: 'v.herb', t: '[河|hé] [水|shuǐ] ？ [河|hé] [水|shuǐ] [里|lǐ] [有|yǒu] [很|hěn] [多|duō] [细菌|xì jūn] ， [伤口|shāng kǒu] [容易|róng yì] [感染|gǎn rǎn] 。 [你|nǐ] [仔细|zǐ xì] [听|tīng] [好|hǎo] 。', en: 'Canal water? Canal water is full of germs: the cut could easily get infected. Now listen carefully.' },
+        { listen: { t: '[先|xiān] [用|yòng] [干净|gān jìng] [的|de] [水|shuǐ] [把|bǎ] [伤口|shāng kǒu] [洗|xǐ] [干净|gān jìng] ， [再|zài] [贴|tiē] [上|shang] [创可贴|chuāng kě tiē] 。 [每天|měi tiān] [换|huàn] [一|yī] [次|cì] 。', en: 'First wash the cut clean with clean water, then put a plaster on it. Change it once a day.',
+          opts: ['Wash the cut with clean water, put a plaster on, change it every day.', 'Rinse it in the canal again and leave it open.', 'Put ice on the cut for an hour.'], a: 0 } },
+        { who: 'v.boat', t: '[这么|zhè me] [麻烦|má fan] ！ [我|wǒ] [干|gàn] [了|le] [二十|èr shí] [年|nián] ， [受伤|shòu shāng] [一百|yī bǎi] [次|cì] [了|le] ！ [三|sān] [天|tiān] [什么|shén me] [都|dōu] [不|bù] [干|gàn] ？ [我|wǒ] [会|huì] [疯|fēng] [的|de] ！ [脚|jiǎo] [可以|kě yǐ] [休息|xiū xi] ， [可是|kě shì] [我|wǒ] [的|de] [手|shǒu] [闲|xián] [不|bù] [住|zhù] ！', en: 'What a fuss! Twenty years on the job, I’ve been hurt a hundred times! Three days doing nothing at all? I’ll go mad! My foot can rest, but my hands just can’t keep still!' },
+        { who: 'v.herb', t: '[伤筋动骨一百天|shāng jīn dòng gǔ yī bǎi tiān] 。 [你|nǐ] [的|de] [骨头|gǔ tou] [没|méi] [事|shì] ， [不用|bù yòng] [一百|yī bǎi] [天|tiān] 。 [可是|kě shì] [养|yǎng] [伤|shāng] [的|de] [三|sān] [天|tiān] ， [一|yī] [天|tiān] [都|dōu] [不能|bù néng] [少|shǎo] 。 [我|wǒ] [很|hěn] [同情|tóng qíng] [你|nǐ] ， [但是|dàn shì] [这|zhè] [就是|jiù shì] [治疗|zhì liáo] 。', en: 'Sinews and bones take a hundred days. Your bones are fine, so it won’t take a hundred days. But three days of rest for the injury: not one day less. I feel for you, but that is the treatment.' },
+        { who: 'v.herb', t: '[手|shǒu] [闲|xián] [不|bù] [住|zhù] ？ [那|nà] [就|jiù] [让|ràng] [手|shǒu] [干|gàn] [点|diǎn] [小|xiǎo] [活|huó] ： [坐|zuò] [着|zhe] ， [刻|kè] [点|diǎn] [小|xiǎo] [东西|dōng xi] 。 [你|nǐ] [说|shuō] ， [她|tā] [刻|kè] [什么|shén me] [好|hǎo] ？', en: 'Hands can’t keep still? Then give the hands a little job: sit, and carve something small. What do you say: what should she carve?' },
+        { say: { en: 'Suggest something for the festival: she could carve a little wooden carp.', frame: '[刻|kè] ___ [吧|ba] ！', model: '[刻|kè] [一|yī] [条|tiáo] [小|xiǎo] [木|mù] [鲤鱼|lǐ yú] [吧|ba] ！',
+          want: ['[鲤鱼|lǐ yú]'] } },
+        { who: 'v.boat', t: '[小|xiǎo] [木|mù] [鲤鱼|lǐ yú] ？ … [哈哈|hā hā] ， [不错|bù cuò] ！ [也就是说|yě jiù shì shuō] ， [脚|jiǎo] [休息|xiū xi] ， [手|shǒu] [干活|gàn huó] 。 [这个|zhè ge] [我|wǒ] [行|xíng] ！ [把|bǎ] [那|nà] [块|kuài] [樟木|zhāng mù] [和|hé] [小|xiǎo] [刀|dāo] [给|gěi] [我|wǒ] 。', en: 'A little wooden carp? …Ha ha, not bad! That is to say: the foot rests, the hands work. That I can do! Pass me that piece of camphor wood and the little knife.' },
+        { who: 'mimo', t: '[船|chuán] [上|shang] [贴|tiē] [着|zhe] [小鱼|Xiǎo yú] [写|xiě] [的|de] [卡片|kǎ piàn] ： “ [亲爱|qīn ài] [的|de] [岑|Cén] [姐|jiě] ， [祝|zhù] [你|nǐ] [的|de] [脚|jiǎo] [早|zǎo] [点|diǎn] [好|hǎo] [起来|qǐ lai] ！ ”', en: 'There’s a card from Xiaoyu stuck on the boat: «Dear Sister Cen, hope your foot gets better soon!»' },
+        { who: 'v.boat', t: '[那|nà] [个|gè] [小|xiǎo] [丫头|yā tou] … [好|hǎo] [吧|ba] [好|hǎo] [吧|ba] ， [三|sān] [天|tiān] 。 [我|wǒ] [坐|zuò] [着|zhe] [刻|kè] [鲤鱼|lǐ yú] 。 [不过|bù guò] [滑道|huá dào] [还是|hái shì] [那么|nà me] [滑|huá] 。', en: 'That little rascal… All right, all right: three days. I’ll sit and carve carp. But the slipway’s still as slippery as ever.' },
+        { word: 36, en: 'dear (how Xiaoyu’s card begins)' },
+        { who: 'v.herb', t: '[那|nà] [就|jiù] [预防|yù fáng] [一下|yī xià] ： [在|zài] [滑道|huá dào] [上|shang] [钉|dìng] [几|jǐ] [条|tiáo] [防滑|fáng huá] [条|tiáo] ， [比|bǐ] [治疗|zhì liáo] [便宜|pián yi] [多|duō] [了|le] 。 [如果|rú guǒ] [过|guò] [几|jǐ] [天|tiān] [还|hái] [肿|zhǒng] ， [就|jiù] [去|qù] [拍|pāi] [个|gè] [片子|piàn zi] 。 [走|zǒu] [吧|ba] ， [回|huí] [药铺|yào pù] 。', en: 'Then let’s prevent the next one: nail a few non-slip strips on the slipway. A lot cheaper than treatment. If it’s still swollen in a few days, go and get an X-ray. Come on, back to the shop.' },
+        { go: 'v.herb', label: 'Back to the herb shop', why: 'Sister Cen has her orders (and a piece of camphor wood). Walk back to Doctor Wen’s herb shop with him.' },
+        { who: 'v.herb', t: '[每|měi] [个|gè] [病人|bìng rén] [都|dōu] [要|yào] [写|xiě] [病历|bìng lì] 。 [你|nǐ] [说|shuō] ， [我|wǒ] [写|xiě] ： [她|tā] [的|de] [脚踝|jiǎo huái] [今天|jīn tiān] [怎么样|zěn me yàng] ？', en: 'Every patient gets a record. You tell me, I’ll write: how’s her ankle today?' },
+        { say: { en: 'Tell Doctor Wen for the record: her ankle isn’t as swollen as yesterday.', frame: '[她|tā] [的|de] [脚踝|jiǎo huái] ___ 。', model: '[她|tā] [的|de] [脚踝|jiǎo huái] [没有|méi yǒu] [昨天|zuó tiān] [那么|nà me] [肿|zhǒng] [了|le] 。',
+          want: ['[肿|zhǒng]'] } },
+        { who: 'v.herb', t: '[没有|méi yǒu] [昨天|zuó tiān] [那么|nà me] [肿|zhǒng] 。 [不是|bù shì] [骨折|gǔ zhé] 。 [休息|xiū xi] [三|sān] [天|tiān] … [她|tā] [要是|yào shi] [真|zhēn] [能|néng] [休息|xiū xi] [三|sān] [天|tiān] ， [我|wǒ] [就|jiù] [把|bǎ] [这|zhè] [面|miàn] [墙|qiáng] [的|de] [抽屉|chōu ti] [都|dōu] [吃|chī] [了|le] 。', en: 'Not as swollen as yesterday. Not a fracture. Three days’ rest… If she really rests for three days, I’ll eat every drawer on this wall.' },
+        { who: 'mimo', t: '[那|nà] [闻|Wén] [大夫|dài fu] [要|yào] [吃|chī] [很|hěn] [多|duō] [苦|kǔ] [药|yào] [了|le] … [嘻嘻|xī xī] 。', en: 'Then Doctor Wen will be eating a lot of bitter medicine… hee hee.' },
+      ],
+    },
+    // ---------------------------------------------------------------- 3 «过敏季节»: the willow fluff and the pollen fly, and the shop is
+    // full of sneezing. Mimo sneezes too: a cold is a virus and spreads, an allergy doesn't (no fever). Xingxing (v.stream) phones from
+    // her live stream: a visitor can't stop sneezing. Errand: the night market's bench (market.bench): Xiao Pu, a graduate student from
+    // Zhengwu City writing her thesis on the canals' aphids, allergic to pollen (a year in the rainforest without one sneeze), nearsighted,
+    // itchy and irritable; the clip goes viral on Xingxing's stream. Back at the shop: she found it by chance and compared for three days
+    // (一到柳树下就打喷嚏); her conclusion, perfectly clear: willow pollen. 对症下药: one antiallergy pill a day (it may make you
+    // sleepy), a mask and glasses outside, wash your face, don't rub; the hospital if it keeps getting worse.
+    {
+      n: 3, gate: 'v.sprain', title: '[过敏|guò mǐn] [季节|jì jié]', en: 'Allergy season',
+      words: [
+        [39, '[花粉|huā fěn]', 'pollen', 4],
+        [40, '[痒|yǎng]', 'itchy', 4],
+        [41, '[病毒|bìng dú]', 'virus', 4],
+        [42, '[传染|chuán rǎn]', 'be contagious, spread (an illness)', 4],
+        [43, '[过敏|guò mǐn]', 'be allergic; an allergy (对花粉过敏: allergic to pollen)', 4],
+        [44, '[论文|lùn wén]', 'thesis, paper', 4],
+        [45, '[蚜虫|yá chóng]', 'aphid', 4],
+        [46, '[近视|jìn shì]', 'nearsighted', 4],
+        [47, '[烦躁|fán zào]', 'irritable, restless', 4],
+        [48, '[雨林|yǔ lín]', 'rainforest', 4],
+        [49, '[热门|rè mén]', 'popular, in demand (上热门: go viral, trend)', 4],
+        [50, '[偶然|ǒu rán]', 'by chance', 4],
+        [51, '[对比|duì bǐ]', 'compare; a comparison', 4],
+        [52, '[结论|jié lùn]', 'conclusion', 4],
+        [53, '[清清楚楚|qīng qīng chǔ chǔ]', 'perfectly clear', 4],
+        [54, '[抗|kàng]', 'resist, counter (抗过敏药: antiallergy medicine)', 4],
+        [55, '[粒|lì]', '(for pills, grains): 一粒药, one pill', 4],
+        [56, '[化学|huà xué]', 'chemistry', 4],
+      ],
+      phrases: [
+        { k: 3, t: '[对症下药|duì zhèng xià yào] 。', en: 'Prescribe for the symptoms.', note: 'Treat what’s actually wrong, not what it looks like (and, outside the clinic: solve the real problem). Doctor Wen, once the sneezing turns out to be an allergy, not a cold.' },
+      ],
+      steps: [
+        { who: 'v.herb', t: '[今天|jīn tiān] [药铺|yào pù] [里|lǐ] [全|quán] [是|shì] [打|dǎ] [喷嚏|pēn tì] [的|de] [人|rén] 。 [柳絮|liǔ xù] [在|zài] [飞|fēi] ， [花粉|huā fěn] [也|yě] [在|zài] [飞|fēi] 。 [这|zhè] [是|shì] [晚霞镇|Wǎn xiá zhèn] [最|zuì] [忙|máng] [的|de] [季节|jì jié] 。', en: 'Today the shop’s full of sneezing people. The willow fluff is flying, and so is the pollen. It’s Vespera’s busiest season.' },
+        { who: 'mimo', t: '[阿嚏|ā tì] ！ … [我|wǒ] [的|de] [鼻子|bí zi] [好|hǎo] [痒|yǎng] ！ [我|wǒ] [是|shì] [不是|bù shì] [感冒|gǎn mào] [了|le] ？', en: 'Atchoo! …My nose is so itchy! Have I caught a cold?' },
+        { who: 'v.herb', t: '[很多|hěn duō] [人|rén] [以为|yǐ wéi] [是|shì] [感冒|gǎn mào] 。 [感冒|gǎn mào] [是|shì] [病毒|bìng dú] ， [会|huì] [传染|chuán rǎn] ， [还|hái] [常常|cháng cháng] [发烧|fā shāo] 。 [过敏|guò mǐn] [不|bù] [传染|chuán rǎn] ： [眼睛|yǎn jing] [痒|yǎng] 、 [打|dǎ] [喷嚏|pēn tì] 、 [流|liú] [鼻涕|bí tì] ， [但是|dàn shì] [不|bù] [发烧|fā shāo] 。', en: 'Lots of people think it’s a cold. A cold is a virus: it spreads, and it often comes with a fever. An allergy doesn’t spread: itchy eyes, sneezing, a runny nose, but no fever.' },
+        { pick: { q: 'Mimo sneezes and its nose itches, but there’s no fever, and it only happens when the willow fluff flies. What is it?', opts: ['An allergy (pollen, willow fluff): it doesn’t spread.', 'A cold virus: keep away from everyone.', 'A broken nose.'], a: 0,
+          why: '过敏不传染: no fever, and only when the fluff flies. It’s an allergy.' } },
+        { who: 'v.stream', t: '[闻|Wén] [大夫|dài fu] ， [我|wǒ] [是|shì] [星星|Xīng xing] ！ [我|wǒ] [在|zài] [夜市|yè shì] [直播|zhí bō] ， [旁边|páng biān] [有|yǒu] [个|gè] [游客|yóu kè] [一直|yī zhí] [打|dǎ] [喷嚏|pēn tì] ， [眼睛|yǎn jing] [都|dōu] [红|hóng] [了|le] ！ [您|nín] [能|néng] [来|lái] [吗|ma] ？', en: '(on the phone) Doctor Wen, it’s Xingxing! I’m streaming at the night market, and there’s a visitor next to me who can’t stop sneezing: her eyes have gone all red! Can you come?' },
+        { who: 'v.herb', t: '[我|wǒ] [走|zǒu] [不|bù] [开|kāi] ， [药铺|yào pù] [里|lǐ] [都|dōu] [是|shì] [病人|bìng rén] 。 [你|nǐ] [去|qù] [夜市|yè shì] [把|bǎ] [她|tā] [带|dài] [过来|guò lai] 。 [这|zhè] [个|gè] [口罩|kǒu zhào] [给|gěi] [她|tā] 。', en: 'I can’t get away: the shop’s full of patients. You go to the night market and bring her here. Give her this mask.' },
+        { go: { spot: 'market.bench', label: 'The sneezing visitor' }, label: 'A sneeze on the live stream', why: 'Xingxing is streaming from the bench by the big lantern post at the night market, next to a visitor who can’t stop sneezing. Go and bring her to Doctor Wen’s herb shop.' },
+        { who: 'pu', t: '[阿嚏|ā tì] ！ [对不起|duì bu qǐ] … [阿嚏|ā tì] ！ [我|wǒ] [叫|jiào] [小|Xiǎo] [濮|Pú] ， [是|shì] [正午城|Zhèng wǔ chéng] [大学|dà xué] [的|de] [研究生|yán jiū shēng] 。 [我|wǒ] [在|zài] [写|xiě] [论文|lùn wén] ， [研究|yán jiū] [运河|yùn hé] [边|biān] [的|de] [蚜虫|yá chóng] … [阿嚏|ā tì] ！', en: 'Atchoo! Sorry… atchoo! I’m Xiao Pu, a graduate student at Zhengwu City University. I’m writing my thesis on the aphids along the canals… atchoo!' },
+        { who: 'v.stream', t: '[家人|jiā rén] [们|men] ， [这位|zhè wèi] [是|shì] [研究|yán jiū] [植物|zhí wù] [的|de] [小|Xiǎo] [濮|Pú] ！ [她|tā] [对|duì] [花粉|huā fěn] [过敏|guò mǐn] ， [可是|kě shì] [天天|tiān tiān] [研究|yán jiū] [植物|zhí wù] ！', en: 'Folks, this is Xiao Pu, who studies plants! She’s allergic to pollen, and she studies plants every single day!' },
+        { say: { en: 'Ask Xiao Pu about her symptoms: do her eyes itch?', frame: '[你|nǐ] [的|de] [眼睛|yǎn jing] ___ ？', model: '[你|nǐ] [的|de] [眼睛|yǎn jing] [痒|yǎng] [不|bù] [痒|yǎng] ？',
+          want: ['[痒|yǎng]'] } },
+        { who: 'pu', t: '[痒|yǎng] ！ [痒|yǎng] [死|sǐ] [了|le] ！ [我|wǒ] [还|hái] [近视|jìn shì] ： [不|bù] [戴|dài] [眼镜|yǎn jìng] [看|kàn] [不|bù] [见|jiàn] ， [戴|dài] [了|le] [眼镜|yǎn jìng] [又|yòu] [不能|bù néng] [揉|róu] [眼睛|yǎn jing] 。 [我|wǒ] [好|hǎo] [烦躁|fán zào] ！', en: 'Itchy! Unbearably itchy! And I’m nearsighted: without my glasses I can’t see, and with them on I can’t rub my eyes. I’m so irritable!' },
+        { word: 46, en: 'nearsighted (Xiao Pu, who can’t see without her glasses)' },
+        { who: 'pu', t: '[我|wǒ] [在|zài] [雨林|yǔ lín] [里|lǐ] [做|zuò] [了|le] [一|yī] [年|nián] [研究|yán jiū] ， [一|yī] [个|gè] [喷嚏|pēn tì] [都|dōu] [没|méi] [打|dǎ] 。 [到|dào] [了|le] [这里|zhè lǐ] ， [一|yī] [棵|kē] [柳树|liǔ shù] … [阿嚏|ā tì] ！', en: 'I did a whole year of research in the rainforest without a single sneeze. Then I get here, one willow tree… atchoo!' },
+        { who: 'v.stream', t: '[家人|jiā rén] [们|men] ， [这|zhè] [条|tiáo] [视频|shì pín] [已经|yǐ jīng] [上|shàng] [热门|rè mén] [了|le] ！ [快|kuài] [带|dài] [她|tā] [去|qù] [看|kàn] [大夫|dài fu] [吧|ba] ， [我|wǒ] [的|de] [观众|guān zhòng] [都|dōu] [在|zài] [担心|dān xīn] ！', en: 'Folks, this clip’s already trending! Quick, take her to the doctor: my viewers are all worried!' },
+        { go: 'v.herb', label: 'Bring Xiao Pu to the herb shop', why: 'Walk the sneezing Xiao Pu from the night market to Doctor Wen’s herb shop on the craft street (mask on).' },
+        { who: 'v.herb', t: '[坐|zuò] ， [我|wǒ] [看看|kàn kan] [眼睛|yǎn jing] 。 [你|nǐ] [什么|shén me] [时候|shí hou] [打|dǎ] [喷嚏|pēn tì] ？ [一直|yī zhí] [打|dǎ] ， [还是|hái shì] [只|zhǐ] [在|zài] [有些|yǒu xiē] [地方|dì fang] [打|dǎ] ？', en: 'Sit down, let me look at your eyes. When do you sneeze? All the time, or only in certain places?' },
+        { who: 'pu', t: '[我|wǒ] [偶然|ǒu rán] [发现|fā xiàn] ： [在|zài] [水|shuǐ] [边|biān] [不|bù] [打|dǎ] ， [到|dào] [了|le] [柳树|liǔ shù] [下面|xià mian] [就|jiù] [打|dǎ] 。 [我|wǒ] [对比|duì bǐ] [了|le] [三|sān] [天|tiān] ， [每|měi] [次|cì] [都|dōu] [一样|yī yàng] 。', en: 'I found out by chance: by the water I don’t sneeze, but under the willows I do. I compared for three days, and it was the same every time.' },
+        { gram: 'yi_jiu', say: { en: 'Sum up what she found, for Doctor Wen: as soon as she goes under the willows, she sneezes (一…就…).', frame: '[她|tā] ___ 。', model: '[她|tā] [一|yī] [到|dào] [柳树|liǔ shù] [下面|xià mian] [就|jiù] [打|dǎ] [喷嚏|pēn tì] 。',
+          want: [['[一|yī] [到|dào]', '[就|jiù]'], ['[一|yī] [走|zǒu]', '[就|jiù]'], ['[一|yī] [去|qù]', '[就|jiù]']] } },
+        { who: 'pu', t: '[我|wǒ] [的|de] [结论|jié lùn] ： [不是|bù shì] [蚜虫|yá chóng] ， [是|shì] [柳树|liǔ shù] [的|de] [花粉|huā fěn] ！ [数据|shù jù] [清清楚楚|qīng qīng chǔ chǔ] 。', en: 'My conclusion: it’s not the aphids, it’s the willow pollen! The data’s perfectly clear.' },
+        { who: 'v.herb', t: '[对症下药|duì zhèng xià yào] 。 [是|shì] [过敏|guò mǐn] ， [就|jiù] [吃|chī] [抗|kàng] [过敏|guò mǐn] [的|de] [药|yào] 。 [这|zhè] [种|zhǒng] [药|yào] [一|yī] [天|tiān] [一|yī] [粒|lì] ， [可能|kě néng] [会|huì] [有|yǒu] [点|diǎn] [困|kùn] 。 [要是|yào shi] [越来越|yuè lái yuè] [严重|yán zhòng] ， [就|jiù] [去|qù] [医院|yī yuàn] 。', en: 'Treat what you’ve actually got. It’s an allergy, so you take antiallergy medicine. This one is one pill a day; it may make you a bit sleepy. If it keeps getting worse, go to the hospital.' },
+        { who: 'pu', t: '[化学|huà xué] [真|zhēn] [神奇|shén qí] ， [这么|zhè me] [小|xiǎo] [的|de] [一|yī] [粒|lì] [药|yào] … [好|hǎo] [的|de] ， [我|wǒ] [记|jì] [一下|yī xià] 。', en: 'Chemistry is amazing: such a tiny pill… Right, let me note this down.' },
+        { listen: { t: '[一|yī] [天|tiān] [一|yī] [粒|lì] 。 [出门|chū mén] [戴|dài] [口罩|kǒu zhào] [和|hé] [眼镜|yǎn jìng] ， [回来|huí lai] [先|xiān] [洗|xǐ] [脸|liǎn] 。 [别|bié] [揉|róu] [眼睛|yǎn jing] 。', en: 'One pill a day. A mask and glasses when you go out; wash your face first thing when you’re back. Don’t rub your eyes.',
+          opts: ['One pill a day; a mask and glasses outside; wash your face when you’re back; no eye-rubbing.', 'Three pills at once, and rub your eyes hard.', 'No medicine: sit under the willows until you get used to it.'], a: 0 } },
+        { who: 'v.herb', t: '[你|nǐ] [来|lái] [告诉|gào su] [她|tā] [吃|chī] [多少|duō shao] 。 [她|tā] [现在|xiàn zài] [只|zhǐ] [听|tīng] [得|de] [进|jìn] [数字|shù zì] 。', en: 'You tell her how much to take. Right now, numbers are the only thing she’ll listen to.' },
+        { say: { en: 'Tell Xiao Pu: this is antiallergy medicine, one pill a day.', frame: '[这|zhè] [是|shì] [抗|kàng] [过敏|guò mǐn] [药|yào] ， ___ 。', model: '[这|zhè] [是|shì] [抗|kàng] [过敏|guò mǐn] [药|yào] ， [一|yī] [天|tiān] [吃|chī] [一|yī] [粒|lì] 。',
+          want: ['[粒|lì]'] } },
+        { who: 'pu', t: '[一|yī] [天|tiān] [一|yī] [粒|lì] 。 [谢谢|xiè xie] ！ [我|wǒ] [要|yào] [把|bǎ] [这个|zhè ge] [写|xiě] [进|jìn] [论文|lùn wén] [里|lǐ] ： [研究|yán jiū] [植物|zhí wù] [的|de] [人|rén] ， [先|xiān] [要|yào] [研究|yán jiū] [自己|zì jǐ] [的|de] [鼻子|bí zi] 。', en: 'One pill a day. Thank you! I’m putting this in my thesis: anyone who studies plants should study their own nose first.' },
+        { who: 'v.herb', t: '[这|zhè] [个|gè] [结论|jié lùn] [我|wǒ] [同意|tóng yì] 。 … [好|hǎo] [了|le] ， [下|xià] [一|yī] [位|wèi] 。 [又|yòu] [是|shì] [喷嚏|pēn tì] 。', en: 'That conclusion I agree with. …Right: next, please. More sneezing.' },
+      ],
+    },
+    // ---------------------------------------------------------------- 4 «深夜出诊»: eleven at night, the hottest night of the year.
+    // Teacher Xian (v.stage) bursts in: A-Biao fainted at the rehearsal (an ordinary evening one of the carp play, so gate 'v.cast':
+    // after Teacher Xian's read-through has its cast). Calm first: is he awake? (yes: dizzy, feels sick). The
+    // first-aid kit; errand: the water stage (old.stage). Step back and give him air; any illness? No: a day hauling cargo at the
+    // dock, no dinner, no water, then the scenery. No ambulance while he's awake and talking clearly, but the emergency number at once
+    // if he faints again or gets worse; 把他扶到后台的椅子上 (cooler), small sips of water, then a yogurt, no more carrying today.
+    // Everyone argues over whose fault it is (each says their own): nobody's; work together, a break and water every half hour.
+    // Xiaoyu's phone says Teacher Xian shouts «Begin!» at ninety decibels («that's art!»). Back at the shop: the record (患者, not enough
+    // nutrition: instant noodles), 有备无患 (water and a first-aid kit at every rehearsal, a shade tent for daytime set-building),
+    // and «this town needs a proper clinic» (the check-up day's seed).
+    {
+      n: 4, gate: 'v.cast', title: '[深夜|shēn yè] [出诊|chū zhěn]', en: 'The night call',
+      words: [
+        [57, '[晕|yūn]', 'feel dizzy; faint (晕倒: pass out; 头晕: dizzy)', 4],
+        [58, '[吐|tù]', 'vomit, throw up (想吐: feel sick)', 4],
+        [59, '[医疗|yī liáo]', 'medical (care) (医疗箱: a first-aid kit)', 4],
+        [60, '[艘|sōu]', '(for boats): 两艘小船, two little boats', 4],
+        [61, '[救护车|jiù hù chē]', 'ambulance', 4],
+        [62, '[疾病|jí bìng]', 'illness, disease', 4],
+        [63, '[缺|quē]', 'lack, be short of (缺水: short of water)', 4],
+        [64, '[酸奶|suān nǎi]', 'yogurt', 4],
+        [65, '[争|zhēng]', 'argue (over); compete for', 4],
+        [66, '[合作|hé zuò]', 'work together, cooperate', 4],
+        [67, '[分贝|fēn bèi]', 'decibel', 4],
+        [68, '[声波|shēng bō]', 'sound wave', 4],
+        [69, '[患者|huàn zhě]', 'patient (formal, as on a record)', 4],
+        [70, '[营养|yíng yǎng]', 'nutrition', 4],
+        [71, '[遮阴|zhē yīn]', 'give shade', 4],
+        [72, '[诊所|zhěn suǒ]', 'clinic', 4],
+      ],
+      phrases: [
+        { k: 4, t: '[有备无患|yǒu bèi wú huàn] 。', en: 'Be prepared, and there’s nothing to fear.', note: 'If you’re ready for trouble, trouble can’t do much harm. Doctor Wen, after A-Biao faints: water and a first-aid kit at every rehearsal from now on.' },
+      ],
+      steps: [
+        { who: 'v.herb', t: '[晚上|wǎn shang] [十一|shí yī] [点|diǎn] [了|le] 。 [今年|jīn nián] [最|zuì] [热|rè] [的|de] [一|yī] [夜|yè] ， [没|méi] [人|rén] [睡|shuì] [得|de] [着|zháo] 。 [我|wǒ] [正|zhèng] [要|yào] [关门|guān mén] …', en: 'Eleven at night. The hottest night of the year: nobody can sleep. I was just about to close up…' },
+        { who: 'v.stage', t: '[闻|Wén] [大夫|dài fu] ！ [不好|bù hǎo] [了|le] ！ [排练|pái liàn] [的|de] [时候|shí hou] ， [阿彪|Ā biāo] [晕|yūn] [倒|dǎo] [了|le] ！ [就|jiù] [在|zài] [水上|shuǐ shàng] [戏台|xì tái] [上|shang] ！', en: 'Doctor Wen! Something terrible! At the rehearsal, A-Biao fainted! Right there on the water stage!' },
+        { say: { en: 'Stay calm, and ask Teacher Xian what a doctor needs to know first: is A-Biao awake now?', frame: '[他|tā] ___ ？', model: '[他|tā] [现在|xiàn zài] [醒|xǐng] [了|le] [吗|ma] ？',
+          want: ['[醒|xǐng]'] } },
+        { who: 'v.stage', t: '[醒|xǐng] [了|le] ， [醒|xǐng] [了|le] ！ [可是|kě shì] [他|tā] [说|shuō] [头|tóu] [晕|yūn] ， [想|xiǎng] [吐|tù] 。 [大家|dà jiā] [都|dōu] [吓|xià] [坏|huài] [了|le] ！', en: 'He’s awake, he’s awake! But he says his head’s spinning and he feels sick. Everyone’s scared stiff!' },
+        { who: 'v.herb', t: '[醒|xǐng] [了|le] [就|jiù] [好|hǎo] 。 [别|bié] [急|jí] 。 [我|wǒ] [拿|ná] [上|shang] [医疗|yī liáo] [箱|xiāng] ， [我们|wǒ men] [走|zǒu] 。', en: 'Awake is good. Don’t panic. I’ll grab the first-aid kit, and we’ll go.' },
+        { go: { spot: 'old.stage', label: 'A-Biao, on the water stage' }, label: 'The night call', why: 'A-Biao fainted at the rehearsal on the water stage. Hurry there with Doctor Wen and his first-aid kit.' },
+        { who: 'mimo', t: '[阿彪|Ā biāo] [躺|tǎng] [在|zài] [戏台|xì tái] [边|biān] [上|shang] ， [脸色|liǎn sè] [很|hěn] [白|bái] 。 [旁边|páng biān] [停|tíng] [着|zhe] [两|liǎng] [艘|sōu] [小|xiǎo] [船|chuán] 。 [有|yǒu] [人|rén] [拿|ná] [着|zhe] [手机|shǒu jī] ， [要|yào] [叫|jiào] [救护车|jiù hù chē] 。', en: 'A-Biao is lying at the edge of the stage, very pale. Two little boats are tied up beside it. Someone has a phone out, about to call an ambulance.' },
+        { who: 'v.herb', t: '[大家|dà jiā] [往|wǎng] [后|hòu] [站|zhàn] ， [让|ràng] [他|tā] [透|tòu] [透|tòu] [气|qì] 。 [阿彪|Ā biāo] ， [看|kàn] [着|zhe] [我|wǒ] 。 [你|nǐ] [有|yǒu] [没有|méi yǒu] [什么|shén me] [疾病|jí bìng] ？ [心脏|xīn zàng] [有|yǒu] [问题|wèn tí] [吗|ma] ？', en: 'Everyone, step back and give him some air. A-Biao, look at me. Do you have any illnesses? Any trouble with your heart?' },
+        { who: 'abiao', t: '[没有|méi yǒu] … [我|wǒ] [就是|jiù shì] [头|tóu] [晕|yūn] 。 [今天|jīn tiān] [在|zài] [码头|mǎ tóu] [搬|bān] [了|le] [一|yī] [天|tiān] [货|huò] ， [晚饭|wǎn fàn] [没|méi] [吃|chī] ， [水|shuǐ] [也|yě] [没|méi] [喝|hē] … [然后|rán hòu] [又|yòu] [来|lái] [搬|bān] [布景|bù jǐng] 。', en: 'No… I’m just dizzy. I spent all day hauling cargo at the dock, didn’t eat dinner, didn’t drink any water… then I came here to move the scenery.' },
+        { pick: { q: 'Why did A-Biao faint?', opts: ['The heat, no water and no dinner, after a long day of heavy work.', 'A serious heart illness.', 'Teacher Xian’s booming voice.'], a: 0,
+          why: 'No water, no dinner, a hot night and heavy work all day.' } },
+        { who: 'v.herb', t: '[缺|quē] [水|shuǐ] ， [又|yòu] [没|méi] [吃|chī] [饭|fàn] 。 [现在|xiàn zài] [不用|bù yòng] [叫|jiào] [救护车|jiù hù chē] ： [他|tā] [醒|xǐng] [着|zhe] ， [说话|shuō huà] [也|yě] [清楚|qīng chu] 。 [可是|kě shì] [如果|rú guǒ] [他|tā] [又|yòu] [晕|yūn] [了|le] ， [或者|huò zhě] [越来越|yuè lái yuè] [难受|nán shòu] ， [就|jiù] [马上|mǎ shàng] [打|dǎ] [急救|jí jiù] [电话|diàn huà] 。', en: 'Short of water, and no food. No need for an ambulance right now: he’s awake and talking clearly. But if he faints again, or feels worse and worse, call the emergency number straight away.' },
+        { gram: 'ba_place', say: { en: 'Ask two of the actors to help A-Biao over to the chair backstage, where it’s cooler (把…扶到…).', frame: '[请|qǐng] [你们|nǐ men] ___ 。', model: '[请|qǐng] [你们|nǐ men] [把|bǎ] [他|tā] [扶|fú] [到|dào] [后台|hòu tái] [的|de] [椅子|yǐ zi] [上|shang] 。',
+          want: [['[把|bǎ] [他|tā]', '[到|dào]'], ['[把|bǎ] [阿彪|Ā biāo]', '[到|dào]']], no: [{ has: ['[扶|fú] [他|tā] [到|dào]'], tip: 'Moving someone to a place takes 把: 把他扶到椅子上.' }] } },
+        { who: 'v.herb', t: '[很|hěn] [好|hǎo] 。 [谁|shéi] [有|yǒu] [酸奶|suān nǎi] ？ … [阿彪|Ā biāo] ， [听|tīng] [好|hǎo] ， [我|wǒ] [说|shuō] [慢|màn] [一点|yī diǎn] 。', en: 'Good. Has anyone got a yogurt? …A-Biao, listen: I’ll say this slowly.' },
+        { listen: { t: '[一|yī] [小|xiǎo] [口|kǒu] [一|yī] [小|xiǎo] [口|kǒu] [地|de] [喝|hē] [水|shuǐ] 。 [不|bù] [想|xiǎng] [吐|tù] [了|le] ， [再|zài] [吃|chī] [点|diǎn] [酸奶|suān nǎi] 。 [今天|jīn tiān] [不要|bù yào] [再|zài] [搬|bān] [东西|dōng xi] [了|le] 。', en: 'Drink water in small sips. Once you don’t feel sick any more, eat a little yogurt. No more carrying things today.',
+          opts: ['Small sips of water; some yogurt once the sickness passes; no more carrying today.', 'Gulp down a big bottle of water, then back to work.', 'Nothing to eat or drink until tomorrow.'], a: 0 } },
+        { who: 'mimo', t: '[冼|Xiǎn] [老师|lǎo shī] [和|hé] [大家|dà jiā] [争|zhēng] [了|le] [起来|qǐ lai] ： [每|měi] [个|gè] [人|rén] [都|dōu] [说|shuō] [是|shì] [自己|zì jǐ] [的|de] [错|cuò] 。', en: 'Teacher Xian and the others start arguing: every one of them says it’s their own fault.' },
+        { who: 'v.herb', t: '[别|bié] [争|zhēng] [了|le] ， [这|zhè] [不是|bù shì] [谁|shéi] [的|de] [错|cuò] 。 [天|tiān] [这么|zhè me] [热|rè] ， [大家|dà jiā] [要|yào] [合作|hé zuò] ， [互相|hù xiāng] [看|kàn] [着|zhe] [点|diǎn] 。', en: 'Stop arguing: it’s nobody’s fault. In heat like this, everyone has to work together and keep an eye on each other.' },
+        { say: { en: 'Announce the new rule to the troupe: every half hour, everyone takes a break and drinks some water.', frame: '[大家|dà jiā] ___ 。', model: '[大家|dà jiā] [每|měi] [半|bàn] [个|gè] [小时|xiǎo shí] [休息|xiū xi] [一|yī] [次|cì] ， [喝|hē] [点|diǎn] [水|shuǐ] 。',
+          want: [['[休息|xiū xi]', '[水|shuǐ]']] } },
+        { who: 'mimo', t: '[小鱼|Xiǎo yú] [刚才|gāng cái] [用|yòng] [手机|shǒu jī] [测|cè] [了|le] [一下|yī xià] ： [冼|Xiǎn] [老师|lǎo shī] [喊|hǎn] “ [开始|kāi shǐ] ” [的|de] [时候|shí hou] ， [有|yǒu] [九十|jiǔ shí] [分贝|fēn bèi] ！', en: 'Xiaoyu measured it on her phone just now: when Teacher Xian shouts «Begin!», it’s ninety decibels!' },
+        { who: 'v.stage', t: '[九十|jiǔ shí] [分贝|fēn bèi] ？ [那|nà] [是|shì] [艺术|yì shù] ！ [我|wǒ] [的|de] [声波|shēng bō] [要|yào] [传|chuán] [到|dào] [河|hé] [对岸|duì àn] ！', en: 'Ninety decibels? That’s art! My sound waves have to reach the far bank!' },
+        { who: 'v.herb', t: '[艺术|yì shù] [也|yě] [要|yào] [保护|bǎo hù] [耳朵|ěr duo] 。 [阿彪|Ā biāo] [好|hǎo] [多|duō] [了|le] ， [让|ràng] [他|tā] [回家|huí jiā] [睡觉|shuì jiào] 。 [我们|wǒ men] [也|yě] [回|huí] [药铺|yào pù] 。', en: 'Art has to look after ears too. A-Biao’s much better: let him go home to bed. We’ll head back to the shop too.' },
+        { go: 'v.herb', label: 'Back to the herb shop', why: 'A-Biao is sitting up and sipping water. Walk back to the herb shop with Doctor Wen.' },
+        { who: 'v.herb', t: '[每|měi] [个|gè] [患者|huàn zhě] [都|dōu] [要|yào] [有|yǒu] [病历|bìng lì] 。 [患者|huàn zhě] ： [阿彪|Ā biāo] ， [二十|èr shí] [岁|suì] 。 [晕|yūn] [倒|dǎo] [的|de] [原因|yuán yīn] ： [缺|quē] [水|shuǐ] ， [没|méi] [吃|chī] [饭|fàn] ， [太|tài] [累|lèi] 。 [还有|hái yǒu] ， [他|tā] [天天|tiān tiān] [吃|chī] [方便面|fāng biàn miàn] ， [营养|yíng yǎng] [不|bù] [够|gòu] 。', en: 'Every patient gets a record. Patient: A-Biao, twenty. Why he fainted: short of water, no dinner, worn out. Also, he lives on instant noodles: not enough nutrition.' },
+        { word: 69, en: 'patient (the formal word, for the record)' },
+        { who: 'v.herb', t: '[有备无患|yǒu bèi wú huàn] 。 [以后|yǐ hòu] [排练|pái liàn] [的|de] [时候|shí hou] ， [一定|yī dìng] [要|yào] [准备|zhǔn bèi] [什么|shén me] ？ [你|nǐ] [说|shuō] 。', en: 'Be prepared, and there’s nothing to fear. From now on, what must every rehearsal have ready? You tell me.' },
+        { say: { en: 'Tell Doctor Wen what every rehearsal needs from now on: water and a first-aid kit.', frame: '[每|měi] [次|cì] [排练|pái liàn] ___ 。', model: '[每|měi] [次|cì] [排练|pái liàn] [都|dōu] [要|yào] [有|yǒu] [水|shuǐ] [和|hé] [医疗|yī liáo] [箱|xiāng] 。',
+          want: ['[医疗|yī liáo]', '[药箱|yào xiāng]'] } },
+        { who: 'v.herb', t: '[对|duì] 。 [白天|bái tiān] [搭|dā] [布景|bù jǐng] [的|de] [时候|shí hou] ， [还|hái] [要|yào] [搭|dā] [个|gè] [棚子|péng zi] [遮阴|zhē yīn] 。 … [这个|zhè ge] [镇|zhèn] [需要|xū yào] [一|yī] [个|gè] [真正|zhēn zhèng] [的|de] [诊所|zhěn suǒ] 。 [一|yī] [个|gè] [药铺|yào pù] ， [看|kàn] [不|bù] [过来|guò lái] 。', en: 'Right. And when they build the sets in the daytime, a tent for shade, too. …This town needs a proper clinic. One herb shop can’t see to everyone.' },
+        { who: 'mimo', t: '[闻|Wén] [大夫|dài fu] [今天|jīn tiān] [晚上|wǎn shang] [又|yòu] [要|yào] [失眠|shī mián] [了|le] … [他|tā] [在|zài] [想|xiǎng] [什么|shén me] [事情|shì qing] 。', en: 'Doctor Wen’s in for another sleepless night… he’s thinking something over.' },
+      ],
+    },
+    // ---------------------------------------------------------------- 5 «体检日»: three sleepless nights later, Vespera's first free
+    // check-up day for the elderly, set up in the shop like a big hospital (register, triage, the waiting room on the bench by the
+    // door, the exam room); you run the triage desk. Granny Luan sleeps better now (check-up and a flu vaccine); the town's elders
+    // live long. ⚑ The one he worries about: Grandpa Yu (v.guide), whose back has hurt for years and who goes rowing whenever the
+    // word «check-up» comes up. Errand: the old pier, where he's «fixing his boat»: rowed all his life, afraid of an operation;
+    // 既然您的背疼，就去检查一下吧; Doctor Wen's grandfather was his closest friend, who told him for forty years to mind his back;
+    // fifty steps up to the bridge twice a day. Back at the shop: 讳疾忌医, three years of it. Muscles, not bones: stretches every
+    // morning, never lift the boat alone, an X-ray if it gets worse. No operation («I'd have come three years ago!»). Thirty-one
+    // elders plus Grandpa Yu, his biggest achievement; you mastered triage in a day; a check-up day every year. Keepsake: his
+    // grandfather's little festival herb pouch (香囊; 'herbpouch'). And Doctor Wen's own check-up? «Tonight I'll sleep early. Probably.»
+    {
+      n: 5, gate: 'v.cast', title: '[体检|tǐ jiǎn] [日|rì]', en: 'Check-up day',
+      words: [
+        [73, '[设立|shè lì]', 'set up, establish', 4],
+        [74, '[体检|tǐ jiǎn]', 'physical checkup', 4],
+        [75, '[挂号|guà hào]', 'register (at a clinic or hospital)', 4],
+        [76, '[分诊|fēn zhěn]', 'triage', 4],
+        [77, '[候诊室|hòu zhěn shì]', 'waiting room (at a clinic)', 4],
+        [78, '[诊室|zhěn shì]', 'exam room, consulting room', 4],
+        [79, '[分诊台|fēn zhěn tái]', 'triage desk', 4],
+        [80, '[分诊单|fēn zhěn dān]', 'triage slip', 4],
+        [81, '[儿科|ér kē]', 'pediatrics (儿科医生: a pediatrician)', 4],
+        [82, '[逃避|táo bì]', 'escape, dodge (a problem)', 4],
+        [83, '[疫苗|yì miáo]', 'vaccine (打疫苗: get vaccinated)', 4],
+        [84, '[体重|tǐ zhòng]', 'body weight', 4],
+        [85, '[寿命|shòu mìng]', 'lifespan', 4],
+        [86, '[辈子|bèi zi]', 'lifetime (一辈子: all one’s life)', 4],
+        [87, '[手术|shǒu shù]', 'operation, surgery', 4],
+        [88, '[知心|zhī xīn]', 'close, understanding (知心朋友: a close friend)', 4],
+        [89, '[级|jí]', 'step (of stairs): 五十级台阶, fifty steps', 4],
+        [90, '[成就|chéng jiù]', 'achievement', 4],
+        [91, '[掌握|zhǎng wò]', 'master, get the hang of', 4],
+      ],
+      phrases: [
+        { k: 5, t: '[讳疾忌医|huì jí jì yī] 。', en: 'Hide the illness, avoid the doctor.', note: 'Refusing to admit a problem, and so never getting it fixed (about health, or anything else). Doctor Wen, when Grandpa Yu finally comes in after three years of dodging his back.' },
+      ],
+      keep: { zh: '[小|xiǎo] [香囊|xiāng náng]', en: 'Doctor Wen’s little herb pouch, his grandfather’s festival recipe', icon: 'herbpouch' },
+      steps: [
+        { who: 'v.herb', t: '[我|wǒ] [三|sān] [个|gè] [晚上|wǎn shang] [没|méi] [睡|shuì] [好|hǎo] ， [一直|yī zhí] [在|zài] [想|xiǎng] [这|zhè] [件|jiàn] [事|shì] 。 [今天|jīn tiān] [是|shì] [晚霞镇|Wǎn xiá zhèn] [第一|dì yī] [个|gè] [体检|tǐ jiǎn] [日|rì] ： [老人|lǎo rén] [免费|miǎn fèi] [体检|tǐ jiǎn] 。 [我|wǒ] [在|zài] [药铺|yào pù] [里|lǐ] [设立|shè lì] [了|le] [一|yī] [个|gè] [小|xiǎo] [医院|yī yuàn] 。', en: 'Three nights without proper sleep, thinking about this. Today is Vespera’s first check-up day: free check-ups for the elderly. I’ve set up a little hospital in the shop.' },
+        { who: 'v.herb', t: '[跟|gēn] [大|dà] [医院|yī yuàn] [一样|yī yàng] ： [先|xiān] [挂号|guà hào] ， [再|zài] [分诊|fēn zhěn] ， [然后|rán hòu] [在|zài] [候诊室|hòu zhěn shì] [等|děng] ， [叫|jiào] [到|dào] [名字|míng zi] [就|jiù] [进|jìn] [诊室|zhěn shì] 。', en: 'Just like a big hospital: first you register, then triage, then you wait in the waiting room, and when your name’s called, you go into the exam room.' },
+        { who: 'mimo', t: '[柜台|guì tái] [变成|biàn chéng] [了|le] [挂号|guà hào] [处|chù] ， [门口|mén kǒu] [的|de] [长椅|cháng yǐ] [变成|biàn chéng] [了|le] [候诊室|hòu zhěn shì] 。 [已经|yǐ jīng] [有|yǒu] [好多|hǎo duō] [老人|lǎo rén] [在|zài] [排队|pái duì] [了|le] ！', en: 'The counter has turned into the registration desk, and the bench by the door into the waiting room. Lots of old folks are already lining up!' },
+        { pick: { q: 'At Doctor Wen’s check-up day, as at a big hospital, what comes first?', opts: ['挂号: you register; then triage, then the waiting room.', 'You walk straight into the exam room.', 'You pay at the end and skip the queue.'], a: 0,
+          why: '先挂号，再分诊: first register, then triage, then wait for your name.' } },
+        { who: 'v.herb', t: '[你|nǐ] [坐|zuò] [分诊台|fēn zhěn tái] 。 [问|wèn] [每|měi] [个|gè] [人|rén] [哪里|nǎ lǐ] [不|bù] [舒服|shū fu] ， [写|xiě] [一|yī] [张|zhāng] [分诊单|fēn zhěn dān] ， [再|zài] [送|sòng] [进|jìn] [诊室|zhěn shì] 。 [小|xiǎo] [孩子|hái zi] [也|yě] [来|lái] [了|le] ？ [我|wǒ] [不是|bù shì] [儿科|ér kē] [医生|yī shēng] … [算|suàn] [了|le] ， [一起|yī qǐ] [看|kàn] 。', en: 'You take the triage desk. Ask everyone what’s bothering them, write a triage slip, and send them into the exam room. Kids have come too? I’m not a pediatrician… oh, never mind: I’ll see them all.' },
+        { who: 'v.herb', t: '[只有|zhǐ yǒu] [一|yī] [个|gè] [人|rén] [我|wǒ] [担心|dān xīn] ： [俞|Yú] [爷爷|yé ye] 。 [他|tā] [的|de] [背|bèi] [疼|téng] [了|le] [好|hǎo] [几|jǐ] [年|nián] ， [可是|kě shì] [一直|yī zhí] [逃避|táo bì] 。 [我|wǒ] [一|yī] [说|shuō] “ [体检|tǐ jiǎn] ” ， [他|tā] [就|jiù] [去|qù] [划|huá] [船|chuán] 。', en: 'There’s only one person I’m worried about: Grandpa Yu. His back has hurt for years, but he keeps dodging it. The moment I say «check-up», he goes off rowing.' },
+        { who: 'luan', t: '[分诊|fēn zhěn] [的|de] [小|xiǎo] [大夫|dài fu] ， [你|nǐ] [好|hǎo] ！ [我|wǒ] [现在|xiàn zài] [睡|shuì] [得|de] [好|hǎo] [多|duō] [了|le] 。 [今天|jīn tiān] [我|wǒ] [来|lái] [体检|tǐ jiǎn] ， [顺便|shùn biàn] [打|dǎ] [流感|liú gǎn] [疫苗|yì miáo] 。', en: 'Hello, little triage doctor! I’m sleeping much better now. I’m here for my check-up today, and my flu vaccine while I’m at it.' },
+        { say: { en: 'Read her triage slip out to Doctor Wen: Granny Luan wants a check-up, and a flu vaccine too.', frame: '[栾|Luán] [奶奶|nǎi nai] ___ 。', model: '[栾|Luán] [奶奶|nǎi nai] [要|yào] [体检|tǐ jiǎn] ， [还|hái] [要|yào] [打|dǎ] [疫苗|yì miáo] 。',
+          want: [['[体检|tǐ jiǎn]', '[疫苗|yì miáo]']] } },
+        { who: 'v.herb', t: '[栾|Luán] [奶奶|nǎi nai] ， [体重|tǐ zhòng] [正常|zhèng cháng] ， [血压|xuè yā] [也|yě] [不错|bù cuò] 。 [我们|wǒ men] [镇|zhèn] [上|shang] [的|de] [老人|lǎo rén] [寿命|shòu mìng] [都|dōu] [很|hěn] [长|cháng] ： [天天|tiān tiān] [走|zǒu] [桥|qiáo] ， [天天|tiān tiān] [聊天|liáo tiān] 。', en: 'Granny Luan: weight normal, blood pressure good too. The old folks in this town all live long lives: crossing bridges every day, chatting every day.' },
+        { who: 'v.herb', t: '[人|rén] [都|dōu] [来|lái] [了|le] ， [就|jiù] [差|chà] [一|yī] [个|gè] 。 [你|nǐ] [去|qù] [老|lǎo] [码头|mǎ tóu] [找|zhǎo] [俞|Yú] [爷爷|yé ye] 。 [他|tā] [肯定|kěn dìng] [在|zài] [那里|nà lǐ] [假装|jiǎ zhuāng] [修|xiū] [船|chuán] 。', en: 'Everyone’s here but one. Go to the old pier and find Grandpa Yu. He’ll be there, pretending to fix his boat.' },
+        { go: 'v.guide', label: 'Fetch Grandpa Yu', why: 'Everyone has come for the check-up but Grandpa Yu. Find him at the old pier (he’ll be «fixing his boat») and bring him to Doctor Wen.' },
+        { who: 'v.guide', t: '[体检|tǐ jiǎn] ？ [我|wǒ] ？ [我|wǒ] [划|huá] [了|le] [一|yī] [辈子|bèi zi] [的|de] [船|chuán] ， [身体|shēn tǐ] [好|hǎo] [得|de] [很|hěn] ！ [你|nǐ] [看|kàn] ， [我|wǒ] [正在|zhèng zài] [修|xiū] [船|chuán] [呢|ne] 。', en: 'A check-up? Me? I’ve rowed boats all my life: I’m as fit as a fiddle! Look, I’m busy fixing my boat.' },
+        { who: 'v.guide', t: '[背|bèi] ？ [是|shì] [有|yǒu] [一点|yī diǎn] [疼|téng] 。 [七十八|qī shí bā] [岁|suì] [了|le] ， [谁|shéi] [的|de] [背|bèi] [不|bù] [疼|téng] ？ [我|wǒ] [去|qù] [了|le] ， [他|tā] [一定|yī dìng] [要|yào] [给|gěi] [我|wǒ] [做|zuò] [手术|shǒu shù] ！', en: 'My back? Well, it hurts a little. At seventy-eight, whose back doesn’t? If I go, he’ll want to operate on me for sure!' },
+        { gram: 'jiran', say: { en: 'Persuade Grandpa Yu (with 您): since his back hurts, he should go and have it checked (既然…就…).', frame: '[既然|jì rán] ___ 。', model: '[既然|jì rán] [您|nín] [的|de] [背|bèi] [疼|téng] ， [就|jiù] [去|qù] [检查|jiǎn chá] [一下|yī xià] [吧|ba] 。',
+          want: [['[既然|jì rán]', '[就|jiù]']], no: [{ has: ['[既然|jì rán]', '[所以|suǒ yǐ]'], tip: '既然 pairs with 就: 既然您的背疼，就去检查一下吧.' }] } },
+        { who: 'v.guide', t: '[既然|jì rán] [你|nǐ] [都|dōu] [这么|zhè me] [说|shuō] [了|le] … [闻|Wén] [大夫|dài fu] [的|de] [爷爷|yé ye] ， [是|shì] [我|wǒ] [的|de] [知心|zhī xīn] [朋友|péng you] 。 [四十|sì shí] [年|nián] [来|lái] ， [他|tā] [天天|tiān tiān] [说|shuō] ： “ [老|lǎo] [俞|Yú] ， [你|nǐ] [的|de] [背|bèi] [要|yào] [小心|xiǎo xīn] 。 ” [我|wǒ] [一|yī] [次|cì] [也|yě] [没|méi] [听|tīng] 。', en: 'Well, since you put it like that… Doctor Wen’s grandfather was my closest friend. For forty years he told me, every day: «Old Yu, mind that back.» I didn’t listen once.' },
+        { who: 'v.guide', t: '[从|cóng] [码头|mǎ tóu] [到|dào] [桥|qiáo] [上|shang] [有|yǒu] [五十|wǔ shí] [级|jí] [台阶|tái jiē] ， [我|wǒ] [每天|měi tiān] [爬|pá] [两|liǎng] [次|cì] 。 [好|hǎo] [吧|ba] ， [我|wǒ] [去|qù] 。 [可是|kě shì] [说好|shuō hǎo] [了|le] ： [不|bù] [做|zuò] [手术|shǒu shù] ！', en: 'From the pier up to the bridge there are fifty steps, and I climb them twice a day. All right, I’ll go. But it’s agreed: no operation!' },
+        { word: 86, en: 'lifetime (一辈子: all his life, at the oars)' },
+        { go: 'v.herb', label: 'Grandpa Yu’s check-up', why: 'Grandpa Yu has agreed (more or less). Walk him to Doctor Wen’s herb shop for his check-up before he changes his mind.' },
+        { who: 'v.herb', t: '[俞|Yú] [爷爷|yé ye] ， [您|nín] [终于|zhōng yú] [来|lái] [了|le] 。 [讳疾忌医|huì jí jì yī] ， [三|sān] [年|nián] [了|le] 。 [别|bié] [怕|pà] ， [不|bù] [做|zuò] [手术|shǒu shù] 。 [我|wǒ] [看看|kàn kan] … [这里|zhè lǐ] [疼|téng] [吗|ma] ？ [这里|zhè lǐ] [呢|ne] ？', en: 'Grandpa Yu, you’ve finally come. Three years of hiding it from the doctor. Don’t worry: no operation. Let me see… Does it hurt here? And here?' },
+        { who: 'v.herb', t: '[是|shì] [肌肉|jī ròu] ， [不是|bù shì] [骨头|gǔ tou] 。 [划|huá] [了|le] [一|yī] [辈子|bèi zi] [船|chuán] ， [背|bèi] [累|lèi] [了|le] 。 [不|bù] [严重|yán zhòng] ， [但是|dàn shì] [要|yào] [听|tīng] [话|huà] 。', en: 'It’s the muscles, not the bones. A lifetime of rowing, and the back is tired. Nothing serious, but you have to do as you’re told.' },
+        { listen: { t: '[每天|měi tiān] [早上|zǎo shang] [做|zuò] [十|shí] [分钟|fēn zhōng] [伸展|shēn zhǎn] [运动|yùn dòng] ， [不要|bù yào] [一|yī] [个|gè] [人|rén] [抬|tái] [船|chuán] 。 [要是|yào shi] [越来越|yuè lái yuè] [疼|téng] ， [就|jiù] [去|qù] [医院|yī yuàn] [拍|pāi] [个|gè] [片子|piàn zi] 。', en: 'Ten minutes of stretches every morning, and never lift the boat on your own. If it hurts more and more, go to the hospital for an X-ray.',
+          opts: ['Stretches every morning, never lift the boat alone, an X-ray if it gets worse.', 'An operation next week.', 'Stay in bed for a month and stop walking.'], a: 0 } },
+        { who: 'v.guide', t: '[就|jiù] [这样|zhè yàng] ？ [不用|bù yòng] [手术|shǒu shù] ？ [哈哈|hā hā] ！ [早|zǎo] [知道|zhī dào] [这样|zhè yàng] ， [我|wǒ] [三|sān] [年|nián] [前|qián] [就|jiù] [来|lái] [了|le] ！', en: 'That’s all? No operation? Ha ha! If I’d known, I’d have come three years ago!' },
+        { who: 'v.herb', t: '[三十一|sān shí yī] [位|wèi] [老人|lǎo rén] ， [加上|jiā shàng] [俞|Yú] [爷爷|yé ye] 。 [这|zhè] [是|shì] [我|wǒ] [最|zuì] [大|dà] [的|de] [成就|chéng jiù] ， [比|bǐ] [十|shí] [年|nián] [急诊|jí zhěn] [还|hái] [大|dà] 。 [你|nǐ] [呢|ne] ， [一|yī] [天|tiān] [就|jiù] [掌握|zhǎng wò] [了|le] [分诊|fēn zhěn] 。', en: 'Thirty-one old folks, plus Grandpa Yu. That’s my biggest achievement: bigger than ten years in the ER. And you: you got the hang of triage in a single day.' },
+        { say: { en: 'Make a suggestion: let’s hold a check-up day every year.', frame: '[我们|wǒ men] [每|měi] [年|nián] ___ 。', model: '[我们|wǒ men] [每|měi] [年|nián] [都|dōu] [办|bàn] [一|yī] [次|cì] [体检|tǐ jiǎn] [日|rì] [吧|ba] 。',
+          want: ['[体检|tǐ jiǎn]'] } },
+        { who: 'v.herb', t: '[好|hǎo] ， [每|měi] [年|nián] [一|yī] [次|cì] 。 [这个|zhè ge] [给|gěi] [你|nǐ] ： [一|yī] [个|gè] [小|xiǎo] [香囊|xiāng náng] 。 [我|wǒ] [爷爷|yé ye] [每|měi] [年|nián] [过节|guò jié] [都|dōu] [做|zuò] ， [里面|lǐ miàn] [是|shì] [香|xiāng] [草|cǎo] ， [能|néng] [赶|gǎn] [蚊子|wén zi] 。', en: 'Right: once a year. This is for you: a little herb pouch. My grandfather made them every year for the festival. Fragrant herbs inside: they keep the mosquitoes away.' },
+        { who: 'v.guide', t: '[闻|Wén] [大夫|dài fu] ， [那|nà] [你|nǐ] [呢|ne] ？ [你|nǐ] [三|sān] [个|gè] [晚上|wǎn shang] [没|méi] [睡|shuì] [好|hǎo] ， [什么|shén me] [时候|shí hou] [给|gěi] [自己|zì jǐ] [体检|tǐ jiǎn] ？', en: 'And you, Doctor Wen? Three nights without proper sleep: when’s your own check-up?' },
+        { who: 'v.herb', t: '… [今天|jīn tiān] [晚上|wǎn shang] [我|wǒ] [早|zǎo] [点|diǎn] [睡|shuì] 。 [大概|dà gài] 。', en: '…Tonight I’ll go to bed early. Probably.' },
+      ],
+    },
+  ],
+});

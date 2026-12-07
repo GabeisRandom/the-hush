@@ -12,6 +12,15 @@
 //   VESB.train(dest) the evening railcar: ≈14 m along x, origin on the rails' top; userData.board (its destination board)
 //   VESB.U           the dither's uniforms: the engine sets uFocus to you every frame (like MERB.U)
 //   VESB.WATER       the canals' water height (pad coords) · VESB.SIGNS the sign keys each pad reads with T.sign(key)
+// Part 2 (W-B2): two more pads, `craft` (the craft street: a roofed street gate with its 手艺街 / 職人通り board, the lantern maker's,
+// the music room, the herbalist / the clinic (the language when it's built), the boatyard and its slip, a bench, a rack, the pier) and
+// `tea` (the teahouse, indoors: the counter and the stove, eight low tables, the storytelling platform (zh a folding fan and a 醒木; ja a
+// kamishibai), the alcove, the storeroom, the garden, a window over the canal). Builds read T.flag(name) (ves_city.js makes a pad again
+// when a flag it read changes): p2 (craft: the shops open, the strings of paper, the hosts' spots at their counters; old: the teahouse's
+// noren and the lane's gate, before it the lane's closed notice), stageLit (old: the water stage's lanterns, its paper footlamps, painted
+// wave flats, the rehearsal poster), carpLanterns (old, market, craft: carp lanterns on the canals' strings; tea: the window's painting).
+// The workshops' fronts and roofs go in K.nc, a batch that casts no shadow (the sun reaches a host at the counter), and craft's
+// overhangs too (K.overShadow = false). Part 2's keepsake icons are drawn at the end of this file.
 const VESB = (() => {
   if (typeof THREE === 'undefined' || typeof TK === 'undefined') return null;
   const INK = '#2b2235', G = TK.G, M4 = TK.M4, TAU2 = Math.PI * 2, PI = Math.PI;
@@ -134,13 +143,22 @@ const VESB = (() => {
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: signTex(text, Object.assign({ w, h }, o)), side: o.double ? THREE.DoubleSide : THREE.FrontSide, fog: true }));
   }
   // the sign keys each pad asks T.sign for (ves_text.js); until it has one, a stand-in in the language
-  const SIGNS = { station: ['station', 'timetable', 'map', 'gate', 'ferry'], old: ['bridge', 'stage', 'teahouse', 'shrine', 'well', 'inn', 'ferry'], market: ['market', 'notice', 'stall', 'lamp', 'ferry'], inn: ['desk', 'rules', 'kitchen'] };
+  // (part 2, W-B2: craft · the craft street's gate board (its name), the four workshops' boards, the ferry's; tea · the teahouse's own board
+  // over its counter, the tea menu; old · the lane's notice (closed, until part 2) and the carp play's poster (once the stage is lit))
+  const SIGNS = { station: ['station', 'timetable', 'map', 'gate', 'ferry'], old: ['bridge', 'stage', 'teahouse', 'shrine', 'well', 'inn', 'ferry', 'closed', 'poster'], market: ['market', 'notice', 'stall', 'lamp', 'ferry'], inn: ['desk', 'rules', 'kitchen'],
+    craft: ['craft', 'lantern', 'music', 'herb', 'boatyard', 'ferry'], tea: ['tea', 'menu'] };
   const FALL = {
-    zh: { station: '晚霞镇站', timetable: '开往阿尔巴', map: '导游图', gate: '晚霞镇', ferry: '渡船', bridge: '古石桥', stage: '水上戏台', teahouse: '茶馆', shrine: '河神小庙', well: '古井', inn: '晚霞客栈', market: '夜市', notice: '通知', stall: '阿福煎饼', lamp: '大灯笼', desk: '前台', rules: '住店须知', kitchen: '厨房' },
-    ja: { station: 'ベスペラ駅', timetable: 'アルバ行き', map: '案内図', gate: 'ようこそ ベスペラ へ', ferry: '渡し舟', bridge: '石橋', stage: '水上舞台', teahouse: '茶屋', shrine: '水神さま', well: '古井戸', inn: '旅館 ゆうばえ', market: '夜市', notice: 'お知らせ', stall: 'たこ焼き', lamp: '大提灯', desk: 'フロント', rules: 'お客さまへ', kitchen: '厨房' },
+    zh: { station: '晚霞镇站', timetable: '开往阿尔巴', map: '导游图', gate: '晚霞镇', ferry: '渡船', bridge: '古石桥', stage: '水上戏台', teahouse: '茶馆', shrine: '河神小庙', well: '古井', inn: '晚霞客栈', market: '夜市', notice: '通知', stall: '阿福煎饼', lamp: '大灯笼', desk: '前台', rules: '住店须知', kitchen: '厨房',
+      craft: '手艺街', lantern: '卞记灯笼', music: '琴行', herb: '闻氏药铺', boatyard: '岑家船厂', tea: '茶馆', menu: '茶单', closed: '今晚不营业', poster: '《龙门的鲤鱼》' },
+    ja: { station: 'ベスペラ駅', timetable: 'アルバ行き', map: '案内図', gate: 'ようこそ ベスペラ へ', ferry: '渡し舟', bridge: '石橋', stage: '水上舞台', teahouse: '茶屋', shrine: '水神さま', well: '古井戸', inn: '旅館 ゆうばえ', market: '夜市', notice: 'お知らせ', stall: 'たこ焼き', lamp: '大提灯', desk: 'フロント', rules: 'お客さまへ', kitchen: '厨房',
+      craft: '職人通り', lantern: '提灯 宗助', music: '楽器店', herb: '浜野診療所', boatyard: '渚造船', tea: '茶屋', menu: 'お品書き', closed: '今晩はお休み', poster: '『竜門の鯉』' },
   };
   const langNow = () => { try { const g = typeof window !== 'undefined' && window.__g && window.__g.state; return (g && g.lang) || (typeof LEX !== 'undefined' && LEX.lang) || 'zh'; } catch (e) { return 'zh'; } };
   const sgn = (T, k) => { let s = ''; try { s = T && T.sign ? T.sign(k) : ''; } catch (e) { /* */ } return s || (FALL[langNow()] || FALL.zh)[k] || ''; };
+  // the town's states, read at build time (VES's T.flag: p2 · part 2 is open, stageLit · the water stage is in use, carpLanterns · the
+  // hundred carp lanterns are up); a sign you can read only once the town's text has a card for it (the new keys)
+  const flagOf = (T, k) => { try { return !!(T && T.flag && T.flag(k)); } catch (e) { return false; } };
+  const hasCard = k => { try { return !!(typeof VESTXT !== 'undefined' && VESTXT && VESTXT.SIGNS && VESTXT.SIGNS[k]); } catch (e) { return false; } };
   // ------------------------------------------------------------ a little map painter (the minimap's picture): rects, circles and lines in pad coords
   function painter(w, d) {
     const ops = [];
@@ -734,6 +752,76 @@ const VESB = (() => {
     const Bt = K.Bt, tilt = o.float ? 0 : (o.tilt || 0.12);
     Bt.at(x, WATER + (o.float ? 0 : 0.1), z, ry, () => Bt.atM(new THREE.Matrix4().makeRotationX(tilt), () => boatPieces(Bt, K.HL, { lamp: false, oar: false, roof: o.roof })));
   }
+  // ------------------------------------------------------------ part 2's lanterns (W-B2). A carp lantern: red-orange paper, a gold belly, two
+  // ribs, a forked tail, fins, round eyes and an open mouth, its head toward its own +x (ry turns it), tipped up a little as if it leaps; its
+  // glow goes in HL. A plain paper lantern drying (no glow), and a lantern's bare bamboo frame (the lantern maker's half-made ones).
+  const CARP = { body: '#ff6a3c', belly: '#ffbe6a', fin: '#ff8c4a', dark: '#c8402a' };
+  function carpLan(Bt, HL, x, y, z, ry = 0, s = 1, o = {}) {
+    const tip = o.tip === undefined ? 0.28 : o.tip;
+    Bt.at(x, y, z, ry, () => Bt.atM(new THREE.Matrix4().makeRotationZ(tip), () => {
+      Bt.ball(0, 0, 0, 0.44 * s, 0.22 * s, 0.2 * s, CARP.body, { glow: true, lo: true, ink: 0.022 * s });
+      Bt.ball(0.04 * s, -0.08 * s, 0, 0.34 * s, 0.12 * s, 0.16 * s, CARP.belly, { glow: true, lo: true, ink: 0 });
+      for (const rx0 of [0.12, -0.14]) { const f = Math.sqrt(1 - Math.pow(rx0 / 0.44, 2)); Bt.cyl(rx0 * s, 0, 0, 0.22 * s * f + 0.006 * s, 0.02 * s, CARP.dark, { rz: PI / 2, d: 0.2 * s * f + 0.006 * s, ink: 0, six: true, glow: true }); }
+      for (const sg of [-1, 1]) Bt.box(-0.56 * s, sg * 0.1 * s, 0, 0.3 * s, 0.17 * s, 0.03 * s, CARP.fin, { glow: true, rz: -sg * 0.62, ink: 0.012 * s });
+      Bt.box(-0.02 * s, 0.22 * s, 0, 0.26 * s, 0.1 * s, 0.025 * s, CARP.dark, { glow: true, rz: -0.18, ink: 0.01 * s });
+      for (const sg of [-1, 1]) Bt.box(0.14 * s, -0.13 * s, sg * 0.17 * s, 0.14 * s, 0.03 * s, 0.08 * s, CARP.fin, { glow: true, ry: sg * 0.5, ink: 0 });
+      for (const sg of [-1, 1]) { Bt.cyl(0.3 * s, 0.05 * s, sg * 0.15 * s, 0.05 * s, 0.02 * s, '#fff6e6', { rx: PI / 2, six: true, glow: true, ink: 0 }); Bt.cyl(0.31 * s, 0.05 * s, sg * 0.163 * s, 0.025 * s, 0.01 * s, INK, { rx: PI / 2, six: true, ink: 0 }); }
+      Bt.cyl(0.43 * s, -0.01 * s, 0, 0.06 * s, 0.03 * s, '#7a2418', { rz: PI / 2, six: true, ink: 0 });
+    }));
+    const p = Bt.tp(x, y, z); HL.push([p[0], p[1], p[2], CARP.body, o.k === undefined ? 0.5 : o.k]);
+    return p;
+  }
+  function dryLan(Bt, x, y, z, c = '#efe2c4', s = 1) {
+    const rx = 0.3 * s, ry = 0.36 * s;
+    Bt.ball(x, y, z, rx, ry, rx, c, { lo: true, ink: 0.022 * s });
+    for (const h of [-0.2, 0.2]) Bt.cyl(x, y + h * s, z, rx * Math.sqrt(1 - Math.pow(h / 0.36, 2)) + 0.006 * s, 0.016 * s, '#b8a07a', { ink: 0 });
+    Bt.cyl(x, y + ry, z, 0.14 * s, 0.07 * s, '#2f2622', { ink: 0 }).cyl(x, y - ry, z, 0.14 * s, 0.07 * s, '#2f2622', { ink: 0 });
+  }
+  function frameLan(Bt, x, y, z, s = 1) {
+    const rx = 0.3 * s, ry = 0.36 * s, BB = '#c9a25a', N = 8;
+    for (const hh of [-0.22, 0, 0.22]) { const r = rx * Math.sqrt(1 - Math.pow(hh / 0.36, 2)); for (let i = 0; i < N; i++) { const a0 = i / N * TAU2, a1 = (i + 1) / N * TAU2; Bt.bar(x + Math.cos(a0) * r, y + hh * s, z + Math.sin(a0) * r, x + Math.cos(a1) * r, y + hh * s, z + Math.sin(a1) * r, 0.016 * s, BB, { ink: 0 }); } }
+    const pts = []; for (let k = 0; k <= 5; k++) { const t = -PI / 2 + k / 5 * PI; pts.push([Math.cos(t) * rx, Math.sin(t) * ry]); }
+    for (let i = 0; i < 3; i++) { const a = i / 3 * PI, ca = Math.cos(a), sa = Math.sin(a); for (let k = 0; k < 5; k++) for (const sg of [-1, 1]) Bt.bar(x + sg * pts[k][0] * ca, y + pts[k][1], z + sg * pts[k][0] * sa, x + sg * pts[k + 1][0] * ca, y + pts[k + 1][1], z + sg * pts[k + 1][0] * sa, 0.016 * s, BB, { ink: 0 }); }
+    Bt.cyl(x, y + ry, z, 0.14 * s, 0.07 * s, '#2f2622', { ink: 0 }).cyl(x, y - ry, z, 0.14 * s, 0.07 * s, '#2f2622', { ink: 0 });
+  }
+  // a carp lantern pole: bamboo on a stone foot, a crossbar, two carps hung from its ends leaping away from each other (ry: the crossbar's
+  // heading); o.sh: [dx, dz] toward the water (their light on it)
+  function carpPole(K, x, z, o = {}) {
+    const Bt = K.Bt, h = o.h || 3.7, ry = o.ry || 0, c = Math.cos(ry), sn = Math.sin(ry), arm = 0.62;
+    Bt.box(x, 0.12, z, 0.36, 0.24, 0.36, STONE, { ink: 0.02 }).cyl(x, h / 2, z, 0.055, h, '#9a8a52', { ink: 0.02 });
+    for (const yy of [0.9, 1.9, 2.9]) Bt.cyl(x, yy, z, 0.068, 0.04, '#7d6e3e', { ink: 0 });
+    Bt.bar(x - c * (arm + 0.12), h - 0.1, z + sn * (arm + 0.12), x + c * (arm + 0.12), h - 0.1, z - sn * (arm + 0.12), 0.05, '#7d6e3e', { ink: 0.01 });
+    for (const sg of [-1, 1]) {
+      const ax = x + sg * c * arm, az = z - sg * sn * arm;
+      Bt.box(ax, h - 0.38, az, 0.02, 0.5, 0.02, INK, { ink: 0 });
+      const p = carpLan(Bt, K.HL, ax, h - 0.85, az, ry + (sg > 0 ? 0 : PI), o.s || 0.9, { k: 0.55 });
+      if (o.sh) K.SH.push([p[0], p[2], CARP.body, o.sh[0], o.sh[1], o.len || 2.4]);
+    }
+    K.C(x, z, 0.2);
+  }
+  // (part 2) a street gate: two square wooden posts on stone feet, a tie beam and a head beam that barely pass the posts, braces (a wide
+  // gate), a small tiled roof with its ridge, the name board between the beams, a lantern inside each post: a plain town gate, never a
+  // shrine's. → the board's middle (batch coordinates)
+  function streetGate(Bt, HL, x, z, ry, w = 5, o = {}) {
+    const H = o.h || 4.4, bw = Math.min(2.7, w - 0.6);
+    let mid = null;
+    Bt.at(x, 0, z, ry, () => {
+      for (const s of [-1, 1]) {
+        Bt.box(s * w / 2, 0.22, 0, 0.62, 0.44, 0.62, STONE, { ink: 0.03 }).box(s * w / 2, (H + 0.44) / 2, 0, 0.36, H - 0.44, 0.36, WOODD, { ink: 0.03 });
+        if (w > 4) Bt.bar(s * (w / 2 - 0.18), H - 1.05, 0, s * (w / 2 - 0.75), H - 0.36, 0, 0.14, WOOD, { t2: 0.2, ink: 0.01 });
+      }
+      Bt.box(0, H - 1.55, 0, w, 0.26, 0.28, WOOD, { ink: 0.02 }).box(0, H - 0.2, 0, w + 0.6, 0.34, 0.4, WOODD, { ink: 0.03 });
+      Bt.box(0, H - 0.88, 0, bw, 1.0, 0.16, '#3e2a22', { ink: 0.03 });
+      for (const s of [-1, 1]) Bt.box(s * (bw / 2 + 0.05), H - 0.88, 0, 0.1, 1.08, 0.22, WOOD, { ink: 0.01 });
+      Bt.box(0, H + 0.02, 0, w + 1.2, 0.08, 1.2, WOOD, { ink: 0.01 });
+      Bt.roof(0, H + 0.06, 0, w + 1.6, 0.75, 1.5, ROOF, { ink: 0.04 });
+      Bt.box(0, H + 0.82, 0, w + 1.3, 0.2, 0.26, RIDGE, { ink: 0.03 });
+      for (const s of [-1, 1]) Bt.box(s * (w / 2 + 0.68), H + 0.9, 0, 0.22, 0.3, 0.3, RIDGE, { ink: 0.02 });
+      for (const s of [-1, 1]) hang(Bt, HL, s * (w / 2 - 0.55), H - 1.68, 0, 0.18, o.lamp || 'orange', 0.8);
+      mid = Bt.tp(0, H - 0.88, 0);
+    });
+    return mid;
+  }
   // ------------------------------------------------------------ the pads. Their geography (world): the station west, the old town, the night
   // market east, all along the river (each pad's +z side); the Dragon Gate's hill up the river past the market (the river comes out of its
   // tunnel), the far tower on its hill to the north, low sun in the west.
@@ -743,7 +831,8 @@ const VESB = (() => {
   // finishing a pad: the batch, halos, shimmer, willows, water → MERB.build's contract
   function finish(K, o = {}) {
     K.Bt.build(K.root, { shadow: true });
-    if (K.over) K.over.build(K.root, { shadow: true, over: true });
+    if (K.nc) K.nc.build(K.root, { shadow: false });
+    if (K.over) K.over.build(K.root, { shadow: K.overShadow !== false, over: true });
     halos(K.root, K.HL);
     const sh = shimmer(K.root, K.SH), wl = willows(K.root, K.wil);
     if (K.wat.length) water(K.root, K.wat);
@@ -879,7 +968,7 @@ const VESB = (() => {
   };
   // ------------------------------------------------------------ the old town's pieces: the water stage, the river god's shrine, the well, a
   // garden wall, the carp pictures (the stage's faded board, a faded banner)
-  const stopName = (T, k) => { let s = ''; try { s = T && T.stop ? T.stop(k) : ''; } catch (e) { /* */ } return s || ({ zh: { station: '车站', old: '古镇', market: '夜市' }, ja: { station: '駅', old: '古町', market: '夜市' } }[langNow()] || {})[k] || ''; };
+  const stopName = (T, k) => { let s = ''; try { s = T && T.stop ? T.stop(k) : ''; } catch (e) { /* */ } return s || ({ zh: { station: '车站', old: '古镇', market: '夜市', craft: '手艺街', tea: '茶馆' }, ja: { station: '駅', old: '古町', market: '夜市', craft: '職人通り', tea: '茶屋' } }[langNow()] || {})[k] || ''; };
   function drawCarp(c, w, h) {
     c.fillStyle = '#6d4a3a'; c.fillRect(0, 0, w, h);
     const R = rng(23); c.fillStyle = 'rgba(160,140,120,0.25)'; for (let i = 0; i < 40; i++) c.fillRect(R() * w, R() * h, 2 + R() * 18, 1 + R() * 2);
@@ -908,9 +997,118 @@ const VESB = (() => {
     K.Bt.roof(mx, h, mz, ax ? L + 0.3 : 0.9, 0.45, ax ? 0.9 : L + 0.3, ROOF, { ink: 0.03, ry: ax ? 0 : PI / 2 });
     if (ax) K.S(mx, mz, L / 2, 0.3); else K.S(mx, mz, 0.3, L / 2);
   }
+  // (part 2) the carp play's painted backdrop: a night sky and a moon, cloud scrolls, cliffs with pines, the waterfall in their gap, mist and
+  // waves at its foot, and the little carp leaping up the falls (the town's own play: never the old cartoon's picture)
+  function drawCarpFall(c, w, h) {
+    const R = rng(31), L = Math.max(2, h * 0.009), ink = (lw = L) => { c.strokeStyle = INK; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); };
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b2556'); g.addColorStop(0.55, '#3a3c78'); g.addColorStop(1, '#6a5c8e'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,240,200,0.9)'; for (let i = 0; i < 40; i++) c.fillRect(R() * w, R() * h * 0.45, 2, 2);
+    c.fillStyle = 'rgba(255,236,180,0.18)'; c.beginPath(); c.arc(w * 0.82, h * 0.2, h * 0.17, 0, TAU2); c.fill();
+    c.fillStyle = '#f6e7b4'; c.beginPath(); c.arc(w * 0.82, h * 0.2, h * 0.11, 0, TAU2); c.fill(); ink();
+    // cloud scrolls (a row of round puffs with a curl at each end)
+    const cloud = (x, y, s) => {
+      c.fillStyle = '#cfc6e6'; c.beginPath(); for (const [dx, dy, r] of [[-1.4, 0.15, 0.45], [-0.7, -0.15, 0.6], [0.1, -0.25, 0.7], [0.9, -0.05, 0.55], [1.5, 0.15, 0.4]]) { c.moveTo(x + (dx + r) * s, y + dy * s); c.arc(x + dx * s, y + dy * s, r * s, 0, TAU2); }
+      c.fill(); c.fillRect(x - 1.6 * s, y + 0.1 * s, 3.3 * s, 0.45 * s);
+      for (const e of [-1, 1]) { c.beginPath(); for (let t = 0; t < 3 * PI; t += 0.2) { const r = 0.32 * s * (1 - t / (3 * PI)); const px = x + e * 1.7 * s + Math.cos(e * t) * r, py = y + 0.35 * s + Math.sin(e * t) * r; if (t) c.lineTo(px, py); else c.moveTo(px, py); } ink(L * 0.8); }
+    };
+    cloud(w * 0.14, h * 0.16, h * 0.075); cloud(w * 0.36, h * 0.09, h * 0.06); cloud(w * 0.62, h * 0.14, h * 0.065);
+    // the cliffs (dark green-blue, lighter ledges) and the pines on them
+    const cliff = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h))); c.closePath(); c.fill(); ink(L * 1.3); };
+    cliff([[0, 0.34], [0.12, 0.3], [0.22, 0.36], [0.33, 0.27], [0.41, 0.31], [0.43, 1], [0, 1]], '#2e4a52');
+    cliff([[1, 0.38], [0.88, 0.33], [0.78, 0.4], [0.66, 0.29], [0.58, 0.32], [0.56, 1], [1, 1]], '#2e4a52');
+    c.strokeStyle = '#4d6c6a'; c.lineWidth = L * 1.2; for (const [x0, y0, x1] of [[0.03, 0.5, 0.3], [0.08, 0.62, 0.38], [0.02, 0.74, 0.25], [0.62, 0.5, 0.95], [0.6, 0.64, 0.86], [0.7, 0.76, 0.98]]) { c.beginPath(); c.moveTo(x0 * w, y0 * h); c.lineTo(x1 * w, (y0 + 0.02) * h); c.stroke(); }
+    const pine = (x, y, s) => { c.fillStyle = '#1f3a34'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - s * (1 - k * 0.22), y - k * s * 0.55); c.lineTo(x, y - (k + 1.4) * s * 0.55); c.lineTo(x + s * (1 - k * 0.22), y - k * s * 0.55); c.closePath(); c.fill(); ink(L * 0.8); } };
+    for (const [x, y, s] of [[0.06, 0.33, 0.035], [0.17, 0.32, 0.03], [0.3, 0.29, 0.04], [0.7, 0.31, 0.04], [0.84, 0.35, 0.032], [0.94, 0.38, 0.03]]) pine(x * w, y * h, s * w * 0.5);
+    // the waterfall: pale streaks falling from the lip, foam and mist at its foot
+    c.fillStyle = '#9ccbe0'; c.fillRect(w * 0.42, h * 0.3, w * 0.16, h * 0.62);
+    c.strokeStyle = '#f2fbff'; c.lineWidth = L * 1.5; for (let i = 0; i < 14; i++) { const x = w * (0.425 + i * 0.0115); c.beginPath(); c.moveTo(x, h * (0.3 + R() * 0.05)); c.lineTo(x + (R() - 0.5) * 4, h * (0.86 + R() * 0.05)); c.stroke(); }
+    c.beginPath(); c.moveTo(w * 0.42, h * 0.3); c.quadraticCurveTo(w * 0.5, h * 0.27, w * 0.58, h * 0.3); ink(L * 1.4);
+    // the waves (rows of scalloped blue with white crests) and the mist over them
+    for (let row = 0; row < 3; row++) {
+      const y = h * (0.82 + row * 0.07), r = h * 0.06;
+      c.fillStyle = ['#3d73a0', '#2f6290', '#26527c'][row];
+      c.beginPath(); c.moveTo(0, h); for (let x = -r + (row % 2) * r; x < w + r * 2; x += r * 2) c.arc(x, y + r, r, PI, 0); c.lineTo(w, h); c.closePath(); c.fill();
+      c.strokeStyle = '#eef7ff'; c.lineWidth = L * 1.2; for (let x = -r + (row % 2) * r; x < w + r * 2; x += r * 2) { c.beginPath(); c.arc(x, y + r, r * 0.7, PI * 1.1, PI * 1.9); c.stroke(); }
+    }
+    c.fillStyle = 'rgba(240,246,255,0.75)'; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(w * (0.38 + i * 0.03), h * (0.86 + (i % 2) * 0.02), h * (0.04 + R() * 0.03), 0, TAU2); c.fill(); }
+    // the little carp, leaping up the falls (head up), drops flying off it
+    c.save(); c.translate(w * 0.5, h * 0.55); c.rotate(-1.15);
+    const S = h * 0.2;
+    c.fillStyle = '#ff7a3c'; c.beginPath(); c.moveTo(-1.0 * S, 0); c.lineTo(-1.45 * S, -0.42 * S); c.quadraticCurveTo(-1.25 * S, 0, -1.45 * S, 0.42 * S); c.closePath(); c.fill(); ink();
+    c.beginPath(); c.ellipse(0, 0, S, S * 0.38, 0, 0, TAU2); c.fill(); ink(L * 1.3);
+    c.fillStyle = '#ffc070'; c.beginPath(); c.ellipse(0.05 * S, 0.17 * S, S * 0.75, S * 0.14, 0, 0, TAU2); c.fill();
+    c.strokeStyle = '#c8452a'; c.lineWidth = L; for (let i = 0; i < 5; i++) for (const yy of [-0.14, 0.06]) { c.beginPath(); c.arc((-0.55 + i * 0.22) * S, yy * S, S * 0.11, -1.2, 1.2); c.stroke(); }
+    c.fillStyle = '#ff9a50'; c.beginPath(); c.moveTo(-0.25 * S, -0.36 * S); c.quadraticCurveTo(0.05 * S, -0.62 * S, 0.3 * S, -0.34 * S); c.closePath(); c.fill(); ink();
+    c.beginPath(); c.moveTo(0.2 * S, 0.3 * S); c.lineTo(0.05 * S, 0.58 * S); c.lineTo(0.38 * S, 0.33 * S); c.closePath(); c.fill(); ink();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.arc(0.68 * S, -0.1 * S, S * 0.1, 0, TAU2); c.fill(); ink(L * 0.8); c.fillStyle = INK; c.beginPath(); c.arc(0.7 * S, -0.1 * S, S * 0.05, 0, TAU2); c.fill();
+    c.beginPath(); c.moveTo(0.98 * S, 0.06 * S); c.quadraticCurveTo(1.25 * S, 0.3 * S, 1.1 * S, 0.5 * S); ink(L * 0.9);
+    c.restore();
+    c.fillStyle = '#e8f6ff'; for (let i = 0; i < 12; i++) { const a = R() * TAU2, d = h * (0.2 + R() * 0.12); c.beginPath(); c.ellipse(w * 0.5 + Math.cos(a) * d * 1.2, h * 0.6 + Math.sin(a) * d * 0.7, 3 + R() * 4, 5 + R() * 5, a, 0, TAU2); c.fill(); }
+    // the painted cloth's grain
+    c.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 160; i++) c.fillRect(R() * w, R() * h, 1 + R() * 3, 1);
+  }
+  // (part 2) the carp play's poster: red paper, the title (the sign's text) over a carp leaping a wave under a big moon
+  function drawPoster(c, w, h) {
+    c.fillStyle = '#c9443a'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#ffd88a'; c.lineWidth = w * 0.02; c.strokeRect(w * 0.06, h * 0.05, w * 0.88, h * 0.9);
+    c.fillStyle = '#f6e7b4'; c.beginPath(); c.arc(w * 0.5, h * 0.56, w * 0.3, 0, TAU2); c.fill();
+    c.fillStyle = '#2f6290'; c.beginPath(); c.moveTo(w * 0.1, h * 0.9); for (let i = 0; i < 4; i++) c.arc(w * (0.2 + i * 0.2), h * 0.8, w * 0.1, PI, 0); c.lineTo(w * 0.9, h * 0.9); c.closePath(); c.fill();
+    c.strokeStyle = '#eef7ff'; c.lineWidth = w * 0.015; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w * (0.2 + i * 0.2), h * 0.8, w * 0.07, PI * 1.1, PI * 1.9); c.stroke(); }
+    c.save(); c.translate(w * 0.5, h * 0.58); c.rotate(-0.9);
+    const S = w * 0.22;
+    c.fillStyle = '#ff7a3c'; c.beginPath(); c.moveTo(-0.95 * S, 0); c.lineTo(-1.4 * S, -0.4 * S); c.lineTo(-1.25 * S, 0); c.lineTo(-1.4 * S, 0.4 * S); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(0, 0, S, S * 0.4, 0, 0, TAU2); c.fill(); c.strokeStyle = INK; c.lineWidth = w * 0.012; c.stroke();
+    c.fillStyle = '#ffc070'; c.beginPath(); c.ellipse(0.05 * S, 0.18 * S, S * 0.72, S * 0.14, 0, 0, TAU2); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.arc(0.66 * S, -0.1 * S, S * 0.07, 0, TAU2); c.fill();
+    c.restore();
+  }
   // the water stage on its stilts in the river (its front toward −z, the bank): dusty, its curtain drawn, its lanterns dead, a faded carp
-  // on its board, a carp weathervane on the roof
-  function waterStage(K, cx, cz) {
+  // on its board, a carp weathervane on the roof. lit (part 2, stageLit): in use for rehearsals, its lanterns lit (and a string of them under
+  // the front beam, footlights), the curtain drawn back to the sides, the painted backdrop hung at the back, two rows of cut-out waves
+  // (part 2) the lit stage's cut-out waves: flat boards painted with a row of curling waves, blue, their crests white, outlined in ink (a
+  // canvas with no background, alpha-tested); rows [[z, w, h, shift]] in one mesh, facing the audience (−z) and from behind alike
+  let WAVE_T = null;
+  function waveTex() {
+    if (WAVE_T) return WAVE_T;
+    WAVE_T = TK.canvasTex(1536, 128, (c, w, h) => {
+      const N = 7, u = w / N, Y = f => h * f;
+      const outline = () => {
+        c.beginPath(); c.moveTo(0, h);
+        for (let i = 0; i < N; i++) {
+          const a = i * u;
+          c.lineTo(a, Y(0.66));
+          c.bezierCurveTo(a + u * 0.28, Y(0.64), a + u * 0.34, Y(0.1), a + u * 0.62, Y(0.08));
+          c.bezierCurveTo(a + u * 0.86, Y(0.06), a + u * 0.97, Y(0.3), a + u * 0.86, Y(0.44));
+          c.bezierCurveTo(a + u * 0.8, Y(0.5), a + u * 0.7, Y(0.42), a + u * 0.74, Y(0.34));
+          c.bezierCurveTo(a + u * 0.8, Y(0.5), a + u * 0.9, Y(0.66), a + u, Y(0.66));
+        }
+        c.lineTo(w, h); c.closePath();
+      };
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5a9ccc'); g.addColorStop(0.5, '#2f6a9e'); g.addColorStop(1, '#1f4a78');
+      outline(); c.fillStyle = g; c.fill();
+      c.save(); outline(); c.clip(); c.strokeStyle = 'rgba(160,205,235,0.75)'; c.lineWidth = Y(0.035); c.lineCap = 'round';
+      for (let i = 0; i < N; i++) { const a = i * u; for (const k of [0.12, 0.24]) { c.beginPath(); c.moveTo(a + u * (0.05 + k), Y(0.95)); c.bezierCurveTo(a + u * (0.25 + k), Y(0.7), a + u * (0.3 + k * 0.6), Y(0.3 + k), a + u * (0.55 + k * 0.4), Y(0.2 + k)); c.stroke(); } }
+      c.restore();
+      c.strokeStyle = '#f4fbff'; c.fillStyle = '#f4fbff'; c.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        const a = i * u;
+        c.lineWidth = Y(0.09); c.beginPath(); c.moveTo(a + u * 0.42, Y(0.24)); c.bezierCurveTo(a + u * 0.52, Y(0.1), a + u * 0.8, Y(0.08), a + u * 0.86, Y(0.3)); c.stroke();
+        c.lineWidth = Y(0.05); c.beginPath(); c.arc(a + u * 0.79, Y(0.37), Y(0.07), -0.3, PI * 1.1); c.stroke();
+        for (const [dx, dy, r] of [[0.95, 0.2, 0.035], [1.0, 0.1, 0.025], [0.92, 0.05, 0.02]]) { c.beginPath(); c.arc(a + u * dx, Y(dy), Y(r), 0, TAU2); c.fill(); }
+      }
+      outline(); c.strokeStyle = INK; c.lineWidth = Y(0.045); c.lineJoin = 'round'; c.stroke();
+    });
+    WAVE_T.wrapS = THREE.RepeatWrapping;
+    return WAVE_T;
+  }
+  function waveRows(rows) {
+    const pos = [], uv = [], idx = [];
+    rows.forEach(([z, w, h, du], k) => { const b = k * 4; pos.push(-w / 2, 0, z, w / 2, 0, z, w / 2, h, z, -w / 2, h, z); uv.push(du, 0, du + 1, 0, du + 1, 1, du, 1); idx.push(b, b + 1, b + 2, b, b + 2, b + 3); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: waveTex(), alphaTest: 0.5, side: THREE.DoubleSide }));
+    m.renderOrder = 1; return m;
+  }
+  function waterStage(K, cx, cz, lit = false) {
     const Bt = K.Bt, W = 12, D = 8, FY = 0.8, WD = '#5a4436', RED = '#7e4a40';
     Bt.at(cx, 0, cz, 0, () => {
       for (const x of [-5.4, -1.8, 1.8, 5.4]) for (const z of [-3.4, 0, 3.4]) {
@@ -922,12 +1120,16 @@ const VESB = (() => {
       for (let x = -5.5; x < 5.6; x += 0.9) Bt.box(x, FY + 0.195, 0, 0.03, 0.01, D - 0.3, '#665446', { ink: 0 });
       // the back wall (a painted panel of waves, faded), the side walls, the front pillars and beam
       Bt.box(0, FY + 2.45, 3.8, W - 0.4, 4.5, 0.25, '#5e534d', { ink: 0.04 });
-      for (let i = 0; i < 4; i++) Bt.box(0, FY + 0.9 + i * 0.55, 3.66, W - 1.4, 0.08, 0.03, '#7a8a8a', { ink: 0 });
+      if (!lit) for (let i = 0; i < 4; i++) Bt.box(0, FY + 0.9 + i * 0.55, 3.66, W - 1.4, 0.08, 0.03, '#7a8a8a', { ink: 0 });
       for (const s of [-1, 1]) Bt.box(s * 5.85, FY + 2.45, 1.0, 0.25, 4.5, 5.4, '#5e534d', { ink: 0.04 });
       for (const s of [-1, 1]) { Bt.cyl(s * 5.6, FY + 2.4, -3.7, 0.2, 4.6, RED, { ink: 0.03 }); Bt.box(s * 5.6, FY + 0.25, -3.7, 0.5, 0.2, 0.5, '#4a3a32', { ink: 0.02 }); }
       Bt.box(0, FY + 4.62, -3.7, W + 0.2, 0.42, 0.36, RED, { ink: 0.03 }).box(0, FY + 5.25, -3.82, 3.45, 1.05, 0.12, '#4a3424', { ink: 0.03 });
-      // the curtain, drawn: folds of faded red, a valance
-      for (let i = 0; i < 16; i++) { const x = -5.1 + i * 0.68; Bt.box(x, FY + 2.25, -3.35 + (i % 2) * 0.08, 0.7, 4.0, 0.08, i % 2 ? '#5e2a30' : '#6b3038', { ink: 0 }); }
+      // the curtain, drawn: folds of faded red, a valance (lit: gathered to the sides, a gold cord round each)
+      if (!lit) for (let i = 0; i < 16; i++) { const x = -5.1 + i * 0.68; Bt.box(x, FY + 2.25, -3.35 + (i % 2) * 0.08, 0.7, 4.0, 0.08, i % 2 ? '#5e2a30' : '#6b3038', { ink: 0 }); }
+      else for (const s of [-1, 1]) {
+        for (let i = 0; i < 4; i++) Bt.box(s * (5.25 - i * 0.24), FY + 2.25, -3.3 + (i % 2) * 0.1, 0.3, 4.0, 0.14, i % 2 ? '#8a2e36' : '#a33a40', { ink: 0.01 });
+        Bt.box(s * 4.95, FY + 1.7, -3.28, 0.9, 0.1, 0.32, '#e0b040', { ink: 0 });
+      }
       Bt.box(0, FY + 4.15, -3.48, W - 0.8, 0.5, 0.1, '#7a3a3e', { ink: 0.02 });
       for (let i = 0; i < 12; i++) Bt.box(-5.0 + i * 0.91, FY + 3.86, -3.5, 0.5, 0.14, 0.08, '#8a6a3a', { ink: 0 });
       // the roof: hipped, its corners turned up; the carp weathervane
@@ -936,18 +1138,35 @@ const VESB = (() => {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bt.bar(sx * (W / 2 + 0.6), ry0 + 0.05, 0.1 + sz * (D / 2 + 0.6), sx * (W / 2 + 1.5), ry0 + 0.55, 0.1 + sz * (D / 2 + 1.5), 0.14, ROOF, { t2: 0.28, ink: 0.03 });
       Bt.cyl(0, ry0 + 2.6, 0.1, 0.04, 1.3, INK, { ink: 0 });
       Bt.ball(0.05, ry0 + 3.1, 0.1, 0.42, 0.17, 0.06, '#b8683a', { ink: 0.015 }).box(0.55, ry0 + 3.14, 0.1, 0.3, 0.3, 0.04, '#a5592e', { ink: 0.015, rz: 0.6 }).ball(-0.2, ry0 + 3.15, 0.15, 0.03, 0.03, 0.03, INK, { ink: 0 });
-      // the dead lanterns at the front's corners (grey paper, unlit), one torn
-      for (const s of [-1, 1]) {
+      // the dead lanterns at the front's corners (grey paper, unlit), one torn (lit: two new red ones, a string of them under the beam,
+      // footlights along the front edge, two rows of cut-out waves for the carp play)
+      if (!lit) for (const s of [-1, 1]) {
         const x = s * 5.1, y = FY + 3.85, z = -4.3;
         Bt.box(x, y + 0.55, z, 0.02, 0.3, 0.02, INK, { ink: 0 }).ball(x, y, z, 0.3, 0.36, 0.3, s < 0 ? '#a89c8a' : '#988c7a', { ink: 0.02, lo: true });
         Bt.cyl(x, y + 0.36, z, 0.15, 0.08, '#2f2622', { ink: 0 }).cyl(x, y - 0.36, z, 0.15, 0.08, '#2f2622', { ink: 0 });
         if (s > 0) Bt.box(x + 0.18, y - 0.1, z - 0.18, 0.04, 0.3, 0.2, '#3a2c26', { ink: 0, ry: 0.6 });
       }
+      else {
+        for (const s of [-1, 1]) { const p = hang(Bt, K.HL, s * 5.1, FY + 4.4, -4.3, 0.2, 'red', 1.05, { k: 0.7 }); K.SH.push([p[0], p[2], 'red', 0, -1, 2.2], [p[0], p[2], 'red', s, 0, 3.2]); }
+        lanString(Bt, K.HL, [-5.3, FY + 4.38, -3.95], [5.3, FY + 4.38, -3.95], 7, 0.3, ['red', 'gold', 'red', 'cream'], 0.48);
+        for (let i = 0; i < 9; i++) {
+          const x = -4.8 + i * 1.2;
+          Bt.box(x, FY + 0.22, -3.66, 0.3, 0.06, 0.22, '#2f2622', { ink: 0.01 }).box(x, FY + 0.35, -3.66, 0.22, 0.2, 0.16, LC.cream, { glow: true, ink: 0.012 }).box(x, FY + 0.465, -3.66, 0.27, 0.03, 0.2, '#2f2622', { ink: 0 });
+          const p = Bt.tp(x, FY + 0.4, -3.6); K.HL.push([p[0], p[1], p[2], LC.gold, 0.3]);
+        }
+        for (const z of [-2.3, -1.5]) for (let i = 0; i < 5; i++) Bt.box(-4.4 + i * 2.2, FY + 0.32, z + 0.14, 0.05, 0.26, 0.26, WD, { ink: 0 });
+        const p = Bt.tp(0, FY + 2.6, -0.5); K.HL.push([p[0], p[1], p[2], LIT, 0.45, true]);
+      }
       // a few steps down to the water at its side (the old landing), dry now
       for (let i = 0; i < 4; i++) Bt.box(6.4 + i * 0.01, FY - 0.25 - i * 0.55, -1.8 + i * 0.6, 0.9, 0.18, 0.6, '#6b5444', { ink: 0.02 });
     });
     const cb = sign('', 3.25, 0.88, { draw: drawCarp, drawKey: 'carp', bg: '#6d4a3a' }); cb.position.set(cx, FY + 5.25, cz - 3.9); cb.rotation.y = PI; K.root.add(cb);
-    K.pm.rect(cx - W / 2, cx + W / 2, cz - D / 2, cz + D / 2, '#5a4a40', true);
+    if (lit) {
+      const bd = sign('', W - 1.5, 4.05, { draw: drawCarpFall, drawKey: 'carpfall', bg: '#1b2556', px: 1024, edge: '#3e2a22' }); bd.position.set(cx, FY + 2.42, cz + 3.6); bd.rotation.y = PI; K.root.add(bd);
+      const wv = waveRows([[-2.3, 10.6, 0.62, 0], [-1.5, 10.6, 0.84, 0.5]]); wv.position.set(cx, FY + 0.19, cz); K.root.add(wv);
+      K.anims.push((dt, t) => { wv.material.map.offset.x = Math.sin(t * 0.7) * 0.035; });
+    }
+    K.pm.rect(cx - W / 2, cx + W / 2, cz - D / 2, cz + D / 2, lit ? '#8a5a40' : '#5a4a40', true);
   }
   // the river god's little shrine (its front toward +z): a stone base, white walls, red pillars, a tiled roof with a carp on its ridge, the
   // carp figure inside, offerings, two candles
@@ -984,9 +1203,13 @@ const VESB = (() => {
   // ------------------------------------------------------------ the old town (90 × 80): the canal through its middle (three bridges: the big
   // stone arch, a flat slab bridge, a little arch), the river along the south with the ferry's pier and the dark water stage on its stilts,
   // white houses and dark roofs in rows (the inn's front and door, the closed teahouse), the well's little square, the river god's shrine by
-  // the water, willows, lantern strings over the canal, boats left on the mud
+  // the water, willows, lantern strings over the canal, boats left on the mud. Part 2's states (T.flag): p2 · the teahouse open again (its
+  // door, lanterns, a short curtain) and the lane to the craft street through a little gate arch at the north street's east end (until then
+  // the garden wall there, a paper notice on it: closed this evening); stageLit · the water stage lit for rehearsals, the carp play's poster
+  // on the bank; carpLanterns · carp lanterns on poles along the canal and the river
   B.old = (P, T) => {
     const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm;
+    const p2 = flagOf(T, 'p2'), lit = flagOf(T, 'stageLit'), carps = flagOf(T, 'carpLanterns');
     pm.rect(-45, 45, -40, 40, '#8b8579').rect(-45, 45, -3, 3, '#3f6a72').rect(-45, 45, 27, 40, '#3f6a72');
     pm.rect(2.3, 5.7, -7.2, 7.2, '#a7a194', true).rect(-29.4, -26.6, -4.4, 4.4, '#a7a194', true).rect(29.6, 32.4, -6, 6, '#a7a194', true);
     paving(K.root, [[-45, 45, -40, -3, 0, 0, '#8b8579'], [-45, 45, 3, 27, 0, 0, '#8b8579'], [-10, -1, -22, -10, 0.005, 0, '#9a9488'], [-3, 9, 9.6, 19.4, 0.005, 0, '#958f84']]);
@@ -1012,7 +1235,13 @@ const VESB = (() => {
     K.house({ x: -21, z: -14.5, w: 8, d: 9, fl: 2, face: 's', door: -1.5, lit: 0.6, seed: 42 });
     K.house({ x: -13.5, z: -14.5, w: 7, d: 9, fl: 1, face: 's', pent: true, shut: true, lit: 0.35, seed: 43 });
     K.house({ x: 3, z: -14.5, w: 7, d: 9, fl: 2, face: 's', door: 1.5, lit: 0.65, seed: 44 });
-    K.house({ x: 15.5, z: -15, w: 11, d: 10, fl: 2, face: 's', shut: true, lit: 0.25, seed: 45 });
+    if (!p2) K.house({ x: 15.5, z: -15, w: 11, d: 10, fl: 2, face: 's', shut: true, lit: 0.25, seed: 45 });
+    else {
+      K.house({ x: 15.5, z: -15, w: 11, d: 10, fl: 2, face: 's', door: 0, lit: 0.85, lant: 'red', seed: 45 });
+      Bt.box(15.5, 2.36, -9.78, 1.7, 0.05, 0.05, WOODD, { ink: 0 });
+      for (const o of [-0.5, 0, 0.5]) Bt.box(15.5 + o, 1.98, -9.76, 0.46, 0.72, 0.02, '#4f6a3e', { ink: 0.01 });
+      Bt.box(15.5, 2.0, -9.74, 0.3, 0.3, 0.01, '#efe4c8', { ink: 0 });
+    }
     Bt.bar(10.4, 3.9, -9.86, 10.4, 3.9, -8.9, 0.07, WOODD, { ink: 0.01 }).box(10.4, 2.95, -8.95, 0.03, 1.9, 0.03, INK, { ink: 0 });
     K.board('teahouse', 10.4, 2.95, -8.92, 0, 0.62, 1.7, { vert: true, bg: '#7d8a66', fg: '#f4ecd8', px: 160 });
     Bt.box(15.5, 2.75, -9.8, 7.5, 0.22, 0.22, '#8a7a5a', { ink: 0.02 });
@@ -1047,7 +1276,18 @@ const VESB = (() => {
     // the gates at the street's ends: the way to the station (west), to the night market (east); their boards name the way
     { const m = gateArch(Bt, HL, -44.2, 6.4, PI / 2, 5.4, { h: 4.4 }); K.board('', m[0] + 0.1, m[1], m[2], PI / 2, 2.4, 0.8, { bg: '#3e2a22', fg: '#ffd88a', px: 512, text: stopName(T, 'station') }); K.C(-44.2, 3.7, 0.48); K.C(-44.2, 9.1, 0.48); }
     { const m = gateArch(Bt, HL, 44.2, 23.2, PI / 2, 5.2, { h: 4.4 }); K.board('', m[0] - 0.1, m[1], m[2], -PI / 2, 2.4, 0.8, { bg: '#3e2a22', fg: '#ffd88a', px: 512, text: stopName(T, 'market') }); K.C(44.2, 20.6, 0.48); K.C(44.2, 25.8, 0.48); }
-    gwall(K, 44.7, -9.9, 44.7, -3.8, 2.2); gwall(K, 44.7, 3.8, 44.7, 9.8, 2.2); gwall(K, -44.7, 19.3, -44.7, 26.4, 2.2);
+    // (the north street's east end: the lane to the craft street; closed until part 2, a notice pinned to the garden wall)
+    if (p2) {
+      gwall(K, 44.7, -9.9, 44.7, -7.75, 2.2);
+      const m = streetGate(Bt, HL, 44.2, -5.75, PI / 2, 3.2, { h: 4.0 });
+      K.board('', m[0] - 0.1, m[1], m[2], -PI / 2, 2.3, 0.75, { bg: '#3e2a22', fg: '#ffd88a', px: 512, text: stopName(T, 'craft') });
+      K.C(44.2, -7.35, 0.48); K.C(44.2, -4.15, 0.48);
+    } else {
+      gwall(K, 44.7, -9.9, 44.7, -3.8, 2.2);
+      K.board('closed', 44.5, 1.45, -6.85, -PI / 2, 1.2, 0.5, { bg: '#f3ead6', fg: '#8a2f2a', px: 384 });
+      for (const z of [-7.38, -6.32]) Bt.box(44.49, 1.66, z, 0.03, 0.05, 0.05, '#c9443a', { ink: 0 });
+    }
+    gwall(K, 44.7, 3.8, 44.7, 9.8, 2.2); gwall(K, -44.7, 19.3, -44.7, 26.4, 2.2);
     // willows (the kid's old one by the big bridge), lantern strings over the canal, lamps along the river
     K.wil.push({ x: -4.5, z: 4.4, ry: PI / 2, s: 1.35 }, { x: -20, z: -4.3, ry: -PI / 2, s: 1.0 }, { x: 24, z: -4.35, ry: -PI / 2, s: 0.95 }, { x: -32, z: 26.0, ry: -PI / 2, s: 1.05 }, { x: 8.5, z: 26.1, ry: -PI / 2, s: 1.1 }, { x: 40, z: 26.0, ry: -PI / 2, s: 0.9 });
     for (const w of K.wil) K.C(w.x, w.z, 0.4);
@@ -1058,8 +1298,19 @@ const VESB = (() => {
     }
     for (const x of [-36, -6, 10, 40]) lampPost(K, x, 26.3, { arm: [0, 0.5], sh: [0, 1, 0.75] });
     for (const x of [-28, 2]) { bench(Bt, x, 25.4, 0); K.S(x, 25.4, 0.95, 0.3); }
-    // the water stage, its bank (a bench facing it, its board, a faded carp banner)
-    waterStage(K, 26, 34);
+    // the water stage, its bank (a bench facing it, its board, a faded carp banner; part 2: the carp play's poster on a stand)
+    waterStage(K, 26, 34, lit);
+    if (lit) {
+      Bt.at(23.4, 0, 25.95, 0, () => { for (const s of [-1, 1]) Bt.cyl(s * 0.5, 0.95, 0.02, 0.045, 1.9, WOODD, { ink: 0.02 }); Bt.box(0, 1.35, 0.03, 1.04, 1.38, 0.05, '#4a3424', { ink: 0.02 }).box(0, 2.1, 0.02, 1.25, 0.08, 0.24, ROOF, { ink: 0.01 }); });
+      K.board('poster', 23.4, 1.35, 25.925, PI, 0.92, 1.26, { draw: drawPoster, drawKey: 'carpposter', bg: '#c9443a', fg: '#fff3d8', px: 384, textY: 0.13, fs: 0.075 });
+      K.S(23.4, 25.97, 0.58, 0.1); if (hasCard('poster')) K.read('poster', 23.4, 24.75);
+    }
+    // (part 2: the carp lanterns, two on each pole, along both sides of the canal and the river's quay)
+    if (carps) {
+      for (const x of [-42, -33, -23, -11, -1.5, 10.5, 20.5, 27.5, 34.5]) carpPole(K, x, -3.85, { sh: [0, 1] });
+      for (const x of [-41, -33, -22, -10, -1, 10.5, 21, 27.5, 36]) carpPole(K, x, 3.85, { sh: [0, -1] });
+      for (const x of [-42, -24, -12, -1, 14.5, 37]) carpPole(K, x, 26.3, { sh: [0, 1], len: 3.2 });
+    }
     bench(Bt, 30.5, 25.2, 0); K.S(30.5, 25.2, 0.95, 0.3);
     Bt.at(20.6, 0, 25.95, 0, () => { for (const s of [-1, 1]) Bt.cyl(s * 0.62, 0.75, 0, 0.05, 1.5, WOODD, { ink: 0.02 }); Bt.box(0, 1.45, 0.02, 1.4, 0.6, 0.06, '#4a3424', { ink: 0.02 }); });
     K.board('stage', 20.6, 1.45, 25.9, PI, 1.3, 0.5, { bg: '#d9c9a4', fg: '#3a3036', px: 384 }); K.S(20.6, 25.95, 0.7, 0.1); K.read('stage', 20.6, 24.7);
@@ -1076,7 +1327,7 @@ const VESB = (() => {
     // the spots
     K.spot('pier', J.spot.x, J.spot.z, J.spot.yaw); K.spot('bridge', 4, 0, PI / 2); K.spot('stage', 26, 25.2, 0); K.spot('willow', -3.0, 6.6, PI / 2);
     K.spot('well', -5.5, -13.6, PI); K.spot('innDoor', -34, -8.5, PI); K.spot('shrine', 38.5, -4.7, PI); K.spot('teahouse', 15.5, -8.4, PI);
-    K.spot('entry', -40, 6.4, PI / 2); K.spot('toStation', -43, 6.4, PI / 2); K.spot('toMarket', 43, 23.2, -PI / 2);
+    K.spot('entry', -40, 6.4, PI / 2); K.spot('toStation', -43, 6.4, PI / 2); K.spot('toMarket', 43, 23.2, -PI / 2); K.spot('toCraft', 42.8, -5.75, -PI / 2);
     K.spots.boatAt = J.boatAt;
     far(K.root, { pad: [90, 80], cuts: [[-420, 140, -3, 3], [-420, GATE_X - P.x, 27, 41]], gate: { x: GATE_X - P.x, z: 34 }, tower: polar(P, TOWER_W[0], TOWER_W[1]),
       hills: HILLS, town: [[-PI, TAU2, 48, 150, 64]], near: 2, seed: 5 });
@@ -1219,6 +1470,7 @@ const VESB = (() => {
     pm.rect(J.rect[0], J.rect[1], J.rect[2], J.rect[3], '#8a6a4a', true);
     for (const [cx, cz, cy] of [[29.2, 13.6, 0.3], [30.1, 13.9, 0.3], [29.6, 13.7, 0.85]]) Bt.box(cx, cy, cz, 0.8, 0.55, 0.7, '#8a6a4a', { ink: 0.02, ry: cx * 0.3 });
     K.S(29.7, 13.75, 0.95, 0.5);
+    if (flagOf(T, 'carpLanterns')) for (const x of [-35, -26, -18, -8, 4, 16, 21, 33]) carpPole(K, x, 14.3, { sh: [0, 1], len: 3.2 });
     waterSolids(K.S, -45, 45, 15, 25, [J.hole]);
     K.wat.push([-420, GATE_X - P.x, 15, 29]);
     // the spots
@@ -1393,10 +1645,798 @@ const VESB = (() => {
     K.spot('entry', 0, 5.4, PI); K.spot('door', 0, 7.9, PI);
     return finish(K, { walk: [-11.4, 11.4, -8.4, 8.4], indoor: true });
   };
+  // ------------------------------------------------------------ part 2 (W-B2): the craft street's pieces. A workshop on the street, its front
+  // toward +z at z (the lane's edge), from x0 to x1, d deep: white walls and dark tiles like the old town's houses, an open bay 3.4 m deep under
+  // the upper floor (packed earth, a ceiling of joists), the back room behind it. Shuttered (boards across the bay) until it opens (o.open:
+  // the shutters stacked inside, its lamp lit, the back room's doorway warm behind a short curtain). → { cx, zb (the bay's back), w, x0, x1, z }
+  const BAY = 3.4, PAPER = ['#c9443a', '#efe2c4', '#e0a040', '#f3e7a0', '#3f5f8a', '#efe2c4', '#d86a4a'];
+  const langOf = T => { try { return (T && T.lang && T.lang()) || langNow(); } catch (e) { return langNow(); } };
+  function shop(K, o) {
+    const Bt = K.Bt, Nc = K.nc || (K.nc = Batch()), { x0, x1, z } = o, w = x1 - x0, cx = (x0 + x1) / 2, d = o.d || 8.5, fl = o.fl || 2, FH = 2.9, top = fl * FH + 0.25;
+    const zb = z - BAY, bd = d - BAY, bc = zb - bd / 2, zc = z - d / 2, R = rng(o.seed || 11);
+    // the back room's block (it casts its shadow); the upper floor over the bay, the bay's side walls (plinths under all) and its ceiling in
+    // K.nc, which casts none: the low sun reaches into the bay, so whoever stands at their bench reads as clearly as the street; the floor
+    Bt.box(cx, 0.3, bc, w + 0.12, 0.6, bd + 0.12, PLINTH, { ink: 0.03 }).box(cx, (0.6 + top) / 2, bc, w, top - 0.6, bd, o.wall || WALL, { ink: 0.05 });
+    Nc.box(cx, (FH + top) / 2, z - BAY / 2, w, top - FH, BAY, o.wall || WALL, { ink: 0.05 });
+    Nc.box(cx, FH - 0.06, z - BAY / 2, w - 0.6, 0.12, BAY - 0.1, WOODD, { ink: 0 });
+    for (let x = x0 + 0.8; x < x1 - 0.5; x += 1.25) Nc.box(x, FH - 0.17, z - BAY / 2, 0.13, 0.12, BAY - 0.15, WOOD, { ink: 0 });
+    for (const sx of [x0 + 0.17, x1 - 0.17]) Nc.box(sx, 0.3, z - BAY / 2, 0.46, 0.6, BAY, PLINTH, { ink: 0.02 }).box(sx, (0.6 + FH) / 2, z - BAY / 2, 0.34, FH - 0.6, BAY, o.wall || WALL, { ink: 0.04 });
+    Bt.box(cx, 0.011, z - BAY / 2, w - 0.66, 0.022, BAY - 0.02, '#7a6a56', { ink: 0 });
+    // the front: two posts, the beam, the pent roof over it; the upper floor's windows; the gable roof (its ends and corners turned up)
+    for (const px of [x0 + 0.17, x1 - 0.17]) Nc.box(px, FH / 2, z - 0.12, 0.27, FH, 0.27, WOODD, { ink: 0.02 });
+    Nc.box(cx, FH - 0.12, z - 0.1, w + 0.04, 0.26, 0.22, WOODD, { ink: 0.02 });
+    Nc.box(cx, FH + 0.2, z + 0.45, w + 0.5, 0.1, 1.0, ROOF, { ink: 0.03, rx: 0.38 });
+    if (fl >= 2) { const n = Math.max(1, Math.floor((w - 0.6) / 2.5)); for (let i = 0; i < n; i++) win(Nc, cx + ((i + 0.5) / n - 0.5) * w, FH + 1.6, z, 0, 1, R() < (o.lit === undefined ? 0.55 : o.lit), 1); }
+    const rw = w + 1.0, rd = d + 1.2, rh = clamp(rd * 0.34, 1.3, 2.6);
+    Nc.roof(cx, top, zc, rw, rh, rd, ROOF, {});
+    Nc.box(cx, top + rh + 0.06, zc, rw - 0.3, 0.28, 0.32, RIDGE, { ink: 0.03 });
+    for (const sg of [-1, 1]) Nc.bar(cx + sg * (rw / 2 - 0.55), top + rh + 0.06, zc, cx + sg * (rw / 2 + 0.08), top + rh + 0.46, zc, 0.24, RIDGE, { t2: 0.3, ink: 0.03 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) Nc.bar(cx + sx * (rw / 2 - 0.55), top + 0.04, zc + sz * (rd / 2 - 0.55), cx + sx * (rw / 2 + 0.12), top + 0.42, zc + sz * (rd / 2 + 0.12), 0.12, ROOF, { t2: 0.22, ink: 0.03 });
+    if (!o.open) boards(Bt, cx, z - 0.05, 0, 1, w - 0.5, FH - 0.55);
+    else {
+      Bt.box(x1 - 0.55, 1.15, z - 0.75, 0.22, 2.2, 1.1, '#76573c', { ink: 0.02, rz: 0.06 }).box(x1 - 0.43, 1.15, z - 0.75, 0.03, 2.1, 1.0, '#4e3626', { ink: 0, rz: 0.06 });
+      if (o.back !== false) {
+        const bx = cx + (o.back || 0);
+        Bt.box(bx, 1.15, zb + 0.02, 1.5, 2.3, 0.04, WOODD, { ink: 0.01 }).box(bx, 1.1, zb + 0.045, 1.25, 2.1, 0.03, '#e9b46c', { glow: true, ink: 0 });
+        for (const s of [-0.32, 0.32]) Bt.box(bx + s, 1.86, zb + 0.08, 0.6, 0.62, 0.02, o.noren || '#3f5f8a', { ink: 0.01 });
+      }
+      hang(Bt, K.HL, cx + (o.lampX || 0), FH - 0.24, z - 1.5, 0.16, o.lamp || 'cream', 0.8, { k: 0.55 });
+    }
+    K.S(cx, bc, w / 2 + 0.06, bd / 2 + 0.06);
+    K.S(x0 + 0.17, z - BAY / 2, 0.23, BAY / 2); K.S(x1 - 0.17, z - BAY / 2, 0.23, BAY / 2);
+    if (!o.open) K.S(cx, z - 0.05, w / 2, 0.2);
+    K.pm.rect(x0, x1, z - d, z, '#5a5560', true);
+    if (o.open) K.pm.rect(x0 + 0.34, x1 - 0.34, zb, z, '#9a8a6e');
+    return { cx, zb, w, x0, x1, z };
+  }
+  // a shop's name board: tall and narrow, one character under the other, on its front corner post (k: the sign's key)
+  function nameBoard(K, k, S) {
+    const x = S.x0 + 0.17;
+    K.Bt.box(x, 1.95, S.z + 0.1, 0.52, 1.58, 0.04, '#2b1f1a', { ink: 0.01 });
+    K.board(k, x, 1.95, S.z + 0.125, 0, 0.44, 1.48, { vert: true, bg: '#3e2a22', fg: '#ffd88a', px: 160 });
+    if (hasCard(k)) K.read(k, S.x0 + 0.7, S.z + 1.3);
+  }
+  // the lantern maker's workshop: the workbench (paper rolls, paint pots with their brushes, the glue pot, a lantern being papered, a
+  // bundle of bamboo strips), lanterns hanging half-made from the joists (bare frames, half-papered, finished and drying), folded ones on a
+  // shelf, a stool
+  function lanternShop(K, S) {
+    const Bt = K.Bt, { cx, zb, z, x0 } = S, wb = cx - 1.4;
+    Bt.box(wb, 0.86, zb + 0.5, 4.4, 0.1, 0.85, '#8a6a4a', { ink: 0.02 }).box(wb, 0.25, zb + 0.5, 4.2, 0.05, 0.7, '#7d5c40', { ink: 0 });
+    for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(wb + a * 2.0, 0.41, zb + 0.5 + b * 0.32, 0.1, 0.82, 0.1, WOODD, { ink: 0 });
+    for (const [x, c] of [[-1.95, '#efe2c4'], [-1.72, '#c9443a'], [-1.49, '#efe2c4']]) Bt.cyl(wb + x, 1.0, zb + 0.45, 0.09, 0.62, c, { rx: PI / 2, ink: 0.01 });
+    for (const [x, c] of [[-0.55, '#c9443a'], [-0.3, '#e0a040'], [-0.05, '#2b2235'], [0.2, '#3f5f8a']]) {
+      Bt.cyl(wb + x, 0.99, zb + 0.78, 0.085, 0.16, '#d8cfc0', { ink: 0.008 }).cyl(wb + x, 1.072, zb + 0.78, 0.07, 0.01, c, { ink: 0 });
+      Bt.bar(wb + x, 1.0, zb + 0.78, wb + x + 0.05, 1.3, zb + 0.72, 0.025, '#c9a25a', { ink: 0 });
+    }
+    Bt.cyl(wb + 0.6, 1.0, zb + 0.4, 0.12, 0.18, '#6b5444', { ink: 0.01 }).cyl(wb + 0.6, 1.095, zb + 0.4, 0.1, 0.01, '#efe6d2', { ink: 0 });
+    frameLan(Bt, wb + 1.35, 1.3, zb + 0.5, 1.0); Bt.ball(wb + 1.35, 1.18, zb + 0.5, 0.31, 0.24, 0.31, '#efe2c4', { lo: true, ink: 0.02 });
+    for (let i = 0; i < 6; i++) Bt.bar(cx - 4.55 + i * 0.07, 0.02, zb + 0.28, cx - 4.35 + i * 0.07, 2.3, zb + 0.12, 0.03, '#c9a25a', { ink: 0 });
+    for (const [x, y, k, zz] of [[-3.6, 2.2, 'frame', -1.3], [-2.4, 2.1, 'half', -2.2], [-1.0, 2.25, 'frame', -1.4], [0.1, 2.15, 'red', -2.4], [2.5, 2.2, 'half', -1.2], [3.6, 2.1, 'cream', -2.2]]) {
+      const lx = cx + x, lz = z + zz;
+      Bt.box(lx, (2.66 + y + 0.36) / 2, lz, 0.02, 2.66 - y - 0.36, 0.02, INK, { ink: 0 });
+      if (k === 'frame') frameLan(Bt, lx, y, lz, 1);
+      else if (k === 'half') { frameLan(Bt, lx, y, lz, 1); Bt.ball(lx, y - 0.12, lz, 0.31, 0.24, 0.31, '#efe2c4', { lo: true, ink: 0.02 }); }
+      else dryLan(Bt, lx, y, lz, k === 'red' ? '#c9443a' : '#efe2c4');
+    }
+    Bt.box(x0 + 0.5, 1.6, z - 2.0, 0.36, 0.05, 1.7, WOOD, { ink: 0.01 }).box(x0 + 0.5, 1.6, z - 2.0, 0.04, 0.5, 1.7, WOODD, { ink: 0 });
+    for (let i = 0; i < 4; i++) Bt.cyl(x0 + 0.5, 1.66 + i * 0.07, z - 2.0 + (i % 2) * 0.2 - 0.3, 0.28, 0.06, i % 2 ? '#c9443a' : '#efe2c4', { ink: 0.008 });
+    Bt.cyl(cx + 1.6, 0.25, zb + 1.3, 0.2, 0.5, '#7d5c40', { ink: 0.015 });
+    K.S(wb, zb + 0.5, 2.25, 0.45); K.C(cx + 1.6, zb + 1.3, 0.24); K.S(cx - 4.28, zb + 0.22, 0.3, 0.16); K.S(x0 + 0.5, z - 2.0, 0.22, 0.85);
+  }
+  // the music room (an old instrument shop, for both languages): two long-necked lutes and a frame drum on the back wall, a barrel drum on
+  // its stand, a speaker box, a little table with a beat maker's pad box (its pads lit) and headphones, a music stand, a lute on a stand
+  function musicShop(K, S) {
+    const Bt = K.Bt, { cx, zb, z, x0, x1 } = S;
+    const lute = (x, y, zz, rz, s = 1, col = '#b5773e') => Bt.at(x, y, zz, 0, () => Bt.atM(new THREE.Matrix4().makeRotationZ(rz), () => {
+      Bt.ball(0, 0, 0, 0.26 * s, 0.36 * s, 0.06 * s, col, { ink: 0.015 }).box(0, 0.62 * s, 0.01, 0.07 * s, 0.72 * s, 0.05 * s, '#5a3b24', { ink: 0.01 });
+      Bt.box(0, 1.03 * s, -0.02, 0.09 * s, 0.16 * s, 0.05 * s, '#4a3424', { ink: 0.01, rx: -0.35 });
+      for (const k of [-1, 1]) Bt.box(k * 0.07 * s, 1.0 * s, -0.02, 0.08 * s, 0.025 * s, 0.025 * s, '#e8dcc0', { ink: 0 });
+      Bt.box(0, -0.14 * s, 0.065 * s, 0.16 * s, 0.03 * s, 0.02 * s, '#4a3424', { ink: 0 });
+      for (const k of [-0.022, 0, 0.022]) Bt.box(k * s, 0.42 * s, 0.07 * s, 0.006, 1.12 * s, 0.006, '#efe6d2', { ink: 0 });
+    }));
+    lute(cx - 3.1, 1.6, zb + 0.08, 0.12); lute(cx - 2.25, 1.65, zb + 0.08, -0.08, 0.9, '#8a5a36');
+    Bt.cyl(cx - 1.1, 1.95, zb + 0.06, 0.32, 0.07, '#e8d8b0', { rx: PI / 2, ink: 0.015 }).cyl(cx - 1.1, 1.95, zb + 0.05, 0.34, 0.06, '#7a3a2a', { rx: PI / 2, ink: 0 });
+    Bt.box(cx + 0.4, 1.7, zb + 0.16, 1.4, 0.05, 0.3, WOOD, { ink: 0.01 }); Bt.cyl(cx + 0.1, 1.86, zb + 0.16, 0.13, 0.26, '#a33a30', { ink: 0.01 }).cyl(cx + 0.1, 2.0, zb + 0.16, 0.135, 0.02, '#e8d8b0', { ink: 0 }).cyl(cx + 0.7, 1.8, zb + 0.16, 0.1, 0.14, '#c9a24a', { ink: 0.01 });
+    // the barrel drum on its stand (red, studded, a pale head), its sticks
+    const dx = cx + 2.7, dz = zb + 1.65;
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU2; Bt.bar(dx + Math.cos(a) * 0.42, 0, dz + Math.sin(a) * 0.42, dx + Math.cos(a) * 0.25, 0.5, dz + Math.sin(a) * 0.25, 0.05, WOODD, { ink: 0 }); }
+    Bt.cyl(dx, 0.75, dz, 0.36, 0.5, '#a33a30', { ink: 0.02 }).cyl(dx, 1.01, dz, 0.37, 0.03, '#e8d8b0', { ink: 0.01 }).cyl(dx, 0.98, dz, 0.39, 0.04, '#3a2a22', { ink: 0 }).cyl(dx, 0.52, dz, 0.39, 0.04, '#3a2a22', { ink: 0 });
+    for (const s of [-1, 1]) Bt.bar(dx + s * 0.12, 1.04, dz + 0.1, dx + s * 0.22, 1.05, dz + 0.42, 0.03, '#c9a25a', { ink: 0 });
+    // the speaker box, its cones
+    const sx = x1 - 0.85, sz = zb + 0.5;
+    Bt.box(sx, 0.55, sz, 0.66, 1.1, 0.5, '#2a2730', { ink: 0.02 });
+    for (const [y, r] of [[0.75, 0.2], [0.3, 0.11]]) Bt.cyl(sx, y, sz + 0.26, r, 0.03, '#5a5660', { rx: PI / 2, ink: 0.005 }).cyl(sx, y, sz + 0.275, r * 0.35, 0.02, '#3a3640', { rx: PI / 2, ink: 0 });
+    // the little table: the pad box (its pads glow), headphones
+    const tx = cx - 0.6, tz = zb + 0.95;
+    Bt.box(tx, 0.75, tz, 1.0, 0.06, 0.6, '#6b4a32', { ink: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(tx + a * 0.44, 0.36, tz + b * 0.24, 0.06, 0.72, 0.06, WOODD, { ink: 0 });
+    Bt.box(tx - 0.15, 0.81, tz, 0.5, 0.06, 0.4, '#2a2730', { ink: 0.01 });
+    const PADC = ['#ff6b4d', '#ffd166', '#6fd0c0', '#b48aff'];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) Bt.box(tx - 0.31 + i * 0.105, 0.845, tz - 0.155 + j * 0.105, 0.08, 0.02, 0.08, PADC[(i + j) % 4], { glow: true, ink: 0 });
+    Bt.cyl(tx + 0.3, 0.85, tz - 0.05, 0.07, 0.05, '#3a3640', { ink: 0 }).cyl(tx + 0.3, 0.85, tz + 0.15, 0.07, 0.05, '#3a3640', { ink: 0 }).bar(tx + 0.3, 0.88, tz - 0.05, tx + 0.36, 0.88, tz + 0.15, 0.025, '#ff6b4d', { ink: 0 });
+    // the music stand, a lute on its stand by the door, a stool
+    Bt.cyl(x0 + 1.0, 0.6, z - 1.2, 0.025, 1.2, '#3a3640', { ink: 0 }).box(x0 + 1.0, 1.25, z - 1.2, 0.5, 0.36, 0.03, '#3a3640', { ink: 0.005, rx: -0.3 }).box(x0 + 1.0, 1.25, z - 1.17, 0.42, 0.3, 0.01, '#efe6d2', { ink: 0, rx: -0.3 });
+    Bt.box(x0 + 1.1, 0.12, zb + 1.8, 0.4, 0.06, 0.3, WOODD, { ink: 0.01 }); lute(x0 + 1.1, 0.55, zb + 1.8, -0.15, 0.95, '#c98a4a');
+    Bt.cyl(cx + 1.2, 0.25, zb + 1.9, 0.19, 0.5, '#7d5c40', { ink: 0.015 });
+    K.C(dx, dz, 0.45); K.S(sx, sz, 0.36, 0.28); K.S(tx, tz, 0.52, 0.32); K.C(x0 + 1.0, z - 1.2, 0.18); K.C(x0 + 1.1, zb + 1.8, 0.28); K.C(cx + 1.2, zb + 1.9, 0.22);
+  }
+  // the herb shop (zh): the wall of small drawers (a brass ring and a paper label on each), jars on top; the counter with the hand scale,
+  // packets of herbs tied with string, a mortar, jars; the doctor's little table for taking a pulse (its pillow), stools; dried herbs hanging.
+  // → where the herbalist stands (behind the counter)
+  function herbShop(K, S) {
+    const Bt = K.Bt, { cx, zb, z } = S, CW = 5.6, CX = cx - 1.0, CH = 2.45;
+    Bt.box(CX, CH / 2, zb + 0.28, CW, CH, 0.52, '#5a3b24', { ink: 0.03 });
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
+      const x = CX - CW / 2 + 0.36 + i * (CW - 0.72) / 8, y = 0.36 + j * 0.37;
+      Bt.box(x, y, zb + 0.555, 0.54, 0.32, 0.03, '#8a5a36', { ink: 0 }).box(x, y + 0.08, zb + 0.575, 0.24, 0.08, 0.01, '#efe4c8', { ink: 0 }).box(x, y - 0.05, zb + 0.58, 0.05, 0.05, 0.02, '#d9b04a', { ink: 0 });
+    }
+    for (const x of [-2.3, -1.4, -0.5, 0.4, 1.3, 2.2]) Bt.ball(CX + x, CH + 0.18, zb + 0.28, 0.16, 0.19, 0.16, '#e8e0cc', { ink: 0.01 }).cyl(CX + x, CH + 0.38, zb + 0.28, 0.08, 0.06, '#3f5f8a', { ink: 0 });
+    const kx = CX - 0.6, kz = zb + 1.78;
+    // (the counter low enough to see the herbalist over it)
+    Bt.at(0, -0.17, 0, 0, () => {
+      Bt.box(kx, 0.5, kz, 3.8, 1.0, 0.62, '#6b4a32', { ink: 0.03 }).box(kx, 1.03, kz, 3.95, 0.06, 0.72, '#8a5a36', { ink: 0.01 });
+      // the hand scale: a stand, the beam, the pan on its strings, the weight
+      const hx = kx - 1.2;
+      Bt.box(hx, 1.4, kz - 0.1, 0.04, 0.7, 0.04, WOODD, { ink: 0 }).bar(hx - 0.42, 1.72, kz - 0.1, hx + 0.45, 1.75, kz - 0.1, 0.02, '#c9a24a', { ink: 0 });
+      Bt.cyl(hx - 0.36, 1.4, kz - 0.1, 0.13, 0.02, '#c9a24a', { ink: 0.005 }); for (const a of [0, 2.1, 4.2]) Bt.bar(hx - 0.36 + Math.cos(a) * 0.12, 1.41, kz - 0.1 + Math.sin(a) * 0.12, hx - 0.4, 1.72, kz - 0.1, 0.008, '#8a7a5a', { ink: 0 });
+      Bt.box(hx + 0.36, 1.62, kz - 0.1, 0.06, 0.08, 0.06, '#3a3036', { ink: 0 }).box(hx + 0.36, 1.69, kz - 0.1, 0.006, 0.06, 0.006, '#8a7a5a', { ink: 0 });
+      for (let k = 0; k < 5; k++) { const x = kx - 0.3 + k * 0.2, zz = kz - 0.05 + (k % 2) * 0.12; Bt.box(x, 1.1, zz, 0.16, 0.08, 0.13, '#d8c8a0', { ink: 0.005 }).box(x, 1.142, zz, 0.17, 0.006, 0.012, '#8a3a2e', { ink: 0 }).box(x, 1.142, zz, 0.012, 0.006, 0.14, '#8a3a2e', { ink: 0 }); }
+      Bt.cyl(kx + 0.75, 1.12, kz, 0.12, 0.14, '#7a7a74', { ink: 0.01 }).bar(kx + 0.75, 1.15, kz, kx + 0.84, 1.36, kz + 0.06, 0.035, '#8a8a84', { ink: 0 });
+      for (const [x, c] of [[1.2, '#e8e0cc'], [1.5, '#b88a5a']]) Bt.ball(kx + x, 1.18, kz - 0.05, 0.12, 0.14, 0.12, c, { ink: 0.01 }).cyl(kx + x, 1.32, kz - 0.05, 0.06, 0.04, '#3f5f8a', { ink: 0 });
+    });
+    // the doctor's little table, its pulse pillow, a brush and paper; two stools
+    const dx = cx + 3.0, dz = z - 1.9;
+    Bt.box(dx, 0.74, dz, 1.0, 0.06, 0.7, '#6b4a32', { ink: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(dx + a * 0.44, 0.36, dz + b * 0.29, 0.06, 0.72, 0.06, WOODD, { ink: 0 });
+    Bt.cyl(dx - 0.15, 0.82, dz, 0.07, 0.24, '#c9443a', { rz: PI / 2, ink: 0.005 }).box(dx + 0.25, 0.775, dz + 0.1, 0.3, 0.01, 0.4, '#f3ecdc', { ink: 0 }).bar(dx + 0.2, 0.79, dz - 0.15, dx + 0.42, 0.79, dz - 0.1, 0.02, '#3a2a22', { ink: 0 });
+    for (const zz of [dz + 0.75, dz - 0.75]) Bt.cyl(dx, 0.24, zz, 0.18, 0.48, '#7d5c40', { ink: 0.015 });
+    // dried herbs hanging from the joists
+    for (const [x, zz] of [[-3.6, -1.0], [-2.3, -1.4], [-0.9, -1.0], [0.6, -1.3], [2.2, -0.9]]) Bt.box(cx + x, 2.55, z + zz, 0.015, 0.22, 0.015, INK, { ink: 0 }).cone(cx + x, 2.28, z + zz, 0.13, 0.34, ['#6b7a4a', '#7d6a42', '#5f6e44'][Math.abs(Math.round(x)) % 3], { rx: PI, ink: 0.01 });
+    K.S(CX, zb + 0.28, CW / 2, 0.28); K.S(kx, kz, 1.95, 0.34); K.S(dx, dz, 0.52, 0.36); K.C(dx, dz + 0.75, 0.2); K.C(dx, dz - 0.75, 0.2);
+    return { x: kx + 0.1, z: zb + 1.0 };
+  }
+  // the town's small clinic (ja): the reception counter with its bell, a clipboard and a little plant; the waiting bench by the west wall;
+  // the medicine cabinet (glass doors, bottles) on the back wall, the clock over it; a white curtain on its rail closing off the east part
+  // (the bed behind it); a white noren with a pale blue band over the bay's front. → where the doctor stands
+  function clinic(K, S) {
+    const Bt = K.Bt, { cx, zb, z, x0 } = S, W0 = '#f4f1ea';
+    const rx = cx - 2.4, rz = zb + 0.6;
+    Bt.box(rx, 0.5, rz, 2.2, 1.0, 0.6, '#c9a878', { ink: 0.03 }).box(rx, 1.03, rz, 2.3, 0.06, 0.7, W0, { ink: 0.01 });
+    Bt.cyl(rx + 0.7, 1.09, rz + 0.1, 0.08, 0.04, '#5a4a40', { ink: 0 }).ball(rx + 0.7, 1.13, rz + 0.1, 0.07, 0.06, 0.07, '#d9b04a', { ink: 0.005 });
+    Bt.box(rx - 0.3, 1.08, rz, 0.3, 0.02, 0.4, '#8a6a4a', { ink: 0.005, ry: 0.2 }).box(rx - 0.3, 1.095, rz, 0.24, 0.01, 0.32, W0, { ink: 0, ry: 0.2 });
+    Bt.cyl(rx - 0.85, 1.12, rz - 0.1, 0.07, 0.12, '#c9443a', { ink: 0.005 }).ball(rx - 0.85, 1.26, rz - 0.1, 0.12, 0.1, 0.12, '#5d7a46', { ink: 0.01 });
+    bench(Bt, x0 + 0.75, z - 1.45, PI / 2, 2.0);
+    // the medicine cabinet: white, two glass doors, bottles on its shelves; the clock
+    const mx = cx + 0.1;
+    Bt.box(mx, 1.05, zb + 0.24, 2.0, 1.8, 0.44, W0, { ink: 0.03 });
+    for (const s of [-1, 1]) Bt.box(mx + s * 0.48, 1.2, zb + 0.47, 0.86, 1.3, 0.02, '#bcd8e0', { ink: 0.005 });
+    for (const y of [0.85, 1.3]) for (let i = 0; i < 7; i++) { const bx = mx - 0.8 + i * 0.27; Bt.cyl(bx, y + 0.12, zb + 0.49, 0.06, 0.22, ['#8a5a36', W0, '#5a7a9a', '#8a5a36', W0, '#c9a24a', '#5a7a9a'][(i + (y > 1 ? 2 : 0)) % 7], { ink: 0.004 }); }
+    Bt.box(mx, 0.25, zb + 0.47, 1.9, 0.4, 0.02, '#e4dccb', { ink: 0.004 });
+    Bt.cyl(mx, 2.35, zb + 0.05, 0.19, 0.05, W0, { rx: PI / 2, ink: 0.01 }).bar(mx, 2.35, zb + 0.085, mx + 0.1, 2.4, zb + 0.085, 0.02, INK, { ink: 0 }).bar(mx, 2.35, zb + 0.085, mx - 0.02, 2.48, zb + 0.085, 0.015, INK, { ink: 0 });
+    // the curtain on its rail (along z), the bed behind it
+    const cxr = cx + 1.25;
+    Bt.box(cxr, 2.3, zb + 1.05, 0.04, 0.04, 2.1, '#b8b4aa', { ink: 0 });
+    for (let i = 0; i < 7; i++) Bt.box(cxr + (i % 2) * 0.06, 1.25, zb + 0.18 + i * 0.29, 0.05, 2.0, 0.31, i % 2 ? '#ecebe4' : W0, { ink: 0.006 });
+    Bt.box(cx + 3.1, 0.55, zb + 1.05, 0.9, 0.12, 1.9, W0, { ink: 0.02 }).box(cx + 3.1, 0.3, zb + 1.05, 0.8, 0.45, 1.8, '#b8b4aa', { ink: 0.01 });
+    Bt.box(cx + 3.1, 0.66, zb + 0.3, 0.6, 0.1, 0.32, W0, { ink: 0.01 }).box(cx + 3.1, 0.64, zb + 1.5, 0.86, 0.06, 0.7, '#8fb8d0', { ink: 0.005 });
+    // the noren over the bay's front (white, a pale blue band), a potted plant
+    for (const o of [-1, 0, 1]) Bt.box(cx + o * 0.95, 2.36, z + 0.0, 0.9, 0.66, 0.02, W0, { ink: 0.006 }).box(cx + o * 0.95, 2.62, z + 0.015, 0.9, 0.12, 0.01, '#8fb8d0', { ink: 0 });
+    pot(Bt, cx + 1.0, z - 0.55, 0.8, '#5d7a46');
+    K.S(rx, rz, 1.15, 0.34); K.S(x0 + 0.75, z - 1.45, 0.3, 1.0); K.S(mx, zb + 0.24, 1.02, 0.26); K.S(cxr + 0.03, zb + 1.05, 0.06, 1.07); K.S(cx + 3.1, zb + 1.05, 0.48, 0.98); K.C(cx + 1.0, z - 0.55, 0.3);
+    return { x: cx - 0.4, z: zb + 1.75 };
+  }
+  // the boatyard at the street's east end: a sawdust yard, an open timber shed, the half-built boat on its trestles (keel, stem and stern
+  // posts, ribs, the lower planks on; until part 2 a tarp over it), the rails down to the slipway, the slipway into the canal (its side
+  // curbs, sleepers), the winch, stacked planks, a sawhorse with a plank and its saw, the workbench, curved ribs against the wall, a tar
+  // bucket, a coil of rope, the work lamp (lit from part 2)
+  function boatyard(K, on) {
+    const Bt = K.Bt, HL = K.HL, BX = 36, F = '#c49a62', RIB = '#a47a4a', KEEL = '#7d5c40';
+    gwall(K, 27.2, -12.5, 36, -12.5, 2.6); gwall(K, 36, -12.5, 44.8, -12.5, 2.6); gwall(K, 44.8, -12.5, 44.8, -4.2, 2.6); gwall(K, 44.8, -4.2, 44.8, 3.7, 2.6);
+    // the shed: posts, plates, tie beams, the roof (its ridge along z)
+    for (const x of [30.4, 41.6]) for (const zz of [-11.6, -7.6, -3.6, 0.4]) { Bt.box(x, 0.08, zz, 0.42, 0.16, 0.42, STONE, { ink: 0.02 }).cyl(x, 1.85, zz, 0.13, 3.7, WOODD, { ink: 0.02 }); K.C(x, zz, 0.2); }
+    for (const x of [30.4, 41.6]) Bt.box(x, 3.62, -5.6, 0.22, 0.22, 12.6, WOODD, { ink: 0.02 });
+    for (const zz of [-11.6, -7.6, -3.6, 0.4]) Bt.box(BX, 3.55, zz, 11.6, 0.18, 0.18, WOOD, { ink: 0.01 });
+    K.over = K.over || Batch();
+    K.over.roof(BX, 3.72, -5.6, 13.6, 2.3, 13.2, ROOF, { ry: PI / 2, ink: 0.05 }).box(BX, 6.08, -5.6, 0.32, 0.26, 13.2, RIDGE, { ink: 0.03 });
+    // the trestles, the boat on them
+    for (const zz of [-6.8, -4.4, -2.0]) { for (const s of [-1, 1]) Bt.bar(BX + s * 0.75, 0, zz, BX + s * 0.4, 0.85, zz, 0.09, WOODD, { ink: 0.01 }); Bt.box(BX, 0.85, zz, 1.1, 0.12, 0.2, WOOD, { ink: 0.01 }); }
+    if (!on) {
+      Bt.roof(BX, 0.95, -4.6, 7.8, 1.25, 2.8, '#55606e', { ry: PI / 2, ink: 0.04 });
+      for (const zz of [-7.2, -4.6, -2.0]) Bt.box(BX, 1.55, zz, 0.03, 0.03, 0.03, '#c9b48a', { ink: 0 }).bar(BX - 1.42, 0.95, zz, BX, 2.22, zz, 0.025, '#c9b48a', { ink: 0 }).bar(BX + 1.42, 0.95, zz, BX, 2.22, zz, 0.025, '#c9b48a', { ink: 0 });
+    } else {
+      const L = 7.2, z0 = -8.2, hw = zz => 1.05 * Math.sqrt(Math.max(0, 1 - Math.pow((zz - (z0 + L / 2)) / (L / 2 + 0.25), 2)));
+      Bt.box(BX, 0.98, z0 + L / 2, 0.18, 0.16, L, KEEL, { ink: 0.02 });
+      Bt.bar(BX, 0.95, z0 + L - 0.1, BX, 2.15, z0 + L + 0.45, 0.16, KEEL, { ink: 0.02 }).bar(BX, 0.95, z0 + 0.1, BX, 2.0, z0 - 0.2, 0.16, KEEL, { ink: 0.02 });
+      for (let i = 1; i < 12; i++) {
+        const zz = z0 + i * L / 12, b = hw(zz);
+        Bt.box(BX, 1.06, zz, 2 * b * 0.45, 0.08, 0.08, RIB, { ink: 0 });
+        for (const s of [-1, 1]) { Bt.bar(BX + s * b * 0.22, 1.02, zz, BX + s * b * 0.9, 1.4, zz, 0.08, RIB, { ink: 0.008 }).bar(BX + s * b * 0.9, 1.4, zz, BX + s * b, 2.05, zz, 0.08, RIB, { ink: 0.008 }); }
+      }
+      for (const [y0, y1, f0, f1] of [[1.05, 1.12, 0.3, 0.5], [1.16, 1.3, 0.55, 0.78], [1.32, 1.5, 0.8, 0.94]]) for (const s of [-1, 1]) for (let i = 0; i < 12; i++) {
+        const za = z0 + i * L / 12, zb2 = z0 + (i + 1) * L / 12, ba = hw(za), bb = hw(zb2);
+        Bt.bar(BX + s * ba * f1, (y0 + y1) / 2, za, BX + s * bb * f1, (y0 + y1) / 2, zb2, y1 - y0 + 0.04, F, { t2: 0.06, ink: 0.006 });
+      }
+      for (let i = 0; i < 3; i++) Bt.box(BX - 1.6, 0.06 + i * 0.07, -1.2 + i * 0.05, 0.25, 0.06, 2.6, i % 2 ? F : '#b88a52', { ink: 0.005 });
+    }
+    // the rails from the trestles down to the slipway, the slipway (its sleepers, its curbs), the winch
+    for (const s of [-1, 1]) { Bt.box(BX + s * 0.55, 0.04, 1.5, 0.16, 0.08, 5.0, '#5a4436', { ink: 0.005 }); Bt.bar(BX + s * 0.55, 0.04, 4.0, BX + s * 0.55, -2.76, 11.0, 0.08, '#5a4436', { t2: 0.16, ink: 0.005 }); }
+    Bt.bar(BX, -0.06, 4.0, BX, -2.86, 11.0, 0.2, '#7d776d', { t2: 3.2, ink: 0.01 });
+    for (let k = 0; k < 9; k++) { const zz = 4.4 + k * 0.75, y = -(zz - 4) * 0.4; Bt.box(BX, y + 0.01, zz, 1.5, 0.06, 0.14, '#4a3a30', { ink: 0 }); }
+    for (const s of [-1, 1]) Bt.bar(BX + s * 1.7, 0.08, 3.7, BX + s * 1.7, -2.72, 10.7, 0.3, STONE, { t2: 0.32, ink: 0.02 });
+    const wx = 39.4, wz = 2.5;
+    for (const s of [-1, 1]) Bt.box(wx + s * 0.5, 0.55, wz, 0.12, 1.1, 0.5, WOODD, { ink: 0.01 });
+    Bt.cyl(wx, 0.85, wz, 0.22, 0.88, '#8a6a4a', { rz: PI / 2, ink: 0.01 }).cyl(wx, 0.85, wz, 0.24, 0.6, '#c9b48a', { rz: PI / 2, ink: 0 });
+    Bt.bar(wx + 0.58, 0.85, wz, wx + 0.66, 1.15, wz + 0.25, 0.04, '#3a3036', { ink: 0 }).bar(wx + 0.66, 1.15, wz + 0.25, wx + 0.9, 1.15, wz + 0.25, 0.04, '#3a3036', { ink: 0 });
+    if (on) Bt.bar(wx - 0.2, 0.95, wz - 0.1, BX + 0.1, 1.2, -0.85, 0.03, '#c9b48a', { ink: 0 });
+    K.S(wx, wz, 0.65, 0.32);
+    // stacked planks, a sawhorse with a plank and its saw, the workbench and its tools, curved ribs against the wall, tar, rope
+    for (let k = 0; k < 6; k++) for (let i = 0; i < 4; i++) Bt.box(42.0 + i * 0.34, 0.2 + k * 0.08, -8.6, 0.3, 0.06, 4.2 - (k % 2) * 0.3, (i + k) % 3 ? F : '#b88a52', { ink: 0.004 });
+    for (const zz of [-10.2, -7.0]) Bt.box(42.5, 0.08, zz, 1.5, 0.12, 0.2, WOODD, { ink: 0 });
+    K.S(42.5, -8.6, 0.82, 2.15);
+    const hx = 31.6, hz = 1.4;
+    for (const s of [-1, 1]) { Bt.bar(hx + s * 0.6, 0, hz - 0.28, hx + s * 0.6, 0.72, hz, 0.06, WOODD, { ink: 0 }).bar(hx + s * 0.6, 0, hz + 0.28, hx + s * 0.6, 0.72, hz, 0.06, WOODD, { ink: 0 }); }
+    Bt.box(hx, 0.75, hz, 1.5, 0.08, 0.12, WOOD, { ink: 0.01 }).box(hx + 0.1, 0.83, hz, 2.6, 0.05, 0.3, F, { ink: 0.008, ry: 0.08 });
+    Bt.box(hx + 0.9, 0.98, hz + 0.02, 0.5, 0.26, 0.01, '#b8b8c0', { ink: 0.004, rz: 0.4 }).box(hx + 1.12, 1.12, hz + 0.02, 0.12, 0.08, 0.04, WOODD, { ink: 0, rz: 0.4 });
+    K.S(hx + 0.1, hz, 1.3, 0.35);
+    const bx = 30.95, bz = -9.6;
+    Bt.box(bx, 0.88, bz, 0.8, 0.08, 2.8, '#8a6a4a', { ink: 0.02 }); for (const zz of [-1.2, 1.2]) for (const s of [-1, 1]) Bt.box(bx + s * 0.32, 0.42, bz + zz, 0.08, 0.84, 0.08, WOODD, { ink: 0 });
+    Bt.box(bx, 0.97, bz - 0.8, 0.14, 0.1, 0.36, '#8a6a4a', { ink: 0.004 }).box(bx, 1.06, bz - 0.8, 0.04, 0.06, 0.1, WOODD, { ink: 0 });
+    Bt.cyl(bx - 0.1, 0.98, bz + 0.3, 0.07, 0.24, '#6b5444', { rx: PI / 2, ink: 0.004 }).bar(bx - 0.1, 0.98, bz + 0.42, bx - 0.1, 0.98, bz + 0.8, 0.03, WOODD, { ink: 0 });
+    for (let k = 0; k < 4; k++) Bt.box(bx + 0.25, 0.95, bz + 0.9 + k * 0.12, 0.2, 0.03, 0.04, '#9a9aa4', { ink: 0 });
+    K.S(bx, bz, 0.45, 1.45);
+    for (let k = 0; k < 3; k++) Bt.bar(33.2 + k * 0.7, 0.02, -12.05, 33.5 + k * 0.7, 2.0, -12.15, 0.1, RIB, { ink: 0.006, t2: 0.12 }).bar(33.5 + k * 0.7, 2.0, -12.15, 33.1 + k * 0.7, 2.5, -12.15, 0.1, RIB, { ink: 0.006, t2: 0.12 });
+    Bt.cyl(39.7, 0.22, -1.6, 0.22, 0.44, '#2a2628', { ink: 0.01 }).cyl(39.7, 0.45, -1.6, 0.19, 0.02, '#141214', { ink: 0 }).bar(39.7, 0.4, -1.6, 39.85, 0.9, -1.5, 0.03, WOODD, { ink: 0 });
+    Bt.cyl(40.7, 0.07, 0.4, 0.38, 0.14, '#b8a07a', { ink: 0.01 }).cyl(40.7, 0.15, 0.4, 0.16, 0.02, '#6b5a44', { ink: 0 });
+    K.C(39.7, -1.6, 0.28); K.C(40.7, 0.4, 0.4);
+    // the work lamp under the shed, lit from part 2
+    if (on) hang(Bt, HL, BX + 1.6, 3.45, -3.6, 0.35, 'cream', 0.9, { k: 0.6 });
+    else Bt.box(BX + 1.6, 3.27, -3.6, 0.02, 0.35, 0.02, INK, { ink: 0 }).ball(BX + 1.6, 2.75, -3.6, 0.27, 0.32, 0.27, '#9a8e7e', { lo: true, ink: 0.02 });
+    // solids: the boat on its trestles, the slipway's curbs
+    K.S(BX, -4.6, 1.15, 3.75);
+    for (const s of [-1, 1]) K.S(BX + s * 1.7, 7.3, 0.18, 3.5);
+    K.pm.rect(27.2, 44.8, -12.5, 3.7, '#9a8a6e').rect(30.2, 41.8, -11.8, 0.6, '#8a7a62').rect(BX - 1.2, BX + 1.2, -8.4, -0.8, '#c49a62', true).rect(BX - 1.6, BX + 1.6, 4, 11, '#7d776d', true);
+  }
+  // ------------------------------------------------------------ the craft street (90 × 50; part 2): a narrow lane along a side canal at dusk.
+  // In from the old town through a gate arch at its west end; the workshops along its north side, most shut (the lantern maker's, the
+  // music room, the herb shop (zh) or the town's small clinic (ja) open from part 2, their lamps lit; until then all shuttered and dark);
+  // strings of paper drying over the lane, a bamboo rack of sheets, a bench under drying lanterns by the water, the ferry's little pier, the
+  // boatyard at the far end (the shed, the half-built boat, the slipway into the canal); across the canal, houses with lit windows.
+  B.craft = (P, T) => {
+    const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm, on = flagOf(T, 'p2'), carps = flagOf(T, 'carpLanterns'), ja = langOf(T) === 'ja', Z = -4;
+    K.overShadow = false;
+    pm.rect(-45, 45, -25, 25, '#8b8579').rect(-45, 45, 4, 12, '#3f6a72');
+    paving(K.root, [[-45, 45, -25, 4, 0, 0, '#8b8579'], [-45, 45, 12, 25, 0, 0, '#8b8579'], [27.2, 44.6, -12.4, 3.7, 0.006, 0, '#8f7c62']]);
+    flags(Bt, -45, 27, Z, 3.7, 2.1, '#7b756b'); flags(Bt, -45, 45, 12.6, 14.2, 2.3, '#7b756b');
+    // the canal: its walls (a gap for the slipway), mud, an old boat on the mud
+    wallRun(Bt, 'x', -45, 34.3, 4, 1); wallRun(Bt, 'x', 37.7, 45, 4, 1); wallRun(Bt, 'x', -45, 45, 12, -1);
+    mudflat(Bt, -16, 4.9, 6, 1.2, 0, 5, 21); mudflat(Bt, 21, 11.1, 7, 1.3, 0, 5, 22); mudflat(Bt, -34, 11.0, 5, 1.2, 0, 4, 23);
+    oldBoat(K, -33, 10.9, PI + 0.03, { tilt: 0.13, roof: false });
+    // the workshops along the north side (the open ones from part 2), the house outside the gate, the back rows' roofs
+    K.house({ x: -42.2, z: Z - 4.25, w: 5.6, d: 8.5, fl: 1, face: 's', pent: true, door: 0.6, lit: 0.6, seed: 70 });
+    shop(K, { x0: -39.4, x1: -30.5, z: Z, fl: 2, seed: 71, lit: 0.4 });
+    const LS = shop(K, { x0: -30.5, x1: -20, z: Z, fl: 2, open: on, seed: 72, lamp: 'cream', back: 2.7, noren: '#7a3a2e' });
+    shop(K, { x0: -20, x1: -13.5, z: Z, fl: 1, seed: 73 });
+    const MS = shop(K, { x0: -13.5, x1: -4, z: Z, fl: 2, open: on, seed: 74, lamp: 'orange', back: 2.3, noren: '#5f3f7a', lampX: 1.2 });
+    shop(K, { x0: -4, x1: 3, z: Z, fl: 2, seed: 75, lit: 0.45 });
+    const HS = shop(K, { x0: 3, x1: 13, z: Z, fl: 2, open: on, seed: 76, lamp: ja ? 'pale' : 'gold', back: ja ? false : 3.4, noren: '#4f6a3e', lampX: ja ? -1.6 : 0.8 });
+    shop(K, { x0: 13, x1: 20.5, z: Z, fl: 1, seed: 77 });
+    shop(K, { x0: 20.5, x1: 27.2, z: Z, fl: 2, seed: 78, lit: 0.4 });
+    nameBoard(K, 'lantern', LS); nameBoard(K, 'music', MS); nameBoard(K, 'herb', HS);
+    let herbAt = { x: HS.cx - 0.3, z: Z + 0.9 };
+    if (on) { lanternShop(K, LS); musicShop(K, MS); herbAt = ja ? clinic(K, HS) : herbShop(K, HS); }
+    for (const h of [{ x: -38, w: 11, fl: 2 }, { x: -25, w: 10, fl: 1, pent: true }, { x: -13, w: 11, fl: 2 }, { x: 0, w: 10, fl: 1 }, { x: 12, w: 10, fl: 2 }, { x: 24.5, w: 10, fl: 2 }, { x: 37.5, w: 13, fl: 1, pent: true }])
+      K.house(Object.assign({ z: -18.6, d: 8, face: 's', backs: false, lit: 0.35, seed: Math.round(h.x * 5 + 31) }, h));
+    for (const [x, z] of [[-35.2, -3.4], [-1.2, -3.4], [17.0, -3.4]]) { Bt.cyl(x, 0.4, z, 0.34, 0.8, '#6b4a32', { ink: 0.02 }).cyl(x, 0.81, z, 0.3, 0.02, '#2c3a40', { ink: 0 }); for (const y of [0.2, 0.62]) Bt.cyl(x, y, z, 0.355, 0.05, '#3a3036', { ink: 0 }); K.C(x, z, 0.38); }
+    for (const [x, z] of [[-16.3, -3.45], [23.6, -3.45]]) { pot(Bt, x, z, 0.85, '#5d7a46'); K.C(x, z, 0.36); }
+    // the street gate at the lane's west end: the street's name outward, the way back to the old town inward
+    { const m = streetGate(Bt, HL, -38.5, 0, PI / 2, 6.4, { h: 4.6 }); K.board('craft', m[0] - 0.1, m[1], m[2], -PI / 2, 2.5, 0.9, { bg: '#3e2a22', fg: '#ffd88a', px: 512 }); K.board('', m[0] + 0.1, m[1], m[2], PI / 2, 2.4, 0.8, { bg: '#3e2a22', fg: '#ffd88a', px: 512, text: stopName(T, 'old') }); K.C(-38.5, -3.2, 0.48); K.C(-38.5, 3.2, 0.48); if (hasCard('craft')) K.read('craft', -41.2, 0.2); }
+    // the lamps along the canal, the strings of paper drying over the lane (sheets on them from part 2), the bamboo rack, the bench under its
+    // drying lanterns, a willow
+    for (const x of [-24, -8, 14, 24]) lampPost(K, x, 3.7, { arm: [0, 0.5], sh: [0, 1, 0.75] });
+    for (const x of [-33.5, 4.5]) { Bt.box(x, 0.1, 3.75, 0.3, 0.2, 0.3, STONE, { ink: 0.02 }).cyl(x, 1.8, 3.75, 0.06, 3.6, '#b89a5a', { ink: 0.02 }); K.C(x, 3.75, 0.14); }
+    {
+      const Ov = K.over = K.over || Batch();
+      for (const [x, top] of [[-33.5, 3.55], [-24, 3.18], [-8, 3.18], [4.5, 3.55], [24, 3.18]]) {
+        const a = [x + 0.3, 4.45, Z - 0.15], b = [x, top, 3.75], sag = 0.32, Pt = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
+        for (let i = 0; i < 10; i++) { const p = Pt(i / 10), q = Pt((i + 1) / 10); Ov.bar(p[0], p[1], p[2], q[0], q[1], q[2], 0.025, INK, { ink: 0 }); }
+        if (on) for (let i = 0; i < 7; i++) { const p = Pt((i + 0.6) / 8); Ov.box(p[0], p[1] - 0.24, p[2], 0.012, 0.44, 0.32, PAPER[(((i + Math.round(x)) % PAPER.length) + PAPER.length) % PAPER.length], { ink: 0.006 }); }
+      }
+    }
+    Bt.at(-16.75, 0, -1.6, 0, () => {
+      for (const s of [-1, 1]) { Bt.bar(s * 1.6, 0, -0.32, s * 1.6, 2.45, 0, 0.07, '#b89a5a', { ink: 0.01 }).bar(s * 1.6, 0, 0.32, s * 1.6, 2.45, 0, 0.07, '#b89a5a', { ink: 0.01 }); }
+      for (const y of [1.0, 1.85, 2.3]) Bt.cyl(0, y, 0, 0.035, 3.4, '#c9a25a', { rz: PI / 2, ink: 0.01 });
+      if (on) for (const [y, off, zz] of [[1.85, 0, 0.03], [2.3, 0.3, -0.03]]) for (let i = 0; i < 5; i++) Bt.box(-1.25 + off + i * 0.6, y - 0.28, zz, 0.5, 0.56, 0.026, PAPER[(i * 2 + (off ? 1 : 0)) % PAPER.length], { ink: 0.006 });
+    });
+    K.S(-16.75, -1.6, 1.72, 0.36); pm.rect(-18.4, -15.1, -1.9, -1.3, '#c9a25a', true);
+    bench(Bt, -27.5, 2.1, 0); K.S(-27.5, 2.1, 0.95, 0.3);
+    for (const s of [-1, 1]) { Bt.cyl(-27.5 + s * 1.75, 1.35, 2.1, 0.05, 2.7, '#b89a5a', { ink: 0.01 }); K.C(-27.5 + s * 1.75, 2.1, 0.1); }
+    Bt.cyl(-27.5, 2.62, 2.1, 0.04, 3.7, '#c9a25a', { rz: PI / 2, ink: 0.01 });
+    if (on) [['#c9443a', -0.75], ['#efe2c4', -0.25], ['#e0a040', 0.25], ['#c9443a', 0.75]].forEach(([c, ox], i) => { Bt.box(-27.5 + ox * 1.45, 2.38, 2.1, 0.02, 0.48, 0.02, INK, { ink: 0 }); dryLan(Bt, -27.5 + ox * 1.45, 1.86 - (i % 2) * 0.06, 2.1, c, 0.9); });
+    K.wil.push({ x: 7.5, z: 3.55, ry: -PI / 2, s: 0.95 }); K.C(7.5, 3.55, 0.38);
+    // the far bank: its quay, lamps, willows and houses facing the canal
+    for (const h of [{ x: -40, w: 9, fl: 2, door: 1 }, { x: -30.5, w: 8, fl: 1, pent: true }, { x: -21.5, w: 9, fl: 2, lant: 'orange', door: 0 }, { x: -12, w: 8, fl: 2 }, { x: -3, w: 8, fl: 1, pent: true, door: -1 },
+      { x: 6.5, w: 9, fl: 2, door: 1.5 }, { x: 16, w: 8, fl: 2, lant: 'cream', door: 0 }, { x: 25, w: 8, fl: 1, pent: true }, { x: 34, w: 9, fl: 2, door: 0 }, { x: 42.5, w: 5, fl: 1 }])
+      K.house(Object.assign({ z: 18.5, d: 8.4, face: 'n', backs: false, lit: 0.6, seed: Math.round(h.x * 3 + 90) }, h));
+    for (const x of [-33, -11.5, 9.5, 30.5]) lampPost(K, x, 13.3, { arm: [0, -0.5], sh: [0, -1, 0.75] });
+    K.wil.push({ x: -24, z: 13.4, ry: PI / 2, s: 1.0 }, { x: 20.5, z: 13.4, ry: PI / 2, s: 0.9 });
+    // the boatyard
+    boatyard(K, on);
+    { Bt.cyl(28.1, 1.2, -3.6, 0.06, 2.4, WOODD, { ink: 0.02 }); Bt.box(28.04, 1.95, -3.6, 0.06, 0.6, 1.6, '#3e2a22', { ink: 0.02 }); K.board('boatyard', 27.99, 1.95, -3.6, -PI / 2, 1.5, 0.5, { bg: '#3e2a22', fg: '#ffd88a', px: 384 }); K.C(28.1, -3.6, 0.12); if (hasCard('boatyard')) K.read('boatyard', 26.9, -2.9); }
+    // the ferry's pier
+    const J = jetty(Bt, HL, K.SH, { ex: -3.5, ez: 4, dx: 0, dz: 1, len: 2.6, w: 2.4 });
+    K.board('ferry', J.sign[0], J.sign[1], J.sign[2], J.sign[3], 1.3, 0.44, { bg: '#7a2f2a', fg: '#fff3d8', px: 384 }); K.C(J.sign[0], J.sign[2] + 0.08, 0.12); K.read('ferry', J.read[0], J.read[1]);
+    K.grounds.push((x, z) => (x >= J.rect[0] && x <= J.rect[1] && z >= J.rect[2] && z <= J.rect[3] ? 0.14 : null));
+    pm.rect(J.rect[0], J.rect[1], J.rect[2], J.rect[3], '#8a6a4a', true);
+    // (part 2's end: the carp lanterns along both sides of the canal)
+    if (carps) {
+      for (const x of [-35.5, -31, -21, -14.5, -11.5, 0, 10.5, 19, 29.8, 41.5]) carpPole(K, x, 3.6, { sh: [0, 1] });
+      for (const x of [-38, -28, -17, -6, 4, 15, 26, 36]) carpPole(K, x, 13.3, { sh: [0, -1] });
+    }
+    // the slipway's ground (down into the water), the water's solids less the pier and the slipway, the canal on out of the pad
+    K.grounds.push((x, z) => (x >= 34.35 && x <= 37.65 && z > 4 && z <= 11 ? -(z - 4) * 0.4 : null));
+    waterSolids(K.S, -45, 45, 4, 12, [J.hole, [34.45, 37.55, 3.9, 8.3]]);
+    K.wat.push([-420, 420, 4, 12]);
+    // the spots
+    K.spot('gate', -36.3, -1.7, PI / 2); K.spot('entry', -36, 0.8, PI / 2); K.spot('toOld', -43, 0.2, PI / 2);
+    K.spot('lantern', LS.cx + 0.9, on ? Z - 1.5 : Z + 0.9, 0); K.spot('music', MS.cx + 0.4, on ? Z - 1.5 : Z + 0.9, 0); K.spot('herb', herbAt.x, herbAt.z, 0);
+    K.spot('boatyard', 33.4, -3.2, -PI / 2); K.spot('slip', 36, 6.0, 0); K.spot('bench', -27.5, 3.0, 0); K.spot('rack', -16.75, -0.3, PI);
+    K.spot('pier', J.spot.x, J.spot.z, J.spot.yaw); K.spots.boatAt = J.boatAt;
+    far(K.root, { pad: [90, 50], cuts: [[-420, 420, 4, 12]], gate: { x: GATE_X - P.x, z: -206 - P.z }, tower: polar(P, TOWER_W[0], TOWER_W[1]),
+      hills: HILLS, town: [[-PI, TAU2, 45, 150, 50]], near: 2, seed: 13 });
+    return finish(K, { walk: [-43.5, 43.5, -7.2, 8.4] });
+  };
+  // ------------------------------------------------------------ part 2 (W-B2): the teahouse's pieces. A teapot (its spout toward its own +x),
+  // a cup of tea, a low table with its cushions, tea and sweets (zh little round cakes, ja dango on their sticks)
+  function teapot(Bt, x, y, z, c = '#8a5a3c', s = 1, ry = 0) {
+    Bt.at(x, y, z, ry, () => {
+      Bt.ball(0, 0.1 * s, 0, 0.13 * s, 0.1 * s, 0.13 * s, c, { ink: 0.012 * s })
+        .cyl(0, 0.2 * s, 0, 0.065 * s, 0.03 * s, c, { ink: 0.006 * s }).ball(0, 0.23 * s, 0, 0.025 * s, 0.022 * s, 0.025 * s, c, { ink: 0 })
+        .bar(0.1 * s, 0.1 * s, 0, 0.21 * s, 0.18 * s, 0, 0.035 * s, c, { ink: 0.006 * s })
+        .bar(-0.11 * s, 0.16 * s, 0, -0.2 * s, 0.12 * s, 0, 0.025 * s, c, { ink: 0 }).bar(-0.2 * s, 0.12 * s, 0, -0.12 * s, 0.05 * s, 0, 0.025 * s, c, { ink: 0 });
+    });
+  }
+  function cup(Bt, x, y, z, c = '#efe8d8', s = 1) {
+    Bt.cyl(x, y + 0.03 * s, z, 0.042 * s, 0.06 * s, c, { ink: 0.006 * s }).cyl(x, y + 0.061 * s, z, 0.034 * s, 0.004, '#9a6a2a', { ink: 0 });
+  }
+  const CUSH = ['#5a6e8a', '#8a3a3e', '#6a7a4a', '#7a5a8a'], POTC = ['#8a5a3c', '#5a6e7a', '#3e4e40', '#a0644a'];
+  function lowTable(K, x, z, n, ja) {
+    const Bt = K.Bt;
+    Bt.box(x, 0.3, z, 1.3, 0.07, 0.85, '#6b4a32', { ink: 0.02 });
+    for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(x + a * 0.56, 0.14, z + b * 0.34, 0.08, 0.27, 0.08, WOODD, { ink: 0 });
+    for (const b of [-1, 1]) Bt.box(x, 0.06, z + b * 0.8, 0.62, 0.1, 0.58, CUSH[(n + (b > 0 ? 1 : 0)) % 4], { ink: 0.01 });
+    teapot(Bt, x - 0.34, 0.335, z - 0.08, POTC[n % 4], 0.85, n * 1.7);
+    cup(Bt, x + 0.02, 0.335, z + 0.22); cup(Bt, x + 0.1, 0.335, z - 0.22);
+    Bt.cyl(x + 0.38, 0.345, z + 0.02, 0.15, 0.02, '#f3ecdc', { ink: 0.005 });
+    if (ja) {
+      for (let k = 0; k < 2; k++) {
+        const zz = z - 0.03 + k * 0.1; Bt.bar(x + 0.25, 0.385, zz, x + 0.53, 0.385, zz, 0.012, '#d9c08a', { ink: 0 });
+        for (let i = 0; i < 3; i++) Bt.ball(x + 0.3 + i * 0.07, 0.39, zz, 0.034, 0.034, 0.034, ['#f2a6b8', '#f6f0e2', '#9cc47a'][i], { ink: 0.005 });
+      }
+    } else for (const [dx, dz] of [[0.31, -0.03], [0.45, -0.03], [0.38, 0.09]]) Bt.cyl(x + dx, 0.375, z + dz, 0.055, 0.04, '#d9a04a', { ink: 0.005 }).cyl(x + dx, 0.396, z + dz, 0.02, 0.004, '#a8642a', { ink: 0 });
+    K.S(x, z, 0.68, 0.46);
+    K.pm.rect(x - 0.65, x + 0.65, z - 0.43, z + 0.43, '#5a3b24', true);
+  }
+  // the canal from the teahouse's window (a painting just outside it): night over the water, the far bank's houses and their lit windows, a
+  // string of lanterns and their light on the water, a stone bridge, a boat with its lamp, a willow's strands; carps: the carp lanterns too
+  function drawCanalView(c, w, h, carps) {
+    const base = h * 0.56, sky = c.createLinearGradient(0, 0, 0, base);
+    sky.addColorStop(0, '#121838'); sky.addColorStop(0.7, '#2e2a58'); sky.addColorStop(1, '#5a3f6a'); c.fillStyle = sky; c.fillRect(0, 0, w, base);
+    const R = rng(41); c.fillStyle = 'rgba(255,246,214,0.85)';
+    for (let i = 0; i < 46; i++) { const s = 1 + R() * 2; c.fillRect(R() * w, R() * h * 0.3, s, s); }
+    c.fillStyle = 'rgba(255,241,200,0.16)'; c.beginPath(); c.arc(w * 0.8, h * 0.13, h * 0.1, 0, TAU2); c.fill();
+    c.fillStyle = '#fff1c8'; c.beginPath(); c.arc(w * 0.8, h * 0.13, h * 0.055, 0, TAU2); c.fill();
+    c.fillStyle = '#272247'; c.beginPath(); c.moveTo(0, h * 0.4); c.quadraticCurveTo(w * 0.18, h * 0.26, w * 0.4, h * 0.36); c.quadraticCurveTo(w * 0.62, h * 0.24, w * 0.84, h * 0.33);
+    c.quadraticCurveTo(w * 0.94, h * 0.3, w, h * 0.34); c.lineTo(w, base); c.lineTo(0, base); c.closePath(); c.fill();
+    // the far bank's houses: walls, roofs, the lit windows
+    const R2 = rng(7); let x = -w * 0.03;
+    while (x < w) {
+      const hw = w * (0.075 + R2() * 0.06), hh = h * (0.11 + R2() * 0.09);
+      c.fillStyle = R2() < 0.5 ? '#3d3556' : '#453c5e'; c.fillRect(x, base - hh, hw, hh);
+      c.fillStyle = '#211b30'; c.beginPath(); c.moveTo(x - hw * 0.1, base - hh + 2); c.lineTo(x + hw * 0.5, base - hh - h * 0.045); c.lineTo(x + hw * 1.1, base - hh + 2); c.closePath(); c.fill();
+      for (let k = 0; k < 2; k++) if (R2() < 0.75) { c.fillStyle = R2() < 0.3 ? '#ffb45a' : '#ffd987'; c.fillRect(x + hw * (0.18 + k * 0.42), base - hh * 0.72, hw * 0.22, hh * 0.28); }
+      x += hw + w * 0.004;
+    }
+    // (the carp lanterns along the far quay, once they're up)
+    if (carps) for (let i = 0; i < 10; i++) {
+      const px = w * (0.05 + i * 0.1), py = base - h * 0.075;
+      c.strokeStyle = '#2a2336'; c.lineWidth = 2; c.beginPath(); c.moveTo(px, base); c.lineTo(px, py - h * 0.03); c.stroke();
+      c.fillStyle = '#ff6a3c'; c.beginPath(); c.ellipse(px + w * 0.012, py, w * 0.012, h * 0.016, -0.3, 0, TAU2); c.fill();
+      c.beginPath(); c.moveTo(px - w * 0.002, py + h * 0.004); c.lineTo(px - w * 0.01, py - h * 0.012); c.lineTo(px - w * 0.01, py + h * 0.02); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,106,60,0.35)'; for (let k = 0; k < 4; k++) c.fillRect(px + w * 0.012 - (4 - k) * 1.5, base + h * (0.06 + k * 0.05), (4 - k) * 3, 3);
+    }
+    // the quay and the water
+    c.fillStyle = '#2a2336'; c.fillRect(0, base, w, h * 0.035);
+    const wg = c.createLinearGradient(0, base + h * 0.035, 0, h); wg.addColorStop(0, '#1d3348'); wg.addColorStop(1, '#0e1b28'); c.fillStyle = wg; c.fillRect(0, base + h * 0.035, w, h);
+    c.strokeStyle = 'rgba(140,180,200,0.25)'; c.lineWidth = 2;
+    for (let i = 0; i < 40; i++) { const rx = R() * w, ry = base + h * 0.06 + R() * h * 0.38; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 10 + R() * 26, ry); c.stroke(); }
+    // the stone bridge (right) and its reflection
+    c.strokeStyle = '#4a4258'; c.lineWidth = h * 0.05; c.beginPath(); c.arc(w * 0.87, base + h * 0.15, w * 0.11, PI * 1.12, PI * 1.88); c.stroke();
+    c.strokeStyle = 'rgba(74,66,88,0.4)'; c.lineWidth = h * 0.03; c.beginPath(); c.arc(w * 0.87, base + h * 0.02, w * 0.11, PI * 0.15, PI * 0.85); c.stroke();
+    // a string of lanterns over the water, their light streaks
+    const lp = []; for (let i = 0; i < 7; i++) { const t = (i + 0.5) / 7; lp.push([w * (0.04 + t * 0.6), h * (0.19 + Math.sin(t * PI) * 0.06 + t * 0.07)]); }
+    c.strokeStyle = 'rgba(20,16,30,0.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, h * 0.17); for (const [px, py] of lp) c.lineTo(px, py - h * 0.03); c.lineTo(w * 0.68, h * 0.3); c.stroke();
+    lp.forEach(([px, py], i) => {
+      const col = ['#ff6b4d', '#ffad55', '#ffe7b3'][i % 3];
+      c.fillStyle = col; c.beginPath(); c.ellipse(px, py, h * 0.02, h * 0.027, 0, 0, TAU2); c.fill();
+      c.globalAlpha = 0.4; for (let k = 0; k < 6; k++) c.fillRect(px - (6 - k) * 2, base + h * (0.07 + k * 0.055), (6 - k) * 4, 3); c.globalAlpha = 1;
+    });
+    // a boat with its lamp
+    c.fillStyle = '#241b22'; c.beginPath(); c.moveTo(w * 0.28, base + h * 0.22); c.lineTo(w * 0.43, base + h * 0.22); c.lineTo(w * 0.41, base + h * 0.265); c.lineTo(w * 0.3, base + h * 0.265); c.closePath(); c.fill();
+    c.strokeStyle = '#241b22'; c.lineWidth = 2; c.beginPath(); c.moveTo(w * 0.415, base + h * 0.22); c.lineTo(w * 0.415, base + h * 0.15); c.stroke();
+    c.fillStyle = '#ffad55'; c.beginPath(); c.arc(w * 0.415, base + h * 0.15, h * 0.013, 0, TAU2); c.fill();
+    c.fillStyle = 'rgba(255,173,85,0.35)'; for (let k = 0; k < 3; k++) c.fillRect(w * 0.415 - 6 + k * 2, base + h * (0.29 + k * 0.04), 12 - k * 4, 3);
+    // a willow's strands across the top left (near, dark)
+    c.strokeStyle = 'rgba(28,38,30,0.9)'; c.lineWidth = 3;
+    for (let i = 0; i < 18; i++) { const sx = w * (i * 0.012); c.beginPath(); c.moveTo(sx, 0); c.quadraticCurveTo(sx + 8, h * 0.12, sx + 3, h * (0.2 + R() * 0.18)); c.stroke(); }
+  }
+  // the storyteller's folding screen: three panels of gold-washed paper, ink mountains, the waterfall between two cliffs, pines, gold clouds,
+  // a red sun, the little carp leaping at the fall's foot
+  function drawScreen(c, w, h) {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ead7a0'); g.addColorStop(1, '#d4b878'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(150,112,48,0.2)'; c.lineWidth = 1.5; const q = w / 14; for (let x = 0; x < w; x += q) for (let y = 0; y < h; y += q) c.strokeRect(x, y, q, q);
+    c.fillStyle = 'rgba(70,62,80,0.28)';
+    c.beginPath(); c.moveTo(0, h * 0.7); c.lineTo(w * 0.08, h * 0.38); c.lineTo(w * 0.16, h * 0.5); c.lineTo(w * 0.26, h * 0.24); c.lineTo(w * 0.37, h * 0.6); c.lineTo(w * 0.37, h * 0.84); c.lineTo(0, h * 0.84); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w * 0.63, h * 0.62); c.lineTo(w * 0.74, h * 0.3); c.lineTo(w * 0.82, h * 0.44); c.lineTo(w * 0.91, h * 0.22); c.lineTo(w, h * 0.5); c.lineTo(w, h * 0.84); c.lineTo(w * 0.63, h * 0.84); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(43,34,53,0.72)';
+    c.beginPath(); c.moveTo(w * 0.35, h); c.lineTo(w * 0.38, h * 0.32); c.lineTo(w * 0.44, h * 0.15); c.lineTo(w * 0.47, h * 0.2); c.lineTo(w * 0.47, h); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w * 0.53, h); c.lineTo(w * 0.53, h * 0.2); c.lineTo(w * 0.56, h * 0.13); c.lineTo(w * 0.62, h * 0.34); c.lineTo(w * 0.65, h); c.closePath(); c.fill();
+    c.fillStyle = '#f7f1e2'; c.fillRect(w * 0.47, h * 0.18, w * 0.06, h * 0.66);
+    c.strokeStyle = 'rgba(120,150,170,0.5)'; c.lineWidth = 2; for (let i = 0; i < 5; i++) { const x = w * (0.478 + i * 0.011); c.beginPath(); c.moveTo(x, h * 0.2); c.lineTo(x, h * 0.82); c.stroke(); }
+    c.fillStyle = '#7f9aa6'; c.fillRect(0, h * 0.82, w, h * 0.18);
+    c.strokeStyle = '#f7f1e2'; c.lineWidth = 3; for (let x = 0; x < w; x += w / 20) { c.beginPath(); c.arc(x + w / 40, h * 0.88, w / 44, PI, 0); c.stroke(); }
+    for (const [px, py, s] of [[0.41, 0.3, 1], [0.6, 0.36, 0.8], [0.3, 0.55, 0.7], [0.72, 0.58, 0.6]]) {
+      c.strokeStyle = '#3a2c22'; c.lineWidth = w * 0.006 * s; c.beginPath(); c.moveTo(w * px, h * py); c.lineTo(w * px, h * (py + 0.12 * s)); c.stroke();
+      c.fillStyle = '#2f3a2c'; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(w * px, h * (py + k * 0.035 * s), w * (0.045 - k * 0.01) * s, h * 0.018 * s, 0, 0, TAU2); c.fill(); }
+    }
+    c.fillStyle = 'rgba(214,170,70,0.75)';
+    for (const [cx, cy, cw] of [[0.2, 0.16, 0.24], [0.76, 0.66, 0.2], [0.5, 0.07, 0.3], [0.12, 0.7, 0.16]]) { c.beginPath(); c.ellipse(w * cx, h * cy, w * cw / 2, h * 0.03, 0, 0, TAU2); c.fill(); }
+    c.fillStyle = '#c9443a'; c.beginPath(); c.arc(w * 0.85, h * 0.15, h * 0.07, 0, TAU2); c.fill();
+    c.save(); c.translate(w * 0.44, h * 0.77); c.rotate(-0.9);
+    c.fillStyle = '#e0602e'; c.beginPath(); c.ellipse(0, 0, w * 0.028, h * 0.032, 0, 0, TAU2); c.fill();
+    c.beginPath(); c.moveTo(-w * 0.024, 0); c.lineTo(-w * 0.045, -h * 0.03); c.lineTo(-w * 0.045, h * 0.03); c.closePath(); c.fill();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.arc(w * 0.014, -h * 0.008, w * 0.004, 0, TAU2); c.fill(); c.restore();
+    c.strokeStyle = 'rgba(74,52,36,0.85)'; c.lineWidth = Math.max(3, w * 0.006); for (const f of [1 / 3, 2 / 3]) { c.beginPath(); c.moveTo(w * f, 0); c.lineTo(w * f, h); c.stroke(); }
+  }
+  // the paper theater's picture (ja: Yae-san's 紙芝居): the little carp below the Dragon Gate's waterfall, bright as a children's picture
+  function drawKami(c, w, h) {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7fc4e8'); g.addColorStop(1, '#c4e6f2'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fff3b0'; c.beginPath(); c.arc(w * 0.86, h * 0.17, h * 0.09, 0, TAU2); c.fill();
+    c.fillStyle = '#6dbb5a'; c.beginPath(); c.moveTo(0, h * 0.62); c.quadraticCurveTo(w * 0.16, h * 0.4, w * 0.36, h * 0.56); c.lineTo(w * 0.36, h); c.lineTo(0, h); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w * 0.64, h * 0.56); c.quadraticCurveTo(w * 0.84, h * 0.42, w, h * 0.6); c.lineTo(w, h); c.lineTo(w * 0.64, h); c.closePath(); c.fill();
+    c.fillStyle = '#9a6e48'; c.beginPath(); c.moveTo(w * 0.3, h); c.lineTo(w * 0.33, h * 0.3); c.lineTo(w * 0.43, h * 0.24); c.lineTo(w * 0.43, h); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w * 0.57, h); c.lineTo(w * 0.57, h * 0.24); c.lineTo(w * 0.67, h * 0.3); c.lineTo(w * 0.7, h); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.fillRect(w * 0.43, h * 0.25, w * 0.14, h * 0.6);
+    c.fillStyle = '#9fd0ea'; for (let i = 0; i < 4; i++) c.fillRect(w * (0.447 + i * 0.032), h * 0.28, w * 0.009, h * 0.54);
+    c.fillStyle = '#d9402e'; c.fillRect(w * 0.41, h * 0.1, w * 0.03, h * 0.16); c.fillRect(w * 0.56, h * 0.1, w * 0.03, h * 0.16); c.fillRect(w * 0.37, h * 0.07, w * 0.26, h * 0.04); c.fillRect(w * 0.39, h * 0.14, w * 0.22, h * 0.022);
+    c.fillStyle = '#3a78c2'; c.fillRect(0, h * 0.82, w, h * 0.18);
+    c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, w * 0.012); for (let x = 0; x < w; x += w / 9) { c.beginPath(); c.arc(x + w / 18, h * 0.87, w / 22, PI, 0); c.stroke(); }
+    c.save(); c.translate(w * 0.24, h * 0.6); c.rotate(-0.6);
+    c.fillStyle = '#ff7a3c'; c.beginPath(); c.ellipse(0, 0, w * 0.1, h * 0.085, 0, 0, TAU2); c.fill();
+    c.fillStyle = '#ffd27a'; c.beginPath(); c.ellipse(w * 0.01, h * 0.035, w * 0.07, h * 0.035, 0, 0, TAU2); c.fill();
+    c.fillStyle = '#ff7a3c'; c.beginPath(); c.moveTo(-w * 0.085, 0); c.lineTo(-w * 0.16, -h * 0.08); c.lineTo(-w * 0.15, h * 0.08); c.closePath(); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(w * 0.055, -h * 0.025, w * 0.022, 0, TAU2); c.fill();
+    c.fillStyle = '#2b2235'; c.beginPath(); c.arc(w * 0.06, -h * 0.025, w * 0.011, 0, TAU2); c.fill();
+    c.strokeStyle = '#2b2235'; c.lineWidth = Math.max(2, w * 0.006); c.beginPath(); c.arc(w * 0.075, h * 0.02, w * 0.015, 0.2, PI - 0.6); c.stroke(); c.restore();
+    c.fillStyle = '#ffffff'; for (const [dx, dy] of [[0.36, 0.48], [0.39, 0.4], [0.34, 0.36]]) { c.beginPath(); c.arc(w * dx, h * dy, w * 0.01, 0, TAU2); c.fill(); }
+  }
+  // the tea menu's list (under its title): six lines, each with a little cup, a red seal at the foot
+  function drawMenu(c, w, h) {
+    c.fillStyle = 'rgba(43,34,53,0.5)';
+    for (let i = 0; i < 6; i++) {
+      const y = h * (0.3 + i * 0.1);
+      c.beginPath(); c.ellipse(w * 0.2, y, w * 0.05, h * 0.018, 0, 0, PI); c.fill(); c.fillRect(w * 0.15, y - h * 0.012, w * 0.1, h * 0.012);
+      c.fillRect(w * 0.32, y - h * 0.008, w * (0.36 + (i % 3) * 0.06), h * 0.018);
+    }
+    c.fillStyle = '#c9443a'; c.fillRect(w * 0.66, h * 0.88, w * 0.14, w * 0.14);
+  }
+  // ------------------------------------------------------------ the teahouse (24 × 18, indoors), behind the old town's teahouse door: warm wood
+  // and paper, lamplight. In by the south door (the lattice doors pushed open, the noren); the counter at the back left, Granny Qi's / Yae-san's
+  // place (the tea things, the kettle steaming on its little clay stove, shelves of tins and pots, the curtain to the storeroom, the house's
+  // name board over it); low tables and cushions about the room, tea and sweets on each; the storytelling platform at the back right (a
+  // painted folding screen, a chair, a little table: zh the folding fan and the wooden clapper on a red cloth, ja the paper-theater box on its
+  // stand and the wooden clappers), paper floor lamps at its corners and cushions in front of it for the children; the big window in the west
+  // wall over the canal and the town's lights (a painting just outside it, with the carp lanterns once they're up); a hanging scroll (茶) in
+  // the east wall's alcove; the back door to a tiny garden (gravel, stepping stones, the stone lantern, a little maple, bamboo, a water
+  // basin). The storeroom behind the counter is seen from above (tea chests, sacks, shelves). Teas and sweets only.
+  B.tea = (P, T) => {
+    const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm, ja = langOf(T) === 'ja', carps = flagOf(T, 'carpLanterns'), BW = -5, PL = '#efe0c4';
+    pm.rect(-12, 12, -9, 9, '#8a6248').rect(-12, -1, -9, BW, '#5a4436', true).rect(-1, 12, -9, BW, '#a39d90', true).rect(4.7, 11.6, BW, -0.7, '#b07a4a', true)
+      .rect(-11.8, -4.4, -2.77, -2.03, '#6f5a48', true).rect(-12.2, -11.8, 1.2, 5.2, '#86a7b4');
+    paving(K.root, [[-12, 12, BW, 9, 0, 0, '#8a6248'], [-12, -1, -9, BW, 0, 0, '#6f5a48'], [-1, 12, -9, BW, 0, 0, '#a8a197']]);
+    for (let x = -11.8; x < 12; x += 0.45) Bt.box(x, 0.004, 2, 0.03, 0.01, 14, '#6f4e38', { ink: 0 });
+    // the walls: the south one (the door), the west (the window), the east (two windows, the alcove), the back wall (the curtain to the
+    // storeroom, the back door to the garden); the garden's own walls; the beams overhead
+    innWall(K, -12, 9, -1.4, 9, { col: PL, wins: [[-8.8, 1.6], [-5.2, 1.4]] }); innWall(K, 1.4, 9, 12, 9, { col: PL, wins: [[4.8, 1.6], [8.8, 1.6]] });
+    innWall(K, -12, -9, -12, 1.2, { col: PL }); innWall(K, -12, 5.2, -12, 9, { col: PL });
+    innWall(K, 12, BW, 12, 9, { col: PL, wins: [[0.4, 1.4], [6.4, 1.4]] });
+    innWall(K, -12, BW, -5.9, BW, { col: PL }); innWall(K, -4.5, BW, 1.3, BW, { col: PL }); innWall(K, 2.7, BW, 12, BW, { col: PL });
+    innWall(K, -12, -9, -1, -9, { col: PL });
+    gwall(K, -1, -9, 12, -9, 2.4); gwall(K, 12, -9, 12, BW, 2.4); gwall(K, -1, -9, -1, BW, 2.4);
+    for (const [x, w] of [[-5.2, 1.4], [2.0, 1.4]]) Bt.box(x, 2.75, BW, w, 0.9, 0.14, PL, { ink: 0.02 }).box(x, 2.25, BW, w + 0.1, 0.12, 0.2, WOOD, { ink: 0.01 });
+    for (const [x, z, hw, hd] of [[-6.7, 9, 5.3, 0.12], [6.7, 9, 5.3, 0.12], [-12, -3.9, 0.12, 5.1], [-12, 7.1, 0.12, 1.9], [12, 2, 0.12, 7], [-5.35, BW, 6.65, 0.12], [7.35, BW, 4.65, 0.12], [-6.5, -9, 5.5, 0.12]]) K.S(x, z, hw, hd);
+    Bt.box(0, 3.12, 0.4, 24, 0.2, 0.2, WOOD, { ink: 0.01 });
+    for (const x of [-8.5, -4, 4, 8.5]) Bt.box(x, 3.12, 2, 0.2, 0.2, 14, WOOD, { ink: 0.01 });
+    Bt.box(-8.1, 3.12, -2.4, 7.6, 0.18, 0.18, WOOD, { ink: 0.01 });
+    // the west window: open over the canal (its frame, two mullions, the rolled blind, a little vase on the sill); the view outside it
+    Bt.box(-12, 0.45, 3.2, 0.14, 0.9, 4.0, PL, { ink: 0.02 }).box(-12, 2.8, 3.2, 0.14, 0.8, 4.0, PL, { ink: 0.02 }).box(-12, 0.12, 3.2, 0.18, 0.24, 4.0, WOODD, { ink: 0 });
+    Bt.box(-11.85, 0.93, 3.2, 0.36, 0.07, 4.1, WOOD, { ink: 0.01 }).box(-12, 2.42, 3.2, 0.22, 0.1, 4.1, WOOD, { ink: 0.01 }).box(-12, 3.12, 3.2, 0.22, 0.18, 4.1, WOOD, { ink: 0.01 });
+    for (const z of [1.2, 5.2]) Bt.box(-12, 1.6, z, 0.2, 3.2, 0.2, WOOD, { ink: 0.01 });
+    for (const z of [2.53, 3.87]) Bt.box(-12, 1.67, z, 0.08, 1.45, 0.06, WOODD, { ink: 0 });
+    Bt.cyl(-11.92, 2.3, 3.2, 0.09, 3.9, '#c9a86a', { rx: PI / 2, ink: 0.01 });
+    Bt.cyl(-11.78, 1.06, 4.75, 0.06, 0.2, '#5a6e8a', { ink: 0.005 }).bar(-11.78, 1.15, 4.75, -11.72, 1.42, 4.7, 0.012, '#5f7d4a', { ink: 0 }).ball(-11.71, 1.44, 4.69, 0.05, 0.04, 0.05, '#f2a6b8', { ink: 0 });
+    { const v = sign('', 4.8, 2.1, { draw: (c, w, h) => drawCanalView(c, w, h, carps), drawKey: carps ? 'canalview-carps' : 'canalview', bg: '#141a3e', edge: '#141a3e', px: 1024 }); v.position.set(-12.38, 1.66, 3.2); v.rotation.y = PI / 2; K.root.add(v); }
+    // the entrance: the lattice doors pushed open, the noren, a big lantern, plants
+    for (const s of [-1, 1]) { Bt.box(s * 1.95, 1.3, 9.05, 1.1, 2.6, 0.06, WOODD, { ink: 0.01 }); for (let k = 0; k < 4; k++) Bt.box(s * 1.95, 0.4 + k * 0.6, 9.0, 1.0, 0.04, 0.04, '#6b4a32', { ink: 0 }); }
+    Bt.box(0, 2.9, 9.0, 2.9, 0.3, 0.24, WOOD, { ink: 0.01 });
+    for (let i = 0; i < 4; i++) Bt.box(-1.05 + i * 0.7, 2.35, 8.86, 0.66, 0.85, 0.03, ja ? '#2f4a6e' : '#3f5f4a', { ink: 0 });
+    hang(Bt, HL, 0, 3.1, 7.4, 0.25, 'gold', 1.1, { k: 0.45 });
+    for (const x of [-11.3, 11.3]) { pot(Bt, x, 8.3, 0.9, '#5d7a46'); K.C(x, 8.3, 0.35); }
+    // the counter: the tray, the pot and its cups, the tins, the jar of sweets, the lamp; the shelves behind; the stove and its kettle
+    Bt.box(-8.1, 0.52, -2.4, 7.4, 1.04, 0.62, '#6b4a32', { ink: 0.03 }).box(-8.1, 1.07, -2.4, 7.5, 0.06, 0.74, '#a07a52', { ink: 0.01 }).box(-8.1, 0.52, -2.08, 7.2, 0.8, 0.03, '#5a3b24', { ink: 0 });
+    for (let x = -11.3; x < -4.6; x += 0.9) Bt.box(x, 0.52, -2.06, 0.05, 0.8, 0.02, WOODD, { ink: 0 });
+    Bt.box(-9.6, 1.11, -2.4, 0.8, 0.03, 0.45, '#5a3b24', { ink: 0.005 }); teapot(Bt, -9.8, 1.125, -2.42, '#8a5a3c', 1, 0.4);
+    for (const [dx, dz] of [[0.1, -0.12], [0.26, -0.12], [0.1, 0.1], [0.26, 0.1]]) cup(Bt, -9.6 + dx, 1.125, -2.4 + dz);
+    for (let k = 0; k < 4; k++) Bt.cyl(-8.6, 1.13 + k * 0.025, -2.3, 0.07, 0.02, '#efe8d8', { ink: 0.004 });
+    for (const [x, c] of [[-7.6, '#c9443a'], [-7.35, '#5f7d4a'], [-7.1, '#d9a83a']]) Bt.cyl(x, 1.2, -2.5, 0.08, 0.2, c, { ink: 0.008 }).cyl(x, 1.31, -2.5, 0.082, 0.025, '#3a3036', { ink: 0 });
+    Bt.cyl(-6.2, 1.24, -2.4, 0.15, 0.28, '#cfe3e6', { ink: 0.008 }).cyl(-6.2, 1.39, -2.4, 0.11, 0.04, '#8a5a3c', { ink: 0 });
+    for (const [dx, dy, c] of [[-0.05, 1.15, '#d9a04a'], [0.05, 1.16, '#f2a6b8'], [0, 1.24, '#9cc47a']]) Bt.ball(-6.2 + dx, dy, -2.4, 0.05, 0.04, 0.05, c, { ink: 0 });
+    Bt.box(-4.85, 1.38, -2.4, 0.32, 0.5, 0.32, '#ffe6b5', { glow: true, ink: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(-4.85 + a * 0.16, 1.38, -2.4 + b * 0.16, 0.03, 0.52, 0.03, WOODD, { ink: 0 });
+    HL.push([-4.85, 1.38, -2.4, '#ffd593', 0.35]);
+    K.S(-8.1, -2.4, 3.75, 0.37);
+    {
+      const R = rng(61);
+      for (const y of [1.25, 1.7, 2.15]) {
+        Bt.box(-9.0, y, -4.78, 5.2, 0.05, 0.3, WOOD, { ink: 0.01 });
+        for (let x = -11.3; x < -6.6; x += 0.44) {
+          const k = Math.floor(R() * 4), xx = x + (R() - 0.5) * 0.08;
+          if (k === 0) teapot(Bt, xx, y + 0.025, -4.76, POTC[Math.floor(R() * 4)], 0.7, -PI / 2);
+          else if (k === 1) Bt.cyl(xx, y + 0.12, -4.76, 0.1, 0.2, '#d9c9a4', { ink: 0.006 }).cyl(xx, y + 0.23, -4.76, 0.07, 0.03, '#3a3036', { ink: 0 });
+          else Bt.cyl(xx, y + 0.11, -4.76, 0.075, 0.17, ['#c9443a', '#5f7d4a', '#d9a83a', '#3f5f8a'][Math.floor(R() * 4)], { ink: 0.006 });
+        }
+      }
+      for (const x of [-11.55, -6.45]) Bt.box(x, 1.7, -4.78, 0.06, 1.0, 0.3, WOOD, { ink: 0.005 });
+    }
+    Bt.cyl(-11.0, 0.4, -3.7, 0.38, 0.8, '#9a6a4a', { ink: 0.02 }).cyl(-11.0, 0.81, -3.7, 0.4, 0.05, '#7a5038', { ink: 0.005 });
+    Bt.box(-11.0, 0.3, -3.33, 0.26, 0.22, 0.04, '#ff8a3a', { glow: true, ink: 0 }); HL.push([-11.0, 0.32, -3.25, '#ff8a3a', 0.4]);
+    {
+      const kc = ja ? '#3a3a40' : '#b8743a';
+      Bt.ball(-11.0, 0.99, -3.7, 0.26, 0.19, 0.26, kc, { ink: 0.015 }).cyl(-11.0, 1.17, -3.7, 0.11, 0.04, kc, { ink: 0.005 }).ball(-11.0, 1.21, -3.7, 0.04, 0.03, 0.04, kc, { ink: 0 });
+      Bt.bar(-10.78, 0.98, -3.7, -10.56, 1.16, -3.7, 0.06, kc, { ink: 0.006 });
+      Bt.bar(-11.22, 1.12, -3.7, -11.0, 1.42, -3.7, 0.03, '#3a3036', { ink: 0 }).bar(-11.0, 1.42, -3.7, -10.78, 1.12, -3.7, 0.03, '#3a3036', { ink: 0 });
+      const N = 6, pos = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.55, map: TK.glowTex, color: '#f2ece0', transparent: true, opacity: 0.32, depthWrite: false }));
+      pts.frustumCulled = false; K.root.add(pts);
+      K.anims.push((dt, t) => { for (let i = 0; i < N; i++) { const f = (t * 0.4 + i / N) % 1; pos[i * 3] = -10.54 + f * 0.25 + Math.sin(t + i * 2) * 0.06 * f; pos[i * 3 + 1] = 1.2 + f * 1.1; pos[i * 3 + 2] = -3.7 + Math.cos(t * 0.8 + i) * 0.08 * f; } g.attributes.position.needsUpdate = true; });
+    }
+    K.C(-11.0, -3.7, 0.45);
+    for (let i = 0; i < 2; i++) Bt.box(-5.55 + i * 0.7, 1.9, BW + 0.1, 0.66, 0.75, 0.03, ja ? '#2f4a6e' : '#7a3a2e', { ink: 0 });
+    Bt.box(-5.2, 1.1, BW, 1.4, 2.2, 0.04, '#3a2a22', { ink: 0 });
+    K.board('tea', -8.1, 2.78, BW + 0.12, 0, 1.7, 0.52, { bg: '#3e2a22', fg: '#ffe6b0', px: 384 }); for (const x of [-8.7, -7.5]) Bt.box(x, 3.0, BW + 0.12, 0.03, 0.2, 0.03, INK, { ink: 0 });
+    K.board('menu', -3.2, 1.75, BW + 0.12, 0, 0.9, 1.3, { bg: '#f3ead6', fg: '#3a3036', px: 256, textY: 0.12, fs: 0.1, draw: drawMenu, drawKey: 'teamenu' });
+    Bt.box(-3.2, 1.75, BW + 0.09, 1.0, 1.4, 0.04, '#5a3b24', { ink: 0.01 });
+    if (hasCard('tea')) K.read('tea', -11.0, -1.4);
+    if (hasCard('menu')) K.read('menu', -3.2, -3.9);
+    hang(Bt, HL, -10.0, 3.04, -2.4, 0.3, 'cream', 0.85, { k: 0.4 }); hang(Bt, HL, -6.4, 3.04, -2.4, 0.3, 'cream', 0.85, { k: 0.4 });
+    // the storeroom (seen from above): tea chests, sacks, a shelf of jars, the water jar
+    for (const [x, z, y] of [[-11.2, -8.3, 0.3], [-10.5, -8.3, 0.3], [-11.2, -8.3, 0.88], [-9.8, -8.4, 0.3], [-11.2, -7.6, 0.3]]) Bt.box(x, y, z, 0.62, 0.56, 0.6, '#8a6a4a', { ink: 0.02 }).box(x, y + 0.05, z + 0.305, 0.3, 0.22, 0.01, '#efe2c4', { ink: 0 });
+    for (const [x, z] of [[-7.6, -8.3], [-7.0, -8.5], [-7.3, -7.8], [-6.5, -8.2]]) Bt.ball(x, 0.25, z, 0.32, 0.26, 0.28, '#c9b48a', { ink: 0.02, lo: true });
+    Bt.box(-3.0, 0.9, -8.75, 3.4, 0.05, 0.36, WOOD, { ink: 0.01 }).box(-3.0, 1.5, -8.75, 3.4, 0.05, 0.36, WOOD, { ink: 0.01 });
+    for (let i = 0; i < 6; i++) for (const y of [0.9, 1.5]) Bt.cyl(-4.4 + i * 0.55, y + 0.15, -8.75, 0.12, 0.26, i % 2 ? '#8a5a3c' : '#d9c9a4', { ink: 0.008 });
+    Bt.cyl(-2.0, 0.45, -6.2, 0.4, 0.9, '#6a5a4a', { ink: 0.02 }).cyl(-2.0, 0.91, -6.2, 0.33, 0.03, '#2c3a40', { ink: 0 });
+    Bt.box(-8.4, 0.4, -6.4, 1.4, 0.06, 0.8, '#7d5c40', { ink: 0.01 }); for (const a of [-1, 1]) Bt.box(-8.4 + a * 0.6, 0.2, -6.4, 0.08, 0.4, 0.7, WOODD, { ink: 0 });
+    // the low tables
+    [[-7.0, 1.4], [-6.6, 6.0], [3.2, 1.6], [7.8, 4.6], [-2.8, 3.0], [10.0, 7.6], [4.2, 6.8], [-9.6, 7.6]].forEach(([x, z], n) => lowTable(K, x, z, n, ja));
+    for (const [x, z, k] of [[-8.5, 1.4, 'cream'], [-8.5, 6.0, 'orange'], [4.0, 1.6, 'cream'], [8.5, 4.6, 'orange'], [-4.0, 3.0, 'cream'], [8.5, 7.6, 'cream'], [4.0, 6.8, 'orange']]) hang(Bt, HL, x, 3.04, z, 0.35, k, 0.8, { k: 0.4 });
+    // the storytelling platform: the boards, the step round it, a red rug, the folding screen, the chair, the little table and its things
+    Bt.box(8.4, 0.175, -3.1, 6.4, 0.35, 3.8, '#7a5038', { ink: 0.02 }).box(8.4, 0.36, -1.23, 6.4, 0.03, 0.06, '#c9a24a', { ink: 0 });
+    Bt.box(8.15, 0.0875, -0.95, 6.9, 0.175, 0.5, '#6b4a32', { ink: 0.02 }).box(4.95, 0.0875, -3.1, 0.5, 0.175, 3.8, '#6b4a32', { ink: 0.02 });
+    for (let x = 5.5; x < 11.6; x += 0.5) Bt.box(x, 0.352, -3.1, 0.02, 0.006, 3.8, '#5f4030', { ink: 0 });
+    Bt.box(8.4, 0.358, -3.05, 4.6, 0.012, 2.6, '#9a2f2a', { ink: 0 }).box(8.4, 0.362, -3.05, 4.3, 0.012, 2.3, '#b8423a', { ink: 0 });
+    { const sc = sign('', 4.0, 2.0, { draw: drawScreen, drawKey: 'teascreen', bg: '#e2cc90', edge: '#4a3424', px: 768 }); sc.position.set(8.4, 1.38, -4.66); K.root.add(sc); }
+    Bt.box(8.4, 1.38, -4.72, 4.14, 2.1, 0.06, WOODD, { ink: 0.01 }); for (const x of [6.4, 7.73, 9.07, 10.4]) Bt.box(x, 1.38, -4.64, 0.07, 2.1, 0.05, WOODD, { ink: 0 });
+    for (const x of [6.6, 10.2]) Bt.box(x, 0.4, -4.6, 0.12, 0.1, 0.4, WOODD, { ink: 0 });
+    Bt.at(8.4, 0.35, -3.9, 0, () => {
+      Bt.box(0, 0.45, 0, 0.6, 0.06, 0.52, '#5a3424', { ink: 0.01 });
+      for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(a * 0.26, 0.22, b * 0.22, 0.06, 0.44, 0.06, '#4a2a1c', { ink: 0 });
+      Bt.box(0, 0.85, -0.24, 0.56, 0.7, 0.05, '#5a3424', { ink: 0.01 }).box(0, 1.22, -0.24, 0.78, 0.06, 0.07, '#4a2a1c', { ink: 0.01 });
+      for (const a of [-1, 1]) Bt.box(a * 0.3, 0.66, 0, 0.05, 0.05, 0.5, '#4a2a1c', { ink: 0 }).box(a * 0.3, 0.56, 0.22, 0.05, 0.2, 0.05, '#4a2a1c', { ink: 0 });
+    });
+    K.S(8.4, -3.9, 0.36, 0.34);
+    if (!ja) {
+      // zh: the storyteller's table under its red cloth; the folding fan open, the wooden clapper (醒木), a lidded cup
+      Bt.box(8.4, 0.35 + 0.39, -2.75, 0.84, 0.78, 0.56, '#5a3424', { ink: 0.02 }).box(8.4, 1.15, -2.75, 0.92, 0.04, 0.64, '#b8322a', { ink: 0.01 });
+      Bt.box(8.4, 0.82, -2.43, 0.92, 0.66, 0.02, '#b8322a', { ink: 0.005 }).box(8.4, 0.52, -2.42, 0.92, 0.06, 0.02, '#e0b04a', { ink: 0 });
+      Bt.at(8.25, 1.18, -2.72, 0.35, () => {
+        for (let i = 0; i < 9; i++) { const a = -1.15 + i * 0.2875; Bt.box(Math.sin(a) * 0.12, 0, Math.cos(a) * 0.12 - 0.08, 0.05, 0.006, 0.17, i % 2 ? '#f3e6c4' : '#efdcb4', { ry: a, ink: 0 }); }
+        Bt.box(0, 0.004, -0.08 + 0.2, 0.3, 0.004, 0.012, '#c9443a', { ink: 0 }).cyl(0, 0.004, -0.08, 0.018, 0.012, '#4a2a1c', { ink: 0 });
+      });
+      Bt.box(8.62, 1.2, -2.66, 0.17, 0.06, 0.07, '#3a2418', { ink: 0.006, ry: -0.3 });
+      Bt.cyl(8.66, 1.18, -2.88, 0.07, 0.012, '#efe8d8', { ink: 0.004 }).cyl(8.66, 1.215, -2.88, 0.05, 0.06, '#efe8d8', { ink: 0.005 }).ball(8.66, 1.25, -2.88, 0.052, 0.02, 0.052, '#5a7aa0', { ink: 0 });
+    } else {
+      // ja: the paper theater (紙芝居) on its stand, its doors open, today's picture in it; the wooden clappers (拍子木) by it
+      Bt.box(8.4, 0.35 + 0.41, -2.75, 0.7, 0.04, 0.46, '#6b4a32', { ink: 0.01 }); for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(8.4 + a * 0.3, 0.35 + 0.2, -2.75 + b * 0.18, 0.05, 0.4, 0.05, WOODD, { ink: 0 });
+      const by = 0.35 + 0.43 + 0.24;
+      Bt.box(8.4, by, -2.8, 0.66, 0.48, 0.14, '#8a5a34', { ink: 0.01 });
+      for (const [dx, dy, w, h] of [[0, 0.21, 0.66, 0.06], [0, -0.21, 0.66, 0.06], [-0.3, 0, 0.06, 0.48], [0.3, 0, 0.06, 0.48]]) Bt.box(8.4 + dx, by + dy, -2.72, w, h, 0.03, '#6b4024', { ink: 0 });
+      for (const s of [-1, 1]) Bt.at(8.4 + s * 0.33, by, -2.72, 0, () => Bt.box(s * 0.13, 0, 0.1, 0.3, 0.46, 0.025, '#8a5a34', { ry: -s * 0.95, ink: 0.005 }));
+      Bt.box(8.4, by + 0.25 + 0.06, -2.68, 0.64, 0.025, 0.24, '#8a5a34', { rx: -0.45, ink: 0.005 });
+      const kc = sign('', 0.52, 0.36, { draw: drawKami, drawKey: 'kamishibai', bg: '#7fc4e8', edge: '#6b4024', px: 384 }); kc.position.set(8.4, by, -2.715); K.root.add(kc);
+      Bt.box(8.86, 0.81, -2.62, 0.04, 0.04, 0.26, '#c9a46a', { ink: 0.005 }).box(8.94, 0.81, -2.62, 0.04, 0.04, 0.26, '#c9a46a', { ink: 0.005 }).bar(8.86, 0.83, -2.75, 8.94, 0.83, -2.75, 0.012, '#c9443a', { ink: 0 });
+    }
+    K.S(8.4, -2.75, 0.47, 0.33);
+    // paper floor lamps at the platform's front corners; lanterns over it; the children's cushions in front
+    for (const x of [5.75, 11.05]) {
+      Bt.box(x, 0.35 + 0.55, -1.7, 0.36, 0.62, 0.36, '#ffe6b5', { glow: true, ink: 0.02 }); for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(x + a * 0.18, 0.35 + 0.45, -1.7 + b * 0.18, 0.04, 0.9, 0.04, WOODD, { ink: 0 });
+      Bt.box(x, 0.35 + 0.88, -1.7, 0.42, 0.04, 0.42, WOODD, { ink: 0 });
+      HL.push([x, 0.95, -1.7, '#ffd593', 0.4]); K.C(x, -1.7, 0.28);
+    }
+    for (const x of [5.6, 11.2]) hang(Bt, HL, x, 3.04, 0.4, 0.3, 'red', 0.85, { k: 0.45 });
+    for (let i = 0; i < 8; i++) Bt.box(6.4 + (i % 4) * 1.3, 0.05, 0.15 + Math.floor(i / 4) * 1.0, 0.56, 0.09, 0.56, CUSH[i % 4], { ink: 0.01 });
+    K.grounds.push((x, z) => (x >= 5.2 && x <= 11.6 && z >= BW && z <= -1.2 ? 0.35 : x >= 4.7 && x <= 11.6 && z >= BW && z <= -0.7 ? 0.175 : null));
+    // the east wall's alcove: a hanging scroll (茶), a low stand with a vase of flowers
+    K.board('scroll', 11.9, 1.75, 3.4, -PI / 2, 0.62, 1.4, { text: '茶', vert: true, bg: '#efe6cf', fg: INK, edge: '#5a4a3a', px: 256 });
+    Bt.box(11.94, 1.75, 3.4, 0.03, 1.5, 0.7, '#5a4a3a', { ink: 0 });
+    Bt.box(11.6, 0.3, 3.4, 0.6, 0.6, 1.4, '#5a3b24', { ink: 0.02 }).cyl(11.6, 0.75, 3.4, 0.09, 0.3, '#5a6e7a', { ink: 0.008 });
+    for (const [dz, c] of [[-0.06, '#f2a6b8'], [0.07, '#ffffff'], [0.0, '#e0602e']]) Bt.bar(11.6, 0.9, 3.4, 11.62, 1.2, 3.4 + dz * 3, 0.012, '#5f7d4a', { ink: 0 }).ball(11.62, 1.22, 3.4 + dz * 3, 0.05, 0.04, 0.05, c, { ink: 0 });
+    K.S(11.6, 3.4, 0.32, 0.72);
+    // the back door, open to the garden; an eave over it outside, its lantern
+    for (const s of [-1, 1]) Bt.box(2.0 + s * 0.72, 1.12, BW, 0.1, 2.24, 0.2, WOOD, { ink: 0.01 });
+    Bt.box(3.15, 1.1, BW - 0.16, 0.85, 2.2, 0.05, '#8a6a4a', { ink: 0.01 });
+    Bt.box(2.0, 2.62, BW - 0.55, 2.2, 0.08, 1.0, ROOF, { rx: -0.3, ink: 0.02 });
+    hang(Bt, HL, 2.0, 2.55, BW - 0.85, 0.15, 'orange', 0.6, { k: 0.4 });
+    // the garden: stepping stones, the stone lantern, a little maple, bamboo along the back wall, the water basin, rocks
+    for (const [x, z] of [[2.0, -5.6], [2.3, -6.3], [3.0, -6.9], [3.9, -7.3], [5.0, -7.0], [6.1, -6.7], [7.2, -6.8], [8.3, -7.1]]) Bt.cyl(x, 0.03, z, 0.27, 0.06, '#8b877e', { ink: 0.01 });
+    stoneLantern(Bt, HL, 9.6, -7.6, 0.9); K.S(9.6, -7.6, 0.3, 0.3);
+    Bt.cyl(0.6, 0.7, -7.9, 0.09, 1.4, '#5b4c3e', { ink: 0.02, rz: 0.1 });
+    for (const [dx, y, dz, s, c] of [[0, 1.7, 0, 0.75, '#c9543a'], [0.35, 2.05, 0.15, 0.5, '#d9703a'], [-0.3, 1.95, -0.1, 0.5, '#b8402e'], [0.1, 2.35, 0, 0.38, '#d9703a']]) Bt.ball(0.6 + dx, y, -7.9 + dz, s, s * 0.45, s * 0.8, c, { ink: 0.02, lo: true });
+    K.C(0.6, -7.9, 0.3);
+    {
+      const R = rng(83);
+      for (let i = 0; i < 8; i++) {
+        const x = 5.7 + i * 0.32, z = -8.55 + (i % 2) * 0.22, hh = 2.6 + R() * 0.8;
+        Bt.cyl(x, hh / 2, z, 0.045, hh, '#6f8f4a', { ink: 0.01, six: true }); for (const y of [0.8, 1.6, 2.4]) Bt.cyl(x, y, z, 0.055, 0.03, '#56703a', { ink: 0, six: true });
+        Bt.ball(x + 0.15, hh - 0.1, z + 0.05, 0.38, 0.12, 0.22, '#5d8a3e', { lo: true, ink: 0.015, ry: R() * PI });
+      }
+      K.S(6.85, -8.45, 1.3, 0.3);
+    }
+    Bt.cyl(4.6, 0.25, -8.2, 0.38, 0.5, STONE, { ink: 0.02 }).cyl(4.6, 0.505, -8.2, 0.28, 0.01, '#2c4450', { ink: 0 });
+    Bt.cyl(4.6, 0.6, -8.75, 0.05, 1.2, '#9a8a52', { ink: 0.01 }).bar(4.6, 1.05, -8.72, 4.6, 0.95, -8.4, 0.05, '#9a8a52', { ink: 0.005 });
+    Bt.bar(4.35, 0.52, -8.1, 4.85, 0.52, -8.0, 0.015, '#b89a5a', { ink: 0 }).cyl(4.85, 0.54, -8.0, 0.045, 0.05, '#b89a5a', { ink: 0 });
+    K.C(4.6, -8.2, 0.42);
+    for (const [x, z, s] of [[10.8, -6.0, 0.35], [8.4, -6.0, 0.25], [1.1, -6.1, 0.28], [11.2, -8.3, 0.3]]) { Bt.ball(x, s * 0.4, z, s, s * 0.7, s * 0.85, '#7d7a74', { ink: 0.02, lo: true }).ball(x, s * 0.75, z, s * 0.6, s * 0.2, s * 0.5, MOSS, { ink: 0, lo: true }); K.C(x, z, s + 0.05); }
+    pm.circ(9.6, -7.6, 0.4, '#8b877e', true).circ(0.6, -7.9, 0.6, '#c9543a', true).circ(4.6, -8.2, 0.4, '#5a7a8a', true);
+    // the spots
+    K.spot('door', 0, 7.9, PI); K.spot('entry', 0, 5.4, PI); K.spot('counter', -8.0, -3.6, 0); K.spot('table', 3.2, 2.5, PI);
+    K.spot('stage', 8.4, -1.85, 0); K.spot('window', -10.4, 3.2, -PI / 2); K.spot('garden', 3.6, -6.4, PI / 2 + 0.2);
+    return finish(K, { walk: [-11.4, 11.4, -8.4, 8.4], indoor: true });
+  };
   // ------------------------------------------------------------ the build
   function build(id, P, T) {
     const f = B[id]; if (!f || !P) return null;
     return f(P, T);
   }
   return { build, U, WATER, SIGNS, BOAT, TRAIN, boat, train, Batch, sign, signTex, painter, vcMat, inkMat, glowMat, halos, B };
+})();
+
+// ------------------------------------------------------------ part 2's keepsake icons (vespera_bible §10.8), each only if it isn't
+// there yet: the carp lantern (main act 2), the lantern maker's brush, the boat builder's wooden carp, the dragon mask's old paper
+// eye, the storyteller's husband's teacup, the herb pouch (zh) / the first-aid tin (ja; the language when it's drawn)
+(() => {
+  if (typeof ICONS === 'undefined' || !ICONS.add) return;
+  const add = (key, fn) => { if (!ICONS.keys.includes(key)) ICONS.add(key, fn); };
+  const line = (c, w, col, fn) => { c.beginPath(); fn(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  // a small red-orange paper carp lantern hanging from a short bamboo stick
+  add('carplantern', (c, p, h) => {
+    h.shape(c, p, h.rr(-36, -42, 56, 6, 3), '#c9a25a');
+    if (p) line(c, 1.8, h.INK, () => { c.moveTo(-4, -36); c.lineTo(-4, -16); });
+    h.shape(c, p, h.poly([[18, 4], [38, -14], [32, 5], [38, 24]]), '#ec8a44');
+    h.shape(c, p, h.poly([[-10, -12], [0, -23], [9, -11]]), '#ec8a44');
+    h.shape(c, p, h.poly([[-4, 15], [4, 28], [9, 14]]), '#ec8a44');
+    h.shape(c, p, h.ell(-2, 3, 26, 16), '#dc4f38');
+    if (p) {
+      h.dot(c, 1, 5, 10, 'rgba(255,214,140,0.5)');
+      c.lineWidth = 1.2; c.strokeStyle = 'rgba(43,34,53,0.4)';
+      for (const x of [-10, 2, 13]) { c.beginPath(); c.ellipse(x, 3, 3.5, 15 - Math.abs(x) * 0.3, 0, -Math.PI / 2, Math.PI / 2); c.stroke(); }
+      c.strokeStyle = 'rgba(255,236,190,0.85)';
+      for (const [x, y] of [[-4, -3], [6, -3], [1, 7], [11, 7]]) { c.beginPath(); c.arc(x, y, 4, 0.25, Math.PI - 0.25); c.stroke(); }
+      c.lineWidth = 1.5; c.strokeStyle = 'rgba(43,34,53,0.5)'; c.beginPath(); c.moveTo(24, 3); c.lineTo(34, -8); c.moveTo(24, 5); c.lineTo(34, 17); c.stroke();
+      h.dot(c, -18, -1, 3.6, '#fffaf0'); h.dot(c, -18.6, -1, 2, h.INK);
+      line(c, 1.6, h.INK, () => c.arc(-27, 5, 2.6, 0, Math.PI * 2));
+    }
+  });
+  // a calligraphy brush: a bamboo handle with a hanging loop, the ferrule, cream bristles inked black at the tip
+  add('brush', (c, p, h) => {
+    c.save(); c.rotate(0.62);
+    const tuft = (y0, w) => cc => { cc.moveTo(-w, y0); cc.bezierCurveTo(-w - 2, y0 + 12, -2, 36, 0, 42); cc.bezierCurveTo(2, 36, w + 2, y0 + 12, w, y0); cc.closePath(); };
+    h.shape(c, p, h.ell(0, -45, 4, 4.5));
+    h.shape(c, p, h.rr(-4.5, -42, 9, 52, 4), '#c9a25a');
+    h.shape(c, p, tuft(15, 5.5), '#efe4c8');
+    h.shape(c, p, h.rr(-6, 8, 12, 8, 2), '#6b4428');
+    if (p) {
+      h.shape(c, 1, tuft(25, 4.6), h.INK, 1);
+      c.lineWidth = 1.4; c.strokeStyle = 'rgba(43,34,53,0.5)';
+      for (const y of [-26, -9]) { c.beginPath(); c.moveTo(-4.5, y); c.lineTo(4.5, y); c.stroke(); }
+      line(c, 1.2, 'rgba(255,250,240,0.7)', () => { c.moveTo(-1.5, -38); c.lineTo(-1.5, 4); });
+    }
+    c.restore();
+  });
+  // a little carved wooden carp leaping from a wave-shaped stand
+  add('woodcarp', (c, p, h) => {
+    const W = '#d9ab72', D = '#8a5a32';
+    h.shape(c, p, h.rr(-28, 30, 56, 8, 2), '#7a4e2c');
+    h.shape(c, p, cc => { cc.moveTo(-24, 31); cc.quadraticCurveTo(-20, 20, -9, 24); cc.quadraticCurveTo(1, 28, 8, 20); cc.quadraticCurveTo(18, 14, 24, 22); cc.lineTo(24, 31); cc.closePath(); }, '#a8733f');
+    c.save(); c.translate(0, -10); c.rotate(0.45);
+    h.shape(c, p, h.poly([[16, 2], [36, -14], [30, 3], [36, 20]]), W);
+    h.shape(c, p, h.poly([[-12, -9], [-2, -21], [7, -9]]), W);
+    h.shape(c, p, h.ell(-5, 2, 24, 12), W);
+    if (p) {
+      c.lineWidth = 1.4; c.strokeStyle = D;
+      for (const [x, y] of [[-6, -2], [2, -2], [10, -2], [-2, 6], [6, 6]]) { c.beginPath(); c.arc(x, y, 4, 0.3, Math.PI - 0.3); c.stroke(); }
+      c.beginPath(); c.moveTo(-17, -8); c.quadraticCurveTo(-13, 2, -17, 11); c.stroke();
+      h.dot(c, -21, -2, 2.4, h.INK);
+      c.strokeStyle = 'rgba(90,58,30,0.55)'; c.beginPath(); c.moveTo(20, 2); c.lineTo(31, -7); c.moveTo(20, 4); c.lineTo(31, 12); c.stroke();
+      // the wood's grain along the body
+      c.lineWidth = 1; c.strokeStyle = 'rgba(122,78,44,0.4)';
+      for (const y of [-7, 9]) { c.beginPath(); c.moveTo(-22, y * 0.6); c.quadraticCurveTo(-4, y * 1.3, 16, y * 0.4); c.stroke(); }
+    }
+    c.restore();
+    if (p) line(c, 1.2, 'rgba(255,240,210,0.55)', () => { c.moveTo(-18, 27); c.quadraticCurveTo(-8, 23, 2, 27); });
+  });
+  // an old paper dragon mask: faded red paper, gold horns, one eye painted and one still blank, whiskers, a crack across it
+  add('dragonmask', (c, p, h) => {
+    h.shape(c, p, h.poly([[-16, -22], [-31, -44], [-23, -40], [-21, -48], [-9, -28]]), '#d9a441');
+    h.shape(c, p, h.poly([[16, -22], [31, -44], [23, -40], [21, -48], [9, -28]]), '#d9a441');
+    h.shape(c, p, cc => { cc.moveTo(-30, -18); cc.quadraticCurveTo(0, -36, 30, -18); cc.quadraticCurveTo(36, 6, 22, 20); cc.quadraticCurveTo(0, 38, -22, 20); cc.quadraticCurveTo(-36, 6, -30, -18); cc.closePath(); }, '#c25742');
+    h.shape(c, p, h.ell(0, 15, 15, 10), '#d47058');
+    if (p) {
+      h.dot(c, -20, 7, 6, 'rgba(240,214,176,0.35)'); h.dot(c, 21, 11, 4.5, 'rgba(240,214,176,0.35)'); h.dot(c, 8, -24, 4, 'rgba(240,214,176,0.3)');
+      h.shape(c, 1, h.ell(-13, -6, 8, 6), '#fff6dc', 1.6); h.dot(c, -13, -6, 3.8, '#d9a441'); h.dot(c, -13, -6, 2.1, h.INK);
+      h.shape(c, 1, h.ell(13, -6, 8, 6), '#ecdcbc', 1.2);
+      line(c, 2.4, '#2f6a5a', () => { c.moveTo(-23, -14); c.quadraticCurveTo(-13, -21, -4, -14); c.moveTo(4, -14); c.quadraticCurveTo(13, -21, 23, -14); });
+      h.dot(c, -5, 12, 1.9, h.INK); h.dot(c, 5, 12, 1.9, h.INK);
+      c.fillStyle = '#fffaf0'; for (const x of [-9, -3, 3, 9]) { c.beginPath(); c.moveTo(x - 2.4, 20); c.lineTo(x + 2.4, 20); c.lineTo(x, 25); c.closePath(); c.fill(); }
+      line(c, 1.7, '#d9a441', () => { c.moveTo(-14, 18); c.bezierCurveTo(-28, 20, -32, 31, -41, 27); c.moveTo(14, 18); c.bezierCurveTo(28, 20, 32, 31, 41, 27); });
+      line(c, 1.5, h.INK, () => { c.moveTo(21, -28); c.lineTo(15, -18); c.lineTo(19, -10); c.lineTo(10, 0); c.lineTo(14, 7); });
+    }
+  });
+  // a small lidded tea cup (gaiwan) on its saucer, its blue pattern faded
+  add('teacup', (c, p, h) => {
+    const W = '#f4f0e4', B = 'rgba(112,146,196,0.8)';
+    h.shape(c, p, h.ell(0, 27, 33, 8), W);
+    h.shape(c, p, cc => { cc.moveTo(-24, -4); cc.bezierCurveTo(-24, 18, -12, 26, 0, 26); cc.bezierCurveTo(12, 26, 24, 18, 24, -4); cc.closePath(); }, W);
+    h.shape(c, p, cc => { cc.moveTo(-27, -4); cc.bezierCurveTo(-24, -23, 24, -23, 27, -4); cc.closePath(); }, W);
+    h.shape(c, p, h.ell(0, -20, 6.5, 4), W);
+    if (p) {
+      line(c, 1.6, B, () => { c.moveTo(-23, 3); c.quadraticCurveTo(0, 8, 23, 3); c.moveTo(-18, -9); c.quadraticCurveTo(0, -14, 18, -9); c.moveTo(-22, 27); c.quadraticCurveTo(0, 31, 22, 27); });
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 5; h.dot(c, Math.cos(a) * 4.2, 14 + Math.sin(a) * 4.2, 2.7, 'rgba(142,169,204,0.75)'); }
+      h.dot(c, 0, 14, 1.7, B);
+      line(c, 1.4, B, () => { c.moveTo(-8, 18); c.quadraticCurveTo(-14, 14, -17, 9); c.moveTo(8, 18); c.quadraticCurveTo(14, 15, 16, 10); });
+      h.shape(c, 1, h.ell(-15, 10, 3.6, 1.8, -0.8), 'rgba(142,169,204,0.6)', 1); h.shape(c, 1, h.ell(15, 11, 3.6, 1.8, 0.8), 'rgba(142,169,204,0.6)', 1);
+      line(c, 1.2, 'rgba(255,255,255,0.8)', () => { c.moveTo(-19, 0); c.quadraticCurveTo(-18, 10, -12, 16); });
+    }
+  });
+  // zh: a little cloth herb pouch tied with string, a sprig peeking out; ja: a small first-aid tin (a white cross on green)
+  add('herbpouch', (c, p, h) => {
+    const lg = (typeof UI !== 'undefined' && UI.lang) || 'zh';
+    if (lg === 'ja') {
+      h.shape(c, p, h.rr(-32, -14, 64, 42, 6), '#eeeae0');
+      h.shape(c, p, h.rr(-33, -24, 66, 14, 5), '#e2ddd0');
+      h.shape(c, p, h.rr(-14, -2, 28, 24, 4), '#3f9a5c', 1.6);
+      if (p) {
+        h.shape(c, 1, h.poly([[-3.5, 1.5], [3.5, 1.5], [3.5, 6.5], [9, 6.5], [9, 13.5], [3.5, 13.5], [3.5, 18.5], [-3.5, 18.5], [-3.5, 13.5], [-9, 13.5], [-9, 6.5], [-3.5, 6.5]]), '#fffaf0', 1);
+        h.shape(c, 1, h.rr(-6, -14, 12, 7, 2), '#b9b2a4', 1.2);
+        line(c, 1.2, 'rgba(255,255,255,0.8)', () => { c.moveTo(-27, -20); c.lineTo(20, -20); });
+      }
+      return;
+    }
+    h.shape(c, p, cc => { cc.moveTo(-3, -12); cc.quadraticCurveTo(-8, -30, -17, -40); cc.lineTo(-14, -42); cc.quadraticCurveTo(-4, -31, 1, -12); cc.closePath(); }, '#5a8a3a', 1.4);
+    h.shape(c, p, cc => { cc.moveTo(1, -12); cc.quadraticCurveTo(6, -26, 15, -34); cc.lineTo(17, -31); cc.quadraticCurveTo(9, -24, 4, -12); cc.closePath(); }, '#5a8a3a', 1.4);
+    for (const [x, y, r] of [[-18, -38, -0.8], [-9, -30, 0.7], [-13, -24, -0.6], [16, -31, 0.6], [9, -25, -0.6]]) h.shape(c, p, h.ell(x, y, 6.5, 3.2, r), '#6fae52', 1.6);
+    h.shape(c, p, cc => { cc.moveTo(-10, -12); cc.bezierCurveTo(-36, 0, -31, 35, 0, 35); cc.bezierCurveTo(31, 35, 36, 0, 10, -12); cc.closePath(); }, '#b98d5c');
+    h.shape(c, p, h.poly([[-12, -11], [-17, -20], [-9, -17], [-4, -23], [1, -17], [7, -22], [10, -16], [16, -20], [12, -11]]), '#c9a070', 1.6);
+    if (p) {
+      line(c, 2.8, '#c9483a', () => { c.moveTo(-12, -10); c.quadraticCurveTo(0, -6, 12, -10); });
+      line(c, 2.2, '#c9483a', () => { c.moveTo(4, -9); c.quadraticCurveTo(13, -3, 9, 7); c.moveTo(4, -9); c.quadraticCurveTo(17, -11, 20, -1); });
+      c.setLineDash([3, 3]); line(c, 1.2, 'rgba(90,58,30,0.55)', () => c.arc(0, 13, 14, 0.25, Math.PI - 0.25)); c.setLineDash([]);
+      h.dot(c, -14, 8, 3, 'rgba(255,240,210,0.35)');
+    }
+  });
 })();

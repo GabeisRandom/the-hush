@@ -8,7 +8,9 @@
 // opens (QLINE.open('<lang>.vtown1', 1), once written; until then a short hello), and he rows you into the old town. From Vespera's station
 // the train goes back to Alba (and on to Meridiana, through Alba, once you've been there) any evening.
 //   VTRAIN.ride() Alba → Vespera · VTRAIN.back() the way back · VTRAIN.ticketTalk() · VTRAIN.PROVIDER (Alba's station: STORY.extra)
-//   VES.seed(which): ?ves=ticket | arrive | old | market | inn | app | all (ves_city.js runs it after a load)
+//   VES.seed(which): ?ves=ticket | arrive | old | market | inn | app | all (ves_city.js runs it after a load); part 2 (W-B2): craft | tea
+//     (on that pad) and p2 (the old town's pier): part 1's story finished (main act 1's chapters 1–5), its hosts met, so part 2's open;
+//     p2all: every gate open, everyone met, on the craft street
 const VTRAIN = (() => {
   if (typeof VES === 'undefined' || !VES || typeof INTERLUDE === 'undefined' || !INTERLUDE.addBeat) return null;
   let G = null, busy = false;
@@ -497,13 +499,18 @@ const VTRAIN = (() => {
     st.tix = true;
     if (which === 'arrive') { STORY.run(async () => { VES.go('station', 'platform', { quiet: true }); await UI.fade(0, 300); await arrival(); }); return which; }
     st.arrived = true; st.rode = true; st.rowed = true; meet('v.guide');
-    if (which === 'app' || which === 'all') {
+    const done = ns => {
       const q = s.ql || (s.ql = {}), L = q[l] || (q[l] = {}), o = L[l + '.vtown1'] || (L[l + '.vtown1'] = { ch: {}, cur: null });
-      for (const n of [1, 2]) o.ch[n] = o.ch[n] || { best: 'B', plays: 1, t: Date.now() };
+      for (const n of ns) o.ch[n] = o.ch[n] || { best: 'B', plays: 1, t: Date.now() };
       o.cur = null;
-    }
-    if (which === 'all') { st.testGates = true; for (const id of Object.keys((typeof VESQ !== 'undefined' && VESQ && VESQ.HOME) || {})) meet(id); }
-    const at = { old: ['old', 'pier'], market: ['market', 'entry'], inn: ['inn', 'entry'], app: ['old', 'pier'], all: ['old', 'pier'] }[which] || ['station', 'platform'];
+    };
+    const HOME = (typeof VESQ !== 'undefined' && VESQ && VESQ.HOME) || {}, P2 = (typeof VESP !== 'undefined' && VESP && VESP.PART2) || [];
+    if (which === 'app' || which === 'all') done([1, 2]);
+    // (part 2: main act 1 done, which opens v.p2; part 1's people met, part 2's not yet, so their hellos come first)
+    if (['craft', 'tea', 'p2', 'p2all'].includes(which)) { done([1, 2, 3, 4, 5]); for (const id of Object.keys(HOME)) if (!P2.includes(id)) meet(id); }
+    if (which === 'all' || which === 'p2all') { st.testGates = true; for (const id of Object.keys(HOME)) meet(id); }
+    const at = { old: ['old', 'pier'], market: ['market', 'entry'], inn: ['inn', 'entry'], app: ['old', 'pier'], all: ['old', 'pier'],
+      craft: ['craft', 'entry'], tea: ['tea', 'entry'], p2: ['old', 'pier'], p2all: ['craft', 'entry'] }[which] || ['station', 'platform'];
     VES.go(at[0], at[1]);
     try { QUESTS.tick(); } catch (e) { /* */ }
     return which;

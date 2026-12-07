@@ -17,7 +17,18 @@
 // with its spots marked). Spot keys: the named spots after the dot, plus entry, pier (station, old, market), the walking links (station
 // toOld; old toStation, toMarket, innDoor; market toOld; inn door) and, if the build likes, boatAt { x, z, ry, y } (where the ferry
 // moors; else behind the pier: a pier's yaw faces inland, the way you face stepping off the boat).
-// State: G.state.ves = { v, tix, arrived, rowed, inVes, at: { pad, x, z, yaw }, met (VESQ), seen, rides, said, testGates }.
+// State: G.state.ves = { v, tix, arrived, rowed, inVes, at: { pad, x, z, yaw }, met (VESQ), seen, rides, said, testGates, testFlags }.
+// Part 2 (W-B2, «Workshops and the water stage»; the bible's §10): two more pads, craft (the craft street, outdoors, a ferry stop) and tea
+// (the teahouse, indoors, behind the old town's teahouse door), both open with part 2 (v.p2): until then the old town's lane says the street
+// is closed for the evening, the teahouse door is shut, and the ferry has no craft stop. The story's states for the builds:
+//   VES.flag(name) / T.flag(name)   p2 (part 2 is open: main act 1's chapter 5) · stageLit (main act 2's chapter 2: the water stage's
+//                             lanterns are lit) · carpLanterns (main act 2's chapter 5: carp lanterns line the canals) · teaOpen (the
+//                             teahouse keeper's chapter 1: open for business again; only the teahouse sign's card reads it); the test gates turn
+//                             them all on, and state.ves.testFlags { name: true / false } overrides one (tests only). A build reads them
+//                             when it's made: VES notes what it read, and a pad whose flags have changed is made again, on the way in
+//                             (VES.go) or, for the pad you're on, as soon as nothing's going on (after the chapter's panel closes: a fade).
+// Spot keys, part 2: craft gate · lantern · music · herb · boatyard · slip · bench · rack · pier · entry · toOld; tea door · counter · table ·
+// stage · window · garden · entry; old toCraft (the lane). Seeds ?ves=craft | tea | p2 | p2all (ves_train.js).
 const VES = (() => {
   if (typeof THREE === 'undefined' || typeof WORLD === 'undefined' || typeof VESTXT === 'undefined') return null;
   const Y0 = 900;
@@ -34,23 +45,49 @@ const VES = (() => {
   const fwd = yaw => ({ x: Math.sin(yaw), z: Math.cos(yaw) });          // (the way a yaw faces: Y.yaw, FIN.person's, the spots')
   function pad(id, def) { PADS[id] = Object.assign({ id, y: Y0, w: 80, d: 70 }, def); return PADS[id]; }
   // the pads (inside MER's box, none overlapping: station x −460…−400, old −390…−300, market −297…−207, all at z ≈ −240; the inn
-  // north of the station). sky: [top, middle, horizon]; fog: [color, near, far]; light: dusk | night | lamp; sun: the glow's strength
+  // north of the station; part 2's craft street x −390…−300, z −165…−115 (north of the old town) and the teahouse north of the inn,
+  // x −442…−418, z −149…−131). sky: [top, middle, horizon]; fog: [color, near, far]; light: dusk | night | lamp; sun: the glow's strength;
+  // song: a name, or a function (the first of its songs ves_music.js has: part 2's, else part 1's)
+  const songOf = (...names) => names.find(n => hasSong(n)) || names[names.length - 1];
   pad('station', { x: -430, z: -240, w: 60, d: 40, sky: ['#26306c', '#d47a90', '#f2a160'], fog: ['#d28a84', 70, 340], light: 'dusk', sun: 1, song: 'ves_dusk' });
-  pad('old', { x: -345, z: -240, w: 90, d: 80, sky: ['#212a64', '#c56e8e', '#ec985e'], fog: ['#c98583', 70, 330], light: 'dusk', sun: 0.8, song: 'ves_dusk' });
+  pad('old', { x: -345, z: -240, w: 90, d: 80, sky: ['#212a64', '#c56e8e', '#ec985e'], fog: ['#c98583', 70, 330], light: 'dusk', sun: 0.8, song: () => (nearStage() ? songOf('ves_stage', 'ves_dusk') : 'ves_dusk') });
   pad('market', { x: -252, z: -240, w: 90, d: 50, sky: ['#10163a', '#352c66', '#9c5478'], fog: ['#46344f', 55, 270], light: 'night', sun: 0.12, stars: 1, song: 'ves_market' });
   pad('inn', { x: -430, z: -180, w: 24, d: 18, indoor: true, fog: ['#3a2a22', 18, 60], light: 'lamp', song: 'ves_inn' });
+  // part 2 (W-B2): the craft street, the last of the dusk over a side canal (between the old town's rose and the market's night), and
+  // the teahouse's lamplight
+  pad('craft', { x: -345, z: -140, w: 90, d: 50, sky: ['#1a2152', '#8c5a86', '#d8875e'], fog: ['#a06f78', 60, 300], light: 'dusk', sun: 0.45, stars: 0.5, song: () => songOf('ves_craft', 'ves_dusk') });
+  pad('tea', { x: -430, z: -140, w: 24, d: 18, indoor: true, fog: ['#36301f', 18, 60], light: 'lamp', song: () => songOf('ves_tea', 'ves_inn') });
   const P = () => (cur && PADS[cur]) || null;
   const toW = (id, lx, lz) => { const p = PADS[id]; return { x: p.x + lx, z: p.z + lz }; };
-  // the text in the save's language, plain (the builds' boards): T.sign('station'), T.stop('old')
-  const T = { sign: k => plainT(X().sign(k, lang())), stop: k => plainT(X().stop(k, lang())), lang: () => lang() };
+  // ------------------------------------------------------------ the story's states (part 2): what the builds draw and the town opens
+  const qlDone = (s, name, n) => { const l = s && s.lang, L = l && s.ql && s.ql[l] && s.ql[l][l + '.' + name]; return !!(L && L.ch && L.ch[n]); };
+  const testing = s => !!(s && s.ves && s.ves.testGates);
+  const FLAGS = {
+    p2: s => { try { const g = QLINE.GATES['v.p2']; if (g && g.ok) return !!g.ok(s); } catch (e) { /* */ } return testing(s) || qlDone(s, 'vtown1', 5); },
+    stageLit: s => testing(s) || qlDone(s, 'vtown2', 2),
+    carpLanterns: s => testing(s) || qlDone(s, 'vtown2', 5),
+    // (lead: the teahouse opens for business in its keeper's chapter 1, «Reopening»; before that its door is open from v.p2, for main
+    // act 2's chapter 2, but it isn't open to customers)
+    teaOpen: s => testing(s) || qlDone(s, 'vtea', 1),
+  };
+  function flag(name) {
+    const s = G && G.state; if (!s || !FLAGS[name]) return false;
+    const o = s.ves && s.ves.testFlags; if (o && Object.prototype.hasOwnProperty.call(o, name)) return !!o[name];
+    return !!FLAGS[name](s);
+  }
+  let reading = null;            // (while a pad is being built: the flags it read, so a change can make it again)
+  // the text in the save's language, plain (the builds' boards): T.sign('station'), T.stop('old'); T.flag('stageLit') (part 2)
+  const T = { sign: k => plainT(X().sign(k, lang())), stop: k => plainT(X().stop(k, lang())), lang: () => lang(),
+    flag: name => { const v = flag(name); if (reading) reading[name] = v; return v; } };
 
   // ------------------------------------------------------------ the placeholder build (until VE1's VESB.build has the pad)
   const PI = Math.PI, HP = Math.PI / 2;
   const PH = {
     station: { spots: { platform: [-6, -11, 0], gate: [14, 4, -HP], map: [6, 2, PI], entry: [0, 0, PI], pier: [-18, 10, PI], toOld: [25, 6, -HP] },
       water: [[-30, 30, 13, 20]], signs: [['station', -6, -15], ['timetable', 3, -14], ['map', 6, 0.6], ['gate', 14, 1.6], ['ferry', -14, 9]], ground: '#857a8a' },
+    // (old's toCraft: the lane to the craft street, at the east end of the north street, by the canal; a stand-in until the build has one)
     old: { spots: { pier: [-20, 24, PI], bridge: [0, -6, 0], stage: [24, 24, PI], willow: [-30, -10, 0], well: [-12, -20, 0], innDoor: [-36, -26, 0], shrine: [34, -18, 0],
-      teahouse: [14, -24, 0], entry: [-38, 12, HP], toStation: [-42, 10, HP], toMarket: [42, 10, -HP] },
+      teahouse: [14, -24, 0], entry: [-38, 12, HP], toStation: [-42, 10, HP], toMarket: [42, 10, -HP], toCraft: [42.4, -5, -HP] },
     water: [[-45, 45, -3, 3], [-45, 45, 28, 40]], bridges: [[-2, 2, -3, 3], [-26, -22, -3, 3]], signs: [['bridge', 3.5, -6], ['stage', 26, 22], ['teahouse', 14, -27], ['shrine', 34, -21],
       ['well', -12, -22.5], ['inn', -36, -29], ['ferry', -16, 23]], ground: '#7a7186' },
     market: { spots: { gate: [-34, -4, HP], stall: [-12, -8, 0], board: [6, -9, 0], table: [18, 2, 0], pier: [26, 12, PI], lamp: [-4, 7, 0], bench: [2, 8, 0],
@@ -58,6 +95,15 @@ const VES = (() => {
     water: [[-45, 45, 15, 25]], signs: [['market', -34, -7.5], ['notice', 8.5, -11], ['stall', -12, -11.5], ['lamp', -6.5, 6], ['ferry', 30, 11]], ground: '#696178' },
     inn: { spots: { door: [0, 8, PI], desk: [-5, -1, 0], room: [8, -6, 0], kitchen: [-9, -6, 0], yard: [6, 2, 0], entry: [0, 6, PI] },
       water: [[3, 9, 2.5, 6]], signs: [['desk', -5, -3.4], ['rules', 1, -8.4], ['kitchen', -9, -8.4]], ground: '#8a6248' },
+    // part 2: the craft street (the lane from the old town in the west, the workshops along its north side facing the lane, the boatyard
+    // and its slipway at the east end, the side canal along the south with the ferry's pier) and the teahouse (its door in the south
+    // wall, the counter at the back left, the storytelling platform at the back right, the window over the canal in the west wall, the
+    // little garden through the back)
+    craft: { spots: { gate: [-36, 2, HP], lantern: [-24, -6, 0], music: [-6, -6, 0], herb: [12, -6, 0], boatyard: [33, -2, -HP], slip: [38, 9, 0], bench: [-14, 8, PI],
+      rack: [2, 3, 0], pier: [-2, 13, PI], entry: [-40, 2, HP], toOld: [-43, 2, HP] },
+    water: [[-45, 45, 15, 25]], signs: [['craft', -36, -1.5], ['lantern', -24, -8.5], ['music', -6, -8.5], ['herb', 12, -8.5], ['boatyard', 30, -4.5], ['ferry', 2, 12]], ground: '#7c7480' },
+    tea: { spots: { door: [0, 8, PI], counter: [-7, -4, 0], table: [3, 1, 0], stage: [8, -5, 0], window: [-10, 3, -HP], garden: [4, -7.5, PI], entry: [0, 6, PI] },
+      signs: [['tea', 0, -8.4], ['menu', -7, -8.4]], ground: '#7a5a3e' },
   };
   const textTex = (s, o = {}) => {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
@@ -105,18 +151,52 @@ const VES = (() => {
     const anim = (dt, t) => { lanterns.forEach((g, i) => { g.material.opacity = 0.75 + Math.sin(t * 3 + i) * 0.08; }); };
     return { root, solids: [], ground: () => 0, map, spots, anim, signs, placeholder: true };
   }
-  // a pad's build: VE1's, or the placeholder (spots it lacks come from the placeholder's layout, so a half-done build still works)
-  function built(id) {
+  // a pad's build: VE1's, or the placeholder (spots it lacks come from the placeholder's layout, so a half-done build still works).
+  // o.reads: the story's flags it read (T.flag), and their values then
+  function built(id, keep) {
     if (BUILT[id]) return BUILT[id];
     const p = PADS[id]; if (!p) return null;
-    let o = null;
+    let o = null; const reads = reading = {};
     try { if (typeof VESB !== 'undefined' && VESB && VESB.build) o = VESB.build(id, p, T); } catch (e) { console.error('[ves] build', id, e); o = null; }
     if (!o || !o.root) o = placeholder(id, p);
     else { o.spots = o.spots || {}; for (const [k, [x, z, yaw]] of Object.entries(PH[id].spots)) if (!o.spots[k]) { o.spots[k] = { x, z, yaw }; (o.missing = o.missing || []).push(k); } }
+    reading = null; o.reads = reads;
     o.root.visible = false; G.w3d.scene.add(o.root);
-    o.solids = o.solids || []; o.extra = [];          // (extra: people's solids, moved with them)
+    o.solids = o.solids || []; o.extra = keep ? keep.extra : [];          // (extra: people's solids, moved with them)
     BUILT[id] = o;
     for (const fn of BUILDS) { try { fn(id, o); } catch (e) { console.error('[ves] onBuild', e); } }
+    return o;
+  }
+  // ------------------------------------------------------------ a pad made again (part 2: the story moved on, and its build read a flag
+  // that's changed): the people move into the new one (their rigs keep their state), the onBuild hooks run on it (the boats, the train),
+  // the old one leaves the scene and its own geometry is freed (shared materials, textures and geometry stay)
+  const stale = id => { const b = BUILT[id]; return !!b && Object.entries(b.reads || {}).some(([k, v]) => flag(k) !== v); };
+  // (lead: a person at one of the old build's spots, a host at their place, goes with that spot into the new build, at the same
+  // offset: a build can move a spot with the story, as the craft street's hosts step up to their counters once the workshops open)
+  function follow(old, o, Pp) {
+    const x = Pp.g.position.x, z = Pp.g.position.z; let k0 = null, bd = 2;
+    for (const [k, s] of Object.entries(old.spots || {})) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd && o.spots && o.spots[k]) { bd = d; k0 = k; } }
+    if (!k0) return { x, z };
+    const s0 = old.spots[k0], s1 = o.spots[k0], at = { x: s1.x + (x - s0.x), z: s1.z + (z - s0.z) };
+    if (s0.yaw !== undefined && s1.yaw !== undefined && s0.yaw !== s1.yaw) at.yaw = Pp.api.yaw + (s1.yaw - s0.yaw);
+    return at;
+  }
+  function rebuild(id) {
+    const old = BUILT[id]; if (!old) return built(id);
+    delete BUILT[id]; delete MAPS[id];
+    const o = built(id, old);
+    for (const Pp of Object.values(PEOPLE)) if (Pp.pad === id) {
+      const was = Pp.g.visible, at = follow(old, o, Pp); o.root.add(Pp.g);
+      place(Pp, at); show(Pp, was);
+    }
+    G.w3d.scene.remove(old.root);
+    try {
+      const keep = new Set();
+      for (const lib of [typeof TK !== 'undefined' && TK.G, typeof FIN !== 'undefined' && FIN.KG]) if (lib) for (const g of Object.values(lib)) if (g && g.isBufferGeometry) keep.add(g);
+      for (const b of Object.values(BUILT)) b.root.traverse(m => { if (m.geometry) keep.add(m.geometry); });
+      old.root.traverse(m => { if (m.geometry && !keep.has(m.geometry)) m.geometry.dispose(); });
+    } catch (e) { console.error('[ves] rebuild: dispose', e); }
+    if (cur === id) showOnly(id);
     return o;
   }
   // ------------------------------------------------------------ the ground and the walls (only while you're in Vespera)
@@ -191,6 +271,7 @@ const VES = (() => {
   function go(id, at, o = {}) {
     const p = PADS[id]; if (!p) return false;
     if (!G || !G.w3d) return false;
+    if (stale(id)) rebuild(id);            // (part 2: the story moved on since it was made)
     const b = built(id); if (!b) return false;
     try { if (G.indoorMod && G.indoorMod() && G.indoorMod() !== api && G.indoorMod().leave) G.indoorMod().leave(); } catch (e) { /* */ }
     inside = true; cur = id; showOnly(id);
@@ -264,10 +345,13 @@ const VES = (() => {
     await UI.card(`<div class="tag">${esc(plainT(X().pick(T0.tag || {}, l)))}</div><div class="caption">${body}</div><div class="row"><button data-act="say" data-text="${esc(txt)}">🔊</button><button data-act="en">EN</button></div><div class="en">${esc(X().q(X().enOf(T0, l), l))}</div><div class="sub">E to close</div>`, { kind: 'page' });
     try { if (typeof DICT !== 'undefined' && DICT.log) DICT.log('read', 4, 1); } catch (e) { /* */ }
   }
-  async function readSign(k) { const T0 = X().SIGNS[k]; if (!T0) return; await card(Object.assign({ tag: { en: 'A sign', zh: '[牌子|pái zi]', ja: '[看板|かんばん]' } }, T0)); }
+  // (a sign whose card changes with the story reads its variant: the teahouse open again, the stage in rehearsal, the ferry's fourth stop)
+  async function readSign(k) { const T0 = X().SIGNS[X().signNow ? X().signNow(k, flag) : k]; if (!T0) return; await card(Object.assign({ tag: { en: 'A sign', zh: '[牌子|pái zi]', ja: '[看板|かんばん]' } }, T0)); }
   // ------------------------------------------------------------ the named spots and the hosts, in world coordinates
-  const WAY = { station: { old: 'toOld', market: 'toOld', inn: 'toOld' }, old: { station: 'toStation', market: 'toMarket', inn: 'innDoor' },
-    market: { old: 'toOld', station: 'toOld', inn: 'toOld' }, inn: { station: 'door', old: 'door', market: 'door' } };
+  // (from a pad, the way toward another: the walking link to take; part 2's craft street and teahouse are reached from the old town)
+  const WAY = { station: { old: 'toOld', market: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld' }, old: { station: 'toStation', market: 'toMarket', inn: 'innDoor', craft: 'toCraft', tea: 'teahouse' },
+    market: { old: 'toOld', station: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld' }, inn: { station: 'door', old: 'door', market: 'door', craft: 'door', tea: 'door' },
+    craft: { old: 'toOld', station: 'toOld', market: 'toOld', inn: 'toOld', tea: 'toOld' }, tea: { old: 'door', station: 'door', market: 'door', inn: 'door', craft: 'door' } };
   function spotW(padId, key) { const b = built(padId), p = PADS[padId], s = b && b.spots[key]; return s ? { x: p.x + s.x, z: p.z + s.z } : null; }
   // spotAt('market.stall') → { x, z }: on the pad you're on, the spot; from another pad, the way there (o.exact: the spot itself)
   function spotAt(name, o = {}) {
@@ -327,10 +411,19 @@ const VES = (() => {
   // the walking links: [the pad it goes to, the spot you come in by there, the prompt]
   const LINKS = {
     station: { toOld: ['old', 'toStation', 'Walk into the old town'] },
-    old: { toStation: ['station', 'toOld', 'To the station'], toMarket: ['market', 'toOld', 'To the night market'], innDoor: ['inn', 'door', 'Into the inn'] },
+    old: { toStation: ['station', 'toOld', 'To the station'], toMarket: ['market', 'toOld', 'To the night market'], innDoor: ['inn', 'door', 'Into the inn'],
+      toCraft: ['craft', 'toOld', 'To the craft street'], teahouse: ['tea', 'door', 'Into the teahouse'] },
     market: { toOld: ['old', 'toMarket', 'To the old town'] },
     inn: { door: ['old', 'innDoor', 'Out to the old town'] },
+    craft: { toOld: ['old', 'toCraft', 'To the old town'] },
+    tea: { door: ['old', 'teahouse', 'Out to the old town'] },
   };
+  // links that wait for the story (part 2): until the flag's on, the prompt says why, and E reads the notice or thinks a line
+  const SHUT = {
+    'old.toCraft': { flag: 'p2', label: 'The craft street: closed for the evening', run: () => readSign('closed') },
+    'old.teahouse': { flag: 'p2', label: 'The teahouse: shut', run: async () => { think('tea.shut', 4); } },
+  };
+  const linkOpen = (pd, k) => { const g = SHUT[pd + '.' + k]; return !g || flag(g.flag); };
   function interactables() {
     if (!inside || !cur || busy || STORY.busy) return [];
     const p = P(), b = BUILT[cur], out = [];
@@ -338,7 +431,11 @@ const VES = (() => {
     for (const fn of ITEMS[cur] || []) { try { for (const it of fn() || []) if (it) W(it); } catch (e) { console.error('[ves] items', e); } }
     for (const it of errandsHere(cur)) if (!someoneAt(cur, it.x, it.z)) W(it);
     for (const s of b.signs || []) W({ x: s.x, z: s.z, r: 1.7, label: 'Read', run: () => readSign(s.k) });
-    for (const [k, [to, at, label]] of Object.entries(LINKS[cur] || {})) { const s = b.spots[k]; if (s) W({ x: s.x, z: s.z, r: 1.8, label, run: () => walk(to, at) }); }
+    for (const [k, [to, at, label]] of Object.entries(LINKS[cur] || {})) {
+      const s = b.spots[k]; if (!s) continue;
+      if (linkOpen(cur, k)) W({ x: s.x, z: s.z, r: 1.8, label, run: () => walk(to, at) });
+      else { const g = SHUT[cur + '.' + k]; W({ x: s.x, z: s.z, r: 1.8, label: g.label, run: g.run }); }
+    }
     const bs = boatSpot(cur); if (bs && S().arrived) W({ x: bs.px, z: bs.pz, r: 2.0, label: 'Ferry', run: () => ferry.ride() });
     // (people first: a sign right by someone you can talk to waits until you step away from them, e.g. the inn's desk sign in front of
     // Auntie Jian, who stands behind her counter)
@@ -349,7 +446,7 @@ const VES = (() => {
   async function walk(to, at) {
     if (busy) return; busy = true; lock(true);
     try {
-      snd(to === 'inn' || cur === 'inn' ? 'wood' : 'step');
+      snd((PADS[to] && PADS[to].indoor) || (PADS[cur] && PADS[cur].indoor) ? 'wood' : 'step');
       await UI.fade(1, 320);
       const b = built(to), s = b && b.spots[at];
       let pos = at;
@@ -360,7 +457,9 @@ const VES = (() => {
   }
   // ------------------------------------------------------------ the boats: one moored at each pier (VESB.boat(), or a little one of ours:
   // its long side along its own x, the waterline at y 0)
-  const BOATS = {}, PIERS = ['station', 'old', 'market'];
+  // (part 2: the craft street's pier is the fourth stop, from v.p2 on)
+  const BOATS = {}, PIERS = ['station', 'old', 'market', 'craft'], STOP_FLAG = { craft: 'p2' };
+  const stopOpen = id => !STOP_FLAG[id] || flag(STOP_FLAG[id]);
   function boatMesh() {
     try { if (typeof VESB !== 'undefined' && VESB && VESB.boat) { const m = VESB.boat(); if (m) return m; } } catch (e) { console.error('[ves] boat', e); }
     const g = new THREE.Group(), lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -441,16 +540,16 @@ const VES = (() => {
   }
   // the ferry: «Ferry» at a pier, where to, the ride (the ferryman calls out the stop: whole in the language, EN on request)
   const ferry = {
-    stops: () => PIERS.slice(),
+    stops: () => PIERS.filter(stopOpen),
     async ride(to) {
       if (busy) return false; busy = true; lock(true);
       try {
         const l = lang();
         if (!to) {
-          const opts = PIERS.filter(id => id !== cur).map(id => ({ label: T.stop(id), sub: X().STOPS[id].en, value: id }));
+          const opts = ferry.stops().filter(id => id !== cur).map(id => ({ label: T.stop(id), sub: X().STOPS[id].en, value: id }));
           to = await UI.choose(plainT(X().line('ferry.where', l).t) || 'Where to?', opts);
         }
-        if (!to || to === cur || !PADS[to]) return false;
+        if (!to || to === cur || !PADS[to] || !stopOpen(to)) return false;
         const st = S(), first = (st.rides || 0) < 2;
         const ok = await boatRide(to, { man: 'v.ferry', lines: first ? ['ferry.call'] : [], arrive: 'ferry.arr.' + to });
         if (ok) { st.rides = (st.rides || 0) + 1; save(); try { DICT.log('listen', 2, 1); } catch (e) { /* */ } }
@@ -480,7 +579,31 @@ const VES = (() => {
     }
     for (const fn of TICKS) { try { fn(dt, t, cur); } catch (e) { console.error('[ves] tick', e); } }
     // where you are, for a load (the save itself puts you on Alba's platform: OUTSIDE)
-    if ((atT -= dt) <= 0) { atT = 1; S().at = { pad: cur, x: Y.x - p.x, z: Y.z - p.z, yaw: Y.yaw }; }
+    if ((atT -= dt) <= 0) {
+      atT = 1; S().at = { pad: cur, x: Y.x - p.x, z: Y.z - p.z, yaw: Y.yaw };
+      // (part 2: a chapter that just ended here moved the story on: the pad you're on is made again once nothing's going on)
+      if (!refreshing && stale(cur) && calm()) refresh();
+    }
+  }
+  // nothing going on: no scene, no ride, no chapter's panel, no menu or card open, you're free to walk
+  const shown = id => { try { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); } catch (e) { return false; } };
+  const calm = () => !busy && !(typeof STORY !== 'undefined' && STORY.busy) && !(typeof QLINE !== 'undefined' && QLINE.busy) && !G.sim.lock && !shown('choose') && !shown('card');
+  let refreshing = false;
+  async function refresh() {
+    const id = cur; refreshing = true; busy = true; lock(true);
+    try {
+      await UI.fade(1, 260);
+      if (inside && cur === id && stale(id)) { rebuild(id); lightPad(PADS[id]); G.sim.snap(); }
+      await UI.fade(0, 420);
+    } catch (e) { console.error('[ves] refresh', e); } finally { lock(false); busy = false; refreshing = false; }
+  }
+  // the old town's song near the lit water stage (about 15 m from its bank, a little more to leave it): the rehearsal's
+  let stageNear = false;
+  function nearStage() {
+    if (!inside || cur !== 'old' || !G || !flag('stageLit')) return (stageNear = false);
+    const b = BUILT.old, s = b && b.spots.stage, p = PADS.old, Y = G.sim.you; if (!s) return (stageNear = false);
+    const d = Math.hypot(Y.x - (p.x + s.x), Y.z - (p.z + s.z));
+    return (stageNear = d < (stageNear ? 18 : 15));
   }
   const tick = fn => TICKS.push(fn);
   // ------------------------------------------------------------ the mini-map: each pad's picture (drawn once), people, marks
@@ -511,7 +634,7 @@ const VES = (() => {
   const hasSong = n => typeof Sound !== 'undefined' && Sound.songs && Sound.songs.includes(n);
   function song() { if (!inside) return null; if (api.songOverride && hasSong(api.songOverride)) return api.songOverride; const p = P(), n = p && (typeof p.song === 'function' ? p.song() : p.song); return n && hasSong(n) ? n : null; }
   // ------------------------------------------------------------ init: a load inside Vespera, the hooks, the test seeds (ves_train.js's VES.seed)
-  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ves=(ticket|arrive|old|market|inn|app|all)\b/) || [])[1]) || null;
+  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ves=(ticket|arrive|old|market|inn|app|all|craft|tea|p2all|p2)\b/) || [])[1]) || null;
   const OUTER = {
     // (outside: a save made in Vespera reopens there; zh / ja only)
     tick() {
@@ -562,9 +685,83 @@ const VES = (() => {
     }
     for (const [pd, L] of Object.entries(LINKS)) for (const [k, [to, at]] of Object.entries(L)) ok(built(pd).spots[k] && built(to).spots[at], `link ${pd}.${k} → ${to}.${at}: a spot's missing`);
     for (const pd of PIERS) ok(!!boatSpot(pd) && !!BOATS[pd], `${pd}: no pier or no boat`);
+    try { await part2Tests(ok, step); } catch (e) { ok(false, `part 2's tests broke: ${e && e.message}`); }
     const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, keep);
     if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true }); else leave();
     return out;
+  }
+  // part 2's (W-B2): the pads' places, the gates on the lane, the teahouse door and the ferry, the six new people, the flags and a pad
+  // made again, a spot errand's prompt on the new pads, the songs. (padTests saves and puts back state.ves around it.)
+  async function part2Tests(ok, step) {
+    const st = S(), ids = Object.keys(PADS), Q = typeof VESQ !== 'undefined' && VESQ ? VESQ : null, VP = typeof VESP !== 'undefined' && VESP ? VESP : null;
+    // every pad inside the far west's platform box, at y 900, and no two overlapping
+    for (const id of ids) { const p = PADS[id]; ok(p.x - p.w / 2 >= -470 && p.x + p.w / 2 <= -200 && p.z - p.d / 2 >= -300 && p.z + p.d / 2 <= 62 && p.y === Y0, `${id}: outside the far west's box`); }
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      const a = PADS[ids[i]], b = PADS[ids[j]];
+      ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.z - b.z) >= (a.d + b.d) / 2, `${ids[i]} and ${ids[j]} overlap`);
+    }
+    const near = (items, pd, k, re) => { const s = BUILT[pd].spots[k], p = PADS[pd]; return items.some(it => re.test(it.label) && Math.hypot(it.x - (p.x + s.x), it.z - (p.z + s.z)) < 0.5); };
+    const p2Host = id => Q && Q.HOME[id] && /^(craft|tea)\.|^old\.stage$/.test(Q.HOME[id]);
+    const rigs2 = () => (VP ? Object.entries(VP.RIGS).filter(([k]) => p2Host(k.split('@')[0])).map(([, P]) => P) : []);
+    // before part 2: the lane's notice, the teahouse shut, no craft stop, nobody new about
+    st.testFlags = { p2: false };
+    go('old', null, { quiet: true }); await step(0.2);
+    let its = interactables();
+    ok(near(its, 'old', 'toCraft', /closed for the evening/) && !its.some(it => it.label === 'To the craft street'), 'part 1: the lane to the craft street isn’t closed');
+    ok(near(its, 'old', 'teahouse', /shut/) && !its.some(it => it.label === 'Into the teahouse'), 'part 1: the teahouse door isn’t shut');
+    ok(!ferry.stops().includes('craft'), 'part 1: the ferry stops at the craft street');
+    ok(rigs2().length === 6 && rigs2().every(P => P.g.visible === false), 'part 1: part 2’s people are out already');
+    // part 2: the lane and the door open, the fourth stop, the six at their places
+    st.testFlags = { p2: true };
+    // (lead: in again, so the old town is made again now; otherwise the once-a-second refresh can start its fade inside the step,
+    // and a fading pad offers no prompts)
+    go('old', null, { quiet: true }); await step(0.2); its = interactables();
+    ok(near(its, 'old', 'toCraft', /^To the craft street$/), 'part 2: no way to the craft street');
+    ok(near(its, 'old', 'teahouse', /^Into the teahouse$/), 'part 2: no way into the teahouse');
+    ok(ferry.stops().join() === 'station,old,market,craft', `part 2: the ferry's stops are ${ferry.stops().join()}`);
+    ok(rigs2().length === 6 && rigs2().every(P => P.g.visible !== false), 'part 2: part 2’s people aren’t out');
+    // every host on their home pad, at their spot (a pier's a step aside)
+    if (Q) for (const [id, home] of Object.entries(Q.HOME)) {
+      const [pd, k] = home.split('.'), P = VP && VP.rig(id, pd), s = built(pd).spots[k];
+      ok(!!P && !!s && Math.hypot(P.g.position.x - s.x, P.g.position.z - s.z) < 1.8, `${id}: not at ${home}`);
+    }
+    // the flags: the overrides, and a pad whose build read a flag that's changed since is made again on the way in, people and boat moved over
+    st.testFlags = { p2: true, stageLit: true, carpLanterns: false };
+    ok(T.flag('stageLit') === true && T.flag('carpLanterns') === false && flag('p2') === true, 'the flags don’t follow state.ves.testFlags');
+    const b0 = BUILT.old; b0.reads = Object.assign({}, b0.reads, { carpLanterns: true });
+    ok(stale('old'), 'a pad that read a flag that’s changed isn’t stale');
+    go('old', null, { quiet: true });
+    const b1 = BUILT.old;
+    ok(b1 !== b0 && !b0.root.parent && b1.root.parent === G.w3d.scene && b1.root.visible, 'the old town wasn’t made again on the way in');
+    ok(Object.values(PEOPLE).filter(Pp => Pp.pad === 'old').every(Pp => Pp.g.parent === b1.root) && !!BOATS.old && BOATS.old.parent === b1.root, 'the people or the boat stayed in the old build');
+    ok(!stale('old') && b1.extra === b0.extra, 'the new build is stale too, or lost the people’s solids');
+    // (and on the pad you're on: once nothing's going on, a fade and it's made again)
+    b1.reads = Object.assign({}, b1.reads, { carpLanterns: true });
+    for (let k = 0; k < 8 && BUILT.old === b1; k++) { await step(1.1); await new Promise(r => setTimeout(r, 400)); }
+    for (let k = 0; k < 8 && refreshing; k++) await new Promise(r => setTimeout(r, 400));
+    ok(BUILT.old !== b1 && BUILT.old.root.visible && !busy && !G.sim.lock, 'the pad you’re on wasn’t made again after the flag changed');
+    // the old town's song near the lit stage, the new pads' songs
+    const so = BUILT.old.spots.stage, Y = G.sim.you, po = PADS.old;
+    Y.x = po.x + so.x; Y.z = po.z + so.z; stageNear = false;
+    ok(PADS.old.song() === songOf('ves_stage', 'ves_dusk'), 'by the lit stage: not the rehearsal’s song');
+    Y.x = po.x - 40; Y.z = po.z; ok(PADS.old.song() === 'ves_dusk', 'far from the stage: not the old town’s song');
+    go('craft', null, { quiet: true }); ok(['ves_craft', 'ves_dusk'].includes(PADS.craft.song()), 'the craft street’s song');
+    go('tea', null, { quiet: true }); ok(['ves_tea', 'ves_inn'].includes(PADS.tea.song()), 'the teahouse’s song');
+    // a spot errand's E prompt on the craft street and in the teahouse; on a spot someone stands at, it's in their Talk
+    if (typeof QLINE !== 'undefined' && QLINE.errands) {
+      const e0 = QLINE.errands, mk = (spot, label) => ({ line: 'test', go: { spot, label }, label, why: 'a test', run: () => null });
+      QLINE.errands = () => [mk('craft.bench', 'TEST bench'), mk('craft.lantern', 'TEST lantern'), mk('tea.window', 'TEST window')];
+      // (lead: part 2's hosts are out only from v.p2 on, so the test gates open it for this check, whatever the save, then go back)
+      const tg0 = S().testGates; S().testGates = true;
+      try {
+        go('craft', null, { quiet: true }); await step(0.3); its = interactables();
+        ok(near(its, 'craft', 'bench', /^TEST bench$/), 'no errand prompt at craft.bench');
+        const L = VP && VP.rig('v.lantern', 'craft');
+        ok(!its.some(it => it.label === 'TEST lantern') && !!L && errandsAt('craft', L).some(e => e.label === 'TEST lantern'), 'the errand at craft.lantern isn’t in the lantern maker’s Talk');
+        go('tea', null, { quiet: true }); its = interactables();
+        ok(near(its, 'tea', 'window', /^TEST window$/), 'no errand prompt at tea.window');
+      } finally { QLINE.errands = e0; if (tg0 === undefined) delete S().testGates; else S().testGates = tg0; }
+    }
   }
   if (typeof STORY !== 'undefined' && STORY.init && !STORY.init._ves) {
     const i0 = STORY.init;
@@ -574,6 +771,7 @@ const VES = (() => {
   const api = {
     Y0, PADS, BUILT, PEOPLE, BOATS, LOOKS, pad, go, leave, built, person, place, show, faceTo, say, think, lock, shot, card, readSign, items, tick, toW,
     spotAt, hostAt, errandsAt, boatRide, boatSpot, ferry, interactables, update, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS,
+    flag, FLAGS, rebuild, stale,
     onBuild: fn => { BUILDS.push(fn); for (const [id, b] of Object.entries(BUILT)) { try { fn(id, b); } catch (e) { console.error('[ves] onBuild', e); } } },
     songOverride: null, S: () => S(), save, plainT, lang, hostName, T,
     get inside() { return inside; }, get cur() { return cur; }, get busy() { return busy; }, set busy(v) { busy = !!v; },
@@ -581,7 +779,7 @@ const VES = (() => {
     get OUTSIDE() { return { x: 2.2, z: 62.2, yaw: PI }; },
     leaveRoom() { leave(); },
     seed() {},
-    _: { pushOne, groundY, MAPS, SEED, OUTER, padTests, PH, LINKS, WAY, walk },
+    _: { pushOne, groundY, MAPS, SEED, OUTER, padTests, part2Tests, PH, LINKS, WAY, SHUT, linkOpen, walk, refresh, nearStage },
   };
   return api;
 })();

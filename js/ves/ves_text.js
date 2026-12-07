@@ -8,9 +8,14 @@
 //   VESTXT.sign(key, lang) / stop(pad, lang) → the notation (VES's T.sign / T.stop make it plain for the builds)
 //   VESTXT.check() → [problems] (CJK.validate on every zh / ja string, each key in both languages, no alcohol words)
 // English: a line's en may be { zh, ja } when the English differs by game (the cook's snack). {guide} {kid} {inn} {cook} {head}
-// {ferry} {stream} are the hosts' English names in this game (QLINE.HOSTS[…].en); {app} is the streamer's app; {mimo} Mimo's name.
+// {ferry} {stream} {lantern} {boat} {stage} {music} {tea} {herb} are the hosts' English names in this game (QLINE.HOSTS[…].en); {app}
+// is the streamer's app; {mimo} Mimo's name.
 // Sign keys for the 3D boards (VESB's T.sign(key)): station · timetable · map · gate · ferry · bridge · stage · teahouse · shrine ·
 // well · inn · market · notice · stall · lamp · desk · rules · kitchen. Stops (T.stop(pad)): station · old · market · inn.
+// Part 2 (W-B2, the bible's §10): the craft street's boards craft (its gate) · lantern · music · herb (zh the herb shop, ja the clinic) ·
+// boatyard · ferry; the teahouse's tea (its own board) · menu; the old town's closed (the craft street's lane, until part 2 opens) ·
+// poster (the carp play's, once the water stage is lit). Stops: craft · tea. A sign's card can change with the story (VES reads the
+// variant when its flag is on): teahouse.open (teaOpen: the teahouse keeper's chapter 1) · stage.lit (stageLit) · ferry.p2 · map.p2 (p2).
 const VESTXT = (() => {
   const L = {};
   const T = (k, en, zh, ja) => { L[k] = { en, zh, ja }; };
@@ -25,6 +30,10 @@ const VESTXT = (() => {
     app: { en: { zh: 'Qiaoqiao', ja: 'MiteMite' }, zh: '「 [瞧瞧|Qiáo qiao] 」', ja: '「 ミテミテ 」' },
     pier: { en: 'pier', zh: '[码头|mǎ tóu]', ja: '[桟橋|さんばし]' },
     speaker: { en: 'Announcement', zh: '[广播|guǎng bō]', ja: 'アナウンス' },
+    // part 2 (W-B2): the craft street, the teahouse, the town's own carp play (never the 1958 cartoon's title)
+    craft: { en: 'the craft street', zh: '[手艺街|shǒu yì jiē]', ja: '[職人|しょくにん] [通|どお]り' },
+    teahouse: { en: 'the teahouse', zh: '[茶馆|chá guǎn]', ja: '[茶屋|ちゃや]' },
+    play: { en: '«The Carp of the Dragon Gate»', zh: '《 [龙门|Lóng mén] [的|de] [鲤鱼|lǐ yú] 》', ja: '『 [竜門|りゅうもん] の [鯉|こい] 』' },
   };
   // the pads, as the ferry's stops and the mini-map's tab (color: the tab's)
   const STOPS = {
@@ -32,6 +41,9 @@ const VESTXT = (() => {
     old: { en: 'Old Town', zh: '[古镇|gǔ zhèn]', ja: '[古町|ふるまち]', color: '#c4607e' },
     market: { en: 'Night Market', zh: '[夜市|yè shì]', ja: '[夜市|よいち]', color: '#e2b23e' },
     inn: { en: 'Evening Glow Inn', zh: '[晚霞客栈|Wǎn xiá kè zhàn]', ja: '[旅館|りょかん] ゆうばえ', color: '#a8643c' },
+    // part 2: the craft street (the ferry's fourth stop) and the teahouse (indoors, through the old town's teahouse door)
+    craft: { en: 'Craft Street', zh: '[手艺街|shǒu yì jiē]', ja: '[職人|しょくにん] [通|どお]り', color: '#6f9a64' },
+    tea: { en: 'Teahouse', zh: '[茶馆|chá guǎn]', ja: '[茶屋|ちゃや]', color: '#8f8a4e' },
   };
 
   // ------------------------------------------------------------ the signs: a card to read (E «Read»); board: what a 3D board shows
@@ -72,7 +84,53 @@ const VESTXT = (() => {
       board: { en: 'Inn rules', zh: '[住店|zhù diàn] [须知|xū zhī]', ja: 'お[客|きゃく]さま へ' } },
     kitchen: { en: 'Kitchen · Staff only', zh: '[厨房|chú fáng] · [闲人|xián rén] [免进|miǎn jìn]', ja: '[厨房|ちゅうぼう] · [関係者|かんけいしゃ] [以外|いがい] [立入禁止|たちいりきんし]',
       board: { en: 'Kitchen', zh: '[厨房|chú fáng]', ja: '[厨房|ちゅうぼう]' } },
+    // ---------------------------------------------------------- part 2 (W-B2): the craft street's workshops (zh the herb shop, ja the
+    // clinic, like the cook's stall), the teahouse inside, and the old town's new notices
+    craft: { en: { zh: 'Craft Street · Lanterns · Instruments · Herbs · Boats', ja: 'Craft Street · Lanterns · Instruments · The clinic · Boats' },
+      zh: '[手艺街|shǒu yì jiē] · [灯笼|dēng long] · [乐器|yuè qì] · [草药|cǎo yào] · [木船|mù chuán]', ja: '[職人|しょくにん] [通|どお]り · [提灯|ちょうちん] · [楽器|がっき] · [診療所|しんりょうじょ] · [舟|ふね]',
+      board: { en: 'Craft Street', zh: '[手艺街|shǒu yì jiē]', ja: '[職人|しょくにん] [通|どお]り' } },
+    lantern: { en: { zh: 'Bian’s Lanterns · Made by hand · Orders welcome', ja: 'Sōsuke Lanterns · Made by hand · Orders taken' },
+      zh: '[卞|Biàn] [记|jì] [灯笼|dēng long] · [手工|shǒu gōng] [制作|zhì zuò] · [欢迎|huān yíng] [订做|dìng zuò]', ja: '[提灯|ちょうちん] [宗助|そうすけ] · [手作|てづく]り · ご[注文|ちゅうもん] [承|うけたまわ]ります',
+      board: { en: { zh: 'Bian’s Lanterns', ja: 'Sōsuke Lanterns' }, zh: '[卞|Biàn] [记|jì] [灯笼|dēng long]', ja: '[提灯|ちょうちん] [宗助|そうすけ]' } },
+    music: { en: { zh: 'Music shop · Instruments mended · Pipa lessons', ja: 'Music shop · Instruments mended · Shamisen lessons' },
+      zh: '[琴行|qín háng] · [修理|xiū lǐ] [乐器|yuè qì] · [琵琶|pí pa] [教学|jiào xué]', ja: '[楽器店|がっきてん] · [楽器|がっき] の [修理|しゅうり] · [三味線|しゃみせん] [教室|きょうしつ]',
+      board: { en: 'Music shop', zh: '[琴行|qín háng]', ja: '[楽器店|がっきてん]' } },
+    herb: { en: { zh: 'Wen’s Herb Shop · Chinese herbs · The doctor is in', ja: 'Hamano Clinic · General medicine · Open in the evenings too' },
+      zh: '[闻|Wén] [氏|shì] [药铺|yào pù] · [中草药|zhōng cǎo yào] · [大夫|dài fu] [坐堂|zuò táng]', ja: '[浜野|はまの] [診療所|しんりょうじょ] · [内科|ないか] · [夜|よる] も [診察|しんさつ] して います',
+      board: { en: { zh: 'Wen’s Herb Shop', ja: 'Hamano Clinic' }, zh: '[闻|Wén] [氏|shì] [药铺|yào pù]', ja: '[浜野|はまの] [診療所|しんりょうじょ]' } },
+    boatyard: { en: { zh: 'Cen Family Boatyard · Wooden boats built · Repairs too', ja: 'Nagisa Boatworks · Wooden boats built · Repairs too' },
+      zh: '[岑|Cén] [家|jiā] [船厂|chuán chǎng] · [造|zào] [木船|mù chuán] · [也|yě] [修|xiū] [船|chuán]', ja: '[渚|なぎさ] [造船|ぞうせん] · [木|き] の [舟|ふね] を [造|つく]ります · [修理|しゅうり] も どうぞ',
+      board: { en: { zh: 'Cen Family Boatyard', ja: 'Nagisa Boatworks' }, zh: '[岑|Cén] [家|jiā] [船厂|chuán chǎng]', ja: '[渚|なぎさ] [造船|ぞうせん]' } },
+    tea: { en: { zh: 'Teahouse · A pot of tea, a story', ja: 'Teahouse · Tea and stories' },
+      zh: '[茶馆|chá guǎn] · [一|yī] [壶|hú] [茶|chá] ， [一个|yī gè] [故事|gù shi]', ja: '[茶屋|ちゃや] · お[茶|ちゃ] と お[話|はなし]',
+      board: { en: 'Teahouse', zh: '[茶馆|chá guǎn]', ja: '[茶屋|ちゃや]' } },
+    menu: { en: { zh: 'Teas: Longjing · Pu’er · chrysanthemum · jasmine. Sweets: mung bean cakes · osmanthus cakes · sunflower seeds', ja: 'Teas: sencha · hōjicha · matcha. Sweets: dango · yōkan · monaka' },
+      zh: '[茶单|chá dān] ： [龙井|Lóng jǐng] · [普洱|Pǔ ěr] · [菊花茶|jú huā chá] · [茉莉花茶|mò lì huā chá] 。 [点心|diǎn xin] ： [绿豆糕|lǜ dòu gāo] · [桂花糕|guì huā gāo] · [瓜子|guā zǐ]',
+      ja: 'お[品書|しなが]き ： [煎茶|せんちゃ] · ほうじ[茶|ちゃ] · [抹茶|まっちゃ] 。 [甘味|かんみ] ： [団子|だんご] · [羊羹|ようかん] · [最中|もなか]',
+      board: { en: 'Menu', zh: '[茶单|chá dān]', ja: 'お[品書|しなが]き' } },
+    // (the old town, part 1: the lane to the craft street is shut for the evening; part 2: the carp play's poster once the stage is lit)
+    closed: { en: 'Craft Street · Closed this evening · Please come again another day',
+      zh: '[手艺街|shǒu yì jiē] · [今晚|jīn wǎn] [不|bù] [营业|yíng yè] · [请|qǐng] [改天|gǎi tiān] [再|zài] [来|lái]', ja: '[職人|しょくにん] [通|どお]り · [今晩|こんばん] は お[休|やす]み です · また お[越|こ]し ください',
+      board: { en: 'Closed this evening', zh: '[今晚|jīn wǎn] [不|bù] [营业|yíng yè]', ja: '[今晩|こんばん] は お[休|やす]み' } },
+    poster: { en: '«The Carp of the Dragon Gate» · On the water stage · Rehearsals every evening · See you at the Dragon Gate Festival!',
+      zh: '《 [龙门|Lóng mén] [的|de] [鲤鱼|lǐ yú] 》 · [水上戏台|shuǐ shàng xì tái] · [每晚|měi wǎn] [排练|pái liàn] · [龙门节|Lóng mén jié] [见|jiàn] ！',
+      ja: '『 [竜門|りゅうもん] の [鯉|こい] 』 · [水上舞台|すいじょうぶたい] · [毎晩|まいばん] [稽古中|けいこちゅう] · [竜門|りゅうもん] まつり で お[会|あ]い しましょう ！',
+      board: { en: '«The Carp of the Dragon Gate»', zh: '《 [龙门|Lóng mén] [的|de] [鲤鱼|lǐ yú] 》', ja: '『 [竜門|りゅうもん] の [鯉|こい] 』' } },
+    // (the cards that change with the story: VES reads key.variant while its flag is on)
+    'teahouse.open': { en: 'Teahouse · Open again · Tea and stories', zh: '[茶馆|chá guǎn] · [重新|chóng xīn] [开张|kāi zhāng] · [喝茶|hē chá] [听|tīng] [故事|gù shi]', ja: '[茶屋|ちゃや] · [営業|えいぎょう] [再開|さいかい] · お[茶|ちゃ] と お[話|はなし]',
+      board: { en: 'Teahouse', zh: '[茶馆|chá guǎn]', ja: '[茶屋|ちゃや]' } },
+    'stage.lit': { en: 'The Water Stage · Rehearsing: «The Carp of the Dragon Gate»', zh: '[水上戏台|shuǐ shàng xì tái] · [排练|pái liàn] [中|zhōng] ： 《 [龙门|Lóng mén] [的|de] [鲤鱼|lǐ yú] 》',
+      ja: '[水上舞台|すいじょうぶたい] · [稽古中|けいこちゅう] ： 『 [竜門|りゅうもん] の [鯉|こい] 』', board: { en: 'The Water Stage', zh: '[水上戏台|shuǐ shàng xì tái]', ja: '[水上舞台|すいじょうぶたい]' } },
+    'ferry.p2': { en: 'Ferry · the Station · the Old Town · the Night Market · Craft Street · Ring the bell for the boat',
+      zh: '[渡船|dù chuán] · [车站|chē zhàn] · [古镇|gǔ zhèn] · [夜市|yè shì] · [手艺街|shǒu yì jiē] · [请|qǐng] [摇|yáo] [铃|líng] [叫|jiào] [船|chuán]',
+      ja: '[渡|わた]し[舟|ぶね] · [駅|えき] · [古町|ふるまち] · [夜市|よいち] · [職人|しょくにん] [通|どお]り · [鈴|すず] を [鳴|な]らして ください', board: { en: 'Ferry', zh: '[渡船|dù chuán]', ja: '[渡|わた]し[舟|ぶね]' } },
+    'map.p2': { en: 'Vespera · Town map: the Station · the Old Town · the Night Market · the Evening Glow Inn · Craft Street · the Teahouse · the ferry piers',
+      zh: '[晚霞镇|Wǎn xiá zhèn] [导游图|dǎo yóu tú] ： [车站|chē zhàn] · [古镇|gǔ zhèn] · [夜市|yè shì] · [晚霞客栈|Wǎn xiá kè zhàn] · [手艺街|shǒu yì jiē] · [茶馆|chá guǎn] · [渡船|dù chuán] [码头|mǎ tóu]',
+      ja: 'ベスペラ [案内図|あんないず] ： [駅|えき] · [古町|ふるまち] · [夜市|よいち] · [旅館|りょかん] ゆうばえ · [職人|しょくにん] [通|どお]り · [茶屋|ちゃや] · [渡|わた]し[舟|ぶね] [乗|の]り[場|ば]',
+      board: { en: 'Town map', zh: '[导游图|dǎo yóu tú]', ja: '[案内図|あんないず]' } },
   };
+  // a sign's card while the story has moved on (VES.readSign): [flag, the variant's key]
+  const SIGN_STATE = { teahouse: [['teaOpen', 'teahouse.open']], stage: [['stageLit', 'stage.lit']], ferry: [['p2', 'ferry.p2']], map: [['p2', 'map.p2']] };
 
   // ------------------------------------------------------------ the ferry (the ferryman: polite in ja, few words in both)
   T('ferry.where', 'Where to?', '[去|qù] [哪里|nǎ lǐ] ？', 'どちら まで ？');
@@ -80,6 +138,9 @@ const VESTXT = (() => {
   T('ferry.arr.station', 'The station. Mind your step.', '[车站|chē zhàn] [到|dào] [了|le] 。 [小心|xiǎo xīn] [脚下|jiǎo xià] 。', '[駅|えき] です 。 [足元|あしもと] に [気|き] を つけて ください 。');
   T('ferry.arr.old', 'The old town. Mind your step.', '[古镇|gǔ zhèn] [到|dào] [了|le] 。 [小心|xiǎo xīn] [脚下|jiǎo xià] 。', '[古町|ふるまち] です 。 [足元|あしもと] に [気|き] を つけて ください 。');
   T('ferry.arr.market', 'The night market. Mind your step.', '[夜市|yè shì] [到|dào] [了|le] 。 [小心|xiǎo xīn] [脚下|jiǎo xià] 。', '[夜市|よいち] です 。 [足元|あしもと] に [気|き] を つけて ください 。');
+  T('ferry.arr.craft', 'The craft street. Mind your step.', '[手艺街|shǒu yì jiē] [到|dào] [了|le] 。 [小心|xiǎo xīn] [脚下|jiǎo xià] 。', '[職人|しょくにん] [通|どお]り です 。 [足元|あしもと] に [気|き] を つけて ください 。');
+  // (part 1: the teahouse is shut; your own thought, English)
+  T('tea.shut', 'Locked. Through the lattice: dusty tables, chairs upside down.');
 
   // ------------------------------------------------------------ Alba's ticket window (Meridiana's clerk; polite both ways)
   T('tix.where', 'Good evening! Where would you like to go?', '[您|nín] [好|hǎo] ！ [您|nín] [要|yào] [去|qù] [哪里|nǎ lǐ] ？', 'いらっしゃいませ 。 どちら まで です か ？');
@@ -152,7 +213,36 @@ const VESTXT = (() => {
   T('idle.stream.1', 'Everyone, look at this lantern! …Oh, want to say hi too?', '[大家|dà jiā] [看|kàn] [这个|zhè ge] [灯笼|dēng long] ！ …… [啊|a] ， [你|nǐ] [也|yě] [来|lái] [打|dǎ] [个|ge] [招呼|zhāo hu] ？', 'みんな 、 この [提灯|ちょうちん] [見|み]て ！ …… あ 、 [一緒|いっしょ] に あいさつ します ？');
   T('idle.stream.2', 'Thirty people watching today. Not bad, right?', '[今天|jīn tiān] [有|yǒu] [三十|sān shí] [个|gè] [人|rén] [在|zài] [看|kàn] 。 [不错|bù cuò] [吧|ba] ？', '[今日|きょう] は [三十人|さんじゅうにん] が [見|み]て くれて ます 。 すごく ない ？');
   T('idle.stream.3', 'My phone’s nearly dead! Do you have a charger?', '[我|wǒ] [的|de] [手机|shǒu jī] [快|kuài] [没电|méi diàn] [了|le] ！ [你|nǐ] [有|yǒu] [充电器|chōng diàn qì] [吗|ma] ？', 'スマホ の [充電|じゅうでん] が もう ない ！ [充電器|じゅうでんき] 、 [持|も]って ます ？');
-  const SHORT = { 'v.guide': 'guide', 'v.kid': 'kid', 'v.inn': 'inn', 'v.cook': 'cook', 'v.head': 'head', 'v.ferry': 'ferry', 'v.stream': 'stream' };
+  // ------------------------------------------------------------ part 2's people (W-B2, the bible's §10.4): first words and idle lines.
+  // (register: zh Sister Cen and A-Qin say 你 from the start, the others too (you say 您 to them); ja adults polite to you, Sōsuke plain
+  // like the guide, Tsuruta grandly polite, Hibiki polite slipping into plain, Yae gentle and plain)
+  T('hello.lantern', 'Careful, the paper’s still wet. …So you’re the new guide? Come in, then.', '[小心|xiǎo xīn] ， [纸|zhǐ] [还|hái] [没|méi] [干|gān] 。 …… [你|nǐ] [就是|jiù shì] [新|xīn] [导游|dǎo yóu] ？ [进来|jìn lai] [吧|ba] 。', '[気|き] を つけて な 、 [紙|かみ] が まだ [乾|かわ]いて ない ん だ 。 …… [君|きみ] が [新|あたら]しい [案内人|あんないにん] か 。 まあ 、 [入|はい]り な 。');
+  T('hello.boat', { zh: 'Ha ha, company! Just call me Sister Cen. Hold this plank for me? …Kidding!', ja: 'Ha ha, a visitor! I’m Nagisa. Could you hold this plank for a second? …Just kidding!' }, '[哈哈|hā hā] ， [来|lái] [人|rén] [了|le] ！ [叫|jiào] [我|wǒ] [岑|Cén] [姐|jiě] [就|jiù] [行|xíng] 。 [帮|bāng] [我|wǒ] [扶|fú] [一下|yī xià] [这|zhè] [块|kuài] [木板|mù bǎn] ？ …… [开玩笑|kāi wán xiào] [的|de] ！', 'あはは 、 お[客|きゃく]さん だ ！ [渚|なぎさ] です 。 この [板|いた] 、 ちょっと [持|も]って もらえます ？ …… [冗談|じょうだん] です よ ！');
+  T('hello.stage', 'Ah! An audience, at last! …Of one. It will do, it will do!', '[啊|ā] ！ [终于|zhōng yú] [有|yǒu] [观众|guān zhòng] [了|le] ！ …… [一|yī] [位|wèi] 。 [够|gòu] [了|le] ， [够|gòu] [了|le] ！', 'おお ！ ついに [観客|かんきゃく] が ！ …… お[一人|ひとり] です か 。 [結構|けっこう] 、 [結構|けっこう] ！');
+  T('hello.music', 'Oh, hi! Sorry, I was in the middle of a song. I’m {music}.', '[哦|ò] ， [嗨|hāi] ！ [不好意思|bù hǎo yì si] ， [我|wǒ] [刚才|gāng cái] [在|zài] [写|xiě] [歌|gē] 。 [我|wǒ] [是|shì] [阿琴|Ā qín] 。', 'あ 、 こんにちは ！ すみません 、 [曲|きょく] を [作|つく]って いて 。 [響|ひびき] です 。');
+  T('hello.tea', 'Come in, come in, sit yourself down. The water’s nearly boiling. You’re the new guide everyone’s talking about, aren’t you?', '[来|lái] ， [进来|jìn lai] [坐|zuò] 。 [水|shuǐ] [快|kuài] [开|kāi] [了|le] 。 [你|nǐ] [就是|jiù shì] [大家|dà jiā] [说|shuō] [的|de] [那个|nà ge] [新|xīn] [导游|dǎo yóu] [吧|ba] ？', 'いらっしゃい 。 さあ 、 お[座|すわ]り 。 お[湯|ゆ] が もう すぐ [沸|わ]く よ 。 あなた が [噂|うわさ] の [新|あたら]しい [案内人|あんないにん] さん だ ねえ 。');
+  T('hello.herb', 'You look a little tired. Sleeping well? …Sorry, a doctor’s habit. I’m {herb}.', '[你|nǐ] [看起来|kàn qǐ lai] [有点|yǒu diǎn] [累|lèi] 。 [睡|shuì] [得|de] [好|hǎo] [吗|ma] ？ …… [抱歉|bào qiàn] ， [职业病|zhí yè bìng] 。 [我|wǒ] [姓|xìng] [闻|Wén] 。', '[少|すこ]し お[疲|つか]れ の よう です ね 。 よく [眠|ねむ]れて います か ？ …… [失礼|しつれい] 、 [職業病|しょくぎょうびょう] です 。 [浜野|はまの] です 。');
+
+  T('idle.lantern.1', 'A lantern is bamboo, paper and patience. Mostly patience.', '[灯笼|dēng long] [就是|jiù shì] [竹子|zhú zi] 、 [纸|zhǐ] [和|hé] [耐心|nài xīn] 。 [最|zuì] [要紧|yào jǐn] [的|de] [是|shì] [耐心|nài xīn] 。', '[提灯|ちょうちん] は [竹|たけ] と [紙|かみ] と [根気|こんき] だ 。 [一番|いちばん] [大事|だいじ] な の は [根気|こんき] だ よ 。');
+  T('idle.lantern.2', 'Don’t touch the frames. …Oh, fine, that one. Gently.', '[别|bié] [碰|pèng] [架子|jià zi] 。 …… [好|hǎo] [吧|ba] ， [那个|nà ge] [可以|kě yǐ] 。 [轻|qīng] [一点|yī diǎn] 。', '[骨組|ほねぐ]み に は [触|さわ]らない で くれ 。 …… まあ 、 それ なら いい 。 そっと な 。');
+  T('idle.lantern.3', 'My eyes aren’t what they were. My hands still remember.', '[眼睛|yǎn jing] [不如|bù rú] [从前|cóng qián] [了|le] ， [可|kě] [手|shǒu] [还|hái] [记得|jì de] 。', '[目|め] は もう [昔|むかし] ほど じゃ ない が 、 [手|て] が [覚|おぼ]えて いる 。');
+  T('idle.boat.1', 'Wood talks, if you listen. This plank says it’s tired.', '[木头|mù tou] [会|huì] [说话|shuō huà] ， [你|nǐ] [得|děi] [会|huì] [听|tīng] 。 [这|zhè] [块|kuài] [说|shuō] [它|tā] [累|lèi] [了|le] 。', '[木|き] は [話|はな]す ん です よ 、 [聞|き]けば ね 。 この [板|いた] は 「 [疲|つか]れた 」 って 。');
+  T('idle.boat.2', { zh: 'Rest? Boats don’t grow by themselves!', ja: 'Rest? Boats don’t build themselves!' }, '[休息|xiū xi] ？ [船|chuán] [可|kě] [不会|bù huì] [自己|zì jǐ] [长|zhǎng] [出来|chū lai] ！', '[休|やす]む ？ [舟|ふね] は [勝手|かって] に できません よ ！');
+  T('idle.boat.3', 'This slipway’s older than me. Every boat in town went into the water right here.', '[这|zhè] [条|tiáo] [滑道|huá dào] [比|bǐ] [我|wǒ] [还|hái] [老|lǎo] 。 [镇上|zhèn shang] [的|de] [船|chuán] [都|dōu] [是|shì] [从|cóng] [这里|zhè lǐ] [下水|xià shuǐ] [的|de] 。', 'この [船台|せんだい] は わたし より [年上|としうえ] です 。 [町|まち] の [舟|ふね] は みんな ここ から [水|みず] に [出|で]た ん です よ 。');
+  T('idle.stage.1', 'Forty years ago, I was the dragon. The whole river cheered!', '[四十|sì shí] [年|nián] [前|qián] ， [我|wǒ] [演|yǎn] [的|de] [是|shì] [龙|lóng] 。 [整|zhěng] [条|tiáo] [河|hé] [都|dōu] [在|zài] [欢呼|huān hū] ！', '[四十年前|よんじゅうねんまえ] 、 わたくし は [竜|りゅう] を [演|えん]じた の です 。 [川|かわ] じゅう が [沸|わ]きました よ ！');
+  T('idle.stage.2', 'These keys? The water stage’s. They never leave my side.', '[这|zhè] [串|chuàn] [钥匙|yào shi] ？ [水上戏台|shuǐ shàng xì tái] [的|de] 。 [我|wǒ] [从来|cóng lái] [不|bù] [离|lí] [身|shēn] 。', 'この [鍵|かぎ] です か ？ [水上舞台|すいじょうぶたい] の [鍵|かぎ] です 。 [肌身|はだみ] [離|はな]さず [持|も]って おります 。');
+  T('idle.stage.3', 'From the belly! A voice comes from the belly, never the throat!', '[声音|shēng yīn] [要|yào] [从|cóng] [肚子|dù zi] [里|lǐ] [出来|chū lai] ， [不是|bù shì] [从|cóng] [嗓子|sǎng zi] [里|lǐ] ！', '[声|こえ] は お[腹|なか] から ！ [喉|のど] から では ありません よ ！');
+  T('idle.music.1', 'Old strings, new beats. Why choose?', '[老|lǎo] [琴弦|qín xián] ， [新|xīn] [节奏|jié zòu] 。 [干吗|gàn má] [只|zhǐ] [选|xuǎn] [一个|yī gè] ？', '[古|ふる]い [弦|げん] に 、 [新|あたら]しい ビート 。 どっち か なんて [選|えら]べない よ 。');
+  T('idle.music.2', 'My grandpa fixed every instrument in town, right here in this shop.', '[我|wǒ] [爷爷|yé ye] [在|zài] [这|zhè] [家|jiā] [店|diàn] [里|lǐ] ， [修|xiū] [过|guo] [镇上|zhèn shang] [所有|suǒ yǒu] [的|de] [乐器|yuè qì] 。', 'おじいちゃん は この [店|みせ] で 、 [町|まち] じゅう の [楽器|がっき] を [直|なお]して た ん だ 。');
+  T('idle.music.3', 'Headphones on, world off. …Huh? Did you say something?', '[戴|dài] [上|shang] [耳机|ěr jī] ， [世界|shì jiè] [就|jiù] [安静|ān jìng] [了|le] 。 …… [啊|á] ？ [你|nǐ] [刚才|gāng cái] [说|shuō] [什么|shén me] [了|le] ？', 'ヘッドホン を つけたら 、 [世界|せかい] は [静|しず]か 。 …… え 、 [何|なに] か [言|い]った ？');
+  T('idle.tea.1', 'Tea first, stories after. That’s the rule of this house.', '[先|xiān] [喝茶|hē chá] ， [再|zài] [讲|jiǎng] [故事|gù shi] 。 [这|zhè] [是|shì] [我们|wǒ men] [茶馆|chá guǎn] [的|de] [规矩|guī ju] 。', 'まず お[茶|ちゃ] 、 お[話|はなし] は その [後|あと] 。 それ が うち の [決|き]まり だ よ 。');
+  T('idle.tea.2', 'My husband made the best tea in Vespera. I’m only second best.', '[我|wǒ] [老伴|lǎo bàn] [泡|pào] [的|de] [茶|chá] ， [是|shì] [镇上|zhèn shang] [最|zuì] [好|hǎo] [的|de] 。 [我|wǒ] [嘛|ma] ， [只|zhǐ] [能|néng] [排|pái] [第二|dì èr] 。', 'うち の [人|ひと] の いれた お[茶|ちゃ] は 、 [町|まち] で いちばん だった よ 。 わたし は [二番目|にばんめ] だ ねえ 。');
+  T('idle.tea.3', { zh: 'Clack! …That’s how a story starts. Now, everyone, listen.', ja: 'When I tell paper-theater stories, the kids always sit right at the front, you know.' }, '「 [啪|pā] ！ 」 …… [故事|gù shi] [就是|jiù shì] [这样|zhè yàng] [开始|kāi shǐ] [的|de] 。 [大家|dà jiā] [听|tīng] [好|hǎo] [了|le] 。', '[紙芝居|かみしばい] の とき は ね 、 [子|こ]ども たち が いちばん [前|まえ] に [座|すわ]る ん だ よ 。');
+  T('idle.herb.1', { zh: 'Smell that? Mugwort, mint, a pinch of cinnamon. My grandfather’s drawers.', ja: 'The waiting room’s empty again today. Proof the town’s healthy, I suppose.' }, '[闻到|wén dào] [了|le] [吗|ma] ？ [艾草|ài cǎo] 、 [薄荷|bò he] 、 [一点|yī diǎn] [桂皮|guì pí] 。 [我|wǒ] [爷爷|yé ye] [的|de] [药柜|yào guì] 。', '[待合室|まちあいしつ] は [今日|きょう] も [空|から]っぽ です 。 [町|まち] が [元気|げんき] な [証拠|しょうこ] です ね 。');
+  T('idle.herb.2', 'Seven hours of sleep. Doctor’s orders. …I get five.', '[每天|měi tiān] [要|yào] [睡|shuì] [七|qī] [个|gè] [小时|xiǎo shí] ， [这|zhè] [是|shì] [医嘱|yī zhǔ] 。 …… [我|wǒ] [自己|zì jǐ] [只|zhǐ] [睡|shuì] [五|wǔ] [个|gè] 。', '[睡眠|すいみん] は [七時間|ななじかん] 。 [医者|いしゃ] の [言|い]う こと です 。 …… わたし は [五時間|ごじかん] です けど 。');
+  T('idle.herb.3', 'Drink some water. Everyone forgets to drink water.', '[多|duō] [喝|hē] [水|shuǐ] 。 [大家|dà jiā] [都|dōu] [忘|wàng] [了|le] [喝|hē] [水|shuǐ] 。', 'お[水|みず] を [飲|の]んで ください ね 。 みんな [忘|わす]れる ん です よ 。');
+  const SHORT = { 'v.guide': 'guide', 'v.kid': 'kid', 'v.inn': 'inn', 'v.cook': 'cook', 'v.head': 'head', 'v.ferry': 'ferry', 'v.stream': 'stream',
+    'v.lantern': 'lantern', 'v.boat': 'boat', 'v.stage': 'stage', 'v.music': 'music', 'v.tea': 'tea', 'v.herb': 'herb' };
   const HELLO = {}, IDLE = {};
   for (const [id, k] of Object.entries(SHORT)) { HELLO[id] = 'hello.' + k; IDLE[id] = [1, 2, 3].map(n => `idle.${k}.${n}`); }
 
@@ -163,7 +253,7 @@ const VESTXT = (() => {
   const pick = (T0, l) => (T0 ? (T0[l] != null ? T0[l] : enOf(T0, l)) : '');
   // {guide}… → the host's English name in this game; {app}, {town}; {mimo}
   function q(s, l = LANG()) {
-    return String(s || '').replace(/\{(guide|kid|inn|cook|head|ferry|stream|app|town|mimo)\}/g, (m, k) => {
+    return String(s || '').replace(/\{(guide|kid|inn|cook|head|ferry|stream|lantern|boat|stage|music|tea|herb|app|town|mimo)\}/g, (m, k) => {
       if (k === 'mimo') { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; }
       if (k === 'app') return enOf(NAMES.app, l);
       if (k === 'town') return 'Vespera';
@@ -173,6 +263,8 @@ const VESTXT = (() => {
   const line = (k, l = LANG()) => { const x = L[k]; if (!x) return { t: '', en: '' }; return { t: x[l] != null ? x[l] : '', en: q(enOf(x, l), l) }; };
   const en = (k, l = LANG()) => q(enOf(L[k], l), l);
   const sign = (k, l = LANG()) => { const S = SIGNS[k]; return S ? pick(S.board || S, l) : ''; };
+  // the sign's card for the story so far: flag(name) → on / off (VES's flags) → the key to read
+  const signNow = (k, flag) => { for (const [f, k2] of SIGN_STATE[k] || []) { try { if (SIGNS[k2] && flag && flag(f)) return k2; } catch (e) { /* */ } } return k; };
   const stop = (k, l = LANG()) => pick(STOPS[k], l);
   // every zh / ja string: valid notation, present in both languages (English-only lines excepted), English beside it, no alcohol
   const NO_ALC = { zh: /酒|干杯|喝醉|醉了/, ja: /ビール|酒|乾杯|酔/ };
@@ -191,7 +283,10 @@ const VESTXT = (() => {
       for (const l of ['zh', 'ja']) v(x[l], l, `L.${k}`);
     }
     for (const id of Object.keys(SHORT)) for (const k of [HELLO[id], ...IDLE[id]]) if (!L[k]) out.push(`${id}: no line ${k}`);
+    for (const [k, vs] of Object.entries(SIGN_STATE)) { if (!SIGNS[k]) out.push(`SIGN_STATE.${k}: no sign`); for (const [, k2] of vs) if (!SIGNS[k2]) out.push(`SIGN_STATE.${k}: no sign ${k2}`); }
+    // (a { slot } in English that names nobody would show raw)
+    for (const [k, x] of Object.entries(L)) for (const l of ['zh', 'ja']) { const e = q(enOf(x, l), l); if (/\{[a-z]+\}/.test(e.replace(/\{mimo\}/g, ''))) out.push(`L.${k}: «${e}» has a slot left`); }
     return out;
   }
-  return { L, NAMES, STOPS, SIGNS, RIDE, BACK, AGAIN, HELLO, IDLE, SHORT, pick, enOf, q, line, en, sign, stop, check };
+  return { L, NAMES, STOPS, SIGNS, SIGN_STATE, RIDE, BACK, AGAIN, HELLO, IDLE, SHORT, pick, enOf, q, line, en, sign, signNow, stop, check };
 })();
