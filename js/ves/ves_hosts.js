@@ -9,7 +9,13 @@
 //                        part 2 (W-B2, «Workshops and the water stage»; the bible's §10): v.p2 (main act 1's chapter 5: part 1's story is
 //                        over) · v.craft (main act 2's chapter 2: part 2's six lines open) · v.t4 / v.t10 / v.t18 (that many chapters done
 //                        in part 2's six lines) · v.dress (10, and the stage master's chapter 5: the cast is complete, main act 2's chapter 4)
-//   VESQ.count(s)        part 1's line chapters done · VESQ.P1 the six lines' names · VESQ.count2(s) / P2 the same for part 2
+//                        part 3 (W-B3, «The Dragon Gate»; the bible's §11): v.p3 (main act 2's chapter 5: part 2's story is over) · v.hill
+//                        (main act 3's chapter 2, the keeper's keys: part 3's six lines open) · v.r4 (4 chapters done in part 3's six lines) ·
+//                        v.deep (10, with the keeper's and the engineer's chapter 3 and the mayor's chapter 2: the great carp, main act 3's
+//                        chapter 4) · v.river (main act 3's chapter 4: the river is up) · v.fest (18, with the captain's chapter 4 and the
+//                        mayor's chapter 5: the festival, main act 3's chapter 5) · v.festday (main act 3's chapter 5: the festival's second day)
+//   VESQ.count(s)        part 1's line chapters done · VESQ.P1 the six lines' names · VESQ.count2(s) / P2 and count3(s) / P3 the same for
+//                        parts 2 and 3
 //   VESQ.testOpen(s)     every gate open (test drivers)
 //   VESQ.SPOTS / HOME    the town's named spots (errands' { spot }), and the spot each host stands at
 // Where a host stands is the town's business: VES.hostAt(id) → { x, z } in world coordinates while you're in Vespera. Anywhere
@@ -51,6 +57,14 @@ const VESQ = (() => {
   host('v.music', { names: { zh: 'A-Qin', ja: 'Hibiki' }, name: { zh: '[阿琴|Ā qín]', ja: '[響|ひびき]' }, seal: { zh: '琴', ja: '楽' }, where: 'in the music room on Vespera’s craft street' });
   host('v.tea', { names: { zh: 'Granny Qi', ja: 'Yae-san' }, name: { zh: '[戚|Qī] [阿婆|ā pó]', ja: '[八重|やえ] さん' }, seal: { zh: '茶', ja: '茶' }, where: 'in the teahouse in Vespera’s old town' });
   host('v.herb', { names: { zh: 'Doctor Wen', ja: 'Dr. Hamano' }, name: { zh: '[闻|Wén] [大夫|dài fu]', ja: '[浜野|はまの] [先生|せんせい]' }, seal: { zh: '药', ja: '薬' }, where: 'at the herb shop on Vespera’s craft street' });
+  // ------------------------------------------------------------ part 3, «The Dragon Gate» (W-B3): the hill, the tunnel and the festival (the guide's
+  // third act is zh.vtown3 / ja.vtown3, his own host; the mayor is the teahouse line's, now a host of his own)
+  host('v.keeper', { names: { zh: 'Old Zhuang', ja: 'Ishimaru-san' }, name: { zh: '[老|Lǎo] [庄|Zhuāng]', ja: '[石丸|いしまる] さん' }, seal: { zh: '门', ja: '門' }, where: 'at the keeper’s hut by the tunnel’s mouth, up the river path from Vespera’s old town' });
+  host('v.eng', { names: { zh: 'Engineer Ji', ja: 'Nishina-san' }, name: { zh: '[季|Jì] [工|gōng]', ja: '[仁科|にしな] さん' }, seal: { zh: '测', ja: '測' }, where: 'at the tunnel’s mouth, up the river path from Vespera’s old town' });
+  host('v.mayor', { names: { zh: 'Mayor Yan', ja: 'Mayor Ōkawa' }, name: { zh: '[晏|Yàn] [镇长|zhèn zhǎng]', ja: '[大川|おおかわ] [町長|ちょうちょう]' }, seal: { zh: '镇', ja: '町' }, where: 'at the town hall in Vespera’s old town' });
+  host('v.reporter', { names: { zh: 'Reporter Bai', ja: 'Kanzaki-san' }, name: { zh: '[柏|Bǎi] [记者|jì zhě]', ja: '[神崎|かんざき] さん' }, seal: { zh: '报', ja: '記' }, where: 'on the old stone bridge in Vespera’s old town' });
+  host('v.fisher', { names: { zh: 'Big Sister Ling', ja: 'Isobe-san' }, name: { zh: '[凌|Líng] [大姐|dà jiě]', ja: '[磯部|いそべ] さん' }, seal: { zh: '渔', ja: '網' }, where: 'on the fishers’ bank below the hill, up the river path from Vespera’s old town' });
+  host('v.dragon', { names: { zh: 'A-Wu', ja: 'Kaito' }, name: { zh: '[阿武|Ā wǔ]', ja: '[海斗|かいと]' }, seal: { zh: '桨', ja: '櫂' }, where: 'at the dragon boat shed below the hill, up the river path from Vespera’s old town' });
 
   // ------------------------------------------------------------ the town's named spots (errands: go: { spot: 'market.stall', label }).
   // VES (ves_city.js) puts each one somewhere on its pad and answers QLINE.spots.at(name) with world coordinates; this list is what the
@@ -63,10 +77,16 @@ const VESQ = (() => {
     // part 2: the craft street (outdoors, on foot from the old town or by ferry) and the teahouse (indoors, through old.teahouse)
     'craft.gate', 'craft.lantern', 'craft.music', 'craft.herb', 'craft.boatyard', 'craft.slip', 'craft.bench', 'craft.rack', 'craft.pier',
     'tea.door', 'tea.counter', 'tea.table', 'tea.stage', 'tea.window', 'tea.garden',
+    // part 3: the hill (outdoors, on foot from the old town; a ferry stop once the river is up), the tunnel (the dungeon, behind the iron
+    // door at hill.mouth; lines may send you to tunnel.door and tunnel.sluice only), and the old town's town hall and festival lantern gate
+    'hill.foot', 'hill.shed', 'hill.bank', 'hill.hut', 'hill.mouth', 'hill.lookout',
+    'tunnel.door', 'tunnel.sluice', 'tunnel.gallery', 'tunnel.silt', 'tunnel.gate', 'tunnel.wheel',
+    'old.hall', 'old.lanterngate',
   ];
   const HOME = {
     'v.guide': 'old.pier', 'v.kid': 'old.willow', 'v.inn': 'inn.desk', 'v.cook': 'market.stall', 'v.head': 'market.board', 'v.ferry': 'market.pier', 'v.stream': 'market.bench',
     'v.lantern': 'craft.lantern', 'v.boat': 'craft.boatyard', 'v.stage': 'old.stage', 'v.music': 'craft.music', 'v.tea': 'tea.counter', 'v.herb': 'craft.herb',
+    'v.keeper': 'hill.hut', 'v.eng': 'hill.mouth', 'v.mayor': 'old.hall', 'v.reporter': 'old.bridge', 'v.fisher': 'hill.bank', 'v.dragon': 'hill.shed',
   };
   QLINE.spots.known = name => SPOTS.includes(name);
   // (until the town answers, or while you're anywhere else: Alba's ticket office, the way there)
@@ -127,6 +147,35 @@ const VESQ = (() => {
     get en() { return `18 chapters of the craft street’s stories, ${who('Master Bian', 'Sōsuke-san')}’s carp lantern among them (his chapter 5)`; },
   };
 
+  // ------------------------------------------------------------ part 3's gates (W-B3; the bible's §11.2), in the order main act 3 and the lines use them
+  const P3 = ['vkeeper', 'veng', 'vmayor', 'vreporter', 'vfisher', 'vdragon'];
+  // chapters done in part 3's six lines (the main act, vtown3, doesn't count)
+  function count3(s) {
+    const q = qlOf(s), l = (s && s.lang) || LANG(); let n = 0;
+    for (const k of P3) { const L = q[`${l}.${k}`]; if (L && L.ch) n += Object.keys(L.ch).length; }
+    return n;
+  }
+  QLINE.GATES['v.p3'] = { ok: s => testing(s) || lineDone(s, 'vtown2', 5), en: 'the hundred carp lanterns (the old guide’s chapter 5 of «Workshops and the water stage»)' };
+  QLINE.GATES['v.hill'] = { ok: s => testing(s) || lineDone(s, 'vtown3', 2), en: 'the keeper’s keys (the old guide’s chapter 2 of «The Dragon Gate»)' };
+  QLINE.GATES['v.r4'] = { ok: s => testing(s) || count3(s) >= 4, en: '4 chapters of the Dragon Gate’s stories' };
+  // main act 3's chapter 4 is the great carp: the keeper's storm night (his chapter 3; the murk's echoes are his words), the engineer's plan
+  // (her chapter 3) and the mayor's safety rules (his chapter 2) come first
+  QLINE.GATES['v.deep'] = {
+    ok: s => testing(s) || (count3(s) >= 10 && lineDone(s, 'vkeeper', 3) && lineDone(s, 'veng', 3) && lineDone(s, 'vmayor', 2)),
+    get en() { return `10 chapters of the Dragon Gate’s stories, with ${who('Old Zhuang', 'Ishimaru-san')}’s storm night and ${who('Engineer Ji', 'Nishina-san')}’s plan (each one’s chapter 3) and ${who('Mayor Yan', 'Mayor Ōkawa')}’s safety rules (his chapter 2)`; },
+  };
+  // the river is up (main act 3's chapter 4): the keeper's lantern, the engineer's report, the fisher's first catch and the team's first
+  // training on the water wait for it
+  QLINE.GATES['v.river'] = { ok: s => testing(s) || lineDone(s, 'vtown3', 4), en: 'the great carp set free and the river up (the old guide’s chapter 4 of «The Dragon Gate»)' };
+  // main act 3's chapter 5 is the festival: the team has trained on the full river (the captain's chapter 4) and the mayor's speech is ready
+  // (his chapter 5)
+  QLINE.GATES['v.fest'] = {
+    ok: s => testing(s) || (count3(s) >= 18 && lineDone(s, 'vdragon', 4) && lineDone(s, 'vmayor', 5)),
+    get en() { return `18 chapters of the Dragon Gate’s stories, with ${who('A-Wu', 'Kaito')}’s first training on the river (his chapter 4) and ${who('Mayor Yan', 'Mayor Ōkawa')}’s speech (his chapter 5)`; },
+  };
+  // the festival's second day (after main act 3's chapter 5): the dragon boat race and the front page
+  QLINE.GATES['v.festday'] = { ok: s => testing(s) || lineDone(s, 'vtown3', 5), en: 'the Dragon Gate Festival’s first night (the old guide’s chapter 5 of «The Dragon Gate»)' };
+
   // ------------------------------------------------------------ the test drivers: QLINE._.t.setup(line, n) opens the town's gates too
   function testOpen(s) { s.ves = s.ves || {}; s.ves.arrived = true; s.ves.testGates = true; }
   try {
@@ -174,5 +223,5 @@ const VESQ = (() => {
     c.restore();
   });
 
-  return { P1, P2, SPOTS, HOME, count, count2, testOpen, OFFICE };
+  return { P1, P2, P3, SPOTS, HOME, count, count2, count3, testOpen, OFFICE };
 })();

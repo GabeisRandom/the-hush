@@ -511,7 +511,19 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     const cards = P.body.querySelector('.ql-words');
     cards.innerHTML = newCards(R, ch, s.t);
     wire(R, P.body); seenLine(R, s.t); R.kit.speak(s.t);
+    intoView(P, box.lastElementChild, cards);
     return next(R, 'Next ▸', { foot: 'E: on · 🔊 hear it again' });
+  }
+  // (the card scrolls, its foot row stuck to the bottom: in a small window two faded lines and a long new one left the new words' cards,
+  // or the line's end, under the foot. Scroll the new line and its cards up above the foot, never past the new line's own top)
+  function intoView(P, el, cards) {
+    try {
+      const sc = P.body.closest('.sc-card'); if (!sc || !el || sc.scrollHeight <= sc.clientHeight + 2) return;
+      const v = sc.getBoundingClientRect(), f = P.foot ? P.foot.getBoundingClientRect().height : 0, r = el.getBoundingClientRect();
+      const rc = cards && cards.childElementCount ? cards.getBoundingClientRect() : null;
+      const low = Math.max(r.bottom, rc ? rc.bottom : 0) - (v.bottom - f - 10);
+      if (low > 0) sc.scrollTop += Math.min(low, Math.max(0, r.top - v.top - 10));
+    } catch (e) { /* */ }
   }
 
   // ------------------------------------------------------------ the tasks. Each resolves { letter: 'S'…'D', misses, ms } or { quit }.

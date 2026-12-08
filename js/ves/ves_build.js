@@ -25,6 +25,11 @@ const VESB = (() => {
   if (typeof THREE === 'undefined' || typeof TK === 'undefined') return null;
   const INK = '#2b2235', G = TK.G, M4 = TK.M4, TAU2 = Math.PI * 2, PI = Math.PI;
   const WATER = -2.3;                       // the canals' water: low, a meter under the old marks on the walls
+  // (part 3: the river up again, riverUp, on every outdoor pad: over the mud and the silt, just under the old mark; WL is the water of the
+  // build being made, set by build(): the water, the lanterns' shimmer, the piers' boats, the old boats floating, no mud flats)
+  const WATER_UP = -1.15;
+  let WL = WATER, WCLEAR = null, WTINT = null;
+  const risen = () => WL > WATER + 0.5;
   const U = { uFocus: { value: new THREE.Vector3(0, -1e4, 0) }, uFade: { value: 1 } };
   // ------------------------------------------------------------ materials: the toon look and the dither; the glow (unlit vertex colors)
   function patch(fade, over) {
@@ -103,14 +108,16 @@ const VESB = (() => {
       atM(m, fn) { stack.push(F); F = F ? new THREE.Matrix4().multiplyMatrices(F, m) : m.clone(); try { fn(); } finally { F = stack.pop(); } return api; },
       tp(x, y, z) { if (!F) return [x, y, z]; const v = new THREE.Vector3(x, y, z).applyMatrix4(F); return [v.x, v.y, v.z]; },
       get n() { return solid.length + glow.length; },
+      // (part 3: o.glowMat / o.inkMat, a creature's own materials; geos(), the merged geometries for an InstancedMesh)
       build(parent, o = {}) {
         const out = [];
         const ov = !!o.over;
         if (solid.length) { const m = new THREE.Mesh(TK.merge(solid), o.mat || vcMat(o.fade !== false, ov ? { over: true } : {})); m.castShadow = o.shadow !== false; m.receiveShadow = true; parent.add(m); out.push(m); }
-        if (glow.length) { const m = new THREE.Mesh(TK.merge(glow), glowMat(o.fade !== false, ov)); m.castShadow = false; parent.add(m); out.push(m); }
-        if (hull.length && o.hull !== false) { const h = new THREE.Mesh(TK.merge(hull), inkMat(o.fade !== false, ov)); h.castShadow = false; parent.add(h); out.push(h); }
+        if (glow.length) { const m = new THREE.Mesh(TK.merge(glow), o.glowMat || glowMat(o.fade !== false, ov)); m.castShadow = false; parent.add(m); out.push(m); }
+        if (hull.length && o.hull !== false) { const h = new THREE.Mesh(TK.merge(hull), o.inkMat || inkMat(o.fade !== false, ov)); h.castShadow = false; parent.add(h); out.push(h); }
         return out;
       },
+      geos() { return { solid: solid.length ? TK.merge(solid) : null, glow: glow.length ? TK.merge(glow) : null, hull: hull.length ? TK.merge(hull) : null }; },
     };
     return api;
   }
@@ -146,12 +153,23 @@ const VESB = (() => {
   // (part 2, W-B2: craft · the craft street's gate board (its name), the four workshops' boards, the ferry's; tea · the teahouse's own board
   // over its counter, the tea menu; old · the lane's notice (closed, until part 2) and the carp play's poster (once the stage is lit))
   const SIGNS = { station: ['station', 'timetable', 'map', 'gate', 'ferry'], old: ['bridge', 'stage', 'teahouse', 'shrine', 'well', 'inn', 'ferry', 'closed', 'poster'], market: ['market', 'notice', 'stall', 'lamp', 'ferry'], inn: ['desk', 'rules', 'kitchen'],
-    craft: ['craft', 'lantern', 'music', 'herb', 'boatyard', 'ferry'], tea: ['tea', 'menu'] };
+    craft: ['craft', 'lantern', 'music', 'herb', 'boatyard', 'ferry'], tea: ['tea', 'menu'],
+    // (part 3, W-B3: hill · the path's board, the keeper's hut, the water gauge, the iron door's «keep out» notice (until tunnelOpen), the
+    // dragon boat team's board, the lookout's, the ferry's; tunnel · each room's board by its lantern; old · the town hall's board, the gate
+    // of lanterns' banner (festival))
+    hill: ['hill', 'hut', 'gauge', 'irondoor', 'team', 'lookout', 'ferry'], tunnel: ['tdoor', 'tsluice', 'tgallery', 'tsilt', 'tgate'] };
+  // (old, part 3: the town hall's name board and its notice board (p3), the path upriver's gate board (p3), the gate of lanterns', the
+  // festival's banners and programme (festival); the market and the craft street show the festival's banners too)
+  SIGNS.old.push('hall', 'hallboard', 'hill', 'lanterngate', 'banner', 'programme'); SIGNS.market.push('banner'); SIGNS.craft.push('banner');
   const FALL = {
     zh: { station: '晚霞镇站', timetable: '开往阿尔巴', map: '导游图', gate: '晚霞镇', ferry: '渡船', bridge: '古石桥', stage: '水上戏台', teahouse: '茶馆', shrine: '河神小庙', well: '古井', inn: '晚霞客栈', market: '夜市', notice: '通知', stall: '阿福煎饼', lamp: '大灯笼', desk: '前台', rules: '住店须知', kitchen: '厨房',
-      craft: '手艺街', lantern: '卞记灯笼', music: '琴行', herb: '闻氏药铺', boatyard: '岑家船厂', tea: '茶馆', menu: '茶单', closed: '今晚不营业', poster: '《龙门的鲤鱼》' },
+      craft: '手艺街', lantern: '卞记灯笼', music: '琴行', herb: '闻氏药铺', boatyard: '岑家船厂', tea: '茶馆', menu: '茶单', closed: '今晚不营业', poster: '《龙门的鲤鱼》',
+      hill: '老水道', hut: '闸管所', gauge: '水位', irondoor: '禁止入内', team: '龙舟队', lookout: '观景台', tdoor: '入口', tsluice: '闸室', tgallery: '回音廊', tsilt: '泥室', tgate: '龙门',
+      hall: '镇政府', hallboard: '镇政府通知', lanterngate: '灯门', banner: '龙门节', programme: '节目单' },
     ja: { station: 'ベスペラ駅', timetable: 'アルバ行き', map: '案内図', gate: 'ようこそ ベスペラ へ', ferry: '渡し舟', bridge: '石橋', stage: '水上舞台', teahouse: '茶屋', shrine: '水神さま', well: '古井戸', inn: '旅館 ゆうばえ', market: '夜市', notice: 'お知らせ', stall: 'たこ焼き', lamp: '大提灯', desk: 'フロント', rules: 'お客さまへ', kitchen: '厨房',
-      craft: '職人通り', lantern: '提灯 宗助', music: '楽器店', herb: '浜野診療所', boatyard: '渚造船', tea: '茶屋', menu: 'お品書き', closed: '今晩はお休み', poster: '『竜門の鯉』' },
+      craft: '職人通り', lantern: '提灯 宗助', music: '楽器店', herb: '浜野診療所', boatyard: '渚造船', tea: '茶屋', menu: 'お品書き', closed: '今晩はお休み', poster: '『竜門の鯉』',
+      hill: '古い水路', hut: '番小屋', gauge: '水位', irondoor: '立入禁止', team: 'ドラゴンボート', lookout: '展望台', tdoor: '入り口', tsluice: '水門の間', tgallery: 'こだまの回廊', tsilt: '泥の間', tgate: '竜門',
+      hall: '町役場', hallboard: '町役場より', lanterngate: '提灯の門', banner: '竜門まつり', programme: 'プログラム' },
   };
   const langNow = () => { try { const g = typeof window !== 'undefined' && window.__g && window.__g.state; return (g && g.lang) || (typeof LEX !== 'undefined' && LEX.lang) || 'zh'; } catch (e) { return 'zh'; } };
   const sgn = (T, k) => { let s = ''; try { s = T && T.sign ? T.sign(k) : ''; } catch (e) { /* */ } return s || (FALL[langNow()] || FALL.zh)[k] || ''; };
@@ -202,24 +220,27 @@ const VESB = (() => {
     return out;
   }
   // ------------------------------------------------------------ the water: a pad's canal rects in one mesh at WATER, dark green-blue, ripples drifting
-  const RIPPLE = (() => {
+  const rippleTex = (bg, hi, lo) => {
     const t = TK.canvasTex(256, 256, (c, w, h) => {
-      c.fillStyle = '#26454a'; c.fillRect(0, 0, w, h);
+      c.fillStyle = bg; c.fillRect(0, 0, w, h);
       const R = rng(17); c.lineCap = 'round';
       for (let i = 0; i < 38; i++) {
         const x = R() * w, y = R() * h, L = 16 + R() * 46, bend = 3 + R() * 4, lw = 2 + R() * 2.5;
-        c.strokeStyle = i % 6 === 0 ? 'rgba(122,168,160,0.5)' : 'rgba(64,104,104,0.85)'; c.lineWidth = lw;
+        c.strokeStyle = i % 6 === 0 ? hi : lo; c.lineWidth = lw;
         for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { c.beginPath(); c.moveTo(x + dx, y + dy); c.quadraticCurveTo(x + dx + L / 2, y + dy - bend, x + dx + L, y + dy); c.stroke(); }
       }
     });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-  })();
+  };
+  const RIPPLE = rippleTex('#26454a', 'rgba(122,168,160,0.5)', 'rgba(64,104,104,0.85)');
+  // (part 3: the river up and clear again: bluer, lighter, livelier)
+  const RIPPLE_UP = rippleTex('#2a5868', 'rgba(170,214,224,0.6)', 'rgba(74,128,140,0.85)');
   function water(root, rects) {
     const pos = [], uv = [];
     for (const [x0, x1, z0, z1] of rects) for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) { pos.push(x, 0, z); uv.push(x / 7, z / 7); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: RIPPLE, color: '#ffffff' }));
-    m.position.y = WATER; m.receiveShadow = false; root.add(m);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: (WCLEAR !== null ? WCLEAR : risen()) ? RIPPLE_UP : RIPPLE, color: WTINT || '#ffffff' }));
+    m.position.y = WL; m.receiveShadow = false; root.add(m);
     return m;
   }
   // the lanterns' light on the water: broken streaks from under each lantern toward the water's middle (one additive mesh; they waver)
@@ -242,7 +263,7 @@ const VESB = (() => {
     const uT = { value: 0 }, m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     m.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.x += sin(uT * 2.1 + position.z * 2.3 + position.x * 0.7) * 0.1; transformed.z += cos(uT * 1.6 + position.x * 2.1 + position.z * 0.5) * 0.07;'); };
     m.customProgramCacheKey = () => 'vesshim';
-    const mesh = new THREE.Mesh(g, m); mesh.position.y = WATER + 0.03; mesh.renderOrder = 2; mesh.frustumCulled = false; root.add(mesh);
+    const mesh = new THREE.Mesh(g, m); mesh.position.y = WL + 0.03; mesh.renderOrder = 2; mesh.frustumCulled = false; root.add(mesh);
     mesh.userData.uT = uT;
     return mesh;
   }
@@ -391,6 +412,7 @@ const VESB = (() => {
     for (let s = a + 1.7; s < b - 0.4; s += 1.7) P(s - m, dir * 0.02, -0.55, 0.04, 1.1, 0.03, '#6f6b63', { ink: 0 });
   }
   function mudflat(Bt, x, z, w, d, ry = 0, reeds = 5, seed = 3) {
+    if (risen()) return;
     const R = rng(seed), c = Math.cos(ry), s = Math.sin(ry);
     const P = (u, v) => [x + u * c + v * s, z - u * s + v * c];
     for (let i = 0; i < 4; i++) { const u = (i / 3 - 0.5) * w * 0.7 + (R() - 0.5) * 0.6, v = (R() - 0.5) * d * 0.3, [px, pz] = P(u, v), sw = w * (0.3 + R() * 0.12), sd = d * (0.45 + R() * 0.15); Bt.ball(px, WATER - 0.02, pz, sw, 0.16 + R() * 0.06, sd, i % 2 ? MUD : '#4f4232', { ry, ink: 0, lo: true }); }
@@ -501,7 +523,7 @@ const VESB = (() => {
     const [qx, qz] = P(-0.45, w / 2 + 0.45), ry = Math.atan2(-dx, -dz);
     Bt.cyl(qx, 1.0, qz, 0.06, 2.0, '#4a3424', { ink: 0.02 });
     const [spx, spz] = P(len - 1.0, 0), [bx, bz] = P(len + 1.25, 0), [rx, rz] = P(-1.4, w / 2 + 0.1);
-    return { rect, hole, spot: { x: spx, z: spz, yaw: ry }, boatAt: { x: bx, z: bz, ry: Math.atan2(-pz, px), y: WATER }, sign: [qx - dx * 0.08, 2.05, qz - dz * 0.08, ry], read: [rx, rz] };
+    return { rect, hole, spot: { x: spx, z: spz, yaw: ry }, boatAt: { x: bx, z: bz, ry: Math.atan2(-pz, px), y: WL }, sign: [qx - dx * 0.08, 2.05, qz - dz * 0.08, ry], read: [rx, rz] };
   }
   // ------------------------------------------------------------ a gate arch: two red-brown pillars on stone bases, two beams, the name board
   // between them, a tiled roof with upturned ends, a lantern under each end of the lower beam. You walk through it along its local z.
@@ -643,7 +665,7 @@ const VESB = (() => {
         for (const s of [-1, 1]) Bf.box(s * 6.35, 0.8, 0.2, 1.6, 6.4, 0.8, '#837e74', { ink: 0.06 });
         for (let x = -5.25; x <= 5.3; x += 1.05) { const top = 4 + Math.sqrt(Math.max(0, 36 - x * x)) - 0.2; Bf.box(x, (top - 2.4) / 2, -0.6, 0.26, top + 2.4, 0.26, '#3b302a', { ink: 0.03 }); }
         for (const y of [-0.6, 2.6, 6.2]) Bf.box(0, y, -0.6, 11.6, 0.3, 0.3, '#3b302a', { ink: 0.03 });
-        Bf.box(-2.4, 2.2, -2.6, 5.4, 7.6, 0.5, '#4d3a2c', { ink: 0.04, ry: 0.35, rz: 0.06 });
+        if (!risen()) Bf.box(-2.4, 2.2, -2.6, 5.4, 7.6, 0.5, '#4d3a2c', { ink: 0.04, ry: 0.35, rz: 0.06 });
         Bf.ball(0, 12.8, 0.3, 3.0, 1.15, 0.5, '#8a6448', { ink: 0.06 }).box(3.4, 13.3, 0.3, 1.6, 1.8, 0.4, '#7d5a40', { ink: 0.05, rz: -0.6 }).ball(-2.1, 13.1, 0.75, 0.25, 0.25, 0.2, '#2b2235', { ink: 0 });
         Bf.box(0, -1.32, 0.03, 34, 0.26, 0.05, MOSS, { ink: 0 }).box(0, -2.25, 0.04, 34, 0.3, 0.06, MUD, { ink: 0 });
         for (const s of [-1, 1]) Bf.box(s * 9.5, 1.5, 1.2, 2.4, 3.4, 2.4, '#5d6a55', { ink: 0.04 }).ball(s * 9.5, 3.6, 1.2, 1.8, 1.3, 1.6, '#55684a', { ink: 0.04, lo: true });
@@ -749,8 +771,8 @@ const VESB = (() => {
   }
   // a tied-up boat resting on the mud at low water (on its side a little), or floating (o.float); o.roof: false (an open boat)
   function oldBoat(K, x, z, ry, o = {}) {
-    const Bt = K.Bt, tilt = o.float ? 0 : (o.tilt || 0.12);
-    Bt.at(x, WATER + (o.float ? 0 : 0.1), z, ry, () => Bt.atM(new THREE.Matrix4().makeRotationX(tilt), () => boatPieces(Bt, K.HL, { lamp: false, oar: false, roof: o.roof })));
+    const Bt = K.Bt, fl = o.float !== undefined ? o.float : risen(), tilt = fl ? 0 : (o.tilt || 0.12);
+    Bt.at(x, o.y !== undefined ? o.y : fl ? WL : WATER + 0.1, z, ry, () => Bt.atM(new THREE.Matrix4().makeRotationX(tilt), () => boatPieces(Bt, K.HL, { lamp: false, oar: false, roof: o.roof })));
   }
   // ------------------------------------------------------------ part 2's lanterns (W-B2). A carp lantern: red-orange paper, a gold belly, two
   // ribs, a forked tail, fins, round eyes and an open mouth, its head toward its own +x (ry turns it), tipped up a little as if it leaps; its
@@ -838,7 +860,7 @@ const VESB = (() => {
     if (K.wat.length) water(K.root, K.wat);
     const anims = K.anims;
     return { root: K.root, solids: K.solids, ground: K.ground, map: (ctx, k) => K.pm.draw(ctx, k), spots: K.spots, signs: K.signs, walk: o.walk, indoor: !!o.indoor,
-      anim(dt, t) { RIPPLE.offset.set(t * 0.012, t * 0.005); if (sh) sh.userData.uT.value = t; if (wl) wl.userData.sway(t); for (const f of anims) f(dt, t); } };
+      anim(dt, t) { RIPPLE.offset.set(t * 0.012, t * 0.005); RIPPLE_UP.offset.set(t * 0.016, t * 0.006); if (sh) sh.userData.uT.value = t; if (wl) wl.userData.sway(t); for (const f of anims) f(dt, t); } };
   }
   // the town map's picture (the station's board): hills and the Dragon Gate, the river, the canal, the old town's roofs, the market, the inn,
   // the piers, you-are-here at the station (the board's title is the sign's text, at its top)
@@ -1200,6 +1222,167 @@ const VESB = (() => {
     Bt.box(x, 1.55, z, 0.02, 1.0, 0.02, '#c9b48a', { ink: 0 }).cyl(x + 0.5, 0.99, z + 0.35, 0.17, 0.26, '#7d5c40', { ink: 0.015 }).cyl(x + 0.5, 1.13, z + 0.35, 0.18, 0.03, '#4a3424', { ink: 0 });
     K.C(x, z, 1.0);
   }
+  // ------------------------------------------------------------ (part 3) the town hall on the little square (from p3; its front toward −x):
+  // two storeys on a stone plinth, white walls framed in dark wood, a skirt roof between the floors, a hipped roof with its corners turned
+  // up; over the porch (two red columns, the double doors, a red lantern each side) a tower with the clock (its face lit: a quarter to
+  // seven), its own little hipped roof and a gold finial; the name board (hall) over the porch, the notice board (hallboard) on the front
+  // wall. x, z: its middle. → { porch: [x0, x1, z0, z1] (its floor's rect, a step up) }
+  function townHall(K, x, z) {
+    const Bt = K.Bt, HL = K.HL, W = 9, D = 9, PL = 0.7, F1 = 3.75, TOP = 6.7, RED = '#8a3a2e', TRIM = '#7d3a2c', R = rng(53);
+    const TX = -4.6, TW = 2.6, TB = 3.65, TT = 9.9, CY = 8.6;   // the tower: its middle (x), width, bottom, top; the clock's height
+    Bt.at(x, 0, z, 0, () => {
+      // the plinth (none under the doors), the walls, their corner posts, the cornice under the roof
+      Bt.box(0.12, PL / 2, 0, W + 0.06, PL, D + 0.3, PLINTH, { ink: 0.03 });
+      for (const s of [-1, 1]) Bt.box(-W / 2 - 0.03, PL / 2, s * 3.1, 0.3, PL, 3.1, PLINTH, { ink: 0.02 });
+      Bt.box(0, (PL + TOP) / 2, 0, W, TOP - PL, D, WALL, { ink: 0.05 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bt.box(sx * (W / 2 - 0.02), (PL + TOP) / 2, sz * (D / 2 - 0.02), 0.26, TOP - PL, 0.26, WOODD, { ink: 0.015 });
+      Bt.box(0, TOP - 0.12, 0, W + 0.14, 0.26, D + 0.14, WOODD, { ink: 0.02 });
+      // the windows: every face, both floors (the front's around the tower: one each side; the notice board in the ground floor's south one)
+      for (const [sx, sz] of [[1, 0], [0, 1], [0, -1]]) for (const k of [0, 1]) for (const o of [-2.8, 0, 2.8])
+        win(Bt, sx ? sx * W / 2 : o, k ? F1 + 1.45 : PL + 1.4, sz ? sz * D / 2 : o, sx, sz, R() < 0.7, 0.95);
+      for (const o of [-3.0, 3.0]) win(Bt, -W / 2, F1 + 1.45, o, -1, 0, true, 0.95);
+      win(Bt, -W / 2, PL + 1.4, -3.0, -1, 0, true, 0.95);
+      // the skirt roof between the floors (the front's in two, either side of the tower)
+      const sk = (cx, cz, lx, lz, rx, rz) => Bt.box(cx, F1, cz, lx, 0.1, lz, ROOF, { ink: 0.03, rx, rz });
+      sk(0, -(D / 2 + 0.45), W + 1.8, 1.0, -0.38, 0); sk(0, D / 2 + 0.45, W + 1.8, 1.0, 0.38, 0); sk(W / 2 + 0.45, 0, 1.0, D + 0.2, 0, -0.38);
+      for (const s of [-1, 1]) sk(-(W / 2 + 0.45), s * (TW / 2 + (D / 2 + 0.9 - TW / 2) / 2), 1.0, D / 2 + 0.9 - TW / 2, 0, 0.38);
+      // the roof: hipped, its hips ridged, its corners turned up
+      Bt.pyr(0, TOP, 0, W + 2.2, 2.8, D + 2.2, ROOF, { ink: 0.06 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        Bt.bar(sx * (W / 2 + 1.05), TOP + 0.05, sz * (D / 2 + 1.05), 0, TOP + 2.78, 0, 0.16, RIDGE, { t2: 0.2, ink: 0.02 });
+        Bt.bar(sx * (W / 2 + 0.55), TOP + 0.08, sz * (D / 2 + 0.55), sx * (W / 2 + 1.45), TOP + 0.55, sz * (D / 2 + 1.45), 0.14, ROOF, { t2: 0.28, ink: 0.03 });
+      }
+      // the porch: its floor a step up, two red columns, the beam, a red lantern each side
+      Bt.box(-W / 2 - 0.8, 0.12, 0, 1.7, 0.24, 3.1, STONE_L, { ink: 0.02 }).box(-W / 2 - 1.75, 0.06, 0, 0.3, 0.12, 2.6, STONE, { ink: 0.01 });
+      for (const s of [-1, 1]) { Bt.cyl(TX - TW / 2 + 0.17, (0.24 + TB) / 2, s * (TW / 2 - 0.17), 0.17, TB - 0.24, RED, { ink: 0.02 }); Bt.box(TX - TW / 2 + 0.17, 0.32, s * (TW / 2 - 0.17), 0.42, 0.16, 0.42, STONE, { ink: 0.01 }); }
+      Bt.box(TX - TW / 2 + 0.14, TB - 0.1, 0, 0.3, 0.3, TW + 0.1, TRIM, { ink: 0.02 });
+      for (const s of [-1, 1]) hang(Bt, HL, TX - TW / 2 + 0.14, TB - 0.25, s * 0.95, 0.16, 'red', 0.72);
+      // the double doors, their frame, the lit transom over them
+      Bt.box(-W / 2 - 0.04, 1.6, 0, 0.12, 2.75, 2.2, WOODD, { ink: 0.02 });
+      for (const s of [-1, 1]) {
+        Bt.box(-W / 2 - 0.1, 1.48, s * 0.47, 0.06, 2.45, 0.9, '#6b2e26', { ink: 0 });
+        for (const yy of [0.9, 1.5, 2.1]) for (const zz of [0.2, 0.47, 0.74]) Bt.box(-W / 2 - 0.135, yy, s * zz, 0.02, 0.06, 0.06, '#c9a24a', { ink: 0 });
+        Bt.box(-W / 2 - 0.14, 1.45, s * 0.1, 0.03, 0.2, 0.05, '#c9a24a', { ink: 0 });
+      }
+      Bt.box(-W / 2 - 0.07, 3.1, 0, 0.05, 0.4, 1.9, LIT, { glow: true, ink: 0 }).box(-W / 2 - 0.1, 3.1, 0, 0.03, 0.4, 0.05, WOODD, { ink: 0 });
+      // the tower: white over the porch, red trim at its corners and bands, a window, the clock, its roof and finial
+      Bt.box(TX, (TB + TT) / 2, 0, TW, TT - TB, TW, WALL, { ink: 0.04 });
+      for (const s of [-1, 1]) Bt.box(TX - TW / 2 + 0.05, (TB + TT) / 2, s * (TW / 2 - 0.05), 0.14, TT - TB, 0.14, TRIM, { ink: 0.01 });
+      for (const yy of [7.35, TT - 0.12]) Bt.box(TX, yy, 0, TW + 0.12, 0.2, TW + 0.12, TRIM, { ink: 0.015 });
+      win(Bt, TX - TW / 2, 5.55, 0, -1, 0, true, 0.95);
+      Bt.box(TX - TW / 2 - 0.03, CY, 0, 0.06, 2.05, 2.05, TRIM, { ink: 0.01 });
+      Bt.cyl(TX - TW / 2 - 0.07, CY, 0, 0.9, 0.06, '#3a3036', { rz: PI / 2, ink: 0 }).cyl(TX - TW / 2 - 0.1, CY, 0, 0.8, 0.04, '#f6ecd2', { rz: PI / 2, glow: true, ink: 0 });
+      for (let i = 0; i < 12; i++) { const a = i * PI / 6; Bt.box(TX - TW / 2 - 0.125, CY + 0.66 * Math.cos(a), 0.66 * Math.sin(a), 0.02, i % 3 ? 0.1 : 0.2, i % 3 ? 0.04 : 0.07, INK, { rx: a, ink: 0 }); }
+      for (const [a, L, t] of [[6.75 * PI / 6, 0.42, 0.075], [1.5 * PI, 0.64, 0.05]]) Bt.box(TX - TW / 2 - 0.14, CY + L / 2 * Math.cos(a), L / 2 * Math.sin(a), 0.025, L, t, INK, { rx: a, ink: 0 });
+      Bt.cyl(TX - TW / 2 - 0.16, CY, 0, 0.07, 0.03, '#c9a24a', { rz: PI / 2, ink: 0 });
+      Bt.pyr(TX, TT, 0, TW + 0.9, 1.5, TW + 0.9, ROOF, { ink: 0.05 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bt.bar(TX + sx * (TW / 2 + 0.2), TT + 0.05, sz * (TW / 2 + 0.2), TX + sx * (TW / 2 + 0.75), TT + 0.38, sz * (TW / 2 + 0.75), 0.1, ROOF, { t2: 0.2, ink: 0.02 });
+      Bt.cyl(TX, TT + 1.75, 0, 0.05, 0.6, '#c9a24a', { ink: 0.01 }).ball(TX, TT + 2.1, 0, 0.14, 0.14, 0.14, '#e0b040', { ink: 0.01 });
+      const p = Bt.tp(TX - TW / 2 - 0.12, CY, 0); HL.push([p[0], p[1], p[2], LC.cream, 0.35]);
+    });
+    // the name board over the porch, the notice board on the front wall (its read spot in front of it)
+    K.board('hall', x + TX - TW / 2 - 0.03, 4.3, z, -PI / 2, 2.1, 0.56, { bg: '#3e2a22', fg: '#ffd88a', px: 512 });
+    Bt.box(x - W / 2 - 0.04, 1.85, z + 3.0, 0.08, 1.45, 2.1, '#5a4030', { ink: 0.02 });
+    K.board('hallboard', x - W / 2 - 0.09, 1.85, z + 3.0, -PI / 2, 1.95, 1.3, { px: 512, draw: drawNotices, drawKey: 'notices', textY: 0.11, fs: 0.14, bg: '#b89a6a' });
+    if (hasCard('hallboard')) K.read('hallboard', x - W / 2 - 1.3, z + 3.0);
+    if (hasCard('hall')) K.read('hall', x - W / 2 - 1.5, z - 2.6);
+    K.S(x, z, W / 2 + 0.15, D / 2 + 0.15);
+    for (const s of [-1, 1]) K.C(x + TX - TW / 2 + 0.17, z + s * (TW / 2 - 0.17), 0.22);
+    K.pm.rect(x - W / 2, x + W / 2, z - D / 2, z + D / 2, '#8a4a3e', true).rect(x - W / 2 - 1.65, x - W / 2, z - 1.55, z + 1.55, '#a8a397', true);
+    const porch = [x - W / 2 - 1.65, x - W / 2, z - 1.55, z + 1.55];
+    K.grounds.push((lx, lz) => (lx >= porch[0] && lx <= porch[1] && lz >= porch[2] && lz <= porch[3] ? 0.24 : null));
+    return { porch };
+  }
+  // (part 3, festival) the gate of lanterns: the hundred carp lanterns on a red-lacquered arch of bamboo over the river (two arcs tied with
+  // gold), its feet in stone on the quay's edge and the far bank; three rows of carps leap up it from both banks to meet at the top, where
+  // the gate's name board hangs (both faces) under a big gold lantern, the hundredth. x: where it crosses; z0 → z1: bank to bank; H: its
+  // height. → the top [x, y, z]
+  function lanternGate(K, x, z0, z1, H) {
+    const Bt = K.Bt, HL = K.HL, L = z1 - z0, RED = '#b8453a', M = 160;
+    const P = u => [z0 + L * u, H * Math.sin(PI * u)];
+    const cum = [0]; for (let i = 1; i <= M; i++) { const a = P((i - 1) / M), b = P(i / M); cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+    const S = cum[M], uOf = s => { let i = 1; while (i < M && cum[i] < s) i++; return (i - 1 + (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1)) / M; };
+    for (const dx of [-0.42, 0.42]) for (let i = 0; i < 24; i++) { const a = P(i / 24), b = P((i + 1) / 24); Bt.bar(x + dx, a[1], a[0], x + dx, b[1], b[0], 0.11, RED, { t2: 0.11, ink: 0.015 }); }
+    for (let i = 1; i < 24; i += 2) { const a = P(i / 24); Bt.box(x, a[1], a[0], 0.98, 0.07, 0.07, '#e0b040', { ink: 0 }); }
+    for (const zz of [z0, z1]) Bt.box(x, 0.3, zz, 1.6, 0.6, 1.1, STONE, { ink: 0.03 }).box(x, 0.66, zz, 1.3, 0.12, 0.85, STONE_L, { ink: 0.02 });
+    // (each row's carps evenly along the arc, 33 + 34 + 33, the middle row's between the others'; none lower than a meter; heads up toward
+    // the top, where the two middle ones meet nose to nose; a halo on every third)
+    for (const [dx, N] of [[-0.42, 33], [0, 34], [0.42, 33]]) for (let i = 0; i < N; i++) {
+      const s = 1.4 + (S - 2.8) * (i + 0.5) / N, u = uOf(s), [zz, yy] = P(u);
+      const dz = L, dy = H * PI * Math.cos(PI * u), up = u < 0.5;
+      carpLan(Bt, (i + (dx ? 0 : 1)) % 3 ? [] : HL, x + dx, yy - 0.12, zz, up ? -PI / 2 : PI / 2, 0.6, { tip: Math.atan2(up ? dy : -dy, dz), k: 0.38 });
+    }
+    const zm = (z0 + z1) / 2;
+    lan(Bt, HL, x, H + 0.55, zm, 'gold', 1.7, { k: 0.6 });
+    for (const s of [-1, 1]) { const zc = zm + s * 1.2, yc = H * Math.sin(PI * (zc - z0) / L) - 0.26; Bt.box(x, (yc + H - 0.86) / 2, zc, 0.025, yc - H + 0.86, 0.025, INK, { ink: 0 }); }
+    for (const s of [-1, 1]) K.board('lanterngate', x + s * 0.06, H - 1.25, zm, s * PI / 2, 2.7, 0.78, { bg: '#7a2f2a', fg: '#ffe6b0', px: 512 });
+    Bt.box(x, H - 1.25, zm, 0.08, 0.86, 2.8, '#4a3424', { ink: 0.02 });
+    for (const zz of [z0 + 2.6, z0 + 5.2, zm, z1 - 5.2, z1 - 2.6]) K.SH.push([x, zz, CARP.body, 0, -1, 2.4]);
+    K.C(x, z0, 0.75);
+    K.pm.line([[x, z0], [x, z1]], '#ff8a4a', 0.9);
+    return Bt.tp(x, H, zm);
+  }
+  // (part 3, festival) the carp float: a boat dressed for the festival, a big carp lantern leaping on a frame over its deck, red and white
+  // bunting along both sides, a lantern on a pole at bow and stern; moored, its rope to a bollard on the quay. Its bow toward its own +x.
+  function carpFloat(K, x, y, z, ry, moor) {
+    const Bt = K.Bt, HL = K.HL;
+    Bt.at(x, y, z, ry, () => {
+      boatPieces(Bt, HL, { lamp: false, oar: false, roof: false });
+      for (const sx of [-1, 1]) Bt.bar(sx * 0.95, 0.16, 0, sx * 0.2, 1.62, 0, 0.08, WOODD, { t2: 0.08, ink: 0.01 });
+      Bt.box(0, 1.62, 0, 0.5, 0.08, 0.1, WOODD, { ink: 0.01 });
+      carpLan(Bt, HL, 0.15, 2.1, 0, 0, 2.5, { tip: 0.32, k: 0.75 });
+      for (const s of [-1, 1]) for (let i = 0; i < 8; i++) Bt.box(-2.1 + i * 0.6, 0.42, s * 0.83, 0.52, 0.2, 0.02, i % 2 ? '#f3ead6' : '#c9443a', { ink: 0 });
+      for (const [bx, k] of [[2.3, 'red'], [-2.3, 'orange']]) { Bt.cyl(bx, 0.85, 0, 0.035, 1.3, WOODD, { ink: 0.01 }); hang(Bt, HL, bx, 1.48, 0, 0.1, k, 0.6); }
+    });
+    const p = Bt.tp(x, y + 2.1, z); HL.push([p[0], p[1], p[2], CARP.body, 0.45, true]);
+    K.SH.push([x, z, CARP.body, 0, -1, 3.2]);
+    if (moor) {
+      const c = Math.cos(ry), s = Math.sin(ry), bx = x + c * 2.55, bz = z - s * 2.55;
+      Bt.cyl(moor[0], 0.22, moor[1], 0.14, 0.44, '#3a3036', { ink: 0.02 }).cyl(moor[0], 0.46, moor[1], 0.18, 0.06, '#3a3036', { ink: 0.01 });
+      Bt.bar(moor[0], 0.36, moor[1], bx, y + 0.42, bz, 0.035, '#c9b48a', { ink: 0 });
+      K.C(moor[0], moor[1], 0.2);
+    }
+  }
+  // (part 3, festival) bamboo poles along a street with long cloth banners (the festival's name, top to bottom), and a banner across a street
+  // on two poles (its name board both ways)
+  function nobori(K, T, x, z, ry, c = 0) {
+    const Bt = K.Bt, BG = ['#c9443a', '#e0a040', '#3f5f8a'][c % 3];
+    Bt.box(x, 0.12, z, 0.34, 0.24, 0.34, STONE, { ink: 0.02 }).cyl(x, 2.3, z, 0.045, 4.6, '#9a8a52', { ink: 0.02 });
+    const c0 = Math.cos(ry), s0 = Math.sin(ry), ox = c0 * 0.36, oz = -s0 * 0.36;
+    Bt.bar(x, 4.4, z, x + ox * 2.05, 4.4, z + oz * 2.05, 0.035, '#9a8a52', { ink: 0 });
+    K.board('banner', x + ox, 2.9, z + oz, ry, 0.62, 2.9, { vert: true, bg: BG, fg: '#fff3d8', px: 160, double: true });
+    K.C(x, z, 0.16);
+  }
+  function streetBanner(K, x, za, zb, y = 3.9) {
+    const Bt = K.Bt;
+    for (const zz of [za, zb]) { Bt.box(x, 0.12, zz, 0.36, 0.24, 0.36, STONE, { ink: 0.02 }).cyl(x, (y + 0.9) / 2, zz, 0.06, y + 0.9, '#9a8a52', { ink: 0.02 }); K.C(x, zz, 0.18); }
+    Bt.bar(x, y + 0.75, za, x, y + 0.75, zb, 0.04, INK, { ink: 0 });
+    const zm = (za + zb) / 2, w = Math.abs(zb - za) - 0.6;
+    for (const s of [-1, 1]) K.board('banner', x + s * 0.03, y, zm, s * PI / 2, w, 0.9, { bg: '#c9443a', fg: '#fff3d8', px: 512 });
+    for (let i = 0; i < 6; i++) Bt.box(x, y - 0.55, za + 0.3 + (i + 0.5) * w / 6, 0.03, 0.22, w / 6 - 0.06, i % 2 ? '#f3ead6' : '#e0a040', { ink: 0 });
+  }
+  // (part 3, festival) the programme on its stand (its front toward −z): two posts, the board (its title the sign's text; under it the
+  // nights' rows, each with its little picture), a little roof
+  function programme(K, x, z) {
+    const Bt = K.Bt;
+    Bt.at(x, 0, z, 0, () => { for (const s of [-1, 1]) Bt.cyl(s * 0.66, 1.1, 0.02, 0.045, 2.2, WOODD, { ink: 0.02 }); Bt.box(0, 1.45, 0.03, 1.3, 1.72, 0.05, '#4a3424', { ink: 0.02 }).box(0, 2.42, 0.02, 1.6, 0.08, 0.32, ROOF, { ink: 0.01 }); });
+    K.board('programme', x, 1.45, z - 0.025, PI, 1.18, 1.6, { draw: drawProgramme, drawKey: 'programme', bg: '#f3ead6', fg: '#7a2f2a', px: 384, textY: 0.085, fs: 0.075 });
+    K.S(x, z, 0.72, 0.12); if (hasCard('programme')) K.read('programme', x, z - 1.2);
+    K.pm.rect(x - 0.7, x + 0.7, z - 0.15, z + 0.15, '#c9443a', true);
+  }
+  function drawProgramme(c, w, h) {
+    c.fillStyle = '#f3ead6'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#f0c860'; c.fillRect(0, 0, w, h * 0.17); c.fillStyle = '#c9443a'; c.fillRect(0, h * 0.17, w, h * 0.012);
+    const pics = ['#ff6a3c', '#e0b040', '#c9443a', '#3f8a5a', '#2f5a7a', '#7a5a3a'];
+    for (let i = 0; i < 6; i++) {
+      const y = h * (0.235 + i * 0.112);
+      c.fillStyle = pics[i]; c.beginPath(); c.arc(w * 0.14, y + h * 0.03, w * 0.05, 0, TAU2); c.fill();
+      c.fillStyle = 'rgba(43,34,53,0.72)'; c.fillRect(w * 0.25, y, w * (0.5 + ((i * 37) % 20) / 100), h * 0.022);
+      c.fillStyle = 'rgba(43,34,53,0.4)'; c.fillRect(w * 0.25, y + h * 0.045, w * (0.34 + ((i * 53) % 25) / 100), h * 0.017);
+    }
+    c.fillStyle = '#ff6a3c'; c.beginPath(); c.ellipse(w * 0.5, h * 0.93, w * 0.11, h * 0.024, -0.3, 0, TAU2); c.fill();
+    c.beginPath(); c.moveTo(w * 0.4, h * 0.955); c.lineTo(w * 0.33, h * 0.985); c.lineTo(w * 0.36, h * 0.94); c.closePath(); c.fill();
+  }
   // ------------------------------------------------------------ the old town (90 × 80): the canal through its middle (three bridges: the big
   // stone arch, a flat slab bridge, a little arch), the river along the south with the ferry's pier and the dark water stage on its stilts,
   // white houses and dark roofs in rows (the inn's front and door, the closed teahouse), the well's little square, the river god's shrine by
@@ -1209,7 +1392,7 @@ const VESB = (() => {
   // on the bank; carpLanterns · carp lanterns on poles along the canal and the river
   B.old = (P, T) => {
     const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm;
-    const p2 = flagOf(T, 'p2'), lit = flagOf(T, 'stageLit'), carps = flagOf(T, 'carpLanterns');
+    const p2 = flagOf(T, 'p2'), lit = flagOf(T, 'stageLit'), carps = flagOf(T, 'carpLanterns'), p3 = flagOf(T, 'p3'), fest = flagOf(T, 'festival');
     pm.rect(-45, 45, -40, 40, '#8b8579').rect(-45, 45, -3, 3, '#3f6a72').rect(-45, 45, 27, 40, '#3f6a72');
     pm.rect(2.3, 5.7, -7.2, 7.2, '#a7a194', true).rect(-29.4, -26.6, -4.4, 4.4, '#a7a194', true).rect(29.6, 32.4, -6, 6, '#a7a194', true);
     paving(K.root, [[-45, 45, -40, -3, 0, 0, '#8b8579'], [-45, 45, 3, 27, 0, 0, '#8b8579'], [-10, -1, -22, -10, 0.005, 0, '#9a9488'], [-3, 9, 9.6, 19.4, 0.005, 0, '#958f84']]);
@@ -1266,7 +1449,8 @@ const VESB = (() => {
     K.house({ x: -27.5, z: 14, w: 9, d: 8, fl: 1, face: 'n', pent: true, shut: true, lit: 0.4, seed: 32 });
     K.house({ x: -19, z: 14.5, w: 8, d: 9, fl: 2, face: 's', door: 1, lit: 0.75, lant: 'orange', seed: 33 });
     K.house({ x: -7.5, z: 14.5, w: 9, d: 9, fl: 2, face: 'n', open: '#3f5f8a', lit: 0.7, seed: 34 });
-    K.house({ x: 13, z: 14.5, w: 8, d: 9, fl: 2, face: 'w', door: 0, lit: 0.65, seed: 35 });
+    // (part 3, from p3: the town hall in its place, on the little square's east side)
+    if (p3) townHall(K, 13.5, 14.5); else K.house({ x: 13, z: 14.5, w: 8, d: 9, fl: 2, face: 'w', door: 0, lit: 0.65, seed: 35 });
     K.house({ x: 24, z: 14, w: 8, d: 8, fl: 1, face: 'n', pent: true, door: -1.5, lit: 0.6, seed: 36 });
     K.house({ x: 32, z: 14.5, w: 8, d: 9, fl: 2, face: 'n', door: 1, lit: 0.6, lant: 'cream', seed: 37 });
     K.house({ x: 41.5, z: 14, w: 7, d: 8, fl: 2, face: 'n', door: 0, lit: 0.55, seed: 38 });
@@ -1287,7 +1471,17 @@ const VESB = (() => {
       K.board('closed', 44.5, 1.45, -6.85, -PI / 2, 1.2, 0.5, { bg: '#f3ead6', fg: '#8a2f2a', px: 384 });
       for (const z of [-7.38, -6.32]) Bt.box(44.49, 1.66, z, 0.03, 0.05, 0.05, '#c9443a', { ink: 0 });
     }
-    gwall(K, 44.7, 3.8, 44.7, 9.8, 2.2); gwall(K, -44.7, 19.3, -44.7, 26.4, 2.2);
+    // (part 3, from p3: the path upriver to the hill, through a little gate in the garden wall at the middle street's east end, by a willow)
+    if (p3) {
+      gwall(K, 44.7, 3.8, 44.7, 4.95, 2.2); gwall(K, 44.7, 8.65, 44.7, 9.8, 2.2);
+      const m = streetGate(Bt, HL, 44.3, 6.8, PI / 2, 3.4, { h: 3.7, lamp: 'cream' });
+      K.board('hill', m[0] - 0.1, m[1], m[2], -PI / 2, 2.3, 0.75, { bg: '#3e2a22', fg: '#ffd88a', px: 512 });
+      K.C(44.3, 5.1, 0.42); K.C(44.3, 8.5, 0.42);
+      Bt.box(47.3, 0.012, 6.8, 5.2, 0.02, 2.4, '#8a7f6c', { ink: 0 });
+      K.wil.push({ x: 41.9, z: 4.45, ry: PI / 2, s: 0.95 });
+      pm.rect(44.4, 45, 5.6, 8.0, '#8a7f6c');
+    } else gwall(K, 44.7, 3.8, 44.7, 9.8, 2.2);
+    gwall(K, -44.7, 19.3, -44.7, 26.4, 2.2);
     // willows (the kid's old one by the big bridge), lantern strings over the canal, lamps along the river
     K.wil.push({ x: -4.5, z: 4.4, ry: PI / 2, s: 1.35 }, { x: -20, z: -4.3, ry: -PI / 2, s: 1.0 }, { x: 24, z: -4.35, ry: -PI / 2, s: 0.95 }, { x: -32, z: 26.0, ry: -PI / 2, s: 1.05 }, { x: 8.5, z: 26.1, ry: -PI / 2, s: 1.1 }, { x: 40, z: 26.0, ry: -PI / 2, s: 0.9 });
     for (const w of K.wil) K.C(w.x, w.z, 0.4);
@@ -1316,6 +1510,30 @@ const VESB = (() => {
     K.board('stage', 20.6, 1.45, 25.9, PI, 1.3, 0.5, { bg: '#d9c9a4', fg: '#3a3036', px: 384 }); K.S(20.6, 25.95, 0.7, 0.1); K.read('stage', 20.6, 24.7);
     Bt.cyl(34.2, 2.2, 25.9, 0.05, 4.4, WOODD, { ink: 0.02 }).bar(34.2, 4.3, 25.9, 35.0, 4.3, 25.9, 0.05, WOODD, { ink: 0.01 }); K.C(34.2, 25.9, 0.12);
     { const b = sign('', 0.72, 2.0, { draw: drawBanner, drawKey: 'carpbanner', bg: '#b9a888', double: true }); b.position.set(34.62, 3.25, 25.9); K.root.add(b); }
+    // (part 3, festival: the gate of lanterns over the river just west of the stage, the carp float moored east of it; banners, tall ones
+    // along the quay and one across the quay street by the pier; four stalls along the quay street (tea, a grill, sweets, the cook's: where
+    // each keeper stands, spots festTea · festGrill · festSweets · festCook); more lantern strings, across the quay street and the canal;
+    // red lanterns under the town hall's eaves; the programme on its stand at the bridge's foot)
+    if (fest) {
+      lanternGate(K, 16.5, 26.6, 41.6, 8.6);
+      carpFloat(K, 35.3, WL, 32.4, PI / 2, [35.3, 26.55]);
+      for (const [x, c] of [[-26, 0], [-9, 1], [4.8, 2], [28.5, 0], [42.5, 1]]) nobori(K, T, x, 25.75, PI, c);
+      streetBanner(K, -22, 19.7, 25.9, 3.9);
+      for (const [x, kind, key, c] of [[-10.4, 'tea', 'festTea', 2], [-6.4, 'grill', 'festGrill', 3], [22.2, 'sweets', 'festSweets', 4], [26.2, 'cook', 'festCook', 0]]) {
+        const o = stall(K, x, 20.9, 0, kind, { c }); K.spot(key, o.cook[0], o.cook[2], 0);
+      }
+      for (const x of [-38, -31, -14, 0, 12, 32]) {
+        for (const zz of [19.7, 25.7]) { Bt.box(x, 0.1, zz, 0.3, 0.2, 0.3, STONE, { ink: 0.02 }).cyl(x, 2.2, zz, 0.06, 4.4, '#3a3036', { ink: 0.02 }); K.C(x, zz, 0.14); }
+        lanString(Bt, HL, [x, 4.25, 19.7], [x, 4.05, 25.7], 4, 0.55, ['red', 'cream', 'orange', 'cream'], 0.62);
+      }
+      for (const x of [-7, 26]) {
+        for (const s of [-1, 1]) { Bt.box(x, 0.1, s * 3.85, 0.3, 0.2, 0.3, STONE, { ink: 0.02 }).cyl(x, 2.1, s * 3.85, 0.07, 4.2, '#3a3036', { ink: 0.02 }); K.C(x, s * 3.85, 0.15); }
+        const L = lanString(Bt, HL, [x, 4.05, -3.85], [x, 4.05, 3.85], 4, 0.6, ['red', 'gold', 'red', 'cream'], 0.7);
+        for (const p of L) K.SH.push([p[0], p[2], 'orange', 0, 1, 1.6], [p[0], p[2], 'orange', 0, -1, 1.6]);
+      }
+      if (p3) for (const zz of [10.9, 12.3, 16.7, 18.1]) hang(Bt, HL, 8.15, 3.5, zz, 0.12, 'red', 0.6);
+      programme(K, 0, 10.3);
+    }
     // the ferry's pier
     const J = jetty(Bt, HL, K.SH, { ex: -18, ez: 27, dx: 0, dz: 1, len: 4.4, w: 3.2 });
     K.board('ferry', J.sign[0], J.sign[1], J.sign[2], J.sign[3], 1.3, 0.44, { bg: '#7a2f2a', fg: '#fff3d8', px: 384 }); K.C(J.sign[0], J.sign[2] + 0.08, 0.12); K.read('ferry', J.read[0], J.read[1]);
@@ -1328,6 +1546,8 @@ const VESB = (() => {
     K.spot('pier', J.spot.x, J.spot.z, J.spot.yaw); K.spot('bridge', 4, 0, PI / 2); K.spot('stage', 26, 25.2, 0); K.spot('willow', -3.0, 6.6, PI / 2);
     K.spot('well', -5.5, -13.6, PI); K.spot('innDoor', -34, -8.5, PI); K.spot('shrine', 38.5, -4.7, PI); K.spot('teahouse', 15.5, -8.4, PI);
     K.spot('entry', -40, 6.4, PI / 2); K.spot('toStation', -43, 6.4, PI / 2); K.spot('toMarket', 43, 23.2, -PI / 2); K.spot('toCraft', 42.8, -5.75, -PI / 2);
+    // (part 3: the town hall's door, the gate of lanterns seen from the quay, the path upriver; there whatever the flags, used from p3)
+    K.spot('hall', 6.7, 14.5, -PI / 2); K.spot('lanterngate', 12.8, 24.4, 0.4); K.spot('toHill', 42.6, 6.8, -PI / 2);
     K.spots.boatAt = J.boatAt;
     far(K.root, { pad: [90, 80], cuts: [[-420, 140, -3, 3], [-420, GATE_X - P.x, 27, 41]], gate: { x: GATE_X - P.x, z: 34 }, tower: polar(P, TOWER_W[0], TOWER_W[1]),
       hills: HILLS, town: [[-PI, TAU2, 48, 150, 64]], near: 2, seed: 5 });
@@ -1359,6 +1579,47 @@ const VESB = (() => {
       Bt.box(0, 0.45, 0.75, Wd - 0.2, 0.9, 0.6, WOOD, { ink: 0.02 }).box(0, 0.93, 0.75, Wd - 0.1, 0.06, 0.7, '#a07a52', { ink: 0.01 }).box(0, 0.5, 1.07, Wd - 0.25, 0.7, 0.03, cl[0], { ink: 0 });
       if (kind === 'covered') { Bt.box(0, 1.0, 0.75, Wd - 0.05, 0.12, 0.8, '#55657a', { ink: 0.02 }).box(0, 0.75, 1.17, Wd - 0.05, 0.5, 0.04, '#55657a', { ink: 0 }); return; }
       if (kind === 'furled') { for (const [cx, cy] of [[-0.9, 0.25], [0.2, 0.25], [-0.4, 0.75]]) Bt.box(cx, cy, -0.6, 0.8, 0.5, 0.6, '#8a6a4a', { ink: 0.02 }); return; }
+      // (part 3, the festival's) 'tea': a charcoal brazier and the big kettle on the back table, a tea urn, two teapots and rows of cups on
+      // the counter; 'sweets': zh candied hawthorns on skewers in a straw bale, ja candy apples in rows and bags of cotton candy hung from
+      // the front beam; 'grill': corn on the cob over the coals (zh: a basket of roast sweet potatoes on the back table)
+      if (kind === 'tea' || kind === 'sweets' || kind === 'grill') {
+        const ja = langNow() === 'ja';
+        Bt.box(0, 0.45, -0.85, Wd - 0.3, 0.9, 0.6, '#6b5444', { ink: 0.02 }).box(0, 0.92, -0.85, Wd - 0.25, 0.04, 0.66, '#94704a', { ink: 0 });
+        if (kind === 'tea') {
+          Bt.cyl(-1.0, 1.12, -0.85, 0.26, 0.36, '#4a4440', { ink: 0.015 }).cyl(-1.0, 1.31, -0.85, 0.23, 0.02, '#ff7a3a', { glow: true, ink: 0 });
+          Bt.ball(-1.0, 1.5, -0.85, 0.24, 0.2, 0.24, '#3a3a3e', { ink: 0.015 }).bar(-0.8, 1.52, -0.85, -0.6, 1.66, -0.85, 0.05, '#3a3a3e', { ink: 0 }).box(-1.0, 1.75, -0.85, 0.3, 0.03, 0.04, '#3a3a3e', { ink: 0 });
+          Bt.cyl(0.9, 1.25, -0.85, 0.24, 0.62, '#b0603a', { ink: 0.015 }).cyl(0.9, 1.58, -0.85, 0.2, 0.06, '#8a4a2e', { ink: 0 }).box(0.9, 1.05, -0.6, 0.05, 0.05, 0.12, '#c9a24a', { ink: 0 });
+          for (const tx of [-0.95, -0.4]) Bt.ball(tx, 1.07, 0.72, 0.14, 0.11, 0.14, '#5a7a6a', { ink: 0.01 }).cyl(tx, 1.19, 0.72, 0.05, 0.03, '#4a6a5a', { ink: 0 }).bar(tx + 0.12, 1.08, 0.72, tx + 0.23, 1.15, 0.72, 0.03, '#5a7a6a', { ink: 0 });
+          for (let i = 0; i < 10; i++) Bt.cyl(0.2 + (i % 5) * 0.2, 1.0, 0.62 + Math.floor(i / 5) * 0.22, 0.055, 0.07, '#f3ecdc', { ink: 0.004 });
+        } else if (kind === 'sweets') {
+          if (!ja) {
+            Bt.cyl(0.95, 1.28, 0.72, 0.17, 0.66, '#d9b86a', { ink: 0.012 }).cyl(0.95, 1.62, 0.72, 0.12, 0.04, '#c9a25a', { ink: 0 });
+            for (let i = 0; i < 12; i++) {
+              const a = i / 12 * TAU2, hb = 1.08 + (i % 3) * 0.18, ca = Math.cos(a), sa = Math.sin(a), x0 = 0.95 + ca * 0.15, z0 = 0.72 + sa * 0.15, x1 = 0.95 + ca * 0.62, z1 = 0.72 + sa * 0.5, y1 = hb + 0.3;
+              Bt.bar(x0, hb, z0, x1, y1, z1, 0.014, '#d9c9a4', { ink: 0 });
+              for (let j = 0; j < 4; j++) { const f = 0.42 + j * 0.15; Bt.ball(x0 + (x1 - x0) * f, hb + (y1 - hb) * f, z0 + (z1 - z0) * f, 0.048, 0.048, 0.048, j % 2 ? '#d8342a' : '#c42a24', { ink: 0.004 }); }
+            }
+            for (let i = 0; i < 5; i++) { const tx = -1.2 + i * 0.28; Bt.box(tx, 1.15, 0.7, 0.014, 0.36, 0.014, '#d9c9a4', { ink: 0 }); Bt.cyl(tx, 1.38, 0.7, 0.1, 0.012, '#e8b040', { rx: PI / 2, ink: 0.004, glow: true }); }
+          } else {
+            Bt.box(0.55, 0.99, 0.72, 1.3, 0.05, 0.5, '#7d5c40', { ink: 0.008 });
+            for (let i = 0; i < 12; i++) { const ax = 0.05 + (i % 6) * 0.2, az = 0.6 + Math.floor(i / 6) * 0.24; Bt.box(ax, 1.12, az, 0.014, 0.22, 0.014, '#d9c9a4', { ink: 0 }).ball(ax, 1.1, az, 0.075, 0.07, 0.075, '#d02a24', { ink: 0.004 }); }
+            for (const [lx, c] of [[-1.25, '#f2b8c8'], [-0.75, '#b8d8f2'], [-0.25, '#f3f0ea'], [0.25, '#f2e2a0'], [0.75, '#f2b8c8'], [1.25, '#b8d8f2']]) {
+              Bt.box(lx, 2.18, Dp / 2 - 0.06, 0.015, 0.24, 0.015, INK, { ink: 0 }).ball(lx, 1.88, Dp / 2 - 0.06, 0.15, 0.22, 0.11, c, { ink: 0.006 });
+            }
+            Bt.ball(-0.9, 1.1, 0.72, 0.2, 0.16, 0.2, '#f6e2ea', { ink: 0.006 }).cyl(-0.9, 0.98, 0.72, 0.03, 0.08, '#d9c9a4', { ink: 0 });
+          }
+        } else {
+          Bt.box(0, 1.08, 0.72, Wd - 0.6, 0.24, 0.48, '#2f2c2c', { ink: 0.015 }).box(0, 1.2, 0.72, Wd - 0.7, 0.02, 0.4, '#ff7a3a', { glow: true, ink: 0 });
+          for (let i = 0; i < 8; i++) Bt.box(-1.25 + i * 0.36, 1.23, 0.72, 0.02, 0.02, 0.44, '#4a4648', { ink: 0 });
+          for (let i = 0; i < 7; i++) { const cx = -1.1 + i * 0.36; Bt.cyl(cx, 1.29, 0.72, 0.06, 0.34, i % 3 ? '#e8c03a' : '#d9a82e', { rx: PI / 2, ink: 0.006 }).box(cx, 1.35, 0.72, 0.05, 0.012, 0.3, '#8a5a2a', { ink: 0 }); }
+          if (!ja) { Bt.cyl(0.9, 1.08, -0.85, 0.34, 0.26, '#a07a4a', { ink: 0.01 }); for (let i = 0; i < 6; i++) Bt.ball(0.78 + (i % 3) * 0.12, 1.25, -0.92 + Math.floor(i / 3) * 0.14, 0.09, 0.06, 0.06, '#7a3a4a', { ink: 0.004, ry: i }); }
+          else for (let i = 0; i < 5; i++) Bt.cyl(0.6 + i * 0.16, 1.02, -0.85, 0.06, 0.2, '#e8c03a', { ink: 0.004, rx: 0.2 });
+        }
+        for (const [lx, k] of [[-1.2, 'cream'], [0, 'red'], [1.2, 'cream']]) hang(Bt, HL, lx, 2.38, Dp / 2 - 0.06, 0.12, k, 0.55, { k: 0.6 });
+        out.steam = kind === 'sweets' ? [] : kind === 'tea' ? [Bt.tp(-1.0, 1.75, -0.85)] : [Bt.tp(-0.5, 1.35, 0.72), Bt.tp(0.5, 1.35, 0.72)];
+        out.cook = Bt.tp(0, 0, -0.15);
+        return;
+      }
       // the cook's: the round griddle and the dimpled plate over their burners' glow, the prep table behind (batter, eggs, scallions, bowls)
       Bt.cyl(-0.75, 1.0, 0.72, 0.44, 0.06, '#2f2c2c', { ink: 0.015 }).cyl(-0.75, 0.97, 0.72, 0.4, 0.02, '#ff7a3a', { glow: true, ink: 0 });
       Bt.box(0.75, 1.0, 0.72, 0.9, 0.06, 0.52, '#2f2c2c', { ink: 0.015 }).box(0.75, 0.965, 0.72, 0.86, 0.02, 0.5, '#ff7a3a', { glow: true, ink: 0 });
@@ -1415,10 +1676,13 @@ const VESB = (() => {
     K.house({ x: 41.2, z: -2.5, w: 7.6, d: 9, fl: 1, face: 'w', pent: true, shut: true, lit: 0.4, seed: 62 });
     gwall(K, 44.7, 2.6, 44.7, 14.7, 2.4);
     // the stalls: the north row (the cook's lit; the notice board in its slot), the south row (bare and covered)
-    const NK = ['empty', 'covered', 'empty', 'empty', 'cook', 'empty', 'furled', 'board', 'empty', 'covered', 'empty', 'empty', 'furled', 'empty'];
+    // (part 3, festival: the bare frames dressed as stalls again: tea, sweets, grills)
+    const fest = flagOf(T, 'festival');
+    const NK = fest ? ['sweets', 'covered', 'tea', 'grill', 'cook', 'sweets', 'furled', 'board', 'tea', 'covered', 'grill', 'sweets', 'furled', 'tea']
+      : ['empty', 'covered', 'empty', 'empty', 'cook', 'empty', 'furled', 'board', 'empty', 'covered', 'empty', 'empty', 'furled', 'empty'];
     let cook = null;
     NK.forEach((k, i) => { const x = -31.2 + i * 4.8; if (k === 'board') return; const r = stall(K, x, -12.8, 0, k, { c: i, seed: i }); if (k === 'cook') cook = r; });
-    ['empty', 'furled', 'empty', 'covered', 'empty', 'empty'].forEach((k, i) => stall(K, -31.2 + i * 4.8, 2.8, PI, k, { c: i + 2, seed: i + 3 }));
+    (fest ? ['grill', 'furled', 'sweets', 'covered', 'tea', 'grill'] : ['empty', 'furled', 'empty', 'covered', 'empty', 'empty']).forEach((k, i) => stall(K, -31.2 + i * 4.8, 2.8, PI, k, { c: i + 2, seed: i + 3 }));
     K.board('stall', cook.menu[0], cook.menu[1], cook.menu[2], 0, 2.3, 0.5, { bg: '#c9443a', fg: '#fff3d8', px: 512 });
     K.read('stall', -13.4, -10.6);
     // its steam (a few soft puffs rising off the griddles)
@@ -1448,6 +1712,15 @@ const VESB = (() => {
       lanString(Bt, HL, [x + 0.4, 5.0, -14.95], [x, 4.5, 1.4], 7, 0.9, ['orange', 'red', 'cream', 'orange', 'gold', 'red', 'cream'], 0.6);
     }
     lanString(Bt, HL, [-36.9, 4.4, -6.2], [-28.8, 4.5, 1.4], 4, 0.6, ['red', 'cream', 'orange', 'cream'], 0.6);
+    // (part 3, festival: more strings between those, the festival's banners along the river and across the aisle inside the gate)
+    if (fest) {
+      for (const x of [-24, -14.4, -4.6, 5.3, 15, 25]) {
+        Bt.box(x, 0.1, 1.4, 0.3, 0.2, 0.3, STONE, { ink: 0.02 }).cyl(x, 2.3, 1.4, 0.06, 4.6, '#3a3036', { ink: 0.02 }); K.C(x, 1.4, 0.14);
+        lanString(Bt, HL, [x + 0.4, 5.2, -14.95], [x, 4.6, 1.4], 6, 0.8, ['red', 'gold', 'red', 'cream', 'orange', 'gold'], 0.55);
+      }
+      for (const [x, c] of [[-31.5, 0], [-11, 1], [7, 2], [13, 0], [42.5, 1]]) nobori(K, T, x, 13.6, PI, c);
+      streetBanner(K, -35.2, -10.4, 0.4, 3.9);
+    }
     // the big lantern post and its bench, by the river
     Bt.box(-2, 0.3, 9.5, 1.1, 0.6, 1.1, STONE, { ink: 0.03 }).cyl(-2, 3.3, 9.5, 0.2, 6.0, '#5a2f2a', { ink: 0.03 });
     Bt.box(-1.1, 6.2, 9.5, 2.3, 0.2, 0.22, '#5a2f2a', { ink: 0.02 }).bar(-1.85, 5.2, 9.5, -0.9, 6.15, 9.5, 0.12, '#5a2f2a', { ink: 0.01 });
@@ -1951,6 +2224,13 @@ const VESB = (() => {
     Bt.cyl(-27.5, 2.62, 2.1, 0.04, 3.7, '#c9a25a', { rz: PI / 2, ink: 0.01 });
     if (on) [['#c9443a', -0.75], ['#efe2c4', -0.25], ['#e0a040', 0.25], ['#c9443a', 0.75]].forEach(([c, ox], i) => { Bt.box(-27.5 + ox * 1.45, 2.38, 2.1, 0.02, 0.48, 0.02, INK, { ink: 0 }); dryLan(Bt, -27.5 + ox * 1.45, 1.86 - (i % 2) * 0.06, 2.1, c, 0.9); });
     K.wil.push({ x: 7.5, z: 3.55, ry: -PI / 2, s: 0.95 }); K.C(7.5, 3.55, 0.38);
+    // (part 3, festival: the festival's banners along the canal and across the lane inside the gate, two strings of lanterns over the lane)
+    if (flagOf(T, 'festival')) {
+      for (const [x, c] of [[-18, 1], [1.8, 0], [16.5, 2], [27, 0]]) nobori(K, T, x, 3.3, PI, c);
+      streetBanner(K, -32.5, -3.5, 3.3, 3.8);
+      const Ov = K.over = K.over || Batch();
+      for (const x of [-16, 12]) { Bt.box(x, 0.1, 3.75, 0.3, 0.2, 0.3, STONE, { ink: 0.02 }).cyl(x, 1.95, 3.75, 0.06, 3.9, '#3a3036', { ink: 0.02 }); K.C(x, 3.75, 0.14); lanString(Ov, HL, [x + 0.3, 4.5, Z - 0.15], [x, 3.8, 3.75], 5, 0.35, ['red', 'gold', 'cream', 'red', 'orange'], 0.55); }
+    }
     // the far bank: its quay, lamps, willows and houses facing the canal
     for (const h of [{ x: -40, w: 9, fl: 2, door: 1 }, { x: -30.5, w: 8, fl: 1, pent: true }, { x: -21.5, w: 9, fl: 2, lant: 'orange', door: 0 }, { x: -12, w: 8, fl: 2 }, { x: -3, w: 8, fl: 1, pent: true, door: -1 },
       { x: 6.5, w: 9, fl: 2, door: 1.5 }, { x: 16, w: 8, fl: 2, lant: 'cream', door: 0 }, { x: 25, w: 8, fl: 1, pent: true }, { x: 34, w: 9, fl: 2, door: 0 }, { x: 42.5, w: 5, fl: 1 }])
@@ -2308,12 +2588,1172 @@ const VESB = (() => {
     K.spot('stage', 8.4, -1.85, 0); K.spot('window', -10.4, 3.2, -PI / 2); K.spot('garden', 3.6, -6.4, PI / 2 + 0.2);
     return finish(K, { walk: [-11.4, 11.4, -8.4, 8.4], indoor: true });
   };
+  // ================================================================ part 3 (W-B3, «The Dragon Gate»; the bible's §11.3, §11.5): the hill (the
+  // upriver end of town, the tunnel's mouth) and the tunnel under it. Their pieces first.
+  // a hillside: a heightfield on the grid lines xs × zs (pad coords; the lines go where its steps must hide inside a wall), heights hf(x, z),
+  // colors cf(x, z, y); the land's shading, no dither
+  function slope(root, xs, zs, hf, cf, skip) {
+    const nx = xs.length, nz = zs.length, pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), c = new THREE.Color();
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const k = (j * nx + i) * 3, x = xs[i], z = zs[j], y = hf(x, z);
+      pos[k] = x; pos[k + 1] = y; pos[k + 2] = z; c.set(cf(x, z, y)); col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
+    }
+    const idx = []; for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { if (skip && skip(xs[i], zs[j], xs[i + 1], zs[j + 1])) continue; const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; idx.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, vcMat(false)); m.receiveShadow = true; root.add(m); return m;
+  }
+  // grid lines every `step` from a to b, and a close pair round each cut (a terrace's or a wall's edge)
+  const lines = (a, b, step, cuts = []) => { const s = new Set(); for (let v = a; v < b + 1e-6; v += step) s.add(Math.round(v * 1000) / 1000); for (const c of cuts) { s.add(Math.round((c - 0.03) * 1000) / 1000); s.add(Math.round((c + 0.03) * 1000) / 1000); } return [...s].sort((p, q) => p - q); };
+  // lantern light on the ground (the tunnel's warm pools): soft discs, additive, just over it. list [x, y, z, r, color, k]
+  function pools(root, list) {
+    if (!list.length) return null;
+    const pos = [], uv = [], col = [], c = new THREE.Color();
+    for (const [x, y, z, r, k, f] of list) { c.set(LC[k] || k).multiplyScalar(f === undefined ? 0.5 : f); for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { pos.push(x + (u - 0.5) * 2 * r, y, z + (v - 0.5) * 2 * r); uv.push(u, v); col.push(c.r, c.g, c.b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TK.glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    m.renderOrder = 2; m.frustumCulled = false; root.add(m); return m;
+  }
+  // a haze hanging in the air (the silt chamber's brown murk): soft sprites. list [x, y, z, size, color, opacity]
+  function haze(root, list) {
+    const g = new THREE.Group();
+    for (const [x, y, z, s, c, o] of list) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TK.glowTex, color: c, transparent: true, opacity: o, depthWrite: false })); sp.position.set(x, y, z); sp.scale.set(s, s * 0.55, 1); sp.renderOrder = 4; g.add(sp); }
+    root.add(g); return g;
+  }
+  // a dragon boat: a long narrow hull, scales painted along its sides, benches for the paddlers, the drummer's seat at the bow, a carved
+  // dragon head on a post at the bow (red, a gold snout and horns, open jaws, a green mane) and its tail curling up at the stern. Bow
+  // toward +x, the keel at y 0, ≈10.4 m
+  function dragonBoat(Bt, o = {}) {
+    const L = o.L || 10.4, Wb = 0.62, N = 16, sl = L / N, H = 0.62, HULL = o.hull || '#8a3a26', TRIM = '#e0aa3e', S1 = o.sc || '#3f8a5a', S2 = '#62a872';
+    const half = k => Wb * Math.sqrt(Math.max(0.06, 1 - Math.pow(Math.abs(k), 3)));
+    for (let i = 0; i < N; i++) {
+      const x = -L / 2 + (i + 0.5) * sl, k = x / (L / 2), hw = half(k);
+      Bt.box(x, 0.08, 0, sl + 0.02, 0.16, 2 * hw, '#3a2a22', { ink: 0 });
+      for (const s of [-1, 1]) {
+        Bt.box(x, H / 2, s * (hw - 0.03), sl + 0.02, H - 0.1, 0.07, HULL, { ink: 0.015 });
+        Bt.box(x, H - 0.03, s * (hw - 0.02), sl + 0.02, 0.07, 0.11, TRIM, { ink: 0.008 });
+        if (i > 0 && i < N - 1) for (const r of [0, 1]) Bt.cyl(x + (r ? sl / 2 : 0), H * (0.34 + r * 0.26), s * (hw + 0.012), 0.085, 0.02, (i + r) % 2 ? S1 : S2, { rx: PI / 2, ink: 0.005 });
+      }
+      if (i % 2 === 1 && i > 1 && i < N - 2) Bt.box(x, H * 0.62, 0, 0.18, 0.05, 2 * hw - 0.1, '#a07a52', { ink: 0.006 });
+    }
+    // the head: a long snout (its gold nose, nostrils), the upper teeth, the jaw hanging open (its teeth, the tongue), bulging eyes under gold
+    // brows, branching horns swept back, long whiskers, cheek fins, the green mane down the neck
+    const hx = L / 2 - 0.15, RED = '#d8442e', GOLD = '#e8b03a';
+    Bt.bar(hx - 0.2, H - 0.05, 0, hx + 0.02, H + 0.5, 0, 0.24, HULL, { t2: 0.2, ink: 0.01 });
+    Bt.box(hx + 0.12, H + 0.62, 0, 0.5, 0.36, 0.34, RED, { ink: 0.02 }).box(hx + 0.6, H + 0.6, 0, 0.5, 0.2, 0.28, RED, { ink: 0.015 });
+    Bt.box(hx + 0.86, H + 0.63, 0, 0.1, 0.24, 0.32, GOLD, { ink: 0.012 }).box(hx + 0.55, H + 0.72, 0, 0.42, 0.05, 0.2, GOLD, { rz: -0.08, ink: 0.008 });
+    for (const s of [-1, 1]) {
+      Bt.ball(hx + 0.91, H + 0.69, s * 0.08, 0.035, 0.035, 0.035, INK, { ink: 0 });
+      for (let i = 0; i < 4; i++) Bt.cone(hx + 0.46 + i * 0.11, H + 0.46, s * 0.11, 0.028, 0.09, '#fff6dc', { rx: PI, ink: 0.004 });
+      Bt.ball(hx + 0.2, H + 0.78, s * 0.16, 0.1, 0.1, 0.08, '#fff6dc', { ink: 0.012 }).ball(hx + 0.27, H + 0.79, s * 0.21, 0.05, 0.05, 0.035, INK, { ink: 0 });
+      Bt.box(hx + 0.2, H + 0.88, s * 0.13, 0.26, 0.06, 0.13, GOLD, { rz: 0.22, ink: 0.008 });
+      Bt.bar(hx - 0.04, H + 0.8, s * 0.09, hx - 0.46, H + 1.26, s * 0.22, 0.06, TRIM, { t2: 0.035, ink: 0.01 }).bar(hx - 0.22, H + 1.0, s * 0.14, hx - 0.18, H + 1.24, s * 0.3, 0.035, TRIM, { ink: 0.006 });
+      Bt.bar(hx + 0.78, H + 0.57, s * 0.15, hx + 0.36, H + 0.38, s * 0.56, 0.022, TRIM, { ink: 0.004 }).bar(hx + 0.36, H + 0.38, s * 0.56, hx + 0.02, H + 0.5, s * 0.74, 0.018, TRIM, { ink: 0.004 });
+      Bt.box(hx - 0.02, H + 0.56, s * 0.2, 0.24, 0.2, 0.03, GOLD, { rz: 0.5, ink: 0.006 });
+    }
+    Bt.at(hx + 0.3, H + 0.47, 0, 0, () => Bt.atM(new THREE.Matrix4().makeRotationZ(-0.36), () => {
+      Bt.box(0.27, -0.04, 0, 0.54, 0.08, 0.27, GOLD, { ink: 0.012 }).box(0.2, 0.01, 0, 0.34, 0.03, 0.15, '#f06a7a', { ink: 0 });
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) Bt.cone(0.2 + i * 0.12, 0.04, s * 0.1, 0.025, 0.08, '#fff6dc', { ink: 0.004 });
+    }));
+    for (let k = 0; k < 7; k++) for (const s of [-1, 1]) Bt.cone(hx - 0.14 - k * 0.055, H + 0.42 + k * 0.085, s * 0.07, 0.08, 0.4, (k + (s > 0 ? 1 : 0)) % 2 ? S1 : S2, { rz: PI / 2 + 0.5, ink: 0.007 });
+    const tx = -L / 2 + 0.1;
+    Bt.bar(tx + 0.3, H, 0, tx - 0.2, H + 0.75, 0, 0.14, HULL, { t2: 0.1, ink: 0.012 });
+    for (const s of [-1, 1]) Bt.box(tx - 0.32, H + 0.98, s * 0.08, 0.44, 0.14, 0.03, TRIM, { rz: s * 0.7 + 0.5, ry: s * 0.3, ink: 0.008 });
+    Bt.box(hx - 0.95, H * 0.66, 0, 0.36, 0.06, 0.6, '#a07a52', { ink: 0.008 });
+    if (o.oar !== false) Bt.bar(tx + 0.7, H + 0.25, 0.22, tx - 1.3, -0.05, 0.3, 0.07, '#8a6a4a', { ink: 0.01 });
+  }
+  // the team's drum: a barrel drum on a wooden stand (its heads along local z), brass tacks, the team's mark, the sticks across its top
+  function drum(Bt, x, y, z, ry = 0, s = 1) {
+    Bt.at(x, y, z, ry, () => {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bt.bar(sx * 0.36 * s, 0, sz * 0.32 * s, sx * 0.24 * s, 0.72 * s, sz * 0.22 * s, 0.05 * s, WOODD, { ink: 0.008 });
+      Bt.cyl(0, 1.0 * s, 0, 0.42 * s, 0.62 * s, '#b8382c', { rx: PI / 2, ink: 0.02 });
+      for (const sz of [-1, 1]) {
+        Bt.cyl(0, 1.0 * s, sz * 0.31 * s, 0.4 * s, 0.02 * s, '#efe2c0', { rx: PI / 2, ink: 0.006 });
+        for (let i = 0; i < 12; i++) { const a = i / 12 * TAU2; Bt.ball(Math.cos(a) * 0.405 * s, 1.0 * s + Math.sin(a) * 0.405 * s, sz * 0.3 * s, 0.022 * s, 0.022 * s, 0.015 * s, '#d9b04a', { ink: 0 }); }
+        Bt.cyl(0, 1.0 * s, sz * 0.322 * s, 0.13 * s, 0.004 * s, '#d8442e', { rx: PI / 2, ink: 0 });
+      }
+      Bt.bar(-0.24 * s, 1.44 * s, -0.12 * s, 0.26 * s, 1.43 * s, 0.02 * s, 0.035 * s, '#8a6a4a', { ink: 0.005 }).bar(-0.2 * s, 1.44 * s, 0.1 * s, 0.24 * s, 1.43 * s, 0.2 * s, 0.035 * s, '#8a6a4a', { ink: 0.005 });
+    });
+  }
+  // fishing nets drying between two poles (a, b: [x, z], the ground under each), sagging, red and white floats along the top
+  function netPoles(Bt, a, ya, b, yb, h = 2.3) {
+    for (const [p, y0] of [[a, ya], [b, yb]]) Bt.cyl(p[0], y0 + h / 2, p[1], 0.06, h, '#7d6a4a', { ink: 0.012 });
+    const nx = 9, ny = 5, top = h - 0.15, bot = 0.55;
+    const P = (u, v) => { const sag = 0.32 * 4 * u * (1 - u) * (0.5 + v); return [a[0] + (b[0] - a[0]) * u, ya + (yb - ya) * u + top - v * (top - bot) - sag, a[1] + (b[1] - a[1]) * u]; };
+    for (let j = 0; j <= ny; j++) for (let i = 0; i < nx; i++) { const p = P(i / nx, j / ny), q = P((i + 1) / nx, j / ny); Bt.bar(p[0], p[1], p[2], q[0], q[1], q[2], 0.018, '#9a9a86', { ink: 0 }); }
+    for (let i = 0; i <= nx; i++) for (let j = 0; j < ny; j++) { const p = P(i / nx, j / ny), q = P(i / nx, (j + 1) / ny); Bt.bar(p[0], p[1], p[2], q[0], q[1], q[2], 0.016, '#9a9a86', { ink: 0 }); }
+    for (let i = 1; i < nx; i += 2) { const p = P(i / nx, 0); Bt.ball(p[0], p[1] - 0.06, p[2], 0.075, 0.075, 0.075, i % 4 === 1 ? '#d8442e' : '#f2ead6', { ink: 0.006 }); }
+  }
+  // a pine: a crooked trunk, layered flat crowns (the lookout's, the hillside's)
+  function pine(Bt, x, y, z, s = 1, lean = 0.15) {
+    Bt.bar(x, y, z, x + lean * 3 * s, y + 3.2 * s, z, 0.32 * s, '#5b4c3e', { t2: 0.32 * s, ink: 0.02 });
+    for (const [h, r, dx] of [[2.2, 1.7, 0.1], [2.9, 1.35, 0.3], [3.5, 0.9, 0.45]]) Bt.ball(x + (lean * 3 * dx / 0.45) * s, y + h * s, z, r * s, 0.42 * s, r * 0.9 * s, h > 3 ? '#4f6c45' : '#45603f', { ink: 0.03, lo: true });
+  }
+  // the water gauge's face: a cream staff, a red or dark bar every 10 cm (a bold E each half meter), the meters numbered, the red line where
+  // the water should stand (the river's old level)
+  function drawGauge(c, w, h) {
+    const m = h / 5.2;
+    c.fillStyle = '#f3eee2'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 52; i++) { const y = h - (i + 1) * m * 0.1; if (i % 2 === 0) { c.fillStyle = Math.floor(i / 10) % 2 ? '#2b2235' : '#c0392b'; c.fillRect(w * 0.12, y, w * (i % 10 === 0 ? 0.62 : 0.42), m * 0.1); } }
+    c.fillStyle = '#c0392b'; c.fillRect(w * 0.12, 0, w * 0.08, h);
+    c.fillStyle = INK; c.font = `800 ${Math.round(w * 0.36)}px "Segoe UI", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let k = 1; k <= 5; k++) c.fillText(String(k), w * 0.8, h - k * m + m * 0.18);
+    c.fillStyle = '#d63a2a'; c.fillRect(0, h - (5.2 - 3.2 - 1.15) * m - 3, w, 6);
+    c.fillStyle = 'rgba(90,110,80,0.35)'; c.fillRect(0, h - m * 0.9, w, m * 0.9);
+  }
+  // ------------------------------------------------------------ the hill (90 × 60, outdoors, dusk going on night): the riverside path in from
+  // the old town (west) along the river's north bank to the tunnel's mouth (east): the hill's stone face, the big arch the river comes out of
+  // (the carved carp on its keystone, the water gauge at its north side), the iron door beside it (locked, its «keep out» notice, until
+  // tunnelOpen; then ajar, a lantern lit by it). On the bank below the path: the ferry's pier (the fifth stop, from riverUp), the dragon
+  // boat shed (two boats, the drum) and the fishers' shingle reach (nets drying on poles). Up a stair on the slope: the keeper's terrace (his
+  // hut, his lantern pole, dark for seven years until keeperLamp), and higher up, the lookout on the hill's shoulder (a little pavilion, a
+  // bench, the town's roofs and lanterns below in the west). Low water until riverUp: mud along the banks, a boat stuck; then high and clear.
+  B.hill = (P, T) => {
+    const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm;
+    const open = flagOf(T, 'tunnelOpen'), lamp = flagOf(T, 'keeperLamp'), up = risen();
+    const FX = 43.3, T1 = [8, 34, -13, -2, 2.2], T2 = [14, 36, -28, -19, 6.0], S1 = [13, 16.5, -2, 1.6], S2 = [29.5, 32.5, -19, -13];
+    const SHR = [-1, 23, 12, 21.5], shk = 2.4 / (SHR[3] - SHR[2]);
+    const inR = (r, x, z) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3];
+    // the ground you walk on (null: the hillside's, not walkable)
+    const gy = (x, z) => {
+      if (inR(T1, x, z)) return T1[4];
+      if (inR(T2, x, z)) return T2[4];
+      if (inR(S2, x, z)) return T1[4] + (T2[4] - T1[4]) * clamp((S2[3] - z) / (S2[3] - S2[2]), 0, 1);
+      if (inR(S1, x, z)) return T1[4] * clamp((S1[3] - z) / (S1[3] - S1[2]), 0, 1);
+      if (inR(SHR, x, z)) return -shk * (z - SHR[2]);
+      if (x < FX && (z >= 0.5 || (x >= 8 && x <= 34 && z >= -2))) return 0;
+      return null;
+    };
+    // the hillside: rising to the north, higher toward the east; past the face, the hill over the tunnel (falling away south of the river)
+    const hh = (x, z) => {
+      const f = clamp((x + 30) / 60, 0.12, 1), n = 0.55 + Math.max(0, 0.5 - z) * 0.3 * f + Math.sin(x * 0.21 + z * 0.13) * 0.35 + Math.sin(x * 0.07 - z * 0.19) * 0.5 - Math.max(0, 13.5 - x) * 0.28 * clamp((-z - 12) / 8, 0, 1);
+      const e = x > FX + 0.4 ? 11 + Math.min(40, Math.max(0, x - 46)) * 0.42 - Math.max(0, z - 32) * 0.9 + 6 * Math.exp(-((x - 75) * (x - 75) + (z - 5) * (z - 5)) / 900) + Math.sin(x * 0.11 + z * 0.09) * 0.7 : -9;
+      return Math.max(n, e);
+    };
+    const surf = (x, z) => { const g = gy(x, z); return g !== null ? g : hh(x, z); };
+    {
+      // (the tunnel's band: the river's bed on under the arch into the hill, the hill's step hidden behind the tunnel's walls; its lid, the
+      // hill over the tunnel, a patch of its own on the same lines)
+      const BZ = [17.4, 30.9], BX = 53.06;
+      const xs = lines(-90, 140, 2.5, [8, 34, S1[0] - 0.3, S1[1] + 0.3, 14, 36, S2[0] - 0.3, S2[1] + 0.3, FX + 0.4, BX]), zs = lines(-100, 70, 2.5, [0.5, -2, -13, -19, -28, 1.6, BZ[0], BZ[1]]);
+      const inBand = (x, z) => z > BZ[0] && z < BZ[1] && x < BX;
+      const gyH = (x, z) => { for (const S of [S1, S2]) if (x >= S[0] - 0.3 && x <= S[1] + 0.3 && z >= S[2] && z <= S[3]) return gy(clamp(x, S[0], S[1]), z); return gy(x, z); };
+      const cf = (x, z, y) => { const n = Math.sin(x * 0.37 + z * 0.23) + Math.sin(x * 0.11 - z * 0.41); return y < -1 ? '#3b3a34' : x > FX + 1 && n > 0.7 ? '#6f6c62' : n > 1.2 ? '#6b6450' : n > 0 ? '#55684a' : '#4c5f44'; };
+      slope(K.root, xs, zs, (x, z) => { if (inBand(x, z)) return -3.2; const g = gyH(x, z); return g === null ? hh(x, z) : g > 0.1 ? g - 0.4 : -3.2; }, cf);
+      slope(K.root, xs.filter(x => x > FX + 0.41 && x < BX + 0.05), zs.filter(z => z > BZ[0] - 0.05 && z < BZ[1] + 0.05), hh, cf);
+    }
+    // the ground: grass along the bank, the path, the flagstones in front of the tunnel's mouth, the terraces' packed earth
+    paving(K.root, [[-45, FX, 0.5, 12, 0, 0, '#5d6a4c'], [-45, -1, 12, 18, 0, 0, '#5d6a4c'], [23, FX, 12, 18, 0, 0, '#5d6a4c'], [8, 34, -2, 0.5, 0, 0, '#5d6a4c'],
+      [-45, 30, 3.2, 8.6, 0.006, 0, '#8a7f6c'], [28, FX, 1.2, 17.4, 0.01, 0, '#8d877c']]);
+    flags(Bt, 28.4, FX, 1.4, 17.3, 2.1, '#7b756b', 0.016);
+    Bt.box((T1[0] + T1[1]) / 2, T1[4] - 0.25, (T1[2] + T1[3]) / 2, T1[1] - T1[0], 0.5, T1[3] - T1[2], '#857e70', { ink: 0 });
+    Bt.box((T2[0] + T2[1]) / 2, T2[4] - 0.25, (T2[2] + T2[3]) / 2, T2[1] - T2[0], 0.5, T2[3] - T2[2], '#8f897d', { ink: 0 });
+    flags(Bt, T2[0], T2[1], T2[2], T2[3], 2.0, '#7d776c', T2[4] + 0.005);
+    pm.rect(-45, 45, -30, 30, '#56664a').rect(-45, FX, 18, 30, '#3f6a72').rect(-45, 30, 3.2, 8.6, '#8a7f6c').rect(28, FX, 1.2, 17.4, '#8d877c');
+    pm.rect(T1[0], T1[1], T1[2], T1[3], '#857e70', true).rect(T2[0], T2[1], T2[2], T2[3], '#8f897d', true).rect(SHR[0], SHR[1], SHR[2], 18, '#a39a86');
+    pm.rect(FX, 45, -30, 30, '#6f6c62');
+    // solids in ≤10 m pieces along a line (axis-aligned)
+    const lineS = (x0, z0, x1, z1, t = 0.3) => { const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0), L = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0)), n = Math.max(1, Math.ceil(L / 10)), a0 = ax ? Math.min(x0, x1) : Math.min(z0, z1); for (let i = 0; i < n; i++) { const m = a0 + (i + 0.5) * L / n; if (ax) K.S(m, z0, L / n / 2, t); else K.S(x0, m, t, L / n / 2); } };
+    // a retaining wall along an edge (axis-aligned), centered on it, 0.6 thick, from the lower side's ground to the higher's, its coping; in
+    // pieces that follow the slope. yIn: the ground on the walk's side (a number, or a function along the edge: a stair's cheek)
+    const rwall = (x0, z0, x1, z1, yIn, o = {}) => {
+      const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0), L = ax ? Math.abs(x1 - x0) : Math.abs(z1 - z0), st0 = o.piece || 2, n = Math.max(1, Math.ceil(L / st0)), st = L / n;
+      const a0 = ax ? Math.min(x0, x1) : Math.min(z0, z1), c = ax ? z0 : x0, yi = a => (typeof yIn === 'function' ? yIn(a) : yIn);
+      for (let i = 0; i < n; i++) {
+        const m = a0 + (i + 0.5) * st; let lo = Math.min(yi(m - st / 2), yi(m + st / 2)), hi = Math.max(yi(m - st / 2), yi(m + st / 2));
+        for (const d of [-0.6, 0.6]) for (const t of [-0.45, 0, 0.45]) { const s = ax ? surf(m + t * st, c + d) : surf(c + d, m + t * st); lo = Math.min(lo, s); hi = Math.max(hi, s); }
+        const top = hi + 0.12, bot = lo - 0.5;
+        if (ax) Bt.box(m, (top + bot) / 2, c, st + 0.02, top - bot, 0.6, o.col || STONE, { ink: 0.02 }).box(m, top + 0.04, c, st + 0.04, 0.08, 0.72, STONE_L, { ink: 0.01 });
+        else Bt.box(c, (top + bot) / 2, m, 0.6, top - bot, st + 0.02, o.col || STONE, { ink: 0.02 }).box(c, top + 0.04, m, 0.72, 0.08, st + 0.04, STONE_L, { ink: 0.01 });
+      }
+      if (o.solid !== false) lineS(x0, z0, x1, z1, 0.32);
+    };
+    // a wooden railing (posts and two rails) along a line at height y
+    const rail = (x0, z0, x1, z1, y) => {
+      const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.6));
+      for (let i = 0; i <= n; i++) Bt.box(x0 + (x1 - x0) * i / n, y + 0.5, z0 + (z1 - z0) * i / n, 0.12, 1.0, 0.12, '#6b4f36', { ink: 0.015 });
+      Bt.bar(x0, y + 0.96, z0, x1, y + 0.96, z1, 0.08, '#7d5c40', { t2: 0.1, ink: 0.01 }).bar(x0, y + 0.52, z0, x1, y + 0.52, z1, 0.06, '#7d5c40', { t2: 0.08, ink: 0.008 });
+    };
+    // a stair along z from za (ground ya) to zb (yb), between x0 and x1, its stone cheeks
+    const stair = (x0, x1, za, ya, zb, yb) => {
+      const n = Math.max(2, Math.round(Math.abs(zb - za) / 0.3)), dz = (zb - za) / n, dy = (yb - ya) / n;
+      for (let i = 0; i < n; i++) { const z = za + (i + 0.5) * dz, y = ya + (i + 1) * dy; Bt.box((x0 + x1) / 2, (y + ya - 0.6) / 2, z, x1 - x0, y - ya + 0.6, Math.abs(dz) + 0.012, i % 2 ? '#9a9488' : '#a7a195', { ink: 0.01 }); }
+      const yAt = z => ya + (yb - ya) * clamp((z - za) / (zb - za), 0, 1);
+      for (const x of [x0 - 0.3, x1 + 0.3]) rwall(x, za, x, zb, yAt, { piece: 1 });
+    };
+    // the terraces' walls, the stairs, the low wall between the path and the hillside, the railings
+    rwall(8, -2, 13, -2, T1[4]); rwall(16.5, -2, 34, -2, T1[4]); rwall(8, -13, 8, -2, T1[4]); rwall(34, -13, 34, -2, T1[4]);
+    rwall(8, -13, 29.5, -13, T1[4]); rwall(32.5, -13, 34, -13, T1[4]);
+    rwall(14, -19, 29.5, -19, T2[4]); rwall(32.5, -19, 36, -19, T2[4]); rwall(14, -28, 14, -19, T2[4]); rwall(36, -28, 36, -19, T2[4]); rwall(14, -28, 36, -28, T2[4]);
+    stair(S1[0], S1[1], S1[3], 0, S1[2], T1[4]); stair(S2[0], S2[1], S2[3], T1[4], S2[2], T2[4]);
+    rwall(-45, 0.5, 8, 0.5, 0); rwall(34, 0.5, FX, 0.5, 0); rwall(8, -2, 8, 0.5, 0); rwall(34, -2, 34, 0.5, 0);
+    rail(8.3, -2, 12.7, -2, T1[4] + 0.12); rail(16.8, -2, 33.7, -2, T1[4] + 0.12);
+    rail(14, -27.7, 14, -19.3, T2[4] + 0.12); rail(14.3, -19, 29.2, -19, T2[4] + 0.12); rail(32.8, -19, 35.7, -19, T2[4] + 0.12);
+    // the hill's face over the tunnel: dressed stone, its top following the hill; the big arch over the river (its ring of stones, the
+    // keystone's carved carp leaping), the dark of the tunnel inside, the river running out of it
+    const ZC = 24.3, RA = 6.3, YS = 0.8, Z0 = ZC - RA, Z1 = ZC + RA;
+    const archTop = z => (Math.abs(z - ZC) < RA ? YS + Math.sqrt(RA * RA - (z - ZC) * (z - ZC)) : -3.2);
+    for (let z = -45; z < 62; ) {
+      const inA = z >= Z0 - 1e-6 && z < Z1 - 1e-6, st = inA ? 0.6 : 1.5, z1 = Math.min(inA ? Z1 : z < Z0 ? Z0 : 62, z + st), zm = (z + z1) / 2;
+      const top = Math.max(hh(FX + 0.45, z), hh(FX + 0.45, z1), hh(46, zm)) + 0.25, bot = inA ? Math.max(archTop(z), archTop(z1)) : -3.2;
+      if (top > bot + 0.05) Bt.box(FX + 1.35, (top + bot) / 2, zm, 2.7, top - bot, z1 - z + 0.01, (Math.floor(z / 1.5) & 1) ? '#7d776d' : '#77716a', { ink: 0.03 });
+      z = z1;
+    }
+    for (let y = 1.6, r = 0; y < 10.5; y += 1.25, r++) {
+      Bt.box(FX - 0.01, y, 4.6, 0.02, 0.05, 25.2, '#6a645c', { ink: 0 });
+      for (let z = -8 + (r % 2) * 1.3; z < 17.1; z += 2.6) if (y + 1.25 < 10.6) Bt.box(FX - 0.01, y + 0.62, z, 0.02, 1.2, 0.05, '#6a645c', { ink: 0 });
+    }
+    {
+      const R = rng(29);
+      for (const [z, s] of [[-7.5, 1.2], [-0.5, 1.0], [6.8, 1.35], [13.6, 1.1], [34.5, 1.25], [-19, 1.1]]) {
+        const yt = Math.max(hh(FX + 0.45, z), hh(46, z)) + 0.25;
+        Bt.ball(FX + 0.9, yt + 0.25, z, 1.0 * s, 0.75 * s, 1.5 * s, '#4a6640', { ink: 0.03, lo: true }).ball(FX + 1.6, yt + 0.45, z + 0.8 * s, 0.8 * s, 0.6 * s, 0.9 * s, '#557448', { ink: 0.02, lo: true });
+        for (let k = 0; k < 6; k++) {
+          const zz = z - 1.25 * s + k * 0.5 * s, len = (1.2 + R() * 2.6) * s;
+          Bt.box(FX - 0.03, yt - len / 2, zz, 0.06, len, 0.26, k % 2 ? '#3f5a3a' : '#4a6a42', { ink: 0 }).ball(FX - 0.06, yt - len, zz, 0.12, 0.2, 0.18, '#557448', { ink: 0, lo: true });
+        }
+      }
+    }
+    lineS(FX + 0.25, -30, FX + 0.25, 18, 0.35);
+    {
+      const N = 16;
+      for (let i = 0; i <= N; i++) {
+        const a = PI * i / N, rr = RA + 0.42, z = ZC + Math.cos(a) * rr, y = YS + Math.sin(a) * rr, key = i === N / 2;
+        Bt.box(FX - 0.15, y, z, 0.62, key ? 1.35 : 0.95, key ? 1.15 : 0.82, key ? '#b2aa9a' : i % 2 ? '#9a948a' : '#8b857b', { ink: 0.03, rx: -(a - PI / 2) });
+      }
+      for (const z of [Z0 - 0.35, Z1 + 0.35]) Bt.box(FX - 0.15, (YS - 3.2) / 2, z, 0.62, YS + 3.2, 0.72, '#8b857b', { ink: 0.03 });
+      // the keystone's carp, carved in relief and once painted (its gold-red gone soft): leaping, its head up toward the north
+      Bt.at(FX - 0.5, YS + RA + 0.55, ZC - 0.1, 0, () => Bt.atM(new THREE.Matrix4().makeRotationX(0.42), () => {
+        Bt.ball(0, 0, 0, 0.16, 0.42, 1.0, '#c98e62', { ink: 0.03 }).ball(0, -0.12, -0.05, 0.17, 0.2, 0.7, '#ddb07a', { ink: 0 });
+        for (const s of [-1, 1]) Bt.box(0, s * 0.42, 1.18, 0.1, 0.62, 0.26, '#b8734a', { rx: s * 0.6, ink: 0.02 });
+        Bt.box(0, 0.5, 0.1, 0.08, 0.36, 0.9, '#b8734a', { rx: -0.1, ink: 0.015 });
+        Bt.ball(-0.12, 0.12, -0.72, 0.05, 0.07, 0.07, INK, { ink: 0 });
+        for (let k = 0; k < 4; k++) Bt.cyl(-0.13, 0.04, 0.42 - k * 0.28, 0.16, 0.02, '#a8653e', { rz: PI / 2, ink: 0 });
+        Bt.bar(-0.05, -0.18, -0.95, -0.05, -0.55, -1.3, 0.035, '#ddb07a', { ink: 0.006 });
+      }));
+      // inside: the tunnel's dark (its walls, the vault's underside, the far dark), the river running in under it
+      Bt.box(48, 3.4, Z0 - 0.3, 9.4, 13, 0.6, '#1c2126', { ink: 0 }).box(48, 3.4, 30.3, 9.4, 13, 0.6, '#1c2126', { ink: 0 }).box(52.6, 3.4, ZC, 0.4, 13, 14, '#0b0e11', { ink: 0 });
+      for (let i = 0; i < 12; i++) { const a = PI * (i + 0.5) / 12, z = ZC + Math.cos(a) * (RA + 0.3), y = YS + Math.sin(a) * (RA + 0.3); Bt.box(48, y, z, 9.4, 0.4, 1.8, '#161a1f', { ink: 0, rx: -(a - PI / 2) }); }
+      for (const z of [ZC - 3.2, ZC + 2.6]) { Bt.box(47.2, 4.4, z, 0.06, 3.8, 0.06, '#3b302a', { ink: 0 }); Bt.box(47.2, 2.4, z, 0.14, 0.18, 0.14, '#3b302a', { ink: 0 }); }
+      // the river out of the dark: a trickle until it's up; then running strong
+      const fl = up ? [[19.6, 13], [21.4, 10], [23.0, 14], [24.6, 12], [26.2, 13.5], [27.8, 10], [29.2, 9]] : [[23.6, 5.5], [25.2, 4.2]];
+      for (const [z, len] of fl) K.SH.push([FX + 1.0, z, '#9fc7d0', -1, 0, len]);
+    }
+    // the water gauge on the arch's north side, standing in the river (the red line: where the water should be), its little plate
+    { const g = sign('', 0.36, 5.2, { draw: drawGauge, drawKey: 'gauge', bg: '#f3eee2', px: 64, edge: '#3b302a' }); g.position.set(FX - 0.22, -0.6, Z0 + 0.42); g.rotation.y = -PI / 2; K.root.add(g); }
+    for (const y of [-1.4, 0.6, 1.8]) Bt.box(FX - 0.12, y, Z0 + 0.2, 0.2, 0.08, 0.5, '#3b302a', { ink: 0.01 });
+    Bt.box(FX - 0.16, 1.65, Z0 - 1.1, 0.08, 0.5, 1.0, '#3e2a22', { ink: 0.02 });
+    K.board('gauge', FX - 0.21, 1.65, Z0 - 1.1, -PI / 2, 0.9, 0.42, { bg: '#3e2a22', fg: '#ffe6b0', px: 256 });
+    if (hasCard('gauge')) K.read('gauge', FX - 1.6, Z0 - 1.4);
+    // the iron door beside the arch: its stone frame and lintel, the door (iron bands, rivets, a big lock); locked, the «keep out» notice
+    // on it and on a board; from tunnelOpen, ajar (dark inside), a lantern lit by it
+    {
+      const dz = 5, Wd = 1.7, Hd = 2.8;
+      for (const s of [-1, 1]) Bt.box(FX - 0.18, Hd / 2 + 0.1, dz + s * (Wd / 2 + 0.3), 0.5, Hd + 0.2, 0.55, '#5e5a55', { ink: 0.03 });
+      Bt.box(FX - 0.2, Hd + 0.45, dz, 0.55, 0.55, Wd + 1.3, '#5e5a55', { ink: 0.03 }).box(FX - 0.5, Hd + 0.82, dz, 0.9, 0.12, Wd + 1.6, '#3f4248', { ink: 0.02 });
+      Bt.box(FX - 0.35, 0.06, dz, 0.9, 0.12, Wd + 0.8, STONE_L, { ink: 0.02 });
+      const leaf = Bt2 => {
+        Bt2.box(0, 0, 0, Wd, Hd, 0.12, '#3d4a48', { ink: 0.02 });
+        for (const y of [-1.0, 0, 1.0]) Bt2.box(0, y, 0.07, Wd + 0.02, 0.14, 0.03, '#2c3533', { ink: 0 });
+        for (const y of [-1.0, 0, 1.0]) for (let i = 0; i < 6; i++) Bt2.ball(-Wd / 2 + 0.14 + i * (Wd - 0.28) / 5, y, 0.09, 0.03, 0.03, 0.02, '#6a7270', { ink: 0 });
+        Bt2.box(Wd / 2 - 0.25, -0.05, 0.1, 0.2, 0.32, 0.06, '#8a7a4a', { ink: 0.01 }).cyl(Wd / 2 - 0.25, -0.05, 0.14, 0.05, 0.03, INK, { rx: PI / 2, ink: 0 });
+      };
+      if (!open) {
+        Bt.at(FX - 0.08, Hd / 2 + 0.1, dz, -PI / 2, () => leaf(Bt));
+        K.board('irondoor', FX - 0.16, 1.85, dz - 0.15, -PI / 2, 0.62, 0.42, { bg: '#f3ead6', fg: '#a8302a', px: 256 });
+        Bt.at(41.2, 0, 2.9, 0, () => { Bt.cyl(0, 0.75, 0, 0.06, 1.5, WOODD, { ink: 0.015 }); Bt.box(0, 1.45, 0, 0.08, 0.62, 1.1, '#6b5444', { ink: 0.02 }); });
+        K.board('irondoor', 41.15, 1.45, 2.9, -PI / 2, 1.0, 0.54, { bg: '#f3ead6', fg: '#a8302a', px: 384 }); K.C(41.2, 2.9, 0.12);
+        if (hasCard('irondoor')) K.read('irondoor', 40.0, 3.4);
+      } else {
+        Bt.box(FX - 0.07, Hd / 2 + 0.1, dz, 0.08, Hd, Wd, '#07090b', { ink: 0 });
+        const a = 1.75, hx = FX - 0.1, hz = dz - Wd / 2, ex = hx - Math.sin(a) * Wd, ez = hz + Math.cos(a) * Wd, ry = Math.atan2(-(ez - hz), ex - hx);
+        Bt.at((hx + ex) / 2, Hd / 2 + 0.1, (hz + ez) / 2, ry, () => leaf(Bt));
+        K.S((hx + ex) / 2, (hz + ez) / 2, Wd / 2, 0.1, ry);
+        Bt.bar(FX - 0.05, 2.5, dz + Wd / 2 + 0.75, FX - 0.6, 2.5, dz + Wd / 2 + 0.75, 0.05, '#3a3036', { ink: 0.01 });
+        hang(Bt, HL, FX - 0.6, 2.47, dz + Wd / 2 + 0.75, 0.14, 'orange', 0.7, { k: 0.65 });
+      }
+      for (const s of [-1, 1]) { stoneLantern(Bt, HL, FX - 1.2, dz + s * 2.6, 0.75); K.S(FX - 1.2, dz + s * 2.6, 0.24, 0.24); }
+    }
+    // the river's north bank: the quay's wall (west of the shingle, and east of it to the arch), mud at its foot, the boat stuck on it;
+    // the shingle reach between (sloping into the water; its sides walled)
+    wallRun(Bt, 'x', -45, -1, 18, 1); wallRun(Bt, 'x', 23, FX, 18, 1);
+    wallRun(Bt, 'z', 12, 18, -1, 1); wallRun(Bt, 'z', 12, 18, 23, -1);
+    mudflat(Bt, -36, 19.0, 8, 1.8, 0, 6, 31); mudflat(Bt, -12, 18.9, 12, 1.6, 0, 5, 32); mudflat(Bt, 33, 19.1, 9, 2.0, 0, 4, 33); mudflat(Bt, 28, 24.5, 12, 3.4, 0.15, 5, 34); mudflat(Bt, 4, 29.0, 14, 1.8, 0, 5, 35);
+    oldBoat(K, 13.5, 21.0, 0.18, { tilt: 0.2, roof: false });
+    {
+      const L = Math.hypot(SHR[3] - SHR[2], 2.4), a = Math.atan2(2.4, SHR[3] - SHR[2]);
+      Bt.box((SHR[0] + SHR[1]) / 2, -1.2 - 0.1 * Math.cos(a), (SHR[2] + SHR[3]) / 2 - 0.1 * Math.sin(a), SHR[1] - SHR[0] - 0.2, 0.2, L, '#a39a86', { ink: 0, rx: a });
+      const R = rng(41);
+      for (let i = 0; i < 70; i++) { const x = SHR[0] + 0.5 + R() * (SHR[1] - SHR[0] - 1), z = SHR[2] + 0.3 + R() * (SHR[3] - SHR[2] - 0.6), y = -shk * (z - SHR[2]); Bt.ball(x, y + 0.03, z, 0.09 + R() * 0.12, 0.05, 0.08 + R() * 0.1, ['#8a8272', '#b5ac98', '#6f6a60', '#c8bea8'][i % 4], { ink: 0, lo: true }); }
+      // the nets on their poles, the fisher's baskets, a little rowboat upside down
+      for (const [a0, b0] of [[[1.6, 14.4], [5.8, 16.0]], [[8.6, 15.6], [13.0, 14.6]], [[15.8, 13.3], [20.4, 15.0]]]) { netPoles(Bt, a0, -shk * (a0[1] - SHR[2]), b0, -shk * (b0[1] - SHR[2])); K.C(a0[0], a0[1], 0.12); K.C(b0[0], b0[1], 0.12); }
+      for (const [x, z] of [[6.6, 12.9], [7.4, 13.3]]) { const y = -shk * (z - SHR[2]); Bt.cyl(x, y + 0.22, z, 0.3, 0.44, '#b89a5a', { ink: 0.015 }).cyl(x, y + 0.45, z, 0.32, 0.04, '#8a6a3a', { ink: 0 }); K.C(x, z, 0.32); }
+      Bt.ball(19.4, -shk * (12.8 - SHR[2]) + 0.22, 12.8, 1.45, 0.34, 0.6, '#6b4a32', { ry: 0.25, ink: 0.025 }); K.S(19.4, 12.8, 1.45, 0.6, 0.25);
+      pm.circ(4, 15, 0.4, '#9a9a86').circ(11, 15, 0.4, '#9a9a86').circ(18, 14, 0.4, '#9a9a86');
+    }
+    // the ferry's pier (the fifth stop, from riverUp; at low water its ladder stands in the mud)
+    const J = jetty(Bt, HL, K.SH, { ex: -28, ez: 18, dx: 0, dz: 1, len: 4.4, w: 2.8 });
+    K.board('ferry', J.sign[0], J.sign[1], J.sign[2], J.sign[3], 1.3, 0.44, { bg: '#7a2f2a', fg: '#fff3d8', px: 384 }); K.C(J.sign[0], J.sign[2] + 0.08, 0.12); K.read('ferry', J.read[0], J.read[1]);
+    K.grounds.push((x, z) => (x >= J.rect[0] && x <= J.rect[1] && z >= J.rect[2] && z <= J.rect[3] ? 0.14 : null));
+    pm.rect(J.rect[0], J.rect[1], J.rect[2], J.rect[3], '#8a6a4a', true);
+    // the water's solids (less the pier), the shingle's edge (higher water: nearer), the water itself (on out of the pad; into the tunnel)
+    const shLim = Math.min(17.6, SHR[2] + (-WL - 0.25) / shk);
+    waterSolids(K.S, -45, FX, 18, 30, [J.hole]); area(K.S, SHR[0], SHR[1], shLim, 18);
+    K.wat.push([-420, 52.6, 18, 30], [SHR[0], SHR[1], 15.4, 18]);
+    // the dragon boat shed: posts, its long roof (fading over you), the back wall on the quay, the west end's paddle rack; the two boats
+    // on trestles, heads east; the drum out front by the captain's spot, the team's board over the front
+    {
+      const x0 = -20, x1 = -3, z0 = 9.6, z1 = 17.2, EY = 3.4;
+      for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 4) for (const z of [z0, z1]) { Bt.box(x, EY / 2, z, 0.22, EY, 0.22, '#5a4030', { ink: 0.02 }); K.C(x, z, 0.16); }
+      Bt.box((x0 + x1) / 2, EY - 0.1, z0, x1 - x0 + 0.3, 0.24, 0.26, '#5a4030', { ink: 0.02 }).box((x0 + x1) / 2, EY - 0.1, z1, x1 - x0 + 0.3, 0.24, 0.26, '#5a4030', { ink: 0.02 });
+      for (let x = x0 + 0.6; x < x1; x += 0.62) Bt.box(x, EY / 2 - 0.1, z1 + 0.06, 0.56, EY - 0.3, 0.06, x % 2 > 1 ? '#6b5444' : '#634d3e', { ink: 0.005 });
+      for (let z = z0 + 0.5; z < z1; z += 0.62) Bt.box(x0 - 0.06, EY / 2 - 0.1, z, 0.06, EY - 0.3, 0.56, '#634d3e', { ink: 0.005 });
+      K.S(x0 - 0.06, (z0 + z1) / 2, 0.15, (z1 - z0) / 2); K.S((x0 + x1) / 2, z1 + 0.06, (x1 - x0) / 2, 0.15);
+      const Bo = Batch(); K.over = Bo;
+      Bo.roof((x0 + x1) / 2, EY, (z0 + z1) / 2, x1 - x0 + 1.4, 1.9, z1 - z0 + 1.6, ROOF, { ink: 0.05 }).box((x0 + x1) / 2, EY + 1.95, (z0 + z1) / 2, x1 - x0 + 1.1, 0.22, 0.3, RIDGE, { ink: 0.03 });
+      for (const s of [-1, 1]) Bo.bar((x0 + x1) / 2 + s * ((x1 - x0) / 2 + 0.3), EY + 1.95, (z0 + z1) / 2, (x0 + x1) / 2 + s * ((x1 - x0) / 2 + 1.0), EY + 2.3, (z0 + z1) / 2, 0.2, RIDGE, { t2: 0.26, ink: 0.03 });
+      for (const [bz, hull, sc] of [[12.1, '#8a3a26', '#3f8a5a'], [15.0, '#2f5a7a', '#c9a04a']]) {
+        for (const tx of [-15.2, -11.3, -7.4]) Bt.box(tx, 0.22, bz, 0.12, 0.44, 1.3, WOODD, { ink: 0.01 }).box(tx, 0.44, bz, 0.3, 0.06, 1.4, WOOD, { ink: 0.01 });
+        Bt.at(-11.3, 0.47, bz, 0, () => dragonBoat(Bt, { hull, sc }));
+        K.S(-11.3, bz, 5.6, 0.68);
+      }
+      for (let i = 0; i < 7; i++) { const z = z0 + 1.2 + i * 0.75; Bt.bar(x0 + 0.25, 0.1, z, x0 + 0.45, 2.1, z + 0.1, 0.05, '#a07a52', { ink: 0.006 }).box(x0 + 0.24, 0.45, z, 0.04, 0.6, 0.2, '#c0563a', { rz: -0.1, ink: 0.006 }); }
+      Bt.box(x0 + 0.3, 2.2, (z0 + z1) / 2, 0.1, 0.08, z1 - z0 - 1, '#5a4030', { ink: 0.008 });
+      drum(Bt, -7.4, 0, 8.7, 0, 1.0); K.C(-7.4, 8.7, 0.48);
+      Bt.box(-11.5, 2.85, z0 - 0.15, 2.6, 0.68, 0.08, '#3e2a22', { ink: 0.02 });
+      K.board('team', -11.5, 2.85, z0 - 0.2, PI, 2.4, 0.56, { bg: '#7a2f2a', fg: '#ffe6b0', px: 512 });
+      if (hasCard('team')) K.read('team', -14.2, 8.6);
+      pm.rect(x0, x1, z0, z1, '#6b5444', true);
+    }
+    // the path's lamps (by the river, their light on the water), the willows, the board at the path's start
+    for (const x of [-38.5, -21.5, 27.5, 36.5]) lampPost(K, x, 17.1, { arm: [0, 0.5], sh: [0, 1, 0.75] });
+    lampPost(K, -30, 2.4, { k: 'cream', arm: [0, 0.5] }); lampPost(K, 4, 2.4, { k: 'cream', arm: [0, 0.5] });
+    K.wil.push({ x: -43.4, z: 16.6, ry: -PI / 2, s: 1.0 }, { x: 24.8, z: 16.4, ry: -PI / 2, s: 0.95 }); K.C(-43.4, 16.6, 0.4); K.C(24.8, 16.4, 0.4);
+    // the far bank (south of the river, out of reach): willows leaning over the water, reeds, a few rocks
+    {
+      const R = rng(67);
+      for (const [x, s] of [[-36, 1.0], [-14, 0.9], [9, 1.05], [31, 0.95]]) K.wil.push({ x, z: 31.4, ry: PI / 2, s });
+      for (let i = 0; i < 14; i++) { const x = -44 + R() * 86, z = 30.5 + R() * 1.4; for (let k = 0; k < 5; k++) { const a = R() * TAU2, h = 0.8 + R() * 0.7; Bt.bar(x + Math.cos(a) * 0.15, -0.1, z + Math.sin(a) * 0.15, x + Math.cos(a) * 0.4, h, z + Math.sin(a) * 0.4, 0.04, k % 2 ? '#6f8248' : '#7d8a52', { ink: 0 }); } }
+      for (let i = 0; i < 8; i++) { const x = -42 + R() * 84, s = 0.4 + R() * 0.5; Bt.ball(x, s * 0.15, 31 + R() * 2, s * 1.2, s * 0.6, s, '#7d7a74', { ink: 0.02, lo: true }); }
+    }
+    Bt.at(-37.6, 0, 2.3, 0, () => { Bt.cyl(0, 1.0, 0, 0.07, 2.0, WOODD, { ink: 0.015 }); Bt.box(0, 1.6, 0, 0.08, 0.6, 1.5, '#3e2a22', { ink: 0.02 }); });
+    K.board('hill', -37.65, 1.6, 2.3, -PI / 2, 1.4, 0.5, { bg: '#3e2a22', fg: '#ffd88a', px: 384 }); K.C(-37.6, 2.3, 0.12);
+    if (hasCard('hill')) K.read('hill', -39.0, 3.4);
+    // in front of the tunnel's mouth: the engineer's surveying level on its tripod, her case
+    Bt.at(38.8, 0, 13.6, 0.4, () => {
+      for (let i = 0; i < 3; i++) { const a = i / 3 * TAU2; Bt.bar(0, 1.25, 0, Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45, 0.04, '#c9a24a', { ink: 0.008 }); }
+      Bt.box(0, 1.36, 0, 0.36, 0.16, 0.16, '#e0b030', { ink: 0.012 }).cyl(0.2, 1.38, 0, 0.05, 0.12, INK, { rz: PI / 2, ink: 0 });
+    });
+    K.C(38.8, 13.6, 0.4);
+    Bt.box(40.0, 0.2, 12.4, 0.9, 0.4, 0.55, '#3a5a7a', { ink: 0.015, ry: 0.3 }).box(40.0, 0.42, 12.4, 0.3, 0.05, 0.1, '#c9c2b2', { ink: 0, ry: 0.3 }); K.S(40.0, 12.4, 0.5, 0.32, 0.3);
+    // the keeper's terrace: his hut (dark wood on a stone base, a dim lamp in the window), a bench by the door, his woodpile, the rain
+    // barrel, his vegetable rows, a rod leaning; his lantern pole (seven years dark; lit with keeperLamp)
+    {
+      const y = T1[4];
+      Bt.at(0, y, 0, 0, () => house(Bt, HL, { x: 21.2, z: -10.4, w: 6.4, d: 4.2, fl: 1, face: 's', door: -0.5, lit: 0.45, wall: '#7a6450', roof: '#4a4440', seed: 77 }));
+      K.S(21.2, -10.4, 3.35, 2.25);
+      Bt.at(0, y, 0, 0, () => bench(Bt, 17.4, -7.6, 0, 1.6)); K.S(17.4, -7.6, 0.85, 0.3);
+      for (let i = 0; i < 9; i++) Bt.cyl(26.2 + (i % 3) * 0.32, y + 0.17 + Math.floor(i / 3) * 0.3, -11.6, 0.15, 1.1, i % 2 ? '#8a6a4a' : '#7a5a3a', { rx: PI / 2, ink: 0.01 });
+      K.S(26.5, -11.6, 0.6, 0.6);
+      Bt.cyl(16.6, y + 0.45, -11.2, 0.36, 0.9, '#5a4a3a', { ink: 0.02 }).cyl(16.6, y + 0.91, -11.2, 0.3, 0.02, '#2c4450', { ink: 0 }); K.C(16.6, -11.2, 0.4);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) Bt.ball(9.6 + j * 0.8, y + 0.15, -11.8 + i * 1.0, 0.22, 0.18, 0.22, (i + j) % 3 ? '#5f8a46' : '#4f7a3e', { ink: 0.008, lo: true });
+      Bt.box(12, y + 0.05, -10.3, 5.6, 0.1, 4.2, '#5a4a38', { ink: 0 }); K.S(12, -10.3, 2.8, 2.1);
+      Bt.bar(24.55, y + 0.1, -8.5, 24.75, y + 2.9, -8.75, 0.04, '#8a6a4a', { ink: 0.006 });
+      const px = 26.2, pz = -6.8;
+      Bt.box(px, y + 0.15, pz, 0.5, 0.3, 0.5, STONE, { ink: 0.02 }).cyl(px, y + 2.35, pz, 0.09, 4.7, '#5a4a3c', { ink: 0.02 });
+      Bt.bar(px, y + 4.5, pz, px - 1.0, y + 4.5, pz, 0.07, '#5a4a3c', { ink: 0.01 }).bar(px, y + 3.9, pz, px - 0.65, y + 4.47, pz, 0.05, '#5a4a3c', { ink: 0.01 });
+      if (lamp) { const p = hang(Bt, HL, px - 0.9, y + 4.47, pz, 0.2, 'gold', 1.15, { k: 0.85 }); HL.push([p[0], p[1], p[2], LC.gold, 0.5, true]); }
+      else {
+        const ly = y + 3.86;
+        Bt.box(px - 0.9, y + 4.32, pz, 0.025, 0.3, 0.025, INK, { ink: 0 }).ball(px - 0.9, ly, pz, 0.34, 0.41, 0.34, '#8f887a', { ink: 0.025, lo: true });
+        Bt.cyl(px - 0.9, ly + 0.41, pz, 0.17, 0.08, '#2f2622', { ink: 0 }).cyl(px - 0.9, ly - 0.41, pz, 0.17, 0.08, '#2f2622', { ink: 0 });
+        Bt.box(px - 0.7, ly - 0.08, pz + 0.2, 0.2, 0.34, 0.04, '#5e574c', { ink: 0, ry: 0.5 });
+      }
+      K.C(px, pz, 0.28);
+      Bt.box(20.7, y + 2.78, -8.27, 1.0, 0.44, 0.06, '#3e2a22', { ink: 0.02 });
+      K.board('hut', 20.7, y + 2.78, -8.23, 0, 0.92, 0.38, { bg: '#3e2a22', fg: '#ffe6b0', px: 256 });
+      if (hasCard('hut')) K.read('hut', 22.4, -7.1);
+    }
+    // the lookout on the hill's shoulder: a little pavilion (red posts, a hipped roof, its corners turned up), a bench inside facing west
+    // over the town, a crooked pine, a stone lantern, its board by the stair's top
+    {
+      const y = T2[4], cx = 18.2, cz = -23.8, hw = 1.55;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { Bt.cyl(cx + sx * hw, y + 1.35, cz + sz * hw, 0.11, 2.7, '#7d3a2c', { ink: 0.02 }); K.C(cx + sx * hw, cz + sz * hw, 0.16); }
+      const Bo = K.over;
+      Bo.box(cx, y + 2.72, cz, 2 * hw + 0.5, 0.16, 2 * hw + 0.5, '#5a2f2a', { ink: 0.02 }).pyr(cx, y + 2.8, cz, 2 * hw + 1.9, 1.5, 2 * hw + 1.9, ROOF, { ink: 0.05 });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bo.bar(cx + sx * (hw + 0.55), y + 2.82, cz + sz * (hw + 0.55), cx + sx * (hw + 1.25), y + 3.2, cz + sz * (hw + 1.25), 0.12, ROOF, { t2: 0.24, ink: 0.03 });
+      Bo.ball(cx, y + 4.4, cz, 0.16, 0.22, 0.16, '#c9a24a', { ink: 0.015 });
+      Bt.at(0, y, 0, 0, () => bench(Bt, cx + 0.7, cz, -PI / 2, 2.0)); K.S(cx + 0.7, cz, 0.3, 1.05);
+      pine(Bt, 21.5, y, -27.0, 1.25, 0.25); K.C(21.5, -27.0, 0.4);
+      stoneLantern(Bt, HL, 34.6, -20.6, 0.8, y); K.S(34.6, -20.6, 0.26, 0.26);
+      Bt.at(33.6, y, -21.6, 0, () => { Bt.cyl(0, 0.8, 0, 0.06, 1.6, WOODD, { ink: 0.015 }); Bt.box(0, 1.35, 0, 0.08, 0.52, 1.2, '#3e2a22', { ink: 0.02 }); });
+      K.board('lookout', 33.55, y + 1.35, -21.6, -PI / 2, 1.1, 0.44, { bg: '#3e2a22', fg: '#ffd88a', px: 384 }); K.C(33.6, -21.6, 0.12);
+      if (hasCard('lookout')) K.read('lookout', 32.3, -21.4);
+      pm.rect(cx - hw, cx + hw, cz - hw, cz + hw, '#7d3a2c', true);
+    }
+    // the hillside's pines, rocks, a few bamboo clumps; pines on the hill over the face
+    {
+      const R = rng(53);
+      for (const [x, z, s] of [[-41, -6, 1.1], [-33, -14, 1.3], [-25, -5, 1.0], [-16, -18, 1.4], [-8, -9, 1.1], [0, -22, 1.3], [3, -5, 0.9], [-36, -24, 1.2], [-20, -27, 1.1], [6, -27, 1.2], [39, -8, 1.2], [39, -24, 1.3], [41, -16, 1.0]])
+        pine(Bt, x, hh(x, z) - 0.1, z, s, (R() - 0.5) * 0.4);
+      for (const [x, z, s] of [[50, -6, 1.6], [56, 10, 1.8], [52, 26, 1.5], [62, -14, 1.7], [49, 38, 1.4]]) pine(Bt, x, hh(x, z) - 0.2, z, s, (R() - 0.5) * 0.3);
+      for (const [x, z] of [[-29, -3], [-12, -3.5], [-2, -14], [-38, -16]]) for (let i = 0; i < 7; i++) { const bx = x + (R() - 0.5) * 1.6, bz = z + (R() - 0.5) * 1.6, hgt = 3.5 + R() * 2.5; Bt.cyl(bx, hh(bx, bz) + hgt / 2 - 0.2, bz, 0.05, hgt, '#6f8a4a', { ink: 0.008, rz: (R() - 0.5) * 0.12 }).ball(bx, hh(bx, bz) + hgt - 0.3, bz, 0.55, 0.9, 0.55, '#5f7e46', { ink: 0.01, lo: true }); }
+      for (let i = 0; i < 16; i++) { const x = -44 + R() * 50, z = -28 + R() * 26; if (inR([6, 38, -30, 0], x, z)) continue; const s = 0.4 + R() * 0.7; Bt.ball(x, hh(x, z) + s * 0.2, z, s * 1.3, s * 0.7, s, ['#7d7a74', '#8a857c', '#6f6c66'][i % 3], { ink: 0.02, lo: true }); }
+    }
+    // the town's lanterns far below in the west (the lookout's view), over the roofs far() puts there
+    {
+      const R = rng(61), N = 90, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), c = new THREE.Color();
+      for (let i = 0; i < N; i++) { const a = 2.55 + R() * 1.25, r = 48 + R() * 110; pos.set([Math.cos(a) * r, 2.4 + R() * 3.6, Math.sin(a) * r], i * 3); c.set(['#ffad55', '#ff6b4d', '#ffd166', '#ffe7b3'][i % 4]).multiplyScalar(0.85); col.set([c.r, c.g, c.b], i * 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.7, map: TK.glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+      pts.frustumCulled = false; K.root.add(pts);
+    }
+    K.grounds.push(gy);
+    // the spots
+    K.spot('foot', -31, 5.8, PI / 2); K.spot('shed', -11.5, 8.85, PI); K.spot('bank', 9.6, 13.4, PI); K.spot('hut', 20.6, -5.6, 0);
+    K.spot('mouth', 36.6, 11.4, PI / 2); K.spot('lookout', 15.7, -23.8, -PI / 2); K.spot('entry', -40, 5.8, PI / 2); K.spot('toOld', -43.5, 5.8, PI / 2);
+    K.spot('ironDoor', 40.9, 5.0, PI / 2); K.spot('pier', J.spot.x, J.spot.z, J.spot.yaw); K.spots.boatAt = J.boatAt;
+    far(K.root, { pad: [90, 60], cuts: [[-420, FX, 18, 30], [FX, 53.5, 17.7, 30.3]], avoid: [[-130, 230, -300, 0.5], [FX, 300, -300, 80]], tower: polar(P, TOWER_W[0], TOWER_W[1]),
+      hills: HILLS, town: [[2.45, 1.45, 45, 165, 70], [1.15, 1.2, 40, 110, 16]], near: 3, seed: 13, trees: 40 });
+    // (the walk box takes in the ferry's pier, z 18 → 22.4: the water round it is solid)
+    return finish(K, { walk: [-44.6, 43.0, -27.6, 22.6] });
+  };
+  // ------------------------------------------------------------ the tunnel (140 × 24, indoors, dark): the old river tunnel under the hill. A
+  // stone towpath along its north side (y 0, z −11.4…0), the dark water along the south (z 0…11.4), five rooms in a row from the iron door
+  // in the west to the Dragon Gate in the east: the door room, the sluice hall (the inner sluice gate, its three levers), the echo gallery
+  // (three lantern posts, the iron grille), the silt chamber (the mound, the stuck old boat) and the Dragon Gate (the murk's whirl until
+  // the carp is free; then the carp circling in the cave lake behind it). No ceiling: the vault's ribs fade over you, the dark above is the
+  // fog. Warm lantern pools in the blue-black: the hall's lanterns always, the gallery's posts with tLamps, the chamber's with tSilt, the
+  // gate's with tCarp; with riverUp all of them, the water higher and clear, no silt. Its parts for the scenes, on the build: parts { murk
+  // (the whirl, the towpath's murk and its haze: one group), glint, carp (VESB.carp's, circling; null until tCarp), panel (the Dragon
+  // Gate's sluice: raise its position.y to open it), wheel (turn its rotation.x) }.
+  B.tunnel = (P, T) => {
+    const K = frame(P, T), Bt = K.Bt, HL = K.HL, pm = K.pm, Bo = Batch(); K.over = Bo; K.overShadow = false;
+    const open = flagOf(T, 'tunnelOpen'), up = flagOf(T, 'riverUp'), on = k => up || flagOf(T, k);
+    const sluice = on('tSluice'), lamps = on('tLamps'), grilleOpen = on('tGrille'), calm = on('tSilt'), free = on('tCarp');
+    WL = up ? -0.75 : -1.4; WCLEAR = free; WTINT = free ? '#7f9399' : '#55656b';
+    const wl = WL;                     // (the water's height for the scenes' anims: WL itself is the town's again once the build is made)
+    const ZN = -11.4, ZS = 11.4, XW = -70, XE = 70, XG = 58.6, XL = 61.4, PL = [];
+    const R = rng(83);
+    // solids in ≤10 m pieces along an axis-aligned line
+    const lineS = (x0, z0, x1, z1, t = 0.3) => { const ax = Math.abs(x1 - x0) > Math.abs(z1 - z0), L = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0)), n = Math.max(1, Math.ceil(L / 10)), a0 = ax ? Math.min(x0, x1) : Math.min(z0, z1); for (let i = 0; i < n; i++) { const m = a0 + (i + 0.5) * L / n; if (ax) K.S(m, z0, L / n / 2, t); else K.S(x0, m, t, L / n / 2); } };
+    // a dressed-stone wall along x, its face at z toward dir (+1: the face looks +z), h tall: its courses and staggered joints
+    const wallX = (x0, x1, z, dir, h, c1 = '#5c5961', c2 = '#56535b') => {
+      const n = Math.max(1, Math.ceil((x1 - x0) / 10)), st = (x1 - x0) / n;
+      for (let i = 0; i < n; i++) Bt.box(x0 + (i + 0.5) * st, (h - 2.4) / 2, z - dir * 0.4, st + 0.02, h + 2.4, 0.8, i % 2 ? c2 : c1, { ink: 0.02 });
+      for (let y = 0.85, r = 0; y < h - 0.3; y += 0.85, r++) {
+        Bt.box((x0 + x1) / 2, y, z + dir * 0.006, x1 - x0, 0.045, 0.02, '#3d3b43', { ink: 0 });
+        for (let x = x0 + 0.9 + (r % 2) * 0.85; x < x1 - 0.2; x += 1.7) Bt.box(x, y - 0.425, z + dir * 0.006, 0.045, 0.8, 0.02, '#3d3b43', { ink: 0 });
+      }
+    };
+    // a rough rock wall along x (the caves): a dark backing, boulders heaped against it
+    const rockX = (x0, x1, z, dir, h) => {
+      Bt.box((x0 + x1) / 2, (h - 2.4) / 2, z - dir * 0.7, x1 - x0, h + 2.4, 0.6, '#36343a', { ink: 0 });
+      for (let x = x0 + 0.7; x < x1 - 0.3; x += 1.5 + R() * 1.1) for (let y = 0.3; y < h; y += 1.3 + R() * 0.8) {
+        const s = 0.85 + R() * 0.6;
+        Bt.ball(x + (R() - 0.5) * 0.5, y, z - dir * (0.35 + R() * 0.2), s * 1.1, s * 0.78, s * 0.62, ['#4a474d', '#423f46', '#504c52', '#3c3940'][Math.floor(R() * 4)], { ink: 0.022, lo: true, ry: (R() - 0.5) * 0.8 });
+      }
+    };
+    // a vault rib across the tunnel (overhead: it fades over you), its feet on the walls' tops (H), rising S to its crown
+    const rib = (x, H, S, w = 0.8, c = '#4a4750') => {
+      const N = 12, Pt = u => [ZN - 0.3 + u * (ZS - ZN + 0.6), H + S * (1 - Math.pow(2 * u - 1, 2))];
+      for (let i = 0; i < N; i++) { const [z0, y0] = Pt(i / N), [z1, y1] = Pt((i + 1) / N); Bo.bar(x, y0, z0, x, y1, z1, 0.62, c, { t2: w, ink: 0.02 }); }
+    };
+    // a lantern on an iron bracket out from the north wall (lit: its glow, its pool on the floor; dark: grey paper, no light)
+    const wallLan = (x, y, lit, k = 'orange', s = 0.85) => {
+      const z = ZN + 0.62;
+      Bt.bar(x, y + 0.42, ZN + 0.02, x, y + 0.42, z + 0.04, 0.06, '#2c2a30', { ink: 0.008 }).bar(x, y - 0.05, ZN + 0.02, x, y + 0.4, z - 0.25, 0.04, '#2c2a30', { ink: 0.006 });
+      if (lit) { const p = hang(Bt, HL, x, y + 0.42, z, 0.1, k, s, { k: 0.7 }); PL.push([x, 0.025, ZN + 2.3, 3.5, k, 0.42]); return p; }
+      Bt.box(x, y + 0.36, z, 0.02, 0.12, 0.02, INK, { ink: 0 }).ball(x, y - 0.06, z, 0.26 * s / 0.85, 0.31 * s / 0.85, 0.26 * s / 0.85, '#76716a', { ink: 0.02, lo: true });
+      Bt.cyl(x, y + 0.24, z, 0.13, 0.07, '#2f2622', { ink: 0 }).cyl(x, y - 0.36, z, 0.13, 0.07, '#2f2622', { ink: 0 });
+      return null;
+    };
+    pm.rect(XW, XE, ZN - 0.6, ZS + 0.6, '#24262c').rect(XW, XE, 0, ZS, '#2f4f5a');
+    // ---- the floor: the towpath's flagstones, its curb along the water, the quay's face down into it (the old water mark on it)
+    paving(K.root, [[XW, XG, ZN, 0, 0, 0, '#4b4950']]);
+    flags(Bt, XW, XG, ZN, -0.4, 1.9, '#3b3940', 0.004);
+    for (let x = XW, i = 0; x < XG - 0.01; x += 8, i++) {
+      const x1 = Math.min(XG, x + 8), m = (x + x1) / 2;
+      Bt.box(m, 0.05, -0.28, x1 - x, 0.14, 0.56, i % 2 ? '#625f68' : '#68656e', { ink: 0.012 });
+      Bt.box(m, (WL - 1.2) / 2, 0.06, x1 - x, 1.2 - WL, 0.12, '#3a383e', { ink: 0 }).box(m, -0.72, 0.13, x1 - x, 0.12, 0.03, '#2a3a36', { ink: 0 });
+    }
+    K.wat.push([XW - 1, XE + 1, 0, ZS + 0.2], [XL, XE + 1, ZN - 0.2, 0]);
+    lineS(XW, -0.12, XG, -0.12, 0.2);
+    // ---- the walls: dressed stone along the door room, the sluice hall and the gallery; rough rock in the silt chamber and the gate's cave
+    wallX(XW, -50, ZN, 1, 5.6); wallX(-50, -21, ZN, 1, 7.4, '#5a5760', '#54515a'); wallX(-21, 10.2, ZN, 1, 6.4, '#58555e', '#524f58');
+    rockX(10.2, 40, ZN, 1, 7.0); rockX(40, XE, ZN, 1, 9.2);
+    wallX(XW, -21, ZS, -1, 6.6, '#4e4b53', '#49464e'); wallX(-21, 10.2, ZS, -1, 6.6, '#4c4951', '#47444c');
+    rockX(10.2, 40, ZS, -1, 7.4); rockX(40, XE, ZS, -1, 9.6);
+    lineS(XW, ZN - 0.15, 10.2, ZN - 0.15, 0.3); lineS(10.2, ZN + 0.5, XG, ZN + 0.5, 0.35);
+    // the far wall's old water mark and its moss line (the river once ran this high), its mooring rings
+    Bt.box(-29.9, -0.55, ZS - 0.02, 80.2, 0.5, 0.03, '#2c3a35', { ink: 0 }).box(-29.9, -0.2, ZS - 0.025, 80.2, 0.05, 0.03, '#56684e', { ink: 0 });
+    for (const x of [-60, -40, -12]) Bt.cyl(x, 0.6, ZS - 0.1, 0.16, 0.04, '#2a2830', { rx: PI / 2, ink: 0.006 });
+    // the vault's ribs (each room its own: the door room's low, the sluice hall's high, the gallery's close set and slender)
+    for (const x of [-64, -56]) rib(x, 5.6, 1.6, 0.8);
+    for (const x of [-46, -38.5, -28.5]) rib(x, 7.4, 2.4, 1.0, '#4c4952');
+    for (let x = -17; x < 9; x += 4) rib(x, 6.4, 2.2, 0.5, '#4f4c56');
+    // (between the rooms: heavy arches, their piers against the walls)
+    for (const [x, H] of [[-50, 5.6], [10.2, 6.4], [40, 7.0]]) {
+      rib(x, H, 2.0, 1.6, '#45424b');
+      for (const z of [ZN + 0.45, ZS - 0.45]) Bt.box(x, (H - 2.4) / 2, z, 1.7, H + 2.4, 0.9, '#4d4a53', { ink: 0.025 });
+      K.S(x, ZN + 0.45, 0.85, 0.45);
+    }
+    // ---- the west end: the iron door (open since tunnelOpen: its leaf swung in, the dusk outside), the river's arch out to the hill
+    {
+      const dz = -5, Wd = 1.7, Hd = 2.8, H = 6.2, AZ = 5.7, AR = 5.1, AS = -0.2;
+      const top = z => (Math.abs(z - AZ) < AR ? AS + Math.sqrt(AR * AR - (z - AZ) * (z - AZ)) : -3);
+      for (const [z0, z1] of [[ZN, dz - Wd / 2], [dz + Wd / 2, AZ - AR]]) Bt.box(XW - 0.4, H / 2 - 0.3, (z0 + z1) / 2, 0.8, H + 0.6, z1 - z0, '#55525a', { ink: 0.02 });
+      Bt.box(XW - 0.4, (Hd + H) / 2, dz, 0.8, H - Hd, Wd + 0.02, '#55525a', { ink: 0.02 }).box(XW - 0.4, H / 2 - 0.3, (AZ + AR + ZS) / 2, 0.8, H + 0.6, ZS - AZ - AR, '#55525a', { ink: 0.02 });
+      for (let z = AZ - AR; z < AZ + AR - 1e-6; z += 0.6) { const z1 = Math.min(AZ + AR, z + 0.6), b = Math.max(top(z), top(z1)); Bt.box(XW - 0.4, (b + H) / 2, (z + z1) / 2, 0.8, H - b, z1 - z + 0.01, '#55525a', { ink: 0.02 }); }
+      for (let i = 0; i <= 12; i++) { const a = PI * i / 12, z = AZ + Math.cos(a) * (AR + 0.3), y = AS + Math.sin(a) * (AR + 0.3); Bt.box(XW + 0.05, y, z, 0.3, 0.6, 0.7, i % 2 ? '#6a6670' : '#625e68', { ink: 0.02, rx: -(a - PI / 2) }); }
+      // the frame round the door, the door's leaf (in, against the wall when open), the dusk through the doorway and under the arch
+      for (const s of [-1, 1]) Bt.box(XW + 0.12, Hd / 2, dz + s * (Wd / 2 + 0.18), 0.3, Hd, 0.36, '#4a474f', { ink: 0.02 });
+      Bt.box(XW + 0.12, Hd + 0.18, dz, 0.3, 0.36, Wd + 0.72, '#4a474f', { ink: 0.02 });
+      const leaf = () => {
+        Bt.box(0, 0, 0, Wd, Hd, 0.12, '#3d4a48', { ink: 0.02 });
+        for (const y of [-1.0, 0, 1.0]) Bt.box(0, y, 0.07, Wd + 0.02, 0.14, 0.03, '#2c3533', { ink: 0 });
+        Bt.box(Wd / 2 - 0.25, -0.05, 0.1, 0.2, 0.32, 0.06, '#8a7a4a', { ink: 0.01 });
+      };
+      if (open) {
+        const a = 1.25, hx = XW + 0.1, hz = dz - Wd / 2, ex = hx + Math.sin(a) * Wd, ez = hz + Math.cos(a) * Wd, ry = Math.atan2(-(ez - hz), ex - hx);
+        Bt.at((hx + ex) / 2, Hd / 2, (hz + ez) / 2, ry, leaf); K.S((hx + ex) / 2, (hz + ez) / 2, Wd / 2, 0.1, ry);
+        PL.push([XW + 1.6, 0.025, dz, 1.9, '#9a86c8', 0.42]);
+      } else { Bt.at(XW + 0.06, Hd / 2, dz, -PI / 2, leaf); }
+      const dt = TK.canvasTex(16, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1d1a33'); g.addColorStop(0.4, '#40375e'); g.addColorStop(0.72, '#76597a'); g.addColorStop(1, '#a06e70'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+      const dusk = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: dt, fog: false }));
+      dusk.scale.set(ZS - ZN, H + 4, 1); dusk.position.set(XW - 1.0, (H - 4) / 2, 0); dusk.rotation.y = PI / 2; K.root.add(dusk);
+      PL.push([XW + 2.2, WL + 0.02, AZ, 4.2, '#7a6aa8', 0.38]);
+      lineS(XW + 0.2, ZN, XW + 0.2, 0, 0.3);
+    }
+    // a board on the north wall (its plank behind), readable once the town's text has its card
+    const wallBoard = (k, x, y, w = 1.3, h = 0.52) => {
+      Bt.box(x, y, ZN + 0.035, w + 0.12, h + 0.1, 0.06, '#3e2a22', { ink: 0.02 });
+      K.board(k, x, y, ZN + 0.075, 0, w, h, { bg: '#3e2a22', fg: '#ffe6b0', px: 256 });
+      if (hasCard(k)) K.read(k, x, ZN + 1.9);
+    };
+    // ---- 1. the door room: the first lantern, bollards and a rope on the curb, crates and a barrel by the wall, the boat hooks
+    wallLan(-61, 2.9, true);
+    wallBoard('tdoor', -57.5, 2.5);
+    for (const x of [-64.5, -53.5]) { Bt.cyl(x, 0.36, -0.75, 0.17, 0.72, '#3a3836', { ink: 0.015 }).ball(x, 0.74, -0.75, 0.19, 0.1, 0.19, '#46433f', { ink: 0.01 }); K.C(x, -0.75, 0.24); }
+    Bt.cyl(-62.6, 0.07, -1.5, 0.36, 0.12, '#8a7a5a', { ink: 0.01 }).cyl(-62.6, 0.14, -1.5, 0.16, 0.04, '#4b4950', { ink: 0 }).bar(-64.5, 0.55, -0.75, -64.8, WL + 0.1, 0.7, 0.04, '#8a7a5a', { ink: 0 });
+    [[-67.6, 0.45, -10.5, 0.9], [-66.6, 0.45, -10.4, 0.9], [-67.1, 1.33, -10.5, 0.85], [-65.5, 0.35, -9.5, 0.7]].forEach(([x, y, z, s], i) => Bt.box(x, y, z, s, s, s, i % 2 ? '#7a5c3e' : '#6b4f36', { ink: 0.015, ry: i * 0.12 }));
+    K.S(-66.7, -10.2, 1.5, 0.75);
+    Bt.cyl(-52.4, 0.45, -10.6, 0.36, 0.9, '#6b4a32', { ink: 0.015 }).cyl(-52.4, 0.2, -10.6, 0.37, 0.06, '#2c2a30', { ink: 0 }).cyl(-52.4, 0.7, -10.6, 0.37, 0.06, '#2c2a30', { ink: 0 }); K.C(-52.4, -10.6, 0.4);
+    for (const x of [-55.2, -54.6]) Bt.bar(x, 0.2, ZN + 0.12, x + 0.1, 3.0, ZN + 0.12, 0.05, '#8a6a4a', { ink: 0.006 }).box(x + 0.12, 3.05, ZN + 0.12, 0.05, 0.22, 0.05, '#4a4850', { ink: 0 });
+    pm.rect(-69.6, -50, ZN, 0, '#5a5760');
+    // ---- 2. the sluice hall: tall, the levers on the north wall (yellow, blue, red, each under its painted square), the rods from them to
+    // the inner sluice gate at its east end (shut, a solid, until tSluice; then raised into its frame), its winch and chains
+    wallLan(-44, 3.2, true); wallLan(-27, 3.2, true); wallLan(-34, 4.3, true, 'gold', 0.8);
+    wallBoard('tsluice', -47, 2.6);
+    {
+      const LV = [['#e8c23a', '#b8922a'], ['#3f78c8', '#2c5592'], ['#d0442e', '#9a2f20']], pz = ZN + 0.45, py = 0.66;
+      Bt.box(-34, 0.06, pz + 0.1, 4.6, 0.12, 1.3, '#3f3d45', { ink: 0.01 });
+      LV.forEach(([c, cd], i) => {
+        const x = -35.5 + i * 1.5, a = sluice ? 1.15 : -0.25, ex = 0, ey = Math.cos(a) * 1.2, ez = Math.sin(a) * 1.2;
+        Bt.box(x, 0.33, pz, 0.52, 0.62, 0.62, '#3a3840', { ink: 0.02 }).box(x, 0.33, pz + 0.32, 0.36, 0.36, 0.02, c, { ink: 0.006 });
+        Bt.cyl(x, py, pz, 0.09, 0.62, '#2c2a30', { rz: PI / 2, ink: 0.008 });
+        Bt.bar(x + ex, py, pz, x + ex, py + ey * 0.5, pz + ez * 0.5, 0.11, '#4a4850', { ink: 0.01 }).bar(x + ex, py + ey * 0.5, pz + ez * 0.5, x + ex, py + ey, pz + ez, 0.12, c, { ink: 0.012 });
+        Bt.ball(x, py + ey * 1.04, pz + ez * 1.04, 0.17, 0.17, 0.17, c, { ink: 0.014 });
+        Bt.box(x, 2.3, ZN + 0.02, 0.62, 0.62, 0.03, c, { ink: 0.01 }).box(x, 2.3, ZN + 0.04, 0.42, 0.42, 0.02, cd, { ink: 0 });
+        Bt.bar(x, 0.66, ZN + 0.12, x, 3.32, ZN + 0.12, 0.05, '#2c2a30', { ink: 0.005 });
+      });
+      K.S(-34, pz, 2.4, 0.4);
+      Bt.box(-28.2, 3.36, ZN + 0.12, 15.0, 0.06, 0.06, '#2c2a30', { ink: 0.005 });
+      for (let x = -35; x < -21.5; x += 2.2) Bt.box(x, 3.36, ZN + 0.07, 0.1, 0.22, 0.12, '#2c2a30', { ink: 0 });
+      // the inner sluice gate: its piers, the lintel and the winch (overhead), the timber gate (iron bands, rivets) shut or raised
+      const GX = -21, GZ0 = ZN + 1.2, GZ1 = ZS - 1.2, HP = 5.4, y0 = sluice ? 3.0 : WL - 0.6;
+      for (const z of [ZN + 0.6, ZS - 0.6]) Bt.box(GX, 2.5, z, 1.7, 9.8, 1.2, '#4b4851', { ink: 0.025 }).box(GX - 0.5, 2.5, z + (z < 0 ? 0.62 : -0.62), 0.14, 9.8, 0.06, '#2c2a30', { ink: 0 }).box(GX + 0.5, 2.5, z + (z < 0 ? 0.62 : -0.62), 0.14, 9.8, 0.06, '#2c2a30', { ink: 0 });
+      K.S(GX, ZN + 0.6, 0.85, 0.6);
+      Bo.box(GX, 7.75, 0, 1.8, 1.1, ZS - ZN, '#46434c', { ink: 0.025 });
+      for (const z of [-6, 6]) Bo.cyl(GX, 8.7, z, 0.5, 1.4, '#3a3036', { rx: PI / 2, ink: 0.015 }).box(GX, 8.25, z, 0.5, 0.5, 0.3, '#2c2a30', { ink: 0.01 });
+      const panel = B2 => {
+        const yc = y0 + HP / 2, Wp = GZ1 - GZ0;
+        B2.box(GX, yc, 0, 0.42, HP, Wp, '#5e4630', { ink: 0.025 });
+        for (let z = GZ0 + 0.85; z < GZ1 - 0.2; z += 0.85) for (const s of [-1, 1]) B2.box(GX + s * 0.215, yc, z, 0.02, HP, 0.04, '#463424', { ink: 0 });
+        for (const h of [0.5, HP / 2, HP - 0.5]) for (const s of [-1, 1]) {
+          B2.box(GX + s * 0.23, y0 + h, 0, 0.04, 0.2, Wp, '#2c2a30', { ink: 0 });
+          for (let z = GZ0 + 0.4; z < GZ1; z += 1.2) B2.ball(GX + s * 0.255, y0 + h, z, 0.04, 0.04, 0.04, '#6a7270', { ink: 0 });
+        }
+        for (const z of [-6, 6]) B2.bar(GX, y0 + HP, z, GX, 8.25, z, 0.07, '#2c2a30', { ink: 0.006 });
+      };
+      panel(sluice ? Bo : Bt);
+      if (!sluice) K.S(GX, (GZ0 + 0) / 2, 0.3, -GZ0 / 2);
+      Bt.bar(GX - 1.1, 0.05, ZN + 0.3, GX - 1.1, 6.6, ZN + 0.3, 0.06, '#6b4f36', { ink: 0.006 }).bar(GX - 1.1, 0.05, ZN + 0.8, GX - 1.1, 6.6, ZN + 0.8, 0.06, '#6b4f36', { ink: 0.006 });
+      for (let y = 0.4; y < 6.6; y += 0.4) Bt.box(GX - 1.1, y, ZN + 0.55, 0.05, 0.05, 0.5, '#6b4f36', { ink: 0 });
+      K.S(GX - 1.1, ZN + 0.55, 0.12, 0.3);
+      pm.rect(-50, GX, ZN, 0, '#5a5760').rect(-36.2, -31.8, ZN, ZN + 0.9, '#e8c23a', true);
+      if (!sluice) pm.rect(GX - 0.3, GX + 0.3, GZ0, ZS - 1.2, '#6b4f36', true);
+    }
+    // ---- 3. the echo gallery: slender ribs close set, a colonnade along the water, a dark arched niche between each pair of ribs (old jars,
+    // a little stone carp in one); the three lantern posts (lamp1…3, in front of their niches: dark until tLamps); at its far end the
+    // iron grille across the tunnel, its gate locked (a solid) until tGrille, then swung open
+    wallBoard('tgallery', -18.9, 3.2);
+    for (let x = -17; x < 9; x += 4) {
+      Bt.box(x, 0.12, -0.8, 0.86, 0.24, 0.86, '#5e5b64', { ink: 0.015 }).cyl(x, 3.2, -0.8, 0.3, 6.2, '#6a6670', { ink: 0.02 }).box(x, 6.3, -0.8, 0.8, 0.22, 0.8, '#5e5b64', { ink: 0.015 });
+      K.C(x, -0.8, 0.42);
+    }
+    Bo.box(-5, 6.52, -0.8, 24.8, 0.42, 0.55, '#57545d', { ink: 0.015 });
+    for (let x = -15; x < 9; x += 4) {
+      const y0 = 0.62, h = 2.4;
+      Bt.box(x, y0 + h / 2, ZN + 0.012, 1.8, h, 0.02, '#17171c', { ink: 0 }).cyl(x, y0 + h, ZN + 0.012, 0.9, 0.02, '#17171c', { rx: PI / 2, ink: 0 });
+      for (const s of [-1, 1]) Bt.box(x + s * 1.05, y0 + h / 2 - 0.3, ZN + 0.08, 0.26, h + 0.6, 0.16, '#68646e', { ink: 0.012 });
+      for (let i = 0; i <= 6; i++) { const a = PI * i / 6; Bt.box(x + Math.cos(a) * 1.02, y0 + h + Math.sin(a) * 1.02, ZN + 0.08, 0.34, 0.24, 0.16, '#68646e', { ink: 0.01, rz: a - PI / 2 }); }
+      Bt.box(x, y0 - 0.06, ZN + 0.14, 2.2, 0.12, 0.28, '#6e6a74', { ink: 0.01 });
+      const kind = Math.round((x + 15) / 4) % 3;
+      if (kind === 0) Bt.cyl(x - 0.35, y0 + 0.3, ZN + 0.2, 0.2, 0.6, '#8a5a3c', { ink: 0.012 }).cyl(x - 0.35, y0 + 0.63, ZN + 0.2, 0.12, 0.08, '#7a4e34', { ink: 0.008 });
+      else if (kind === 1) Bt.at(x, y0 + 0.36, ZN + 0.24, 0, () => { Bt.ball(0, 0, 0, 0.34, 0.16, 0.12, '#8d8880', { ink: 0.012 }); Bt.box(-0.38, 0.06, 0, 0.16, 0.2, 0.04, '#8d8880', { rz: 0.5, ink: 0.008 }); Bt.ball(0.2, 0.05, 0.11, 0.03, 0.03, 0.02, INK, { ink: 0 }); });
+      else Bt.cyl(x + 0.3, y0 + 0.22, ZN + 0.2, 0.15, 0.44, '#6a7a6a', { ink: 0.01 }).cyl(x - 0.15, y0 + 0.16, ZN + 0.22, 0.12, 0.32, '#7a6a5a', { ink: 0.01 });
+    }
+    [-15, -7, 1].forEach((x, i) => {
+      const z = -10.2;
+      Bt.box(x, 0.12, z, 0.62, 0.24, 0.62, '#5e5b64', { ink: 0.015 }).box(x, 1.0, z, 0.36, 1.6, 0.36, '#6e6a74', { ink: 0.02 }).box(x, 1.84, z, 0.56, 0.08, 0.56, '#5e5b64', { ink: 0.015 });
+      Bt.box(x, 2.12, z, 0.32, 0.42, 0.32, lamps ? LC.gold : '#6e6a64', { glow: lamps, ink: 0 });
+      for (const a of [-1, 1]) for (const b of [-1, 1]) Bt.box(x + a * 0.19, 2.12, z + b * 0.19, 0.05, 0.48, 0.05, '#2c2a30', { ink: 0.005 });
+      Bt.pyr(x, 2.36, z, 0.6, 0.3, 0.6, '#2c2a30', { ink: 0.012 }).ball(x, 2.7, z, 0.06, 0.07, 0.06, '#2c2a30', { ink: 0 });
+      if (lamps) { HL.push([x, 2.12, z, LC.gold, 0.6]); PL.push([x, 0.025, z + 1.1, 3.6, 'gold', 0.5]); }
+      K.S(x, z, 0.32, 0.32);
+      pm.circ(x, z, 0.5, lamps ? '#ffd166' : '#6e6a64', true);
+    });
+    {
+      const GX = 10.2, D0 = -6.2, D1 = -3.8, top = 3.6;
+      for (let z = ZN + 1.0; z < ZS - 0.9; z += 0.3) { if (z > D0 - 0.05 && z < D1 + 0.05) continue; const b = z < 0 ? 0 : WL - 0.4; Bt.box(GX, (top + b) / 2, z, 0.06, top - b, 0.06, '#2e2c32', { ink: 0.006 }); }
+      for (const y of [0.45, 1.8, 3.2]) { Bt.box(GX, y, (ZN + 0.9 + D0) / 2, 0.09, 0.1, D0 - ZN - 0.9, '#2e2c32', { ink: 0.006 }); Bt.box(GX, y, (D1 + ZS - 0.9) / 2, 0.09, 0.1, ZS - 0.9 - D1, '#2e2c32', { ink: 0.006 }); }
+      Bt.box(GX, top + 0.3, 0, 0.9, 0.6, ZS - ZN, '#4f4c56', { ink: 0.02 });
+      for (const z of [D0 - 0.08, D1 + 0.08]) Bt.box(GX, top / 2, z, 0.16, top, 0.16, '#2e2c32', { ink: 0.008 });
+      const door = () => {
+        for (let u = 0.15; u < D1 - D0 - 0.1; u += 0.3) Bt.box(u - (D1 - D0) / 2, 1.6, 0, 0.06, 3.1, 0.06, '#2e2c32', { ink: 0.006 });
+        for (const y of [0.35, 1.6, 2.9]) Bt.box(0, y, 0, D1 - D0, 0.1, 0.09, '#2e2c32', { ink: 0.006 });
+        Bt.box((D1 - D0) / 2 - 0.18, 1.3, 0.1, 0.2, 0.26, 0.12, '#b8922a', { ink: 0.01 }).cyl((D1 - D0) / 2 - 0.18, 1.5, 0.1, 0.07, 0.03, '#8a7a4a', { rx: PI / 2, ink: 0 });
+      };
+      if (!grilleOpen) { Bt.at(GX, 0, (D0 + D1) / 2, -PI / 2, door); K.S(GX, (D0 + D1) / 2, 0.15, (D1 - D0) / 2); }
+      else { const a = 1.7, W = D1 - D0, ex = GX - Math.sin(a) * W, ez = D0 + Math.cos(a) * W, ry = Math.atan2(-(ez - D0), ex - GX); Bt.at((GX + ex) / 2, 0, (D0 + ez) / 2, ry, door); K.S((GX + ex) / 2, (D0 + ez) / 2, W / 2, 0.1, ry); }
+      lineS(GX, ZN + 0.9, GX, D0, 0.15); lineS(GX, D1, GX, 0, 0.15);
+      pm.rect(GX - 31.2, GX, ZN, 0, '#57545d').rect(GX - 0.2, GX + 0.2, ZN, grilleOpen ? D0 : 0, '#2e2c32').rect(GX - 0.2, GX + 0.2, D1, 0, '#2e2c32');
+    }
+    // a lantern on a pole (the caves: their rock walls take no bracket), lit or dark; a board on a post
+    const poleLan = (x, z, lit, k = 'orange') => {
+      Bt.box(x, 0.1, z, 0.36, 0.2, 0.36, '#4a474f', { ink: 0.015 }).cyl(x, 1.65, z, 0.065, 3.3, '#3a3036', { ink: 0.015 }).bar(x, 3.18, z, x, 3.18, z + 0.62, 0.05, '#3a3036', { ink: 0.008 });
+      K.C(x, z, 0.2);
+      if (lit) { hang(Bt, HL, x, 3.16, z + 0.62, 0.1, k, 0.8, { k: 0.7 }); PL.push([x, 0.025, z + 1.6, 3.6, k, 0.42]); return; }
+      Bt.box(x, 3.1, z + 0.62, 0.02, 0.12, 0.02, INK, { ink: 0 }).ball(x, 2.7, z + 0.62, 0.25, 0.29, 0.25, '#76716a', { ink: 0.02, lo: true });
+    };
+    const postBoard = (k, x, z) => {
+      Bt.cyl(x, 1.0, z, 0.07, 2.0, WOODD, { ink: 0.015 }).box(x, 1.72, z, 1.42, 0.58, 0.08, '#3e2a22', { ink: 0.02 });
+      K.board(k, x, 1.72, z + 0.05, 0, 1.3, 0.5, { bg: '#3e2a22', fg: '#ffe6b0', px: 256 }); K.C(x, z, 0.14);
+      if (hasCard(k)) K.read(k, x, z + 1.6);
+    };
+    // ---- 4. the silt chamber: a rock cave, roots hanging from the dark; until tSilt the mound across the towpath (a solid), the brown haze,
+    // the mud underfoot and the water thick with silt, the old boat stuck fast; then the mound gone (pale sand where the clumps settled),
+    // the air clear, the boat afloat
+    postBoard('tsilt', 12.6, ZN + 1.1);
+    poleLan(14.6, ZN + 1.0, true); poleLan(33.6, ZN + 1.0, calm);
+    { const RR = rng(97); for (let i = 0; i < 18; i++) { const x = 11 + RR() * 28.5, z = ZN + 0.8 + RR() * 21.5, L = 0.8 + RR() * 2.2; Bo.bar(x, 7.4, z, x + (RR() - 0.5) * 0.3, 7.4 - L, z + (RR() - 0.5) * 0.3, 0.06, '#3a2e26', { ink: 0.004 }); } }
+    oldBoat(K, 17.4, 3.1, 0.12, { float: calm, y: calm ? WL : WL - 0.3, tilt: 0.17, roof: false });
+    if (!calm) {
+      const RS = rng(91);
+      Bt.ball(24.5, 0, -4.6, 4.0, 2.2, 7.0, '#4a4436', { ink: 0.03 });
+      for (let i = 0; i < 14; i++) {
+        const a = RS() * TAU2, rr = Math.sqrt(RS()) * 0.8, x = 24.5 + Math.cos(a) * rr * 3.6, z = -4.6 + Math.sin(a) * rr * 6.3, hgt = 2.2 * Math.sqrt(Math.max(0, 1 - rr * rr)), s = 0.6 + RS() * 0.7;
+        Bt.ball(x, hgt - 0.12, z, s * 1.2, s * 0.42, s, ['#4f4839', '#3f3a30', '#5a5040', '#3c4c4b'][i % 4], { ink: 0.015, lo: true, ry: RS() * PI });
+      }
+      for (let i = 0; i < 6; i++) Bt.ball(21.5 + RS() * 6.5, WL + 0.04, 1.2 + RS() * 3.0, 1.3 + RS(), 0.22, 0.9 + RS() * 0.6, '#4a4436', { ink: 0.012, lo: true });
+      for (const [x, z, r] of [[19.8, -8.2, 1.1], [20.2, -2.6, 0.8], [29.2, -6.8, 1.0]]) Bt.cyl(x, 0.014, z, r, 0.01, '#2e2a24', { ink: 0 });
+      for (const [x, z] of [[15.2, 2.1], [19.6, 2.3], [16.2, 4.2], [19.0, 4.0]]) Bt.ball(x, WL + 0.05, z, 0.9, 0.22, 0.6, '#4a4436', { ink: 0.015, lo: true });
+      Bt.box(25.1, 0.008, ZN / 2, 29.8, 0.012, -ZN, '#47402f', { ink: 0 });
+      K.S(24.5, (ZN + 0.6) / 2, 3.7, -(ZN + 0.6) / 2 + 0.1);
+      haze(K.root, [[14, 1.6, -6, 8, '#6b5a3c', 0.2], [19, 2.4, -2, 9, '#6b5a3c', 0.22], [24, 1.8, -7, 10, '#5e4f36', 0.26], [29, 2.6, -3, 9, '#6b5a3c', 0.2], [34, 1.7, -8, 8, '#6b5a3c', 0.18], [38, 2.4, 2, 8, '#5e4f36', 0.18], [22, 2.0, 5, 9, '#5e4f36', 0.2], [31, 1.8, 6, 9, '#6b5a3c', 0.18]]);
+      const film = new THREE.Mesh(new THREE.PlaneGeometry(29.8, ZS), new THREE.MeshBasicMaterial({ color: '#5a4a32', transparent: true, opacity: 0.55, depthWrite: false }));
+      film.rotation.x = -PI / 2; film.position.set(25.1, WL + 0.02, ZS / 2); film.renderOrder = 1; K.root.add(film);
+      pm.rect(10.2, 40, ZN, 0, '#4f4636').circ(24.5, -5, 4.2, '#5e5240', true);
+    } else {
+      for (const [x, z, s] of [[19, -10.3, 1], [22.5, -9.8, 0.8], [25.5, -10.4, 1.1], [29, -10.1, 0.9], [32, -10.5, 0.8], [23.8, -6.0, 0.7], [27.2, -3.2, 0.6]]) Bt.ball(x, 0.05, z, 0.55 * s, 0.2 * s, 0.45 * s, '#cdbf98', { ink: 0.01, lo: true });
+      pm.rect(10.2, 40, ZN, 0, '#56535c');
+    }
+    // ---- 5. the Dragon Gate: the cave's end, the great gate of carved stone across the water (its piers, the lintel and its eave, carp
+    // leaping up the piers toward the dragon along the lintel, the gate's name), its sluice (shut and jammed; half raised once riverUp),
+    // the big iron wheel on the north pier. Until tCarp the murk turns slowly in front of it (a whirl on the water, a dark pool over the
+    // towpath, a gold glint of the carp inside, a solid between the gate's spot and the wheel); then clear water, the gate's lanterns lit,
+    // light falling into the cave lake behind it and the carp circling there
+    poleLan(44.2, ZN + 1.0, true);
+    const parts = { murk: null, glint: null, carp: null, panel: null, wheel: null };
+    {
+      const GC = (XG + XL) / 2, OZ0 = 0, OZ1 = 9.0, LY = 5.6, TOP = 8.4, STN = '#7d776d', STL = '#9a948a', GLD = '#c9a24a';
+      Bt.box(GC, (TOP - 2.4) / 2, ZN / 2, XL - XG, TOP + 2.4, -ZN, STN, { ink: 0.03 }).box(GC, (TOP - 2.4) / 2, (OZ1 + ZS) / 2, XL - XG, TOP + 2.4, ZS - OZ1, STN, { ink: 0.03 });
+      Bt.box(GC, (LY + TOP) / 2, (OZ0 + OZ1) / 2, XL - XG, TOP - LY, OZ1 - OZ0, '#77716a', { ink: 0.03 });
+      Bt.box(XG - 0.15, 0.2, ZN / 2, 0.3, 0.4, -ZN, STL, { ink: 0.015 }).box(XG - 0.12, TOP - 0.25, 0, 0.26, 0.5, ZS - ZN, STL, { ink: 0.015 });
+      for (const z of [OZ0 + 0.35, OZ1 - 0.35]) Bt.box(XG - 0.1, LY - 0.3, z, 0.3, 0.7, 0.7, STL, { ink: 0.015, rx: PI / 4 });
+      Bo.box(GC, TOP + 0.2, 0, XL - XG + 1.0, 0.4, ZS - ZN + 1.0, '#5a5560', { ink: 0.02 }).roof(GC, TOP + 0.4, 0, ZS - ZN + 1.4, 1.5, XL - XG + 1.6, ROOF, { ry: PI / 2, ink: 0.04 });
+      K.S(GC, ZN / 2, (XL - XG) / 2, -ZN / 2);
+      // (the carp leaping up the piers, head up: one on each, carved in the paler stone, a trace of their gold)
+      const reliefCarp = (z, y, s) => Bt.at(XG - 0.08, y, z, 0, () => {
+        Bt.ball(0, 0, 0, 0.12, 1.0 * s, 0.42 * s, STL, { ink: 0.02 }).ball(-0.03, 0.05, 0, 0.1, 0.62 * s, 0.24 * s, '#b0a898', { ink: 0 });
+        for (const sd of [-1, 1]) Bt.box(0, -1.18 * s, sd * 0.24 * s, 0.1, 0.5 * s, 0.24 * s, STL, { rx: sd * 0.6, ink: 0.015 });
+        Bt.box(0, 0.05, -0.46 * s, 0.08, 0.7 * s, 0.22 * s, STL, { rx: 0.15, ink: 0.012 });
+        Bt.ball(-0.1, 0.72 * s, 0.14 * s, 0.04, 0.07 * s, 0.07 * s, INK, { ink: 0 });
+        Bt.ball(0.05, 0, 0, 0.06, 1.07 * s, 0.47 * s, GLD, { ink: 0 });
+        for (let k = 0; k < 4; k++) for (const sd of [-1, 0, 1]) Bt.ball(-0.11, 0.42 * s - k * 0.26 * s - Math.abs(sd) * 0.1 * s, sd * 0.17 * s, 0.02, 0.05 * s, 0.07 * s, GLD, { ink: 0 });
+        for (const sd of [-1, 1]) Bt.bar(-0.05, 0.86 * s, sd * 0.1 * s, -0.05, 1.3 * s, sd * 0.42 * s, 0.035, GLD, { ink: 0.004 });
+      });
+      for (let y = 0.8, r = 0; y < TOP - 0.6; y += 0.8, r++) for (const [z0, z1] of [[ZN, 0], [OZ1, ZS]]) {
+        Bt.box(XG - 0.006, y, (z0 + z1) / 2, 0.02, 0.04, z1 - z0, '#5f5a54', { ink: 0 });
+        for (let z = z0 + 0.7 + (r % 2) * 0.7; z < z1 - 0.2; z += 1.4) Bt.box(XG - 0.006, y - 0.4, z, 0.02, 0.76, 0.04, '#5f5a54', { ink: 0 });
+      }
+      reliefCarp(-4.2, 4.2, 1.35); reliefCarp(10.2, 4.0, 0.85);
+      // (the dragon along the lintel: its body in waves, the head at the north end, the gate's name under it)
+      for (let i = 0; i < 18; i++) { const z0 = 8.2 - i * 0.46, z1 = z0 - 0.46, y0 = 7.55 + Math.sin(i * 0.9) * 0.28, y1 = 7.55 + Math.sin((i + 1) * 0.9) * 0.28; Bt.bar(XG - 0.12, y0, z0, XG - 0.12, y1, z1, 0.2 - i * 0.004, i % 2 ? GLD : '#b8923e', { t2: 0.1, ink: 0.008 }); }
+      Bt.at(XG - 0.14, 7.6, 0.0, 0, () => { Bt.box(0, 0, -0.1, 0.12, 0.34, 0.5, GLD, { ink: 0.012 }).box(0, -0.12, -0.42, 0.1, 0.12, 0.34, '#b8923e', { rx: -0.3, ink: 0.008 }); for (const s of [-1, 1]) Bt.bar(0, 0.14, 0.05, 0, 0.42, 0.28 + s * 0.1, 0.035, GLD, { ink: 0.004 }); Bt.ball(-0.05, 0.08, -0.22, 0.04, 0.05, 0.05, INK, { ink: 0 }); });
+      Bt.box(XG - 0.06, 6.45, 4.5, 0.08, 0.78, 1.9, '#3e2a22', { ink: 0.02 });
+      K.board('tgate', XG - 0.11, 6.45, 4.5, -PI / 2, 1.7, 0.66, { bg: '#3e2a22', fg: '#ffd88a', px: 256 });
+      if (hasCard('tgate')) K.read('tgate', 51.5, -1.4);
+      // (the gate's lanterns, lit once the carp is free; their light on the water)
+      for (const z of [-1.0, 10.0]) {
+        Bt.bar(XG - 0.02, 4.9, z, XG - 0.7, 4.9, z, 0.06, '#2c2a30', { ink: 0.008 });
+        if (free) { hang(Bt, HL, XG - 0.7, 4.88, z, 0.12, 'gold', 0.95, { k: 0.75 }); PL.push([XG - 1.6, z < 0 ? 0.025 : WL + 0.02, z, 3.2, 'gold', 0.45]); K.SH.push([XG - 0.9, z < 0 ? 0.3 : z, 'gold', -1, 0, 4.5]); }
+        else Bt.ball(XG - 0.7, 4.38, z, 0.26, 0.31, 0.26, '#76716a', { ink: 0.02, lo: true }).box(XG - 0.7, 4.8, z, 0.02, 0.14, 0.02, INK, { ink: 0 });
+      }
+      // the sluice in the opening (its own group: panel.position.y raises it), dark timber, iron, the carp's gold mark in the middle; shut,
+      // jammed with its top 1.2 m over the water (the carp leaps it); half raised once riverUp
+      {
+        const g = new THREE.Group(), Bp = Batch(), HPn = 5.4, W = OZ1 - OZ0 - 0.4;
+        Bp.box(0, HPn / 2, 0, 0.44, HPn, W, '#4a3828', { ink: 0.025 });
+        for (let z = -W / 2 + 0.75; z < W / 2 - 0.2; z += 0.75) Bp.box(-0.225, HPn / 2, z, 0.02, HPn, 0.04, '#352819', { ink: 0 });
+        for (const h of [0.4, HPn / 2, HPn - 0.4]) { Bp.box(-0.24, h, 0, 0.04, 0.22, W, '#2c2a30', { ink: 0 }); for (let z = -W / 2 + 0.3; z < W / 2; z += 0.9) Bp.ball(-0.265, h, z, 0.045, 0.045, 0.045, '#6a7270', { ink: 0 }); }
+        Bp.at(-0.26, HPn * 0.62, 0, 0, () => { Bp.cyl(0, 0, 0, 0.7, 0.03, '#2c2a30', { rz: PI / 2, ink: 0 }); Bp.ball(-0.02, 0.05, 0, 0.04, 0.42, 0.2, GLD, { ink: 0.006 }); Bp.box(-0.02, -0.42, 0, 0.03, 0.22, 0.3, GLD, { ink: 0 }); });
+        Bp.build(g, { shadow: true });
+        g.position.set(GC, up ? WL + 1.8 : WL + 1.2 - HPn, (OZ0 + OZ1) / 2); K.root.add(g); parts.panel = g;
+      }
+      // the wheel (its own group: turn rotation.x), on its axle out of the north pier; the gear box behind it, the chain up into the lintel
+      {
+        const g = new THREE.Group(), Bw = Batch(), RW = 1.05;
+        for (let i = 0; i < 16; i++) { const a0 = i / 16 * TAU2, a1 = (i + 1) / 16 * TAU2; Bw.bar(0, Math.sin(a0) * RW, Math.cos(a0) * RW, 0, Math.sin(a1) * RW, Math.cos(a1) * RW, 0.12, '#3a3a40', { t2: 0.1, ink: 0.01 }); }
+        for (let i = 0; i < 8; i++) { const a = i / 8 * TAU2; Bw.bar(0, 0, 0, 0, Math.sin(a) * RW, Math.cos(a) * RW, 0.07, '#44444a', { ink: 0.008 }); }
+        for (let i = 0; i < 4; i++) { const a = i / 4 * TAU2 + PI / 4; Bw.cyl(-0.18, Math.sin(a) * RW, Math.cos(a) * RW, 0.05, 0.36, '#6b4f36', { rz: PI / 2, ink: 0.008 }); }
+        Bw.cyl(0, 0, 0, 0.2, 0.26, '#2c2a30', { rz: PI / 2, ink: 0.012 }).cyl(0.2, 0, 0, 0.09, 0.4, '#2c2a30', { rz: PI / 2, ink: 0.008 }).ball(-0.15, 0, 0, 0.08, 0.08, 0.08, '#8a7a4a', { ink: 0 });
+        Bw.build(g, { shadow: true });
+        g.position.set(XG - 0.42, 2.1, -9.0); K.root.add(g); parts.wheel = g;
+        Bt.box(XG - 0.1, 2.1, -9.0, 0.22, 0.9, 0.9, '#2c2a30', { ink: 0.015 }).bar(XG - 0.12, 2.5, -8.75, XG - 0.12, TOP - 0.5, -8.75, 0.06, '#2c2a30', { ink: 0.005 });
+        K.S(XG - 0.4, -9.0, 0.3, 1.1);
+      }
+      // until the carp is free: the murk (one group: the whirl on the water, its dark pool over the towpath, the dark haze), the glint
+      if (!free) {
+        const mt = TK.canvasTex(256, 256, (c, w, h) => {
+          const gr = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(12,9,7,0.92)'); gr.addColorStop(0.55, 'rgba(24,18,13,0.6)'); gr.addColorStop(1, 'rgba(24,18,13,0)');
+          c.fillStyle = gr; c.fillRect(0, 0, w, h); c.lineCap = 'round';
+          for (let k = 0; k < 4; k++) for (let i = 0; i < 40; i++) { const t0 = i / 40, t1 = (i + 1) / 40, A = r => k * PI / 2 + r * 5.2; c.strokeStyle = `rgba(8,6,5,${0.55 * (1 - t0 * 0.75)})`; c.lineWidth = 3 + 16 * t0; c.beginPath(); c.moveTo(w / 2 + Math.cos(A(t0)) * t0 * w * 0.47, h / 2 + Math.sin(A(t0)) * t0 * h * 0.47); c.lineTo(w / 2 + Math.cos(A(t1)) * t1 * w * 0.47, h / 2 + Math.sin(A(t1)) * t1 * h * 0.47); c.stroke(); }
+        });
+        const disc = (x, y, z, r, sp) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ map: mt, transparent: true, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x, y, z); m.renderOrder = 2; m.userData.sp = sp; return m; };
+        const G2 = new THREE.Group(), d1 = disc(54.4, WL + 0.05, 4.4, 4.8, 0.32), d2 = disc(54.2, 0.035, -5.4, 3.8, -0.22); G2.add(d1, d2);
+        haze(G2, [[53.4, 1.0, -8.6, 5.0, '#0c0907', 0.6], [54.6, 2.0, -5.2, 5.6, '#0c0907', 0.62], [53.8, 1.2, -1.6, 5.0, '#0c0907', 0.58], [55.2, 1.6, 3.2, 6.4, '#0c0907', 0.55], [54.2, 1.4, 7.4, 5.4, '#0c0907', 0.5], [54.0, 3.2, -6.0, 6.0, '#0c0907', 0.4]]);
+        K.root.add(G2); parts.murk = G2;
+        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: TK.glowTex, color: '#ffcf6a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        gl.scale.set(1.6, 1.6, 1); gl.renderOrder = 5; K.root.add(gl); parts.glint = gl;
+        K.anims.push((dt, t) => {
+          d1.rotation.z += dt * d1.userData.sp; d2.rotation.z += dt * d2.userData.sp;
+          const a = t * 0.55, p = 0.5 + 0.5 * Math.sin(t * 2.3) * Math.sin(t * 0.7 + 1);
+          gl.position.set(54.6 + Math.cos(a) * 1.3, wl + 0.4 + p * 0.25, 4.4 + Math.sin(a) * 1.3); gl.material.opacity = 0.25 + 0.7 * p;
+        });
+        K.S(54.0, (ZN + 0.6) / 2, 0.9, -(ZN + 0.6) / 2 + 0.05);
+        pm.circ(54.4, 4.4, 4.8, '#2a2420').circ(54.2, -5.4, 3.8, '#2a2420');
+      } else {
+        // (the carp circling in the cave lake, light falling on it from a crack above)
+        const C = carp({ s: 0.78 }), cx = 65.7, cz = 0.6, r = 3.0;
+        K.root.add(C.root); parts.carp = C;
+        K.anims.push((dt, t) => { const a = t * 0.3; C.root.position.set(cx + Math.cos(a) * r, wl + 0.05, cz + Math.sin(a) * r); C.root.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); C.anim(dt, t); });
+        PL.push([cx, WL + 0.03, cz, 6.0, '#bfe3ee', 0.32]);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 3.4, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#8fb8c8', transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+        shaft.position.set(cx, WL + 7, cz); shaft.renderOrder = 3; K.root.add(shaft);
+        pm.circ(cx, cz, 1.0, '#e0894a', true);
+      }
+      // the cave's far wall behind the lake
+      Bt.box(XE + 0.6, 3.4, 0, 1.0, 12, ZS - ZN + 1, '#36343a', { ink: 0 });
+      for (let z = ZN + 0.8; z < ZS; z += 1.9) for (let y = 0.3; y < 8.5; y += 1.7) Bt.ball(XE + 0.1, y, z + (R() - 0.5) * 0.5, 0.6, 0.8 + R() * 0.3, 1.0 + R() * 0.4, ['#4a474d', '#423f46', '#504c52'][Math.floor(R() * 3)], { ink: 0.02, lo: true });
+      pm.rect(XG, XL, ZN, 0, '#7d776d', true).rect(XG, XL, OZ1, ZS, '#7d776d', true).rect(XL, XE, ZN, ZS, '#2f4f5a');
+    }
+    // ---- the spots, the light pools, done
+    K.spot('entry', -63, -5, PI / 2); K.spot('toHill', -67.4, -5, -PI / 2); K.spot('door', -58, -5, PI / 2);
+    K.spot('sluice', -34, -5, PI / 2); K.spot('levers', -34, -9.3, PI);
+    K.spot('gallery', -8, -5, PI / 2); K.spot('lamp1', -15, -8.8, PI); K.spot('lamp2', -7, -8.8, PI); K.spot('lamp3', 1, -8.8, PI); K.spot('grille', 8.6, -5, PI / 2);
+    K.spot('silt', 13.6, -5, PI / 2); K.spot('boat', 17.4, -0.95, 0); K.spot('gate', 50, -4, PI / 2); K.spot('wheel', 56.6, -9.0, PI / 2);
+    pools(K.root, PL);
+    const b = finish(K, { walk: [XW + 0.6, XG - 0.4, ZN + 0.6, -0.4], indoor: true });
+    b.parts = parts; b.water = WL;
+    return b;
+  };
+  // ================================================================ part 3 (W-B3, «The Dragon Gate»): the creatures. Each is a group of its
+  // own (the scenes place and move it, and call its anim(dt, t) every frame), its parts in batches in groups that bend, in materials of its
+  // own (a glow, a fade). Nothing about them is ever hurt: the carp only swims, the clump only bobs and settles into sand.
+  function ownMats(fade) {
+    const solid = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true, gradientMap: TK.grad, emissive: new THREE.Color('#000000') });
+    const glow = new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true });
+    const ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+    if (fade) for (const [m, k] of [[solid, 's'], [glow, 'g'], [ink, 'i']]) { m.onBeforeCompile = patch(true, false); m.customProgramCacheKey = () => 'vescr' + k; }
+    return { solid, glow, ink, all: [solid, glow, ink] };
+  }
+  // (a creature fading in or out: k 0…1; transparent only while it's under 1)
+  function setOpacity(M, k) {
+    const tr = k < 0.999;
+    for (const m of M.all) { if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = k; m.depthWrite = !tr || m !== M.ink; }
+  }
+  const ownBuild = (Bt, g, M) => Bt.build(g, { mat: M.solid, glowMat: M.glow, inkMat: M.ink, shadow: false });
+  // a point on an ellipsoid's surface: u along its x (−1…1), a round its x axis from +z (0) up to +y (π/2); side −1 mirrors it to −z
+  const onEll = (e, u, a, side = 1) => { const r = Math.sqrt(Math.max(0, 1 - u * u)); return [e[0] + u * e[3], e[1] + e[4] * r * Math.sin(a), side * (e[2] + e[5] * r * Math.cos(a))]; };
+  // ------------------------------------------------------------ the great carp: ≈4 m, gold-red, old: long pale whiskers, a calm half-lidded
+  // eye, big gold scales edged in ink (a few gone pale with age), a dorsal fin of paper strips with a tear in it from the storm, a slow
+  // swishing tail. Its head toward +x, its back up, its middle at the origin (put the origin at the water line and it swims half under).
+  // carp(o) → { root, anim(dt, t), glow(k) (its scales shine: 0…1), light(k) (0…1, it fades), swish (the tail's swing, 1), rate (its
+  //   speed, 1), head, tail (groups) }. o: { s (scale, 1 = 4 m), fade (the walls' dither: off unless asked) }
+  const CARPC = { back: '#b3341f', side: '#de6a2a', gold: '#eea23a', gold2: '#f5c152', belly: '#f7d996', fin: '#ee8446', finE: '#f8c35c', pale: '#f3e3b8', whisk: '#f2dba4', lip: '#e39a72', iris: '#f4c63c', gill: '#a63c1c' };
+  function carp(o = {}) {
+    const s = o.s || 1, M = ownMats(!!o.fade), C = CARPC;
+    const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); inner.scale.setScalar(s);
+    const seg = (parent, x, y, z, fn) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); const Bt = Batch(); fn(Bt); ownBuild(Bt, g, M); return g; };
+    // scales: rows of discs laid on an ellipsoid, their back edges lifted, each ringed in ink
+    const scales = (Bt, e, us, as, r, seed) => {
+      const R = rng(seed), cols = [C.gold, C.gold2, C.gold, C.side];
+      as.forEach((a, j) => us.forEach(u0 => {
+        const u = u0 + (j % 2) * 0.09;
+        for (const sd of [-1, 1]) {
+          const p = onEll(e, u, a, sd), col = R() < 0.1 ? C.pale : cols[(j + Math.floor(R() * 4)) % 4];
+          Bt.cyl(p[0], p[1], p[2], r, 0.018, col, { rx: sd > 0 ? PI / 2 - a : a - PI / 2, rz: -0.32, ink: 0.012 });
+        }
+      }));
+    };
+    // the front of the body (it doesn't bend): two-tone (a crimson back, a pale gold belly), scales, the pelvic fins, the front of the torn
+    // dorsal fin (strips, three of them short and ragged, one gone)
+    const EF = [0.3, 0.02, 0, 0.92, 0.58, 0.42];
+    const dorsal = (Bt, x0, x1, top, h, torn) => {
+      for (let x = x0, i = 0; x >= x1 - 1e-6; x -= 0.1, i++) {
+        let hh = h(x); const tr = torn && torn[i]; if (tr === 0) continue; if (tr) hh *= tr;
+        const yt = top(x);
+        Bt.box(x, yt + hh / 2 - 0.06, 0, 0.1, hh + 0.12, 0.024, i % 2 ? C.fin : '#e87a3e', { rz: 0.3, ink: 0.01 });
+        Bt.box(x - Math.sin(0.3) * (hh / 2 + 0.03), yt + hh - 0.03, 0, 0.1, 0.07, 0.03, tr ? '#e0824a' : C.finE, { rz: 0.3 + (tr ? (i % 2 ? 0.35 : -0.3) : 0), ink: 0.006 });
+      }
+    };
+    const backTop = x => 0.24 + 0.4 * Math.sqrt(Math.max(0, 1 - Math.pow((x - 0.3) / 0.86, 2)));
+    const body = seg(inner, 0, 0, 0, Bt => {
+      Bt.ball(EF[0], EF[1], EF[2], EF[3], EF[4], EF[5], C.side, { ink: 0.03 });
+      Bt.ball(0.3, 0.24, 0, 0.86, 0.4, 0.32, C.back, { ink: 0.025 });
+      Bt.ball(0.3, -0.22, 0, 0.84, 0.36, 0.35, C.belly, { ink: 0.025 });
+      scales(Bt, EF, [-0.62, -0.37, -0.12, 0.13, 0.38], [-0.5, -0.15, 0.2, 0.55], 0.13, 31);
+      for (const sd of [-1, 1]) Bt.ball(-0.05, -0.47, sd * 0.2, 0.22, 0.05, 0.1, C.fin, { rz: 0.5, ry: sd * 0.4, rx: sd * 0.5, ink: 0.012 });
+      dorsal(Bt, 0.8, -0.5, backTop, x => 0.12 + 0.36 * Math.max(0, Math.min(1, (x + 0.5) / 1.1)), { 6: 0.35, 7: 0, 8: 0.5, 9: 0.7 });
+    });
+    // the head: gold, its crown darker, the blunt snout, round lips, the half-lidded eyes, the gills' curve, two pairs of whiskers (the
+    // long pair in groups of their own, swaying)
+    const EH = [0.42, 0.03, 0, 0.62, 0.45, 0.37];
+    const whisk = (Bt, pts, w0, w1) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], w = w0 + (w1 - w0) * i / (pts.length - 2); Bt.bar(a[0], a[1], a[2], b[0], b[1], b[2], w, C.whisk, { t2: w, ink: 0.008 }); } };
+    const head = seg(inner, 0.95, 0, 0, Bt => {
+      Bt.ball(EH[0], EH[1], EH[2], EH[3], EH[4], EH[5], C.gold, { ink: 0.03 });
+      Bt.ball(0.36, 0.2, 0, 0.55, 0.3, 0.28, C.back, { ink: 0.025 });
+      Bt.ball(0.92, -0.04, 0, 0.2, 0.22, 0.22, C.gold2, { ink: 0.02 });
+      Bt.cyl(1.09, -0.1, 0, 0.1, 0.07, C.lip, { rz: PI / 2, ink: 0.012 }).cyl(1.115, -0.1, 0, 0.055, 0.04, '#5a2418', { rz: PI / 2, ink: 0 });
+      for (const sd of [-1, 1]) {
+        Bt.cyl(0.62, 0.12, sd * 0.338, 0.12, 0.02, '#7a3018', { rx: PI / 2, ink: 0 }).cyl(0.62, 0.12, sd * 0.346, 0.098, 0.022, C.iris, { rx: PI / 2, ink: 0 }).cyl(0.63, 0.115, sd * 0.354, 0.055, 0.02, INK, { rx: PI / 2, ink: 0 });
+        Bt.ball(0.655, 0.15, sd * 0.368, 0.022, 0.022, 0.012, '#fffaf0', { glow: true, ink: 0 });
+        Bt.ball(0.61, 0.205, sd * 0.33, 0.135, 0.045, 0.055, C.gold, { ink: 0.008 });
+        const g = []; for (let k = 0; k <= 6; k++) { const a = -0.95 + k * 0.3, p = onEll(EH, -0.4 + 0.1 * Math.cos(a), a, sd); g.push([p[0], p[1], p[2] * 1.03]); }
+        for (let k = 0; k < g.length - 1; k++) Bt.bar(g[k][0], g[k][1], g[k][2], g[k + 1][0], g[k + 1][1], g[k + 1][2], 0.035, C.gill, { t2: 0.03, ink: 0 });
+        whisk(Bt, [[1.05, -0.16, sd * 0.08], [1.08, -0.3, sd * 0.1], [1.04, -0.44, sd * 0.13], [0.96, -0.55, sd * 0.16]], 0.024, 0.014);
+      }
+    });
+    const whiskers = [-1, 1].map(sd => seg(head, 0.98, -0.07, sd * 0.16, Bt => {
+      const pts = []; for (let k = 0; k <= 7; k++) { const u = k / 7; pts.push([0.05 - u * 1.25 - Math.pow(u, 2) * 0.1, -0.1 * Math.sin(u * PI) - u * 0.32, sd * (0.32 * Math.sin(u * PI * 0.7) + u * 0.1)]); }
+      whisk(Bt, pts, 0.038, 0.014);
+    }));
+    // the pectoral fins (the left one torn short), paddling slowly
+    const pecs = [-1, 1].map(sd => seg(inner, 0.78, -0.3, sd * 0.36, Bt => {
+      const torn = sd < 0;
+      Bt.ball(-0.24, -0.06, 0, torn ? 0.2 : 0.3, 0.13, 0.016, C.fin, { rz: -0.25, ink: 0.012 });
+      if (torn) for (const [x, y, w] of [[-0.43, -0.03, 0.08], [-0.41, -0.15, 0.06]]) Bt.box(x, y, 0, w, 0.05, 0.016, '#e0824a', { rz: 0.4, ink: 0.008 });
+      for (let k = 0; k < 3; k++) { const a = -0.05 - k * 0.2, L = (torn ? 0.36 : 0.5) * (1 - k * 0.12); Bt.bar(-0.02, -0.02, 0.012, -Math.cos(a) * L, Math.sin(a) * L - 0.04, 0.012, 0.016, C.back, { t2: 0.008, ink: 0 }); }
+      Bt.box(-0.48, -0.1, 0, 0.12, 0.06, 0.02, torn ? '#e0824a' : C.finE, { rz: -0.25, ink: 0.006 });
+    }));
+    pecs.forEach((g, i) => { const sd = i ? 1 : -1; g.rotation.set(sd * 0.85, sd * 0.35, 0); });
+    // the back half (it bends at x −0.3), the tail's stalk (at −1.35) and the forked tail (at −1.83), each swinging a little more
+    const ER = [-0.5, 0, 0, 0.78, 0.47, 0.33];
+    const rear = seg(inner, -0.3, 0, 0, Bt => {
+      Bt.ball(ER[0], ER[1], ER[2], ER[3], ER[4], ER[5], C.side, { ink: 0.03 });
+      Bt.ball(-0.45, 0.19, 0, 0.72, 0.3, 0.24, C.back, { ink: 0.025 });
+      Bt.ball(-0.42, -0.17, 0, 0.7, 0.3, 0.27, C.belly, { ink: 0.025 });
+      scales(Bt, ER, [-0.55, -0.25, 0.05], [-0.4, -0.05, 0.3], 0.11, 37);
+      dorsal(Bt, -0.25, -0.75, x => 0.19 + 0.3 * Math.sqrt(Math.max(0, 1 - Math.pow((x + 0.45) / 0.72, 2))), x => 0.1 + 0.06 * (x + 0.75) / 0.5);
+      for (let k = 0; k < 4; k++) { const x = -0.38 - k * 0.1; Bt.box(x, -0.42 - 0.06, 0, 0.09, 0.2 - k * 0.03, 0.022, k % 2 ? C.fin : '#e87a3e', { rz: -0.35, ink: 0.008 }); }
+    });
+    const stalk = seg(rear, -1.05, 0, 0, Bt => {
+      Bt.ball(-0.2, 0, 0, 0.44, 0.22, 0.15, C.side, { ink: 0.025 });
+      Bt.ball(-0.2, 0.09, 0, 0.42, 0.13, 0.11, C.back, { ink: 0.02 });
+      for (const sd of [-1, 1]) for (const [x, y] of [[-0.05, -0.04], [-0.25, 0.03], [-0.42, -0.02]]) Bt.cyl(x, y, sd * 0.142, 0.075, 0.014, C.gold, { rx: PI / 2, rz: -0.3, ink: 0.01 });
+    });
+    const tail = seg(stalk, -0.48, 0, 0, Bt => {
+      Bt.ball(-0.08, 0, 0, 0.16, 0.17, 0.035, C.fin, { ink: 0.012 });
+      for (const sd of [-1, 1]) {
+        Bt.ball(-0.4, sd * 0.31, 0, 0.52, 0.18, 0.02, C.fin, { rz: -sd * 0.66, ink: 0.014 });
+        Bt.ball(-0.76, sd * 0.6, 0, 0.13, 0.08, 0.024, C.finE, { rz: -sd * 0.66, ink: 0.01 });
+        for (const [L, a] of [[0.85, 0.5], [0.9, 0.68], [0.7, 0.85]]) Bt.bar(-0.05, sd * 0.02, 0.02, -Math.cos(a) * L, sd * Math.sin(a) * L, 0.02, 0.018, C.back, { t2: 0.006, ink: 0 }).bar(-0.05, sd * 0.02, -0.02, -Math.cos(a) * L, sd * Math.sin(a) * L, -0.02, 0.018, C.back, { t2: 0.006, ink: 0 });
+      }
+    });
+    let shine = 0;
+    const api = {
+      root, head, tail, swish: 1, rate: 1, mats: M,
+      glow(k) { shine = clamp(k, 0, 1); M.solid.emissive.setRGB(0.95 * shine * 0.55, 0.62 * shine * 0.55, 0.2 * shine * 0.55); },
+      light(k) { setOpacity(M, clamp(k, 0, 1)); },
+      anim(dt, t) {
+        const w = t * 2.3 * api.rate, a = 0.13 * api.swish;
+        head.rotation.y = -Math.sin(w) * a * 0.3;
+        rear.rotation.y = Math.sin(w - 0.6) * a;
+        stalk.rotation.y = Math.sin(w - 1.2) * a * 1.5;
+        tail.rotation.y = Math.sin(w - 1.8) * a * 2.1;
+        pecs.forEach((g, i) => { const sd = i ? 1 : -1; g.rotation.y = sd * (0.35 + Math.sin(t * 1.6 + i * 0.9) * 0.18); });
+        whiskers.forEach((g, i) => { const sd = i ? 1 : -1; g.rotation.y = sd * Math.sin(t * 1.1 + i * 1.7) * 0.14 + Math.sin(w - 0.4) * a * 0.6; g.rotation.z = Math.sin(t * 1.4 + i) * 0.1; });
+        inner.position.y = Math.sin(t * 0.9) * 0.035 * s; inner.rotation.z = Math.sin(t * 0.7) * 0.025; inner.rotation.x = Math.sin(t * 0.55) * 0.02;
+      },
+    };
+    return api;
+  }
+  // ------------------------------------------------------------ the dragon the carp becomes: a lantern dragon of paper and light in the carp's
+  // gold-red. Its head (horns, a flame mane, big round eyes, an open mouth, long whiskers) leads a chain of glowing paper drums (ribs, scales,
+  // a flame on each, a cream belly) narrowing to the carp's forked tail made of light; soft halos round it. ≈14 m long (o.s 1).
+  // dragon(o) → { root, anim(dt, t), mode ('curl': it circles up a spiral round the origin · 'fly': it flies toward +x · 'rise': it climbs
+  //   straight up), speed (1), radius (curl's, 2.8), light(k) (0…1: it fades in from light), head, tail (groups), at(i) (a body drum's
+  //   middle, in the root's coordinates) }. The scene moves root (up to the moon); the body follows its own path.
+  function dragon(o = {}) {
+    const s = o.s || 1, N = o.n || 16, M = ownMats(!!o.fade), D = { red: '#ec4a2e', gold: '#ffc64c', cream: '#fff1cc', orange: '#ff9440', deep: '#9a2a1c', ink: INK };
+    const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner); inner.scale.setScalar(s);
+    // one drum of the body (along its own x, the back up): it's instanced N times (three draw calls for the whole body)
+    // (the drums overlap into one tube: a red back, gold sides with rows of orange scales ringed in ink, a cream belly with its plates,
+    // a thin dark hoop, a flame on the back)
+    const SB = Batch();
+    SB.cyl(0, 0, 0, 0.46, 0.84, D.gold, { rz: PI / 2, glow: true, ink: 0.03 });
+    SB.ball(0, 0.17, 0, 0.44, 0.33, 0.4, D.red, { glow: true, ink: 0.012 });
+    SB.cyl(0.4, 0, 0, 0.475, 0.035, D.deep, { rz: PI / 2, ink: 0.008 });
+    for (const [a, x] of [[1.15, -0.2], [1.15, 0.2], [1.6, 0], [1.6, 0.38], [2.05, -0.2], [2.05, 0.2]]) for (const sd of [-1, 1]) {
+      const y = Math.cos(a) * 0.465, z = sd * Math.sin(a) * 0.465;
+      SB.cyl(x, y, z, 0.13, 0.02, a > 2 ? '#ffb040' : D.orange, { rx: sd * a, rz: -0.3, glow: true, ink: 0.01 });
+    }
+    SB.ball(0, -0.38, 0, 0.44, 0.12, 0.3, D.cream, { glow: true, ink: 0.01 });
+    for (const x of [-0.14, 0.14]) SB.box(x, -0.48, 0, 0.025, 0.03, 0.42, '#c9a070', { ink: 0 });
+    SB.cone(-0.08, 0.66, 0, 0.13, 0.42, D.red, { rz: 0.6, glow: true, ink: 0.012 }).cone(0.14, 0.58, 0, 0.07, 0.22, D.gold, { rz: 0.55, glow: true, ink: 0.008 });
+    const sg = SB.geos(), body = [];
+    for (const [geo, mat] of [[sg.solid, M.solid], [sg.glow, M.glow], [sg.hull, M.ink]]) if (geo) { const im = new THREE.InstancedMesh(geo, mat, N); im.frustumCulled = false; inner.add(im); body.push(im); }
+    // the head (its neck at the origin, facing +x)
+    const head = new THREE.Group(); inner.add(head);
+    {
+      const Bt = Batch();
+      Bt.ball(0.42, 0.06, 0, 0.56, 0.44, 0.46, D.red, { glow: true, ink: 0.03 });
+      Bt.ball(0.98, -0.03, 0, 0.44, 0.27, 0.33, D.gold, { glow: true, ink: 0.025 });
+      Bt.ball(1.36, 0.03, 0, 0.13, 0.16, 0.24, D.red, { glow: true, ink: 0.015 });
+      for (const sd of [-1, 1]) Bt.ball(1.47, 0.09, sd * 0.09, 0.03, 0.035, 0.03, INK, { ink: 0 });
+      Bt.ball(0.92, -0.34, 0, 0.42, 0.09, 0.27, D.gold, { rz: -0.22, glow: true, ink: 0.02 }).ball(0.92, -0.22, 0, 0.36, 0.08, 0.2, '#6a1a16', { ink: 0 });
+      Bt.box(1.12, -0.3, 0, 0.36, 0.04, 0.1, '#f06a7a', { rz: -0.35, glow: true, ink: 0.006 });
+      for (const sd of [-1, 1]) for (const x of [1.0, 1.22]) Bt.cone(x, -0.18, sd * 0.2, 0.035, 0.1, D.cream, { rx: PI, glow: true, ink: 0.005 });
+      for (const sd of [-1, 1]) {
+        Bt.ball(0.62, 0.34, sd * 0.29, 0.16, 0.16, 0.12, D.cream, { glow: true, ink: 0.02 }).ball(0.71, 0.35, sd * 0.36, 0.075, 0.08, 0.05, INK, { ink: 0 }).ball(0.74, 0.39, sd * 0.4, 0.022, 0.022, 0.012, '#ffffff', { glow: true, ink: 0 });
+        Bt.cone(0.6, 0.55, sd * 0.28, 0.09, 0.32, D.gold, { rz: 1.0, rx: sd * 0.3, glow: true, ink: 0.01 });
+        // the horns: two antlers, branching
+        Bt.bar(0.28, 0.45, sd * 0.18, -0.05, 1.0, sd * 0.34, 0.08, D.gold, { glow: true, ink: 0.012 }).bar(-0.05, 1.0, sd * 0.34, -0.35, 1.25, sd * 0.42, 0.06, D.gold, { glow: true, ink: 0.01 });
+        Bt.bar(0.1, 0.78, sd * 0.27, 0.32, 1.02, sd * 0.36, 0.05, D.gold, { glow: true, ink: 0.008 });
+        // the long whiskers from the snout, trailing back in a wave
+        const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([1.25 - u * 1.9, -0.05 + Math.sin(u * PI * 1.5) * 0.22 - u * 0.2, sd * (0.26 + u * 0.55)]); }
+        for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1]; Bt.bar(a[0], a[1], a[2], b[0], b[1], b[2], 0.045 - k * 0.004, D.gold, { t2: 0.045 - k * 0.004, glow: true, ink: 0.006 }); }
+      }
+      // the mane: flames round the back of the head, red and gold; a cream beard under the jaw
+      for (let k = 0; k < 9; k++) { const a = -PI * 0.85 + k * (PI * 1.7 / 8), y = 0.05 + Math.sin(a) * 0.38, z = Math.cos(a) * 0.42; Bt.cone(-0.12, y, z, 0.1, 0.5, k % 2 ? D.gold : D.red, { rz: PI / 2, rx: a - PI / 2, glow: true, ink: 0.01 }); }
+      for (const z of [-0.12, 0, 0.12]) Bt.cone(0.72, -0.52, z, 0.05, 0.28, D.cream, { rx: PI, rz: 0.3, glow: true, ink: 0.006 });
+      ownBuild(Bt, head, M);
+    }
+    // the tail: the carp's forked tail, made of light
+    const tail = new THREE.Group(); inner.add(tail);
+    {
+      const Bt = Batch();
+      Bt.ball(-0.15, 0, 0, 0.24, 0.2, 0.06, D.orange, { glow: true, ink: 0.012 });
+      for (const sd of [-1, 1]) {
+        Bt.ball(-0.62, sd * 0.42, 0, 0.62, 0.2, 0.03, D.gold, { rz: -sd * 0.62, glow: true, ink: 0.014 }).ball(-1.08, sd * 0.78, 0, 0.18, 0.1, 0.035, D.red, { rz: -sd * 0.62, glow: true, ink: 0.01 });
+        for (const [L, a] of [[1.0, 0.45], [1.15, 0.62], [0.9, 0.8]]) Bt.bar(-0.1, 0, 0.035, -Math.cos(a) * L, sd * Math.sin(a) * L, 0.035, 0.024, D.red, { t2: 0.008, glow: true, ink: 0 });
+      }
+      ownBuild(Bt, tail, M);
+    }
+    // halos along it (one per drum, the head's, the tail's)
+    const HN = N + 2, hp = new Float32Array(HN * 3), hc = new Float32Array(HN * 3), hcol = new THREE.Color();
+    for (let i = 0; i < HN; i++) { hcol.set(i === 0 ? D.gold : i % 2 ? D.orange : D.gold).multiplyScalar(0.55); hc[i * 3] = hcol.r; hc[i * 3 + 1] = hcol.g; hc[i * 3 + 2] = hcol.b; }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.BufferAttribute(hc, 3));
+    const hm = new THREE.PointsMaterial({ size: 3.4 * s, map: TK.glowTex, vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    const halo = new THREE.Points(hg, hm); halo.frustumCulled = false; halo.renderOrder = 3; inner.add(halo);
+    // the path the body follows: u ≥ 0 meters back from the head, at time t
+    const SP = [], taper = i => 1 - 0.45 * Math.pow(i / Math.max(1, N - 1), 1.4);
+    let acc = 0.62; for (let i = 0; i < N; i++) { const k = taper(i); acc += 0.34 * k; SP.push(acc); acc += 0.34 * k; }
+    const TU = acc + 0.1, HS = 1.7;
+    const api = { root, head, tail, mode: o.mode || 'curl', speed: 1, radius: 2.8, mats: M };
+    const path = (u, t, out) => {
+      const sp = t * api.speed;
+      if (api.mode === 'fly') { out.set(-u, Math.sin(sp * 2.2 - u * 0.7) * 0.45, Math.sin(sp * 1.6 - u * 0.5) * 0.6); return out; }
+      if (api.mode === 'rise') { out.set(Math.sin(sp * 1.6 - u * 0.55) * 0.6, -u, Math.sin(sp * 2.1 - u * 0.7) * 0.5); return out; }
+      const R = api.radius + Math.sin(sp * 1.1 - u * 0.6) * 0.25, a = sp * 0.8 - u / api.radius;
+      out.set(Math.cos(a) * R, -u * 0.34 + Math.sin(sp * 1.7 - u * 0.9) * 0.18, -Math.sin(a) * R); return out;
+    };
+    const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _up = new THREE.Vector3(), _mm = new THREE.Matrix4(), _sc = new THREE.Vector3();
+    // (a frame at u: x toward the head, y the back (up when it can), scaled k)
+    const frameAt = (u, t, k, m) => {
+      path(u, t, _p); path(Math.max(0, u - 0.12), t, _q); _x.subVectors(_q, _p); if (u < 0.12) { path(u + 0.12, t, _q); _x.subVectors(_p, _q); }
+      _x.normalize(); _up.set(0, 1, 0); if (Math.abs(_x.dot(_up)) > 0.92) _up.set(-1, 0, 0);
+      _z.crossVectors(_x, _up).normalize(); _y.crossVectors(_z, _x).normalize();
+      m.makeBasis(_x, _y, _z); m.scale(_sc.set(k, k, k)); m.setPosition(_p); return m;
+    };
+    api.at = i => { const m = frameAt(SP[clamp(i | 0, 0, N - 1)], api._t || 0, 1, _mm), v = new THREE.Vector3().setFromMatrixPosition(m).multiplyScalar(s); return v; };
+    api.light = k => { k = clamp(k, 0, 1); setOpacity(M, k); hm.opacity = k; };
+    api.anim = (dt, t) => {
+      api._t = t;
+      for (let i = 0; i < N; i++) { frameAt(SP[i], t, taper(i), _mm); for (const im of body) im.setMatrixAt(i, _mm); _p.setFromMatrixPosition(_mm); hp.set([_p.x, _p.y, _p.z], (i + 1) * 3); }
+      for (const im of body) im.instanceMatrix.needsUpdate = true;
+      frameAt(0, t, HS, _mm); head.matrixAutoUpdate = false; head.matrix.copy(_mm); head.matrixWorldNeedsUpdate = true; hp.set([_p.x + _x.x, _p.y + _x.y, _p.z + _x.z], 0);
+      frameAt(TU, t, 0.62, _mm); tail.matrixAutoUpdate = false; tail.matrix.copy(_mm); tail.matrixWorldNeedsUpdate = true; hp.set([_p.x, _p.y, _p.z], (HN - 1) * 3);
+      hg.attributes.position.needsUpdate = true;
+    };
+    api.anim(0, 0);
+    return api;
+  }
+  // ------------------------------------------------------------ a silt clump: a dark blob of river silt with two pale dots for eyes, a lump or
+  // two on top, wisps of murk going round it, a dark ring on the water; it bobs, squashes and blinks. settle(): it calms, sinks and goes pale,
+  // and a little heap of clean sand is left (a Promise, done in ≈1.2 s). Its eyes toward +x, its bottom at y 0 (the water or the floor).
+  // clump(o) → { root, anim(dt, t), settle(), settled }. o: { s (1: ≈1 m wide; the silt chamber's big one ≈2.4), seed, fade }
+  function clump(o = {}) {
+    const s = o.s || 1, M = ownMats(!!o.fade), ph = o.seed !== undefined ? o.seed * 1.37 : Math.random() * 6, R = rng(o.seed !== undefined ? o.seed + 3 : 9);
+    const root = new THREE.Group(), inner = new THREE.Group(), blob = new THREE.Group(); root.add(inner); inner.add(blob); inner.scale.setScalar(s);
+    const SILT2 = ['#3c4c4b', '#4a5c59', '#334241'];
+    {
+      const Bt = Batch();
+      Bt.ball(0, 0.4, 0, 0.5, 0.42, 0.46, SILT2[0], { ink: 0.03 });
+      Bt.ball(-0.06, 0.58, 0, 0.36, 0.22, 0.32, SILT2[1], { ink: 0 });
+      Bt.ball(-0.32, 0.27, -0.26, 0.2, 0.17, 0.18, SILT2[2], { ink: 0.02 });
+      Bt.ball(-0.26, 0.22, 0.3, 0.17, 0.14, 0.16, SILT2[2], { ink: 0.02 });
+      Bt.cone(-0.08, 0.86, 0, 0.13, 0.26, SILT2[1], { rz: 0.75, ink: 0.02 }).cone(-0.22, 0.95, 0, 0.06, 0.14, SILT2[1], { rz: 1.9, ink: 0.015 });
+      for (let i = 0; i < 3; i++) { const a = 0.8 + i * 1.9 + R() * 0.4; Bt.ball(Math.cos(a) * 0.4, 0.62 + R() * 0.1, Math.sin(a) * 0.36, 0.045, 0.035, 0.045, '#788474', { ink: 0, lo: true }); }
+      ownBuild(Bt, blob, M);
+    }
+    const eyes = new THREE.Group(); eyes.position.set(0.462, 0.48, 0); blob.add(eyes);
+    { const Bt = Batch(); for (const sd of [-1, 1]) Bt.ball(0, 0, sd * 0.16, 0.035, 0.095, 0.07, '#f2eedc', { glow: true, ink: 0 }); ownBuild(Bt, eyes, M); }
+    const wisp = new THREE.Group(); inner.add(wisp);
+    { const Bt = Batch(); for (const [a0, y0, r0] of [[0, 0.2, 0.68], [PI, 0.5, 0.62]]) for (let i = 0; i < 6; i++) { const a = a0 + i * 0.3, b = a + 0.3, w = 0.055 * (1 - i / 7), y = y0 + i * 0.03; Bt.bar(Math.cos(a) * r0, y, Math.sin(a) * r0, Math.cos(b) * r0, y + 0.03, Math.sin(b) * r0, w, '#5b706b', { t2: w * 0.8, ink: 0.008, lo: true }); } ownBuild(Bt, wisp, M); }
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(0.8, 20).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#18201c', transparent: true, opacity: 0.3, depthWrite: false }));
+    ring.position.y = 0.02; ring.renderOrder = 2; inner.add(ring);
+    const heap = new THREE.Group(); heap.visible = false; inner.add(heap);
+    {
+      const Bt = Batch();
+      Bt.ball(0, 0, 0, 0.56, 0.24, 0.5, '#d9caa0', { ink: 0.02 }).ball(0.12, 0.12, -0.08, 0.28, 0.13, 0.25, '#e6d8b2', { ink: 0.015 }).ball(-0.16, 0.07, 0.14, 0.2, 0.1, 0.18, '#cdbd92', { ink: 0.012 });
+      for (let i = 0; i < 7; i++) { const a = R() * TAU2, r = 0.2 + R() * 0.3; Bt.ball(Math.cos(a) * r, 0.12 + R() * 0.06, Math.sin(a) * r, 0.03, 0.02, 0.03, i % 2 ? '#b8a77c' : '#f3ead0', { ink: 0 }); }
+      ownBuild(Bt, heap, M);
+    }
+    let st = 0, k = 0, done = null, blinkT = 1.5 + R() * 3;
+    const sand = new THREE.Color('#e2d2a4');
+    const api = {
+      root, settled: false, mats: M,
+      anim(dt, t) {
+        dt = Math.min(dt || 0.016, 0.1);
+        if (st === 0) {
+          const q = Math.sin(t * 5.0 + ph) * 0.05;
+          blob.position.y = Math.max(0, Math.sin(t * 2.5 + ph) * 0.07); blob.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
+          blob.rotation.y = Math.sin(t * 0.9 + ph) * 0.15; wisp.rotation.y = t * 0.8 + ph; wisp.position.y = Math.sin(t * 1.7 + ph) * 0.05;
+          blinkT -= dt; eyes.scale.y = blinkT < 0 ? 0.12 : 1; if (blinkT < -0.12) blinkT = 2 + Math.random() * 3.5;
+        } else if (st === 1) {
+          k = Math.min(1, k + dt / 1.2); const e = k * k * (3 - 2 * k);
+          blob.position.y = -0.5 * e; blob.scale.set(1 - 0.55 * e, 1 - 0.8 * e, 1 - 0.55 * e); eyes.scale.y = Math.max(0.05, 1 - e * 3);
+          M.solid.emissive.copy(sand).multiplyScalar(0.5 * e); wisp.scale.setScalar(Math.max(0.01, 1 - e)); wisp.rotation.y += dt * (2 - e * 2);
+          ring.material.opacity = 0.3 * (1 - e); heap.visible = true; heap.scale.set(e, e, e);
+          if (k >= 1) { st = 2; blob.visible = wisp.visible = ring.visible = false; M.solid.emissive.setRGB(0, 0, 0); api.settled = true; if (done) { done(); done = null; } }
+        }
+      },
+      settle() {
+        if (st) return Promise.resolve();
+        st = 1; k = 0;
+        return new Promise(res => { done = res; setTimeout(() => { if (st === 1) { k = 0.999; api.anim(0.05, 0); } }, 2400); });
+      },
+    };
+    return api;
+  }
   // ------------------------------------------------------------ the build
+  // (part 3: the outdoor pads read riverUp: the river up again, their water high and clear, the boats afloat, the mud gone; b.water is the
+  // build's water height in pad coords)
+  const OUTDOOR = { station: 1, old: 1, market: 1, craft: 1, hill: 1 };
   function build(id, P, T) {
     const f = B[id]; if (!f || !P) return null;
-    return f(P, T);
+    WL = OUTDOOR[id] && flagOf(T, 'riverUp') ? WATER_UP : WATER;
+    try { const b = f(P, T); if (b && OUTDOOR[id]) b.water = WL; return b; } finally { WL = WATER; WCLEAR = null; WTINT = null; }
   }
-  return { build, U, WATER, SIGNS, BOAT, TRAIN, boat, train, Batch, sign, signTex, painter, vcMat, inkMat, glowMat, halos, B };
+  // ------------------------------------------------------------ part 3's build tests: VESB._.tests() → Promise { pass, fail, fails, builds,
+  // ms }. The hill, the tunnel, the old town, the market and the craft street, in every combination of the part 3 flags each one reads
+  // (part 2's on): each builds without errors and its anim runs; the contract's spot keys are there, none lost from the first state, each
+  // on ground and not in a solid; on foot from the entry (a 0.5 m grid, the player's 0.42 m, steps up to 0.55 m, the walk box) you get
+  // within a prompt's reach (1.8 m) of every spot (a Talk's, 2.6 m, where someone stands: a host's home, a festival stall's keeper behind
+  // the counter), except in the tunnel the spots past a gate that's still shut: the sluice, the grille, the silt mound and the murk, each
+  // a solid exactly while its flag is off (riverUp opens them all); the water's height follows riverUp; the tunnel's parts (VG2's); the
+  // old town's path upriver walled until p3. (Nothing is added to the scene: each build is dropped after its checks.)
+  async function tests() {
+    const PADS = typeof VES !== 'undefined' && VES && VES.PADS, t0 = performance.now(), fails = [];
+    let pass = 0, builds = 0;
+    const ok = (c, m) => { if (c) pass++; else fails.push(m); };
+    if (!PADS) return { pass, fail: 1, fails: ['no VES.PADS'], builds, ms: 0 };
+    const P3F = ['p3', 'tunnelOpen', 'riverUp', 'festival', 'keeperLamp', 'tSluice', 'tLamps', 'tGrille', 'tSilt', 'tCarp'], P2F = { p2: true, stageLit: true, carpLanterns: true };
+    const lg = (typeof UI !== 'undefined' && UI.lang) || 'zh';
+    const txt = (fn, k) => { try { const s = typeof VESTXT !== 'undefined' && VESTXT[fn] ? VESTXT[fn](k, lg) : ''; return typeof CJK !== 'undefined' && CJK.plain ? CJK.plain(String(s || ''), { lang: lg }) : String(s || ''); } catch (e) { return ''; } };
+    const mkT = (F, seen) => ({ lang: () => lg, sign: k => txt('sign', k), stop: k => txt('stop', k), flag: n => { if (seen) seen.add(n); return n in P2F ? P2F[n] : !!F[n]; } });
+    const CONTRACT = { hill: ['foot', 'shed', 'bank', 'hut', 'mouth', 'lookout', 'entry', 'toOld', 'ironDoor', 'pier'],
+      tunnel: ['door', 'sluice', 'gallery', 'silt', 'gate', 'wheel', 'entry', 'toHill', 'levers', 'lamp1', 'lamp2', 'lamp3', 'grille', 'boat'],
+      old: ['hall', 'lanterngate', 'toHill', 'entry'], market: ['entry'], craft: ['entry'] };
+    const PAST = { tSluice: ['gallery', 'lamp1', 'lamp2', 'lamp3', 'grille', 'silt', 'boat', 'gate', 'wheel'], tGrille: ['silt', 'boat', 'gate', 'wheel'], tSilt: ['gate', 'wheel'], tCarp: ['wheel'] };
+    const GATES = [['tSluice', -21], ['tGrille', 10.2], ['tSilt', 24.5], ['tCarp', 54.0]];
+    const hit = (S, x, z, r) => S.some(c => {
+      if (!c.obox) return Math.hypot(x - c.x, z - c.z) < c.r + r;
+      const cs = Math.cos(c.rot || 0), sn = Math.sin(c.rot || 0), lx = (x - c.x) * cs - (z - c.z) * sn, lz = (x - c.x) * sn + (z - c.z) * cs;
+      return Math.hypot(lx - Math.max(-c.hw, Math.min(c.hw, lx)), lz - Math.max(-c.hd, Math.min(c.hd, lz))) < r;
+    });
+    // where you get to on foot from (sx, sz) (pad coordinates): → (x, z, r) → whether a reached cell is within r m of it
+    const reach = (b, P, sx, sz) => {
+      const wk = b.walk || [-P.w / 2 + 2, P.w / 2 - 2, -P.d / 2 + 2, P.d / 2 - 2], C = 0.5, nx = Math.floor((wk[1] - wk[0]) / C) + 1, nz = Math.floor((wk[3] - wk[2]) / C) + 1;
+      const near = b.solids.filter(c => c.x > P.x + wk[0] - 12 && c.x < P.x + wk[1] + 12 && c.z > P.z + wk[2] - 12 && c.z < P.z + wk[3] + 12);
+      const free = new Uint8Array(nx * nz), gy = new Float32Array(nx * nz), seen = new Uint8Array(nx * nz), q = [];
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = wk[0] + i * C, z = wk[2] + j * C, k = i * nz + j; gy[k] = b.ground(x, z); free[k] = isFinite(gy[k]) && !hit(near, P.x + x, P.z + z, 0.42) ? 1 : 0; }
+      const i0 = Math.round((sx - wk[0]) / C), j0 = Math.round((sz - wk[2]) / C); let s0 = -1, bd = 1e9;
+      for (let di = -3; di <= 3; di++) for (let dj = -3; dj <= 3; dj++) { const i = i0 + di, j = j0 + dj; if (i >= 0 && j >= 0 && i < nx && j < nz && free[i * nz + j] && di * di + dj * dj < bd) { bd = di * di + dj * dj; s0 = i * nz + j; } }
+      if (s0 >= 0) { seen[s0] = 1; q.push(s0); }
+      while (q.length) {
+        const k = q.pop(), i = (k / nz) | 0, j = k % nz;
+        for (const [a, c] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { if (a < 0 || c < 0 || a >= nx || c >= nz) continue; const n = a * nz + c; if (!seen[n] && free[n] && gy[n] - gy[k] <= 0.55) { seen[n] = 1; q.push(n); } }
+      }
+      return (x, z, r) => { const i = Math.round((x - wk[0]) / C), j = Math.round((z - wk[2]) / C), n = Math.ceil(r / C); for (let a = i - n; a <= i + n; a++) for (let c = j - n; c <= j + n; c++) if (a >= 0 && c >= 0 && a < nx && c < nz && seen[a * nz + c] && Math.hypot(wk[0] + a * C - x, wk[2] + c * C - z) <= r) return true; return false; };
+    };
+    for (const id of ['hill', 'tunnel', 'old', 'market', 'craft']) {
+      const P = PADS[id]; if (!P) { ok(false, `${id}: no pad`); continue; }
+      const seen = new Set();
+      for (const v of [false, true]) { try { build(id, P, mkT(Object.fromEntries(P3F.map(f => [f, v])), seen)); } catch (e) { /* (the combinations below say it) */ } }
+      const fl = P3F.filter(f => seen.has(f));
+      let keys0 = null;
+      for (let m = 0; m < 1 << fl.length; m++) {
+        const F = {}; fl.forEach((f, i) => { F[f] = !!((m >> i) & 1); });
+        const tag = `${id} {${fl.filter(f => F[f]).join(' ') || 'none'}}`, on = f => !!(F.riverUp || F[f]);
+        let b = null;
+        try { b = build(id, P, mkT(F)); } catch (e) { ok(false, `${tag}: ${e && e.message}`); continue; }
+        builds++;
+        ok(!!b && !!b.root, `${tag}: no build`); if (!b || !b.root) continue;
+        try { for (let k = 0; k < 3; k++) b.anim(0.016, 1 + k * 0.4); ok(true); } catch (e) { ok(false, `${tag}: anim: ${e && e.message}`); }
+        const S = b.spots || {}, ks = Object.keys(S).filter(k => k !== 'boatAt');
+        const miss = (CONTRACT[id] || []).filter(k => !S[k]); ok(!miss.length, `${tag}: spots missing: ${miss.join()}`);
+        if (!keys0) keys0 = ks; else { const lost = keys0.filter(k => !S[k]); ok(!lost.length, `${tag}: spots lost: ${lost.join()}`); }
+        const bad = ks.filter(k => !isFinite(b.ground(S[k].x, S[k].z)) || (CONTRACT[id].includes(k) && hit(b.solids, P.x + S[k].x, P.z + S[k].z, 0.2))); ok(!bad.length, `${tag}: spots in a solid or off the ground: ${bad.join()}`);
+        const st = S.entry || S[ks[0]], at = reach(b, P, st.x, st.z);
+        const shut = new Set(id === 'tunnel' ? Object.entries(PAST).flatMap(([f, l]) => (on(f) ? [] : l)) : []);
+        const who = k => /^fest/.test(k) || (typeof VESQ !== 'undefined' && VESQ.HOME && Object.values(VESQ.HOME).includes(id + '.' + k));
+        const wrong = ks.filter(k => at(S[k].x, S[k].z, who(k) ? 2.6 : 1.8) === shut.has(k));
+        ok(!wrong.length, `${tag}: ${wrong.map(k => (shut.has(k) ? k + ' (past a shut gate) reachable' : k + ' out of reach')).join(', ')}`);
+        if (id === 'tunnel') {
+          for (const [f, x] of GATES) ok(hit(b.solids, P.x + x, P.z - 5, 0.05) === !on(f), `${tag}: the ${f} gate at x ${x} ${on(f) ? 'still a solid' : 'not a solid'}`);
+          const pt = b.parts || {};
+          ok(!!pt.panel && !!pt.wheel && !!pt.murk === !on('tCarp') && !!pt.glint === !on('tCarp') && !!pt.carp === on('tCarp'), `${tag}: the parts: panel ${!!pt.panel}, wheel ${!!pt.wheel}, murk ${!!pt.murk}, glint ${!!pt.glint}, carp ${!!pt.carp}`);
+        } else ok(b.water === (F.riverUp ? WATER_UP : WATER), `${tag}: the water at ${b.water}`);
+        if (id === 'old') ok(hit(b.solids, P.x + 44.7, P.z + 6.8, 0.05) === !F.p3, `${tag}: the path upriver by the willow ${F.p3 ? 'walled' : 'open'}`);
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    return { pass, fail: fails.length, fails, builds, ms: Math.round(performance.now() - t0) };
+  }
+  return { build, U, WATER, WATER_UP, SIGNS, BOAT, TRAIN, boat, train, carp, dragon, clump, Batch, sign, signTex, painter, vcMat, inkMat, glowMat, halos, B, _: { tests } };
 })();
 
 // ------------------------------------------------------------ part 2's keepsake icons (vespera_bible §10.8), each only if it isn't
@@ -2438,5 +3878,141 @@ const VESB = (() => {
       c.setLineDash([3, 3]); line(c, 1.2, 'rgba(90,58,30,0.55)', () => c.arc(0, 13, 14, 0.25, Math.PI - 0.25)); c.setLineDash([]);
       h.dot(c, -14, 8, 3, 'rgba(255,240,210,0.35)');
     }
+  });
+})();
+
+// ------------------------------------------------------------ part 3's keepsake icons (W-B3), each only if it isn't there yet: the
+// great carp's golden scale, the old water gate's key, the surveyor's tape measure, the festival ribbon, the fishing float, the
+// dragon boat's paddle
+(() => {
+  if (typeof ICONS === 'undefined' || !ICONS.add) return;
+  const add = (key, fn) => { if (!ICONS.keys.includes(key)) ICONS.add(key, fn); };
+  const line = (c, w, col, fn) => { c.beginPath(); fn(); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+  const TAU = Math.PI * 2;
+  const fillP = (c, path, col) => { c.beginPath(); path(c); c.fillStyle = col; c.fill(); };
+  const star = (c, x, y, r, col) => { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 - Math.PI / 2, q = k & 1 ? r * 0.32 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fillStyle = col; c.fill(); };
+  // a golden carp scale, tilted: gold with a faint rainbow sheen (pink on one side, teal on the other), its growth rings
+  // closing in on the narrow end it grew from, a shine; it glows a little
+  add('scale', (c, p, h) => {
+    if (p) { const g = c.createRadialGradient(0, 4, 12, 0, 4, 50); g.addColorStop(0, 'rgba(255,212,96,0.7)'); g.addColorStop(1, 'rgba(255,212,96,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 4, 50, 0, TAU); c.fill(); }
+    c.save(); c.rotate(-0.55);
+    // the outline, or a ring k of the way from the narrow end's focus
+    const S = (k = 1) => cc => {
+      const P = (x, y) => [x * k, -26 + (y + 26) * k];
+      cc.moveTo(...P(0, -38)); cc.bezierCurveTo(...P(12, -28), ...P(31, -8), ...P(29, 11)); cc.bezierCurveTo(...P(27, 30), ...P(13, 37), ...P(0, 37));
+      cc.bezierCurveTo(...P(-13, 37), ...P(-27, 30), ...P(-29, 11)); cc.bezierCurveTo(...P(-31, -8), ...P(-12, -28), ...P(0, -38)); cc.closePath();
+    };
+    let fill = '#e8b23e';
+    if (p) { fill = c.createLinearGradient(0, -38, 0, 37); fill.addColorStop(0, '#d99a34'); fill.addColorStop(0.5, '#efbc4c'); fill.addColorStop(1, '#f8d872'); }
+    h.shape(c, p, S(), fill);
+    if (p) {
+      c.save(); c.beginPath(); S()(c); c.clip();
+      const g = c.createLinearGradient(-30, 0, 30, 0); g.addColorStop(0, 'rgba(255,150,170,0.28)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,220,210,0.25)');
+      c.fillStyle = g; c.fillRect(-40, -40, 80, 80);
+      c.lineWidth = 1.5; c.strokeStyle = 'rgba(160,98,20,0.42)';
+      for (const k of [0.74, 0.5, 0.27]) { c.beginPath(); S(k)(c); c.stroke(); }
+      fillP(c, cc => { cc.moveTo(-19, -6); cc.quadraticCurveTo(-23, 12, -12, 27); cc.lineTo(-7, 24); cc.quadraticCurveTo(-16, 11, -13, -6); cc.closePath(); }, 'rgba(255,252,230,0.7)');
+      line(c, 4, 'rgba(255,244,190,0.6)', () => { c.moveTo(-26, 16); c.bezierCurveTo(-20, 32, 20, 32, 26, 16); });
+      c.restore();
+    }
+    c.restore();
+    if (p) { star(c, 27, -28, 10, '#fff6cf'); star(c, -32, 26, 5, 'rgba(255,240,180,0.95)'); star(c, 33, 22, 4, 'rgba(255,240,180,0.9)'); }
+  });
+  // a big old iron key, a paper tag tied to its bow with red string
+  add('gatekey', (c, p, h) => {
+    const I = '#66707b';
+    c.save(); c.translate(-27, 18); c.rotate(0.22);
+    h.shape(c, p, h.poly([[-9, -14], [9, -14], [13, -8], [13, 18], [-13, 18], [-13, -8]]), '#f1e6cc');
+    if (p) {
+      h.shape(c, 1, h.ell(0, -8, 2.6, 2.6), '#fffaf0', 1.2);
+      line(c, 1.6, 'rgba(43,34,53,0.55)', () => { c.moveTo(-7, 0); c.lineTo(7, 0); c.moveTo(-7, 5); c.lineTo(4, 5); c.moveTo(-7, 10); c.lineTo(6, 10); });
+      h.shape(c, 1, h.rr(3, 11, 6, 5, 1), '#c9483a', 1);
+    }
+    c.restore();
+    if (p) line(c, 1.7, '#c4473a', () => { c.moveTo(-25.3, 10.2); c.quadraticCurveTo(-29, -2, -21, -13); });
+    c.save(); c.rotate(0.68);
+    const bow = cc => { cc.arc(-27, 0, 14, 0, TAU); cc.moveTo(-21, 0); cc.arc(-27, 0, 6, 0, TAU, true); };
+    h.shape(c, p, h.poly([[17, 2], [34, 2], [34, 18], [30, 18], [30, 12], [26, 12], [26, 18], [21, 18], [21, 9], [17, 9]]), I);
+    h.shape(c, p, h.rr(-15, -4, 50, 8, 3), I);
+    h.shape(c, p, h.rr(-16, -6.5, 6, 13, 2), '#56606a', 1.8);
+    h.shape(c, p, bow, I);
+    if (p) {
+      line(c, 1.6, 'rgba(205,214,224,0.75)', () => { c.moveTo(-8, -1.6); c.lineTo(31, -1.6); c.moveTo(-36, -6); c.arc(-27, 0, 10.5, Math.PI * 1.15, Math.PI * 1.6); });
+      for (const [x, y, r] of [[4, 1.5, 1.6], [24, 7, 1.4], [-31, 8, 1.8], [-20, -6, 1.2]]) h.dot(c, x, y, r, 'rgba(176,98,52,0.65)');
+    }
+    c.restore();
+  });
+  // a yellow tape measure, the tape pulled out a little, its metal hook at the end
+  add('tape', (c, p, h) => {
+    h.shape(c, p, h.rr(4, 12, 38, 11, 1.5), '#f9e07a');
+    h.shape(c, p, h.rr(39, 7, 6, 20, 1.5), '#b3bac2', 1.8);
+    h.shape(c, p, h.rr(-40, -27, 52, 52, 13), '#f2c02a');
+    h.shape(c, p, h.rr(-26, -34, 16, 8, 2.5), '#3a3a42', 1.8);
+    h.shape(c, p, h.ell(-14, -1, 15, 15), '#3a3a42');
+    h.shape(c, p, h.ell(-14, -1, 6.5, 6.5), '#cfd5dc', 1.8);
+    if (p) {
+      c.lineWidth = 1.2; c.strokeStyle = 'rgba(43,34,53,0.75)';
+      for (let k = 0; k < 8; k++) { const x = 15 + k * 3.2; c.beginPath(); c.moveTo(x, 12.5); c.lineTo(x, k % 5 === 0 ? 19 : 15.5); c.stroke(); }
+      h.dot(c, 31, 18.5, 1.5, '#c9483a');
+      line(c, 1.4, 'rgba(43,34,53,0.6)', () => { c.moveTo(-16.5, -3.5); c.lineTo(-11.5, 1.5); });
+      line(c, 2, 'rgba(255,248,214,0.8)', () => { c.moveTo(-34, -12); c.quadraticCurveTo(-34, -21, -27, -22); });
+      h.dot(c, 4, 16, 2, '#3a3a42');
+    }
+  });
+  // a festival ribbon: a red rosette with a gold disc, a little carp leaping on it, two tails notched at the ends
+  add('ribbon', (c, p, h) => {
+    h.shape(c, p, h.poly([[-6, 6], [-24, 42], [-17, 37], [-11, 44], [5, 10]]), '#c43d33');
+    h.shape(c, p, h.poly([[6, 6], [24, 42], [17, 37], [11, 44], [-5, 10]]), '#d9493d');
+    const ros = cc => { for (let k = 0; k <= 24; k++) { const a = k * TAU / 24, r = k & 1 ? 27 : 31; k ? cc.lineTo(Math.cos(a) * r, -10 + Math.sin(a) * r) : cc.moveTo(Math.cos(a) * r, -10 + Math.sin(a) * r); } cc.closePath(); };
+    h.shape(c, p, ros, '#e05a4b');
+    h.shape(c, p, h.ell(0, -10, 20, 20), '#f3cc5c');
+    if (p) {
+      c.lineWidth = 1.2; c.strokeStyle = 'rgba(140,40,30,0.5)';
+      for (let k = 0; k < 12; k++) { const a = k * TAU / 12; c.beginPath(); c.moveTo(Math.cos(a) * 21, -10 + Math.sin(a) * 21); c.lineTo(Math.cos(a) * 28, -10 + Math.sin(a) * 28); c.stroke(); }
+      line(c, 1.3, 'rgba(160,110,30,0.6)', () => c.arc(0, -10, 16.5, 0, TAU));
+      c.save(); c.translate(-1, -10); c.rotate(-0.5);
+      h.shape(c, 1, h.poly([[8, 0], [17, -7], [14, 0], [17, 7]]), '#ec8a44', 1.5);
+      h.shape(c, 1, h.ell(-2, 0, 11, 5.8), '#ec8a44', 1.5);
+      h.dot(c, -8.5, -1, 1.4, h.INK);
+      c.lineWidth = 1; c.strokeStyle = 'rgba(150,70,30,0.6)'; for (const x of [-2, 3]) { c.beginPath(); c.arc(x, 0, 2.6, -1.2, 1.2); c.stroke(); }
+      c.restore();
+      line(c, 1.4, 'rgba(255,245,215,0.7)', () => { c.moveTo(-15, 5); c.lineTo(-22, 22); });
+    }
+  });
+  // a red and white fishing float bobbing on the water, its little stick on top, rings spreading
+  add('fishfloat', (c, p, h) => {
+    h.shape(c, p, h.ell(0, 26, 38, 10), '#8cc9e6');
+    h.shape(c, p, h.rr(-2.5, -40, 5, 23, 2.5), '#fffaf0', 1.8);
+    h.shape(c, p, h.ell(0, 2, 21, 21), '#fbf6ec');
+    h.shape(c, p, cc => { cc.arc(0, 2, 21, Math.PI, 0); cc.closePath(); }, '#d8433a');
+    if (p) {
+      h.shape(c, 1, h.rr(-2.5, -40, 5, 7, 2.5), '#d8433a', 1.4);
+      line(c, 2.2, h.INK, () => { c.moveTo(-21, 2); c.lineTo(21, 2); });
+      h.dot(c, -9, -8, 4, 'rgba(255,225,215,0.75)'); h.dot(c, -12, 10, 2.4, 'rgba(255,255,255,0.9)');
+      line(c, 1.6, 'rgba(255,255,255,0.85)', () => { c.ellipse(0, 26, 28, 6, 0, Math.PI * 0.08, Math.PI * 0.92); });
+      line(c, 1.4, 'rgba(60,120,160,0.55)', () => { c.moveTo(-30, 31); c.quadraticCurveTo(-24, 28, -18, 31); c.moveTo(16, 32); c.quadraticCurveTo(23, 29, 30, 32); });
+      line(c, 1.1, 'rgba(43,34,53,0.5)', () => { c.moveTo(0, 23); c.lineTo(0, 30); });
+    }
+  });
+  // a dragon boat's paddle: a T grip, a long shaft, the blade painted red with gold scales and a white tip
+  add('paddle', (c, p, h) => {
+    c.save(); c.rotate(-0.62);
+    const B = cc => { cc.moveTo(-4, 2); cc.bezierCurveTo(-14, 10, -13, 32, -9, 41); cc.quadraticCurveTo(0, 50, 9, 41); cc.bezierCurveTo(13, 32, 14, 10, 4, 2); cc.closePath(); };
+    h.shape(c, p, h.rr(-3.2, -42, 6.4, 50, 3), '#c99a5e');
+    h.shape(c, p, h.rr(-10, -48, 20, 7, 3.5), '#8a5a32');
+    h.shape(c, p, B, '#e2b277');
+    if (p) {
+      c.save(); c.beginPath(); B(c); c.clip();
+      c.fillStyle = '#c9483a'; c.fillRect(-16, 14, 32, 40);
+      c.fillStyle = '#fbf3df'; c.fillRect(-16, 38, 32, 14);
+      c.fillStyle = '#f0c24f'; c.fillRect(-16, 10, 32, 3.5);
+      c.lineWidth = 1.4; c.strokeStyle = '#f0c24f';
+      for (const [x, y] of [[-5, 21], [5, 21], [0, 28], [-7, 32], [7, 32]]) { c.beginPath(); c.arc(x, y, 3.6, 0.2, Math.PI - 0.2); c.stroke(); }
+      c.restore();
+      h.shape(c, 1, B, null);
+      line(c, 1.2, 'rgba(255,240,210,0.7)', () => { c.moveTo(-1.2, -38); c.lineTo(-1.2, 0); });
+      line(c, 1.2, 'rgba(90,58,30,0.4)', () => { c.moveTo(-3.2, -20); c.lineTo(3.2, -20); c.moveTo(-3.2, -18); c.lineTo(3.2, -18); });
+    }
+    c.restore();
   });
 })();

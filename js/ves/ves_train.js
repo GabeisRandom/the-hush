@@ -10,7 +10,14 @@
 //   VTRAIN.ride() Alba → Vespera · VTRAIN.back() the way back · VTRAIN.ticketTalk() · VTRAIN.PROVIDER (Alba's station: STORY.extra)
 //   VES.seed(which): ?ves=ticket | arrive | old | market | inn | app | all (ves_city.js runs it after a load); part 2 (W-B2): craft | tea
 //     (on that pad) and p2 (the old town's pier): part 1's story finished (main act 1's chapters 1–5), its hosts met, so part 2's open;
-//     p2all: every gate open, everyone met, on the craft street
+//     p2all: every gate open (part 3's too: the test gates open everything), everyone met but part 3's people, on the craft street;
+//     to see the town before part 3, use p2
+//   part 3 (W-B3; the helpers' contract): p3 (main acts 1–2 done, so main act 3's chapters 1–2 are open; parts 1–2's people met, part 3's
+//     not: the old town's pier) · hill (and main act 3's chapters 1–2: the iron door open, the six lines open; the hill) · tunnel (as hill,
+//     with the test gates, so main act 3's chapter 3 is open, but the river and the festival left to the story (testNot); the tunnel's
+//     door) · boss (main act 3's chapters 1–3, the test gates as tunnel, the sluice, the lanterns and the grille done; the silt chamber) ·
+//     river (main act 3's chapters 1–4: the river is up; the old town) · fest (and the test gates: the festival; the old town) · p3all
+//     (every gate open, everyone met; the hill)
 const VTRAIN = (() => {
   if (typeof VES === 'undefined' || !VES || typeof INTERLUDE === 'undefined' || !INTERLUDE.addBeat) return null;
   let G = null, busy = false;
@@ -499,18 +506,33 @@ const VTRAIN = (() => {
     st.tix = true;
     if (which === 'arrive') { STORY.run(async () => { VES.go('station', 'platform', { quiet: true }); await UI.fade(0, 300); await arrival(); }); return which; }
     st.arrived = true; st.rode = true; st.rowed = true; meet('v.guide');
-    const done = ns => {
-      const q = s.ql || (s.ql = {}), L = q[l] || (q[l] = {}), o = L[l + '.vtown1'] || (L[l + '.vtown1'] = { ch: {}, cur: null });
+    // (a line's chapters marked done: main act 1 by default; part 3's seeds the other acts too)
+    const done = (ns, name = 'vtown1') => {
+      const q = s.ql || (s.ql = {}), L = q[l] || (q[l] = {}), o = L[l + '.' + name] || (L[l + '.' + name] = { ch: {}, cur: null });
       for (const n of ns) o.ch[n] = o.ch[n] || { best: 'B', plays: 1, t: Date.now() };
       o.cur = null;
     };
     const HOME = (typeof VESQ !== 'undefined' && VESQ && VESQ.HOME) || {}, P2 = (typeof VESP !== 'undefined' && VESP && VESP.PART2) || [];
+    const P3 = (typeof VESP !== 'undefined' && VESP && VESP.PART3) || [];
     if (which === 'app' || which === 'all') done([1, 2]);
     // (part 2: main act 1 done, which opens v.p2; part 1's people met, part 2's not yet, so their hellos come first)
-    if (['craft', 'tea', 'p2', 'p2all'].includes(which)) { done([1, 2, 3, 4, 5]); for (const id of Object.keys(HOME)) if (!P2.includes(id)) meet(id); }
-    if (which === 'all' || which === 'p2all') { st.testGates = true; for (const id of Object.keys(HOME)) meet(id); }
+    if (['craft', 'tea', 'p2', 'p2all'].includes(which)) { done([1, 2, 3, 4, 5]); for (const id of Object.keys(HOME)) if (!P2.includes(id) && !P3.includes(id)) meet(id); }
+    if (which === 'all' || which === 'p2all') { st.testGates = true; for (const id of Object.keys(HOME)) if (!P3.includes(id)) meet(id); }
+    // (part 3: main acts 1–2 done, which opens v.p3; parts 1–2's people met; part 3's on the hill and in the tunnel seeds met too, and on
+    // the later ones: the tunnel's seeds open the gates but leave the river, the festival and the keeper's lantern to the story)
+    const P3SEEDS = ['p3', 'hill', 'tunnel', 'boss', 'river', 'fest', 'p3all'];
+    if (P3SEEDS.includes(which)) {
+      done([1, 2, 3, 4, 5]); done([1, 2, 3, 4, 5], 'vtown2');
+      for (const id of Object.keys(HOME)) if (!P3.includes(id) || !['p3', 'hill'].includes(which)) meet(id);
+      const act3 = { hill: [1, 2], tunnel: [1, 2], boss: [1, 2, 3], river: [1, 2, 3, 4], fest: [1, 2, 3, 4] }[which];
+      if (act3) done(act3, 'vtown3');
+      if (which === 'tunnel' || which === 'boss') { st.testGates = true; st.testNot = ['riverUp', 'festival', 'keeperLamp']; }
+      if (which === 'boss') st.tunnel = { sluice: true, lamps: true, grille: true };
+      if (which === 'fest' || which === 'p3all') st.testGates = true;
+    }
     const at = { old: ['old', 'pier'], market: ['market', 'entry'], inn: ['inn', 'entry'], app: ['old', 'pier'], all: ['old', 'pier'],
-      craft: ['craft', 'entry'], tea: ['tea', 'entry'], p2: ['old', 'pier'], p2all: ['craft', 'entry'] }[which] || ['station', 'platform'];
+      craft: ['craft', 'entry'], tea: ['tea', 'entry'], p2: ['old', 'pier'], p2all: ['craft', 'entry'],
+      p3: ['old', 'pier'], hill: ['hill', 'entry'], tunnel: ['tunnel', 'door'], boss: ['tunnel', 'silt'], river: ['old', 'pier'], fest: ['old', 'pier'], p3all: ['hill', 'entry'] }[which] || ['station', 'platform'];
     VES.go(at[0], at[1]);
     try { QUESTS.tick(); } catch (e) { /* */ }
     return which;

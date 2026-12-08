@@ -29,6 +29,28 @@
 //                             (VES.go) or, for the pad you're on, as soon as nothing's going on (after the chapter's panel closes: a fade).
 // Spot keys, part 2: craft gate · lantern · music · herb · boatyard · slip · bench · rack · pier · entry · toOld; tea door · counter · table ·
 // stage · window · garden · entry; old toCraft (the lane). Seeds ?ves=craft | tea | p2 | p2all (ves_train.js).
+// Part 3 (W-B3, «The Dragon Gate»; the bible's §11; the helpers' contract): two more pads, hill (outdoors, the upriver end of town: the
+// path, the tunnel's mouth, the keeper's hut, the boat shed, the fishers' bank, the lookout; the ferry's fifth stop) and tunnel (the dungeon
+// under the hill, indoors and dark: five rooms in a row along a towpath). The old town's path upriver (old toHill) is there from p3 (before
+// it, nothing of part 3 shows); the iron door (hill ironDoor ↔ tunnel toHill) is locked until tunnelOpen (the keeper: «Nobody goes in.»);
+// the ferry lists the hill from p3 but only goes once the river is up (riverUp; before that the ferryman says it's too low up there).
+//   VES.flag(name), part 3: p3 (v.p3: main act 2's chapter 5) · tunnelOpen (main act 3's chapter 2) · riverUp (its chapter 4) · festival
+//                             (its chapter 4 and v.fest, or its chapter 5; it stays on) · keeperLamp (the keeper's chapter 5) · the dungeon's
+//                             progress tSluice tLamps tGrille tSilt tCarp (state.ves.tunnel = { sluice, lamps, grille, silt, carp }; all on
+//                             once riverUp). The test gates turn them all on, but state.ves.testNot (['riverUp', …]: the tunnel / boss
+//                             seeds) keeps those few to the story, so the dungeon can be played with the gates open.
+//   VES.tunnelSet(key, on = true)   the dungeon's progress (key: sluice · lamps · grille · silt · carp; opened: the wheel turned, the river up
+//                             from that moment, riverUp): saved, and the tunnel pad (if its
+//                             build read the flag) is made again as soon as nothing's going on: a fade, like part 2's. Anything a module
+//                             adds to a pad's build goes in through VES.onBuild(fn(id, b)), which runs again on every new build.
+//   VES.beforeErrand(spot, fn)   one hook per spot name ('tunnel.gate'): E on a QLINE spot errand there awaits fn({ spot, line, label,
+//                             why }) first, with VES.busy on (no other prompts): true → the errand's own run goes on (the chapter
+//                             resumes); false → nothing, and the errand stays open. fn = null takes it off. (QLINE._.t.play's errands
+//                             never meet it: the chapter tests don't need the fights.)
+//   VES.songOverride          a song name a scene holds (the ferry's; VG2's ves_carp at the boss: set it, then put back what was there)
+// Spot keys, part 3: hill foot · shed · bank · hut · mouth · lookout · entry · toOld · ironDoor · pier; tunnel door · sluice · gallery · silt ·
+// gate · wheel · entry · toHill · levers · lamp1 · lamp2 · lamp3 · grille · boat; old hall · lanterngate · toHill. Seeds ?ves=p3 | hill |
+// tunnel | boss | river | fest | p3all (ves_train.js).
 const VES = (() => {
   if (typeof THREE === 'undefined' || typeof WORLD === 'undefined' || typeof VESTXT === 'undefined') return null;
   const Y0 = 900;
@@ -50,31 +72,58 @@ const VES = (() => {
   // song: a name, or a function (the first of its songs ves_music.js has: part 2's, else part 1's)
   const songOf = (...names) => names.find(n => hasSong(n)) || names[names.length - 1];
   pad('station', { x: -430, z: -240, w: 60, d: 40, sky: ['#26306c', '#d47a90', '#f2a160'], fog: ['#d28a84', 70, 340], light: 'dusk', sun: 1, song: 'ves_dusk' });
-  pad('old', { x: -345, z: -240, w: 90, d: 80, sky: ['#212a64', '#c56e8e', '#ec985e'], fog: ['#c98583', 70, 330], light: 'dusk', sun: 0.8, song: () => (nearStage() ? songOf('ves_stage', 'ves_dusk') : 'ves_dusk') });
-  pad('market', { x: -252, z: -240, w: 90, d: 50, sky: ['#10163a', '#352c66', '#9c5478'], fog: ['#46344f', 55, 270], light: 'night', sun: 0.12, stars: 1, song: 'ves_market' });
+  // (part 3: the festival's groove in the old town and the market while the town is dressed for it)
+  pad('old', { x: -345, z: -240, w: 90, d: 80, sky: ['#212a64', '#c56e8e', '#ec985e'], fog: ['#c98583', 70, 330], light: 'dusk', sun: 0.8,
+    song: () => (flag('festival') ? songOf('ves_fest', 'ves_stage', 'ves_dusk') : nearStage() ? songOf('ves_stage', 'ves_dusk') : 'ves_dusk') });
+  pad('market', { x: -252, z: -240, w: 90, d: 50, sky: ['#10163a', '#352c66', '#9c5478'], fog: ['#46344f', 55, 270], light: 'night', sun: 0.12, stars: 1,
+    song: () => (flag('festival') ? songOf('ves_fest', 'ves_market') : 'ves_market') });
   pad('inn', { x: -430, z: -180, w: 24, d: 18, indoor: true, fog: ['#3a2a22', 18, 60], light: 'lamp', song: 'ves_inn' });
   // part 2 (W-B2): the craft street, the last of the dusk over a side canal (between the old town's rose and the market's night), and
   // the teahouse's lamplight
   pad('craft', { x: -345, z: -140, w: 90, d: 50, sky: ['#1a2152', '#8c5a86', '#d8875e'], fog: ['#a06f78', 60, 300], light: 'dusk', sun: 0.45, stars: 0.5, song: () => songOf('ves_craft', 'ves_dusk') });
   pad('tea', { x: -430, z: -140, w: 24, d: 18, indoor: true, fog: ['#36301f', 18, 60], light: 'lamp', song: () => songOf('ves_tea', 'ves_inn') });
+  // part 3 (W-B3): the hill, the upriver end of town east of the craft street, x −297…−207, z −170…−110: dusk going on night over the
+  // hill (a little later than the old town's); the tunnel under it, north of everything, x −410…−270, z −72…−48: a long dark towpath,
+  // cold air (fog and light: dark until the murk is gone and the carp free, tCarp / riverUp; then calm and lantern-lit)
+  pad('hill', { x: -252, z: -140, w: 90, d: 60, sky: ['#1b2256', '#a0608a', '#e2875a'], fog: ['#9c6f80', 60, 300], light: 'dusk', sun: 0.55, stars: 0.35,
+    song: () => songOf('ves_hill', 'ves_dusk') });
+  pad('tunnel', { x: -340, z: -60, w: 140, d: 24, indoor: true, fog: () => (flag('tCarp') ? ['#16232b', 10, 64] : ['#0a1216', 7, 44]),
+    light: () => (flag('tCarp') ? 'tunnelLit' : 'tunnel'), song: () => songOf('ves_tunnel', 'ves_inn') });
+  const fogOf = p => (typeof p.fog === 'function' ? p.fog() : p.fog);
   const P = () => (cur && PADS[cur]) || null;
   const toW = (id, lx, lz) => { const p = PADS[id]; return { x: p.x + lx, z: p.z + lz }; };
   // ------------------------------------------------------------ the story's states (part 2): what the builds draw and the town opens
   const qlDone = (s, name, n) => { const l = s && s.lang, L = l && s.ql && s.ql[l] && s.ql[l][l + '.' + name]; return !!(L && L.ch && L.ch[n]); };
-  const testing = s => !!(s && s.ves && s.ves.testGates);
+  // (the test gates turn every flag on; part 3: state.ves.testNot lists the few they leave to the story, the tunnel seeds' riverUp…)
+  const testing = (s, name) => !!(s && s.ves && s.ves.testGates) && !(name && Array.isArray(s.ves.testNot) && s.ves.testNot.includes(name));
+  const gateOk = (s, id) => { try { const g = QLINE.GATES[id]; if (g && g.ok) return !!g.ok(s); } catch (e) { /* */ } return null; };
+  const tun = (s, k) => !!(s && s.ves && s.ves.tunnel && s.ves.tunnel[k]) || fl(s, 'riverUp');
   const FLAGS = {
-    p2: s => { try { const g = QLINE.GATES['v.p2']; if (g && g.ok) return !!g.ok(s); } catch (e) { /* */ } return testing(s) || qlDone(s, 'vtown1', 5); },
+    p2: s => { const g = gateOk(s, 'v.p2'); return g !== null ? g : testing(s) || qlDone(s, 'vtown1', 5); },
     stageLit: s => testing(s) || qlDone(s, 'vtown2', 2),
     carpLanterns: s => testing(s) || qlDone(s, 'vtown2', 5),
     // (lead: the teahouse opens for business in its keeper's chapter 1, «Reopening»; before that its door is open from v.p2, for main
     // act 2's chapter 2, but it isn't open to customers)
     teaOpen: s => testing(s) || qlDone(s, 'vtea', 1),
+    // part 3 (W-B3; the helpers' contract): the hill and the path from v.p3, the iron door from main act 3's chapter 2 (the keeper's keys),
+    // the river up from its chapter 4 (the carp free, the gate open), the town dressed for the festival from its chapter 5's opening (and
+    // after), the keeper's lantern from his chapter 5; the dungeon's progress (VES.tunnelSet), all of it on once the river is up
+    p3: s => { const g = gateOk(s, 'v.p3'); return g !== null ? g : testing(s) || qlDone(s, 'vtown2', 5); },
+    tunnelOpen: s => testing(s, 'tunnelOpen') || qlDone(s, 'vtown3', 2),
+    // (lead: the river is up from the moment the wheel lifts the gate, VES.tunnelSet('opened'), so chapter 4's walk back and the boats
+    // afloat at Grandpa Yu's pier happen on high water; the chapter done keeps it up)
+    riverUp: s => testing(s, 'riverUp') || qlDone(s, 'vtown3', 4) || !!(s && s.ves && s.ves.tunnel && s.ves.tunnel.opened),
+    festival: s => testing(s, 'festival') || qlDone(s, 'vtown3', 5) || (qlDone(s, 'vtown3', 4) && gateOk(s, 'v.fest') === true),
+    keeperLamp: s => testing(s, 'keeperLamp') || qlDone(s, 'vkeeper', 5),
+    tSluice: s => tun(s, 'sluice'), tLamps: s => tun(s, 'lamps'), tGrille: s => tun(s, 'grille'), tSilt: s => tun(s, 'silt'), tCarp: s => tun(s, 'carp'),
   };
-  function flag(name) {
-    const s = G && G.state; if (!s || !FLAGS[name]) return false;
+  // a flag in a state: state.ves.testFlags { name: true / false } overrides one (tests only)
+  function fl(s, name) {
+    if (!s || !FLAGS[name]) return false;
     const o = s.ves && s.ves.testFlags; if (o && Object.prototype.hasOwnProperty.call(o, name)) return !!o[name];
     return !!FLAGS[name](s);
   }
+  function flag(name) { return fl(G && G.state, name); }
   let reading = null;            // (while a pad is being built: the flags it read, so a change can make it again)
   // the text in the save's language, plain (the builds' boards): T.sign('station'), T.stop('old'); T.flag('stageLit') (part 2)
   const T = { sign: k => plainT(X().sign(k, lang())), stop: k => plainT(X().stop(k, lang())), lang: () => lang(),
@@ -86,8 +135,11 @@ const VES = (() => {
     station: { spots: { platform: [-6, -11, 0], gate: [14, 4, -HP], map: [6, 2, PI], entry: [0, 0, PI], pier: [-18, 10, PI], toOld: [25, 6, -HP] },
       water: [[-30, 30, 13, 20]], signs: [['station', -6, -15], ['timetable', 3, -14], ['map', 6, 0.6], ['gate', 14, 1.6], ['ferry', -14, 9]], ground: '#857a8a' },
     // (old's toCraft: the lane to the craft street, at the east end of the north street, by the canal; a stand-in until the build has one)
+    // (part 3's three, stand-ins in VE1's old town until its build has them: hall in front of the house on the little square south of the
+    // big bridge, lanterngate on the river's quay by the water stage, toHill at the middle street's east end, upriver)
     old: { spots: { pier: [-20, 24, PI], bridge: [0, -6, 0], stage: [24, 24, PI], willow: [-30, -10, 0], well: [-12, -20, 0], innDoor: [-36, -26, 0], shrine: [34, -18, 0],
-      teahouse: [14, -24, 0], entry: [-38, 12, HP], toStation: [-42, 10, HP], toMarket: [42, 10, -HP], toCraft: [42.4, -5, -HP] },
+      teahouse: [14, -24, 0], entry: [-38, 12, HP], toStation: [-42, 10, HP], toMarket: [42, 10, -HP], toCraft: [42.4, -5, -HP],
+      hall: [8.2, 14.5, -HP], lanterngate: [16.5, 24.6, 0], toHill: [42.4, 6.8, -HP] },
     water: [[-45, 45, -3, 3], [-45, 45, 28, 40]], bridges: [[-2, 2, -3, 3], [-26, -22, -3, 3]], signs: [['bridge', 3.5, -6], ['stage', 26, 22], ['teahouse', 14, -27], ['shrine', 34, -21],
       ['well', -12, -22.5], ['inn', -36, -29], ['ferry', -16, 23]], ground: '#7a7186' },
     market: { spots: { gate: [-34, -4, HP], stall: [-12, -8, 0], board: [6, -9, 0], table: [18, 2, 0], pier: [26, 12, PI], lamp: [-4, 7, 0], bench: [2, 8, 0],
@@ -104,6 +156,17 @@ const VES = (() => {
     water: [[-45, 45, 15, 25]], signs: [['craft', -36, -1.5], ['lantern', -24, -8.5], ['music', -6, -8.5], ['herb', 12, -8.5], ['boatyard', 30, -4.5], ['ferry', 2, 12]], ground: '#7c7480' },
     tea: { spots: { door: [0, 8, PI], counter: [-7, -4, 0], table: [3, 1, 0], stage: [8, -5, 0], window: [-10, 3, -HP], garden: [4, -7.5, PI], entry: [0, 6, PI] },
       signs: [['tea', 0, -8.4], ['menu', -7, -8.4]], ground: '#7a5a3e' },
+    // part 3: the hill (the path in from the old town in the west, the river along the south coming out of the hill's arch in the east;
+    // the keeper's hut and the lookout up the slope in the north, the boat shed, the fishers' bank and the pier on the river) and the
+    // tunnel (the iron door at the west end, the towpath along the north wall, the dark water along the south; its rooms in a row: the
+    // door, the sluice hall, the echo gallery, the silt chamber, the Dragon Gate and its wheel at the east end)
+    hill: { spots: { foot: [-30, 2, HP], shed: [-10, 12, PI], bank: [8, 14, PI], hut: [20, -4, 0], mouth: [35, 12, HP], lookout: [26, -22, -HP],
+      entry: [-40, 6, HP], toOld: [-43, 6, HP], ironDoor: [40.5, 5, HP], pier: [-24, 16, PI] },
+    water: [[-45, 45, 18, 30]], signs: [['hill', -38, 2.6], ['hut', 22, -8.4], ['gauge', 38, 15.6], ['irondoor', 42.4, 3.2], ['team', -10, 8.4], ['lookout', 26, -25.4]], ground: '#6f6a74' },
+    tunnel: { spots: { door: [-58, -5, HP], sluice: [-34, -5, HP], gallery: [-8, -5, HP], silt: [16, -5, HP], gate: [50, -4, HP], wheel: [56, -9, HP], entry: [-63, -5, HP],
+      toHill: [-67, -5, -HP], levers: [-34, -9.5, PI], lamp1: [-15, -9, PI], lamp2: [-7, -9, PI], lamp3: [1, -9, PI], grille: [10, -5, HP], boat: [26, 1.2, PI] },
+    water: [[-70, 70, 2, 12]], signs: [['tdoor', -58, -11.6], ['tsluice', -34, -11.6], ['tgallery', -8, -11.6], ['tsilt', 16, -11.6], ['tgate', 50, -11.6]], ground: '#4a4a50',
+    lamps: [[-60, -10], [-36, -10], [-10, -10], [14, -10], [44, -10]] },
   };
   const textTex = (s, o = {}) => {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const c = cv.getContext('2d');
@@ -136,7 +199,7 @@ const VES = (() => {
     // lanterns: warm glows on posts (outdoors), a lamp or two (indoors)
     const glowM = typeof TK !== 'undefined' && TK.glowTex ? new THREE.SpriteMaterial({ map: TK.glowTex, color: '#ffb35a', transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }) : null;
     const lanterns = [];
-    const lp = p.indoor ? [[-8, -4], [8, 4]] : Array.from({ length: 8 }, (_, i) => [-p.w / 2 + 6 + i * (p.w - 12) / 7, (i % 2 ? -1 : 1) * (p.d / 2 - 7)]);
+    const lp = L.lamps || (p.indoor ? [[-8, -4], [8, 4]] : Array.from({ length: 8 }, (_, i) => [-p.w / 2 + 6 + i * (p.w - 12) / 7, (i % 2 ? -1 : 1) * (p.d / 2 - 7)]));
     for (const [x, z] of lp) {
       const lt = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff9a3c' })); lt.position.set(x, 2.4, z); root.add(lt);
       if (glowM) { const g = new THREE.Sprite(glowM); g.scale.setScalar(2.2); g.position.set(x, 2.4, z); root.add(g); lanterns.push(g); }
@@ -249,6 +312,9 @@ const VES = (() => {
     dusk: { hc: '#ffc4ae', hg: '#3c3460', hi: 0.56, sc: '#ff9c5c', si: 0.66 },
     night: { hc: '#8e98d8', hg: '#2a2242', hi: 0.48, sc: '#ffbe78', si: 0.32 },
     lamp: { hc: '#ffe0b6', hg: '#5a3a2a', hi: 0.46, sc: '#ffcf8a', si: 0.26 },
+    // (part 3, the tunnel: cold blue-green air and the lanterns' warm key; once the murk's gone, the carp free, a calm lit cave)
+    tunnel: { hc: '#6d8aa0', hg: '#0e1418', hi: 0.4, sc: '#ffb070', si: 0.22 },
+    tunnelLit: { hc: '#a6bccb', hg: '#2a2622', hi: 0.52, sc: '#ffc98e', si: 0.34 },
   };
   function lights(on) {
     const sc = G.w3d.scene, hemi = sc.children.find(o => o.isHemisphereLight), sun = sc.children.find(o => o.isDirectionalLight);
@@ -261,9 +327,15 @@ const VES = (() => {
     return { hemi, sun };
   }
   function lightPad(p) {
-    const L = lights(true), k = LIGHT[p.light] || LIGHT.dusk;
+    const L = lights(true), k = LIGHT[typeof p.light === 'function' ? p.light() : p.light] || LIGHT.dusk;
     if (L.hemi) { L.hemi.color.set(k.hc); L.hemi.groundColor.set(k.hg); L.hemi.intensity = k.hi; }
     if (L.sun) { L.sun.color.set(k.sc); L.sun.intensity = k.si; }
+  }
+  // the pad's fog (and an indoor pad's background): set again only when it changes (part 3: the tunnel's clears once the carp is free)
+  let fogKey = null;
+  function fogNow(p) {
+    const f = fogOf(p), k = f.join();
+    if (k !== fogKey) { fogKey = k; G.w3d.setInterior({ fog: f[0], near: f[1], far: f[2] }); }
   }
   // ------------------------------------------------------------ in and out
   function showOnly(id) { for (const [k, b] of Object.entries(BUILT)) b.root.visible = k === id; }
@@ -277,7 +349,7 @@ const VES = (() => {
     inside = true; cur = id; showOnly(id);
     const s = sky(); s.visible = !p.indoor;
     if (!p.indoor) { const u = s.userData.u; u.uTop.value.set(p.sky[0]); u.uMid.value.set(p.sky[1]); u.uHor.value.set(p.sky[2]); u.uSunK.value = p.sun || 0; u.uStars.value = p.stars || 0; }
-    G.w3d.setInterior({ fog: p.fog[0], near: p.fog[1], far: p.fog[2] });
+    fogKey = null; fogNow(p);
     lightPad(p);
     const sp = typeof at === 'string' ? (b.spots[at] || b.spots.entry || {}) : (at || b.spots.entry || { x: 0, z: 0 });
     const wx = o.world ? sp.x : p.x + (sp.x || 0), wz = o.world ? sp.z : p.z + (sp.z || 0), yaw = sp.yaw !== undefined ? sp.yaw : PI;
@@ -294,7 +366,7 @@ const VES = (() => {
   function leave(to) {
     if (!inside) return;
     inside = false; showOnly(null); if (skyM) skyM.visible = false;
-    G.w3d.setInterior(null); lights(false); G.fx.birds = null;
+    G.w3d.setInterior(null); fogKey = null; lights(false); G.fx.birds = null;
     G.cam.override = null; api.songOverride = null;
     const st = S(); st.inVes = false;
     if (to === 'alba') { const Y = G.sim.you; Y.x = 2.2; Y.z = 62.2; Y.yaw = PI; G.sim.mimo.x = 3.2; G.sim.mimo.z = 61.2; G.sim.snap(); G.cam.snap(PI, 0.28, 8.5); save(); }
@@ -348,10 +420,14 @@ const VES = (() => {
   // (a sign whose card changes with the story reads its variant: the teahouse open again, the stage in rehearsal, the ferry's fourth stop)
   async function readSign(k) { const T0 = X().SIGNS[X().signNow ? X().signNow(k, flag) : k]; if (!T0) return; await card(Object.assign({ tag: { en: 'A sign', zh: '[牌子|pái zi]', ja: '[看板|かんばん]' } }, T0)); }
   // ------------------------------------------------------------ the named spots and the hosts, in world coordinates
-  // (from a pad, the way toward another: the walking link to take; part 2's craft street and teahouse are reached from the old town)
-  const WAY = { station: { old: 'toOld', market: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld' }, old: { station: 'toStation', market: 'toMarket', inn: 'innDoor', craft: 'toCraft', tea: 'teahouse' },
-    market: { old: 'toOld', station: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld' }, inn: { station: 'door', old: 'door', market: 'door', craft: 'door', tea: 'door' },
-    craft: { old: 'toOld', station: 'toOld', market: 'toOld', inn: 'toOld', tea: 'toOld' }, tea: { old: 'door', station: 'door', market: 'door', inn: 'door', craft: 'door' } };
+  // (from a pad, the way toward another: the walking link to take; part 2's craft street and teahouse are reached from the old town;
+  // part 3's hill from the old town (its path upriver), the tunnel from the hill (the iron door))
+  const WAY = { station: { old: 'toOld', market: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld', hill: 'toOld', tunnel: 'toOld' },
+    old: { station: 'toStation', market: 'toMarket', inn: 'innDoor', craft: 'toCraft', tea: 'teahouse', hill: 'toHill', tunnel: 'toHill' },
+    market: { old: 'toOld', station: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld', hill: 'toOld', tunnel: 'toOld' }, inn: { station: 'door', old: 'door', market: 'door', craft: 'door', tea: 'door', hill: 'door', tunnel: 'door' },
+    craft: { old: 'toOld', station: 'toOld', market: 'toOld', inn: 'toOld', tea: 'toOld', hill: 'toOld', tunnel: 'toOld' }, tea: { old: 'door', station: 'door', market: 'door', inn: 'door', craft: 'door', hill: 'door', tunnel: 'door' },
+    hill: { old: 'toOld', station: 'toOld', market: 'toOld', inn: 'toOld', craft: 'toOld', tea: 'toOld', tunnel: 'ironDoor' },
+    tunnel: { hill: 'toHill', old: 'toHill', station: 'toHill', market: 'toHill', inn: 'toHill', craft: 'toHill', tea: 'toHill' } };
   function spotW(padId, key) { const b = built(padId), p = PADS[padId], s = b && b.spots[key]; return s ? { x: p.x + s.x, z: p.z + s.z } : null; }
   // spotAt('market.stall') → { x, z }: on the pad you're on, the spot; from another pad, the way there (o.exact: the spot itself)
   function spotAt(name, o = {}) {
@@ -385,7 +461,8 @@ const VES = (() => {
   // ------------------------------------------------------------ what you can press E on: the providers' things (people, the train), the
   // open spot errands, the signs, the walking links and the ferry
   function items(id, fn) { (ITEMS[id] = ITEMS[id] || []).push(fn); }
-  // the open errands to a named spot on a pad ([{ x, z (pad coordinates), r, label, run, spot, line, why }])
+  // the open errands to a named spot on a pad ([{ x, z (pad coordinates), r, label, run, spot, line, why }]); part 3: a spot with a
+  // beforeErrand hook runs it first (hooked: the prompt or the Talk row runs the hook, then the errand's own run if it says true)
   function errandsHere(padId) {
     const out = []; if (typeof QLINE === 'undefined' || !QLINE.errands) return out;
     let list = []; try { list = QLINE.errands() || []; } catch (e) { list = []; }
@@ -393,9 +470,39 @@ const VES = (() => {
       const g = e.go; if (!g || typeof g !== 'object' || typeof g.spot !== 'string') continue;
       const [pd, key] = g.spot.split('.'); if (pd !== padId) continue;
       const at = errandXZ(pd, key); if (!at) continue;
-      out.push({ x: at.x, z: at.z, r: g.r || 2.2, label: String(g.label || e.label || 'Look'), run: e.run, spot: g.spot, line: e.line, why: e.why });
+      const label = String(g.label || e.label || 'Look');
+      out.push({ x: at.x, z: at.z, r: g.r || 2.2, label, run: hooked(g.spot, { spot: g.spot, line: e.line, label, why: e.why, run: e.run }), spot: g.spot, line: e.line, why: e.why });
     }
     return out;
+  }
+  // ------------------------------------------------------------ part 3: a hook before a spot errand (VES.beforeErrand; the contract): VG2's
+  // fights at the Dragon Gate and the wheel, VG3's leap at the gate of lanterns. fn(errand) → true (the errand goes on) | false (it stays
+  // open: a fight lost, to try again). VES.busy is on while it runs, so nothing else offers itself.
+  const BEFORE = {};
+  function beforeErrand(spot, fn) { if (typeof fn === 'function') BEFORE[String(spot)] = fn; else delete BEFORE[String(spot)]; }
+  let hooking = false;
+  function hooked(spot, e) {
+    if (!BEFORE[spot]) return e.run;
+    return async () => {
+      const fn = BEFORE[spot]; if (!fn) return e.run();
+      if (hooking) return false;
+      hooking = true; const was = busy; busy = true; let goOn = false;
+      try { goOn = (await fn({ spot: e.spot, line: e.line, label: e.label, why: e.why })) === true; } catch (err) { console.error('[ves] beforeErrand', spot, err); goOn = false; }
+      finally { busy = was; hooking = false; }
+      return goOn && typeof e.run === 'function' ? e.run() : false;
+    };
+  }
+  // ------------------------------------------------------------ part 3: the dungeon's progress (VG2: the sluice opened, the lanterns lit, the
+  // grille unlocked, the silt chamber calm, the carp free): saved; the tunnel pad, if its build read the flag, is made again as soon as
+  // nothing's going on (update's once-a-second check, brought forward)
+  const TKEYS = ['sluice', 'lamps', 'grille', 'silt', 'carp', 'opened'];      // (opened: the wheel turned, the gate up: the river rises)
+  function tunnelSet(key, on = true) {
+    if (!TKEYS.includes(key) || !G) { console.warn('[ves] tunnelSet: no such key', key); return false; }
+    const st = S(), t = st.tunnel || (st.tunnel = {});
+    if (on) t[key] = true; else delete t[key];
+    save();
+    if (inside && cur === 'tunnel') atT = 0;
+    return true;
   }
   // where a spot errand's prompt stands (pad coordinates): on the spot; on a spot that's also a walking link (e.g. the inn's door), a step
   // out toward the pad's middle, so both prompts show
@@ -405,25 +512,46 @@ const VES = (() => {
     if (Object.keys(LINKS[pd] || {}).some(k => b.spots[k] && Math.hypot(b.spots[k].x - x, b.spots[k].z - z) < 1.0)) { const d = Math.hypot(x, z) || 1; x -= x / d * 1.6; z -= z / d * 1.6; }
     return { x, z };
   }
-  // (a person standing on the spot takes its errand into their Talk menu: two prompts on one spot would hide one of them)
-  const someoneAt = (padId, x, z) => Object.values(PEOPLE).find(Pp => Pp.pad === padId && Pp.g.visible !== false && Math.hypot(Pp.g.position.x - x, Pp.g.position.z - z) < 1.2) || null;
+  // (a person standing on the spot takes its errand into their Talk menu: two prompts on one spot would hide one of them. Part 3: only a
+  // host with a Talk (VESP's: Pp.talks); someone another module stands there for a scene leaves the prompt where it is)
+  const someoneAt = (padId, x, z) => Object.values(PEOPLE).find(Pp => Pp.talks && Pp.pad === padId && Pp.g.visible !== false && Math.hypot(Pp.g.position.x - x, Pp.g.position.z - z) < 1.2) || null;
   const errandsAt = (padId, Pp) => errandsHere(padId).filter(it => someoneAt(padId, it.x, it.z) === Pp);
   // the walking links: [the pad it goes to, the spot you come in by there, the prompt]
   const LINKS = {
     station: { toOld: ['old', 'toStation', 'Walk into the old town'] },
     old: { toStation: ['station', 'toOld', 'To the station'], toMarket: ['market', 'toOld', 'To the night market'], innDoor: ['inn', 'door', 'Into the inn'],
-      toCraft: ['craft', 'toOld', 'To the craft street'], teahouse: ['tea', 'door', 'Into the teahouse'] },
+      toCraft: ['craft', 'toOld', 'To the craft street'], teahouse: ['tea', 'door', 'Into the teahouse'], toHill: ['hill', 'toOld', 'The path upriver'] },
     market: { toOld: ['old', 'toMarket', 'To the old town'] },
     inn: { door: ['old', 'innDoor', 'Out to the old town'] },
     craft: { toOld: ['old', 'toCraft', 'To the old town'] },
     tea: { door: ['old', 'teahouse', 'Out to the old town'] },
+    hill: { toOld: ['old', 'toHill', 'Down to the old town'], ironDoor: ['tunnel', 'toHill', 'Through the iron door'] },
+    tunnel: { toHill: ['hill', 'ironDoor', 'Out to the hill'] },
   };
-  // links that wait for the story (part 2): until the flag's on, the prompt says why, and E reads the notice or thinks a line
+  // links that wait for the story (part 2): until the flag's on, the prompt says why, and E reads the notice or thinks a line; hide: no
+  // prompt at all until then (part 3's path upriver: before p3 nothing of part 3 shows)
   const SHUT = {
     'old.toCraft': { flag: 'p2', label: 'The craft street: closed for the evening', run: () => readSign('closed') },
     'old.teahouse': { flag: 'p2', label: 'The teahouse: shut', run: async () => { think('tea.shut', 4); } },
+    'old.toHill': { flag: 'p3', hide: true },
+    'hill.ironDoor': { flag: 'tunnelOpen', label: 'The iron door: locked', run: () => doorShut() },
   };
   const linkOpen = (pd, k) => { const g = SHUT[pd + '.' + k]; return !g || flag(g.flag); };
+  // the iron door before the keeper's keys: the keeper calls from his hut, «Nobody goes in.» (his rig on the hill; your own thought if
+  // he isn't out)
+  async function doorShut() {
+    if (busy) return; busy = true;
+    try {
+      const K = Object.values(PEOPLE).find(Pp => Pp.host === 'v.keeper' && Pp.pad === cur && Pp.g.visible !== false);
+      snd('wood');
+      if (!K) { think('door.shut', 4); return; }
+      lock(true);
+      const Y = G.sim.you; faceTo(K, Y.x, Y.z);
+      const mx = (K.api.x + Y.x) / 2, mz = (K.api.z + Y.z) / 2, p = P();
+      shot([Y.x - p.x + (Y.x - K.api.x) * 0.35 + 1.4, 3.0, Y.z - p.z + (Y.z - K.api.z) * 0.35 + 2.2], [mx - p.x, 1.2, mz - p.z], 0.6);
+      await say(K, 'door.no');
+    } finally { lock(false); busy = false; }
+  }
   function interactables() {
     if (!inside || !cur || busy || STORY.busy) return [];
     const p = P(), b = BUILT[cur], out = [];
@@ -434,9 +562,11 @@ const VES = (() => {
     for (const [k, [to, at, label]] of Object.entries(LINKS[cur] || {})) {
       const s = b.spots[k]; if (!s) continue;
       if (linkOpen(cur, k)) W({ x: s.x, z: s.z, r: 1.8, label, run: () => walk(to, at) });
-      else { const g = SHUT[cur + '.' + k]; W({ x: s.x, z: s.z, r: 1.8, label: g.label, run: g.run }); }
+      else { const g = SHUT[cur + '.' + k]; if (!g.hide) W({ x: s.x, z: s.z, r: 1.8, label: g.label, run: g.run }); }
     }
-    const bs = boatSpot(cur); if (bs && S().arrived) W({ x: bs.px, z: bs.pz, r: 2.0, label: 'Ferry', run: () => ferry.ride() });
+    // (the ferry at a pier; part 3: the hill's pier before the river's up has no boat, just your own thought)
+    const bs = boatSpot(cur);
+    if (bs && S().arrived) W(stopOpen(cur) ? { x: bs.px, z: bs.pz, r: 2.0, label: 'Ferry', run: () => ferry.ride() } : { x: bs.px, z: bs.pz, r: 2.0, label: 'The ferry pier', run: async () => { think('ferry.dry', 4); } });
     // (people first: a sign right by someone you can talk to waits until you step away from them, e.g. the inn's desk sign in front of
     // Auntie Jian, who stands behind her counter)
     const Y = G.sim.you, talkNear = out.some(it => it.label === 'Talk' && Math.hypot(it.x - Y.x, it.z - Y.z) < it.r);
@@ -457,9 +587,11 @@ const VES = (() => {
   }
   // ------------------------------------------------------------ the boats: one moored at each pier (VESB.boat(), or a little one of ours:
   // its long side along its own x, the waterline at y 0)
-  // (part 2: the craft street's pier is the fourth stop, from v.p2 on)
-  const BOATS = {}, PIERS = ['station', 'old', 'market', 'craft'], STOP_FLAG = { craft: 'p2' };
+  // (part 2: the craft street's pier is the fourth stop, from v.p2 on; part 3: the hill's is the fifth, listed from p3 but closed until
+  // the river is up: STOP_SEEN)
+  const BOATS = {}, PIERS = ['station', 'old', 'market', 'craft', 'hill'], STOP_FLAG = { craft: 'p2', hill: 'riverUp' }, STOP_SEEN = { hill: 'p3' };
   const stopOpen = id => !STOP_FLAG[id] || flag(STOP_FLAG[id]);
+  const stopListed = id => stopOpen(id) || (!!STOP_SEEN[id] && flag(STOP_SEEN[id]));
   function boatMesh() {
     try { if (typeof VESB !== 'undefined' && VESB && VESB.boat) { const m = VESB.boat(); if (m) return m; } } catch (e) { console.error('[ves] boat', e); }
     const g = new THREE.Group(), lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -474,11 +606,16 @@ const VES = (() => {
     return g;
   }
   // where a pad's boat moors: the build's boatAt, or behind the pier (a pier's yaw faces inland); px / pz: the «Ferry» prompt, at the edge
+  // (part 3: a pier that reaches past the ground you can walk on, like the hill's, whose walk box ends at the bank, has its prompt at the
+  // pier's foot on the bank instead, so the ferry can always be reached)
   function boatSpot(id) {
     const b = BUILT[id], s = b && b.spots.pier; if (!s) return null;
-    const yaw = s.yaw !== undefined ? s.yaw : PI, f = fwd(yaw), ba = b.spots.boatAt || null;
+    const yaw = s.yaw !== undefined ? s.yaw : PI, f = fwd(yaw), ba = b.spots.boatAt || null, p = PADS[id];
+    let px = s.x - f.x * 1.4, pz = s.z - f.z * 1.4;
+    const wk = b.walk || (p ? [-p.w / 2 + 2, p.w / 2 - 2, -p.d / 2 + 2, p.d / 2 - 2] : null);
+    if (wk) { const cx = clamp(px, wk[0] + 0.3, wk[1] - 0.3), cz = clamp(pz, wk[2] + 0.3, wk[3] - 0.3); if (Math.hypot(px - cx, pz - cz) > 1.2) { px = cx; pz = cz; } }
     return { x: ba ? ba.x : s.x - f.x * 2.4, z: ba ? ba.z : s.z - f.z * 2.4, ry: ba && ba.ry !== undefined ? ba.ry : yaw,
-      y: ba && ba.y !== undefined ? ba.y : b.water !== undefined ? b.water : b.placeholder ? 0.02 : -0.35, px: s.x - f.x * 1.4, pz: s.z - f.z * 1.4, pier: s, yaw };
+      y: ba && ba.y !== undefined ? ba.y : b.water !== undefined ? b.water : b.placeholder ? 0.02 : -0.35, px, pz, pier: s, yaw };
   }
   BUILDS.push((id, b) => {
     if (!PIERS.includes(id)) return;
@@ -541,14 +678,16 @@ const VES = (() => {
   // the ferry: «Ferry» at a pier, where to, the ride (the ferryman calls out the stop: whole in the language, EN on request)
   const ferry = {
     stops: () => PIERS.filter(stopOpen),
+    listed: () => PIERS.filter(stopListed),
     async ride(to) {
       if (busy) return false; busy = true; lock(true);
       try {
         const l = lang();
         if (!to) {
-          const opts = ferry.stops().filter(id => id !== cur).map(id => ({ label: T.stop(id), sub: X().STOPS[id].en, value: id }));
+          const opts = ferry.listed().filter(id => id !== cur).map(id => ({ label: T.stop(id), sub: stopOpen(id) ? X().STOPS[id].en : `${X().STOPS[id].en}: ${X().en('ferry.low.sub', l)}`, value: id }));
           to = await UI.choose(plainT(X().line('ferry.where', l).t) || 'Where to?', opts);
         }
+        if (to && to !== cur && PADS[to] && !stopOpen(to) && stopListed(to)) { await lowWater(); return false; }
         if (!to || to === cur || !PADS[to] || !stopOpen(to)) return false;
         const st = S(), first = (st.rides || 0) < 2;
         const ok = await boatRide(to, { man: 'v.ferry', lines: first ? ['ferry.call'] : [], arrive: 'ferry.arr.' + to });
@@ -557,6 +696,13 @@ const VES = (() => {
       } finally { lock(false); busy = false; }
     },
   };
+  // (part 3: the hill's stop before the river's up: the ferryman says it's too low up there; himself if he's on this pad, else his voice
+  // from the pier)
+  async function lowWater() {
+    const man = Object.values(PEOPLE).find(Pp => Pp.host === 'v.ferry' && Pp.pad === cur && Pp.g.visible !== false), bs = boatSpot(cur), p = P();
+    const sp = man || (bs ? { api: { x: p.x + bs.px, y: p.y + 0.2, z: p.z + bs.pz, top: 1.9, talking: false, get name() { return hostName('v.ferry'); } } } : null);
+    if (sp) await say(sp, 'ferry.low'); else think('ferry.dry', 4);
+  }
   // ------------------------------------------------------------ every frame, inside
   let atT = 0;
   function update(dt, t) {
@@ -565,9 +711,10 @@ const VES = (() => {
     if (G.sim.lock && !STORY.busy && !busy) { G.sim.lock = 0; G.cam.override = null; }      // (a scene that broke off never leaves you frozen)
     if (skyM && skyM.visible) skyM.position.copy(G.w3d.camera.position);
     try { if (typeof VESB !== 'undefined' && VESB && VESB.U && VESB.U.uFocus) VESB.U.uFocus.value.set(Y.x, (Y.ry !== undefined ? Y.ry : Y.y) + 1.0, Y.z); } catch (e) { /* */ }
-    lightPad(p); G.fx.birds = 0;
+    lightPad(p); fogNow(p); G.fx.birds = 0;
     try { if (b.anim) b.anim(dt, t); } catch (e) { /* */ }
     const bt = BOATS[cur];
+    if (bt && STOP_FLAG[cur] && !busy) bt.visible = stopOpen(cur);          // (part 3: no boat up at the hill until the river's up)
     if (bt && bt.userData.anim) bt.userData.anim(t);          // (VESB.boat()'s own rocking, in its inner group)
     else if (bt && bt.userData.home && !busy) { bt.position.y = bt.userData.home.y + Math.sin(t * 1.3) * 0.025; bt.rotation.z = Math.sin(t * 0.9) * 0.02; }
     // the people: a little bob as they talk, turning to you when you're near
@@ -634,7 +781,7 @@ const VES = (() => {
   const hasSong = n => typeof Sound !== 'undefined' && Sound.songs && Sound.songs.includes(n);
   function song() { if (!inside) return null; if (api.songOverride && hasSong(api.songOverride)) return api.songOverride; const p = P(), n = p && (typeof p.song === 'function' ? p.song() : p.song); return n && hasSong(n) ? n : null; }
   // ------------------------------------------------------------ init: a load inside Vespera, the hooks, the test seeds (ves_train.js's VES.seed)
-  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ves=(ticket|arrive|old|market|inn|app|all|craft|tea|p2all|p2)\b/) || [])[1]) || null;
+  const SEED = (typeof location !== 'undefined' && (location.search.match(/[?&]ves=(ticket|arrive|old|market|inn|app|all|craft|tea|p2all|p2|p3all|p3|hill|tunnel|boss|river|fest)\b/) || [])[1]) || null;
   const OUTER = {
     // (outside: a save made in Vespera reopens there; zh / ja only)
     tick() {
@@ -686,6 +833,7 @@ const VES = (() => {
     for (const [pd, L] of Object.entries(LINKS)) for (const [k, [to, at]] of Object.entries(L)) ok(built(pd).spots[k] && built(to).spots[at], `link ${pd}.${k} → ${to}.${at}: a spot's missing`);
     for (const pd of PIERS) ok(!!boatSpot(pd) && !!BOATS[pd], `${pd}: no pier or no boat`);
     try { await part2Tests(ok, step); } catch (e) { ok(false, `part 2's tests broke: ${e && e.message}`); }
+    try { await part3Tests(ok, step); } catch (e) { ok(false, `part 3's tests broke: ${e && e.stack || e}`); }
     const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, keep);
     if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true }); else leave();
     return out;
@@ -703,8 +851,10 @@ const VES = (() => {
     const near = (items, pd, k, re) => { const s = BUILT[pd].spots[k], p = PADS[pd]; return items.some(it => re.test(it.label) && Math.hypot(it.x - (p.x + s.x), it.z - (p.z + s.z)) < 0.5); };
     const p2Host = id => Q && Q.HOME[id] && /^(craft|tea)\.|^old\.stage$/.test(Q.HOME[id]);
     const rigs2 = () => (VP ? Object.entries(VP.RIGS).filter(([k]) => p2Host(k.split('@')[0])).map(([, P]) => P) : []);
+    // (part 3's flags off, whatever the save: these are part 2's checks)
+    const P3OFF = { p3: false, tunnelOpen: false, riverUp: false, festival: false, keeperLamp: false };
     // before part 2: the lane's notice, the teahouse shut, no craft stop, nobody new about
-    st.testFlags = { p2: false };
+    st.testFlags = Object.assign({ p2: false }, P3OFF);
     go('old', null, { quiet: true }); await step(0.2);
     let its = interactables();
     ok(near(its, 'old', 'toCraft', /closed for the evening/) && !its.some(it => it.label === 'To the craft street'), 'part 1: the lane to the craft street isn’t closed');
@@ -712,7 +862,7 @@ const VES = (() => {
     ok(!ferry.stops().includes('craft'), 'part 1: the ferry stops at the craft street');
     ok(rigs2().length === 6 && rigs2().every(P => P.g.visible === false), 'part 1: part 2’s people are out already');
     // part 2: the lane and the door open, the fourth stop, the six at their places
-    st.testFlags = { p2: true };
+    st.testFlags = Object.assign({ p2: true }, P3OFF);
     // (lead: in again, so the old town is made again now; otherwise the once-a-second refresh can start its fade inside the step,
     // and a fading pad offers no prompts)
     go('old', null, { quiet: true }); await step(0.2); its = interactables();
@@ -726,7 +876,7 @@ const VES = (() => {
       ok(!!P && !!s && Math.hypot(P.g.position.x - s.x, P.g.position.z - s.z) < 1.8, `${id}: not at ${home}`);
     }
     // the flags: the overrides, and a pad whose build read a flag that's changed since is made again on the way in, people and boat moved over
-    st.testFlags = { p2: true, stageLit: true, carpLanterns: false };
+    st.testFlags = Object.assign({ p2: true, stageLit: true, carpLanterns: false }, P3OFF);
     ok(T.flag('stageLit') === true && T.flag('carpLanterns') === false && flag('p2') === true, 'the flags don’t follow state.ves.testFlags');
     const b0 = BUILT.old; b0.reads = Object.assign({}, b0.reads, { carpLanterns: true });
     ok(stale('old'), 'a pad that read a flag that’s changed isn’t stale');
@@ -763,6 +913,148 @@ const VES = (() => {
       } finally { QLINE.errands = e0; if (tg0 === undefined) delete S().testGates; else S().testGates = tg0; }
     }
   }
+  // part 3's (W-B3; the helpers' contract): the flags from the story, the test gates, testNot and the overrides; the dungeon's progress
+  // (tunnelSet); the path upriver, the iron door, the ferry's fifth stop, each locked then open; the hook before a spot errand (a hill spot
+  // and a tunnel spot: false, then true; VES.busy while it runs); a host's spot takes its errand into the Talk; the spots from afar; the
+  // six new people; the songs and the tunnel's fog; the crowds; the idle lines; the seeds. (padTests puts back state.ves; this, state.ql.)
+  async function part3Tests(ok, step) {
+    const s = G.state, st = S(), l = lang(), ql0 = JSON.stringify(s.ql || {}), VP = typeof VESP !== 'undefined' && VESP ? VESP : null;
+    const near = (items, pd, k, re) => { const sp = BUILT[pd].spots[k], p = PADS[pd]; return !!sp && items.some(it => re.test(it.label) && Math.hypot(it.x - (p.x + sp.x), it.z - (p.z + sp.z)) < 0.6); };
+    const setQL = (name, ns) => { const q = s.ql || (s.ql = {}), L = q[l] || (q[l] = {}); if (!ns) delete L[l + '.' + name]; else L[l + '.' + name] = { ch: Object.fromEntries(ns.map(n => [n, { best: 'B', plays: 1, t: 1 }])), cur: null }; };
+    const clear = () => { for (const k of ['testFlags', 'testGates', 'testNot', 'tunnel']) delete st[k]; };
+    const F7 = ['p3', 'tunnelOpen', 'riverUp', 'festival', 'keeperLamp', 'tSluice', 'tCarp'];
+    const e0 = typeof QLINE !== 'undefined' ? QLINE.errands : null, b0 = Object.assign({}, BEFORE);
+    try {
+      ok(PADS.hill && !PADS.hill.indoor && PADS.tunnel && PADS.tunnel.indoor, 'part 3: the hill outdoors, the tunnel indoors');
+      // the flags from the story
+      clear(); for (const n of ['vtown2', 'vtown3', 'vkeeper']) setQL(n, null);
+      ok(!F7.some(flag), `part 3: flags on before the story: ${F7.filter(flag).join()}`);
+      setQL('vtown2', [1, 2, 3, 4, 5]); ok(flag('p3') && !flag('tunnelOpen'), 'part 3: main act 2 done, and p3 isn’t on');
+      setQL('vtown3', [1, 2]); ok(flag('tunnelOpen') && !flag('riverUp') && !flag('tSluice'), 'part 3: act 3’s chapter 2 done, and the iron door isn’t open');
+      setQL('vtown3', [1, 2, 3, 4]); ok(flag('riverUp') && flag('tSluice') && flag('tCarp') && flag('festival') === (gateOk(s, 'v.fest') === true), 'part 3: act 3’s chapter 4 done, and the river isn’t up (or the festival isn’t v.fest’s)');
+      setQL('vtown3', [1, 2, 3, 4, 5]); ok(flag('festival'), 'part 3: act 3 done, and no festival');
+      setQL('vkeeper', [1, 2, 3, 4, 5]); ok(flag('keeperLamp'), 'part 3: the keeper’s chapter 5 done, and his lantern isn’t lit');
+      for (const n of ['vtown3', 'vkeeper']) setQL(n, null);
+      // the test gates (all on), testNot (left to the story), testFlags (one overridden)
+      st.testGates = true; ok(F7.every(flag), `part 3: the test gates leave flags off: ${F7.filter(k => !flag(k)).join()}`);
+      st.testNot = ['riverUp', 'festival', 'keeperLamp'];
+      ok(flag('tunnelOpen') && !flag('riverUp') && !flag('festival') && !flag('keeperLamp') && !flag('tSluice'), 'part 3: testNot doesn’t leave the river to the story');
+      setQL('vtown3', [1, 2, 3, 4]); ok(flag('riverUp') && flag('tCarp'), 'part 3: with testNot, the story can’t raise the river'); setQL('vtown3', null);
+      st.testFlags = { tunnelOpen: false }; ok(!flag('tunnelOpen') && flag('p3'), 'part 3: testFlags doesn’t override a part 3 flag'); delete st.testFlags;
+      // the dungeon's progress
+      ok(tunnelSet('sluice') && st.tunnel.sluice === true && flag('tSluice') && !flag('tLamps'), 'part 3: tunnelSet(sluice)');
+      ok(tunnelSet('sluice', false) && !flag('tSluice') && !tunnelSet('nope'), 'part 3: tunnelSet(sluice, false), or a key that isn’t one');
+      st.testNot = ['riverUp', 'festival', 'keeperLamp'];
+      ok(!flag('riverUp') && tunnelSet('opened') && flag('riverUp') && flag('tLamps') && !flag('festival'), 'part 3: the wheel turned (tunnelSet(opened)), and the river isn’t up');
+      tunnelSet('opened', false); ok(!flag('riverUp'), 'part 3: tunnelSet(opened, false), and the river stays up'); delete st.testNot;
+      // the path upriver: no prompt before p3; then there, and it walks to the hill and back (lead: as someone who's been to Vespera, the
+      // piers' prompts are theirs; a plain load hasn't arrived: padTests puts state.ves back after)
+      clear(); setQL('vtown2', null); st.arrived = true;
+      go('old', null, { quiet: true }); await step(0.2); let its = interactables();
+      ok(!near(its, 'old', 'toHill', /./) && !Object.values(PEOPLE).some(Pp => VP && VP.PART3.includes(Pp.host) && Pp.g.visible !== false), 'part 3: before p3, the path upriver or a part 3 host shows');
+      ok(!ferry.listed().includes('hill'), 'part 3: before p3, the ferry lists the hill');
+      st.testGates = true; st.testNot = ['tunnelOpen', 'riverUp', 'festival', 'keeperLamp']; setQL('vtown2', [1, 2, 3, 4, 5]);
+      go('old', null, { quiet: true }); await step(0.2); its = interactables();
+      ok(near(its, 'old', 'toHill', /^The path upriver$/), 'part 3: no path upriver from the old town');
+      ok(!!BUILT.old.spots.hall && !!BUILT.old.spots.lanterngate, 'part 3: no town hall or lantern gate spot in the old town');
+      ok(ferry.listed().includes('hill') && !ferry.stops().includes('hill'), `part 3: the hill’s stop before the river is up: listed ${ferry.listed().join()}, open ${ferry.stops().join()}`);
+      await walk('hill', 'toOld'); ok(cur === 'hill' && inside, 'part 3: the path upriver doesn’t reach the hill');
+      // the iron door, locked; the hill's pier, dry
+      its = interactables();
+      ok(near(its, 'hill', 'ironDoor', /^The iron door: locked$/) && !its.some(it => it.label === 'Through the iron door'), 'part 3: the iron door isn’t locked before the keeper’s keys');
+      ok(near(its, 'hill', 'toOld', /^Down to the old town$/), 'part 3: no way down to the old town');
+      const bsH = boatSpot('hill'), pH = PADS.hill;
+      ok(!!bsH && its.some(it => it.label === 'The ferry pier' && Math.hypot(it.x - (pH.x + bsH.px), it.z - (pH.z + bsH.pz)) < 0.6) && !its.some(it => it.label === 'Ferry'), 'part 3: the hill’s pier offers a ferry before the river is up');
+      // (every pier's prompt within reach (2 m) of the ground you can walk on: the hill's walk box ends at the bank, short of its pier)
+      for (const id of PIERS) {
+        const b = built(id), bs = boatSpot(id), pd = PADS[id]; if (!b || !bs) continue;
+        const wk = b.walk || [-pd.w / 2 + 2, pd.w / 2 - 2, -pd.d / 2 + 2, pd.d / 2 - 2], d = Math.hypot(bs.px - clamp(bs.px, wk[0], wk[1]), bs.pz - clamp(bs.pz, wk[2], wk[3]));
+        ok(d < 1.5, `part 3: ${id}’s ferry prompt is ${d.toFixed(1)} m past the ground you can walk on`);
+      }
+      // (the iron door opens with tunnelOpen; the tunnel and back)
+      st.testNot = ['riverUp', 'festival', 'keeperLamp']; its = interactables();
+      ok(near(its, 'hill', 'ironDoor', /^Through the iron door$/), 'part 3: the iron door doesn’t open with tunnelOpen');
+      await walk('tunnel', 'toHill'); ok(cur === 'tunnel' && inside && PADS.tunnel.indoor, 'part 3: the iron door doesn’t lead into the tunnel');
+      its = interactables(); ok(near(its, 'tunnel', 'toHill', /^Out to the hill$/), 'part 3: no way out of the tunnel');
+      ok(fogOf(PADS.tunnel)[2] < 50 && PADS.tunnel.light() === 'tunnel', 'part 3: the tunnel isn’t dark before the carp is free');
+      tunnelSet('carp'); ok(fogOf(PADS.tunnel)[2] > 50 && PADS.tunnel.light() === 'tunnelLit', 'part 3: the tunnel doesn’t clear once the carp is free'); tunnelSet('carp', false);
+      ok(['ves_tunnel', 'ves_inn'].includes(PADS.tunnel.song()) && ['ves_hill', 'ves_dusk'].includes(PADS.hill.song()), 'part 3: the hill’s or the tunnel’s song');
+      // the spots from afar: from the tunnel the way out, from the old town the way up; on the pad, the spot itself
+      const sw = (pd, k) => { const b = BUILT[pd], sp = b && b.spots[k]; return sp ? { x: PADS[pd].x + sp.x, z: PADS[pd].z + sp.z } : null; };
+      const same = (a, b) => !!a && !!b && Math.hypot(a.x - b.x, a.z - b.z) < 0.05;
+      ok(same(QLINE.spots.at('tunnel.gate'), sw('tunnel', 'gate')) && same(QLINE.spots.at('old.hall'), sw('tunnel', 'toHill')), 'part 3: the spots from the tunnel');
+      go('old', null, { quiet: true }); ok(same(QLINE.spots.at('tunnel.sluice'), sw('old', 'toHill')) && same(QLINE.spots.at('hill.hut'), sw('old', 'toHill')), 'part 3: the spots from the old town');
+      // the hook before a spot errand: a hill spot and a tunnel spot (nobody stands there), false then true; a host's spot in their Talk
+      if (e0) {
+        const ran = [], mk = (spot, label) => ({ line: 'test', go: { spot, label }, label, why: 'a test', run: () => { ran.push(spot); return 'ran'; } });
+        QLINE.errands = () => [mk('hill.lookout', 'TEST lookout'), mk('tunnel.sluice', 'TEST sluice'), mk('hill.mouth', 'TEST mouth')];
+        let say = false, busyIn = null, got = null;
+        const hook = async e => { busyIn = busy; got = e; return say; };
+        beforeErrand('hill.lookout', hook); beforeErrand('tunnel.sluice', hook); beforeErrand('hill.mouth', hook);
+        for (const [pd, k, label] of [['hill', 'lookout', 'TEST lookout'], ['tunnel', 'sluice', 'TEST sluice']]) {
+          go(pd, null, { quiet: true }); await step(0.2); its = interactables();
+          const it = its.find(i => i.label === label);
+          ok(!!it && near(its, pd, k, new RegExp('^' + label + '$')), `part 3: no errand prompt at ${pd}.${k}`);
+          if (!it) continue;
+          say = false; ran.length = 0; const r1 = await it.run();
+          ok(r1 === false && !ran.length && busyIn === true && !busy && got && got.spot === `${pd}.${k}` && got.label === label, `part 3: the hook said false at ${pd}.${k}, and the errand ran (or VES.busy was off)`);
+          say = true; const r2 = await it.run();
+          ok(r2 === 'ran' && ran[0] === `${pd}.${k}` && !busy, `part 3: the hook said true at ${pd}.${k}, and the errand didn’t run`);
+        }
+        go('hill', null, { quiet: true }); await step(0.2);
+        const E = VP && VP.rig('v.eng', 'hill'), inTalk = E ? errandsAt('hill', E) : [];
+        ok(!!E && E.g.visible !== false && inTalk.some(e => e.label === 'TEST mouth') && !interactables().some(i => i.label === 'TEST mouth'), 'part 3: the errand at hill.mouth isn’t in the engineer’s Talk');
+        if (inTalk[0]) { say = true; ran.length = 0; await inTalk[0].run(); ok(ran[0] === 'hill.mouth', 'part 3: the hook doesn’t wrap an errand in a Talk'); }
+      }
+      // the six new people, at their places, out from p3
+      if (VP) for (const id of VP.PART3) {
+        const home = VESQ.HOME[id], [pd] = home.split('.'), R = VP.rig(id, pd);
+        ok(!!R && R.g.visible !== false && !!X().HELLO[id] && (X().IDLE[id] || []).length === 3, `part 3: ${id} isn’t out at ${home}, or has no words`);
+      }
+      // the idle lines for the story so far: the guide's low river goes once it's up
+      const idl = f => X().idleNow('v.guide', n => n === f);
+      ok(idl('none').includes('idle.guide.2') && !idl('riverUp').includes('idle.guide.2') && idl('festival').includes('idle.guide.f1'), 'part 3: the guide’s idle lines don’t follow the river');
+      // (the news first: each state's list starts with its new line, and counts its own chats)
+      const fresh = Object.keys(X().IDLE_STATE).every(id => X().IDLE_STATE[id].every(([f, ks]) => new RegExp(`\\.(${f === 'keeperLamp' ? 'lamp' : f === 'festival' ? 'f1' : 'r1'})$`).test(ks[0])));
+      ok(fresh && X().idleState('v.keeper', n => n === 'festival' || n === 'keeperLamp') === 'keeperLamp' && X().idleState('v.guide', () => false) === '', 'part 3: a state’s idle list doesn’t start with its news');
+      // the crowds: the river up (the old town's banks), then the festival (the old town and the market); never in a wall or the water
+      st.testNot = ['festival', 'keeperLamp'];
+      go('old', null, { quiet: true }); await step(1.2);
+      const cr = k => (VP && VP.crowd ? VP.crowd(k) : null);
+      let C = cr('old.river');
+      ok(!!C && C.g.visible && C.at.length >= 6 && C.talkers.length >= 2 && C.talkers.every(P => P.g.visible !== false && !P.solid), `part 3: the river crowd in the old town (${C ? C.at.length + ' placed, ' + C.talkers.length + ' talking' : 'none'})`);
+      if (C) {
+        const p = PADS.old, bad = C.at.filter(q => { let x = p.x + q.x, z = p.z + q.z; for (const c of BUILT.old.solids) [x, z] = pushOne(c, x, z, 0.4); return Math.hypot(x - p.x - q.x, z - p.z - q.z) > 1e-3; });
+        ok(!bad.length, `part 3: crowd members in a wall or the water: ${bad.length}`);
+        its = interactables(); ok(C.talkers.every(P => its.some(it => it.label === 'Talk' && it.who === 'ves:crowd' && Math.hypot(it.x - P.api.x, it.z - P.api.z) < 0.6)), 'part 3: a crowd talker without a Talk prompt');
+      }
+      st.testNot = ['keeperLamp']; go('old', null, { quiet: true }); await step(1.2);
+      const C2 = cr('old.fest');
+      ok(!!C2 && C2.g.visible && C2.at.length >= 10 && (!C || (!C.g.visible && C.talkers.every(P => P.g.visible === false))), `part 3: the festival crowd in the old town (${C2 ? C2.at.length : 'none'}), the river crowd gone`);
+      go('market', null, { quiet: true }); await step(1.2);
+      const C3 = cr('market.fest'); ok(!!C3 && C3.g.visible && C3.at.length >= 8, `part 3: the festival crowd in the market (${C3 ? C3.at.length : 'none'})`);
+      ok([songOf('ves_fest', 'ves_market')].includes(PADS.market.song()), 'part 3: the market’s festival song');
+      go('old', null, { quiet: true }); ok(PADS.old.song() === songOf('ves_fest', 'ves_stage', 'ves_dusk'), 'part 3: the old town’s festival song');
+      // the seeds: each where the contract says, with its flags (state.ves and state.ql put back after)
+      const v0 = JSON.stringify(st), q1 = JSON.stringify(s.ql || {});
+      const SEEDS = { p3: ['old', { p3: true, tunnelOpen: false }], hill: ['hill', { tunnelOpen: true, riverUp: false }], tunnel: ['tunnel', { tunnelOpen: true, riverUp: false, tSluice: false }],
+        boss: ['tunnel', { tGrille: true, tSilt: false, tCarp: false, riverUp: false }], river: ['old', { riverUp: true, festival: gateOk(s, 'v.fest') === true }], fest: ['old', { riverUp: true, festival: true }],
+        p3all: ['hill', { riverUp: true, festival: true, keeperLamp: true }] };
+      if (typeof api.seed === 'function') for (const [k, [pd, want]] of Object.entries(SEEDS)) {
+        try { api.seed(k); } catch (e) { ok(false, `part 3: seed ${k}: ${e && e.message}`); continue; }
+        if (k === 'river') want.festival = gateOk(s, 'v.fest') === true;
+        const bad = Object.entries(want).filter(([f, v]) => flag(f) !== v).map(([f]) => f);
+        ok(cur === pd && inside && !bad.length, `part 3: seed ${k}: at ${cur}, flags off: ${bad.join()}`);
+        if (k === 'p3') ok(VP && VP.PART3.every(id => !QLINE.HOSTS[id].met(s)), 'part 3: seed p3 meets part 3’s people');
+        if (k === 'tunnel') ok(QLINE.status(l + '.vtown3', 3).k !== 'locked', 'part 3: seed tunnel: main act 3’s chapter 3 is locked');
+      }
+      const st2 = S(); for (const k of Object.keys(st2)) delete st2[k]; Object.assign(st2, JSON.parse(v0)); s.ql = JSON.parse(q1);
+    } finally {
+      if (e0) QLINE.errands = e0;
+      for (const k of Object.keys(BEFORE)) delete BEFORE[k]; Object.assign(BEFORE, b0);
+      s.ql = JSON.parse(ql0);
+    }
+  }
   if (typeof STORY !== 'undefined' && STORY.init && !STORY.init._ves) {
     const i0 = STORY.init;
     STORY.init = function (game) { const v = i0.apply(this, arguments); try { init(game); } catch (e) { console.error('[ves] init', e); } return v; };
@@ -772,6 +1064,8 @@ const VES = (() => {
     Y0, PADS, BUILT, PEOPLE, BOATS, LOOKS, pad, go, leave, built, person, place, show, faceTo, say, think, lock, shot, card, readSign, items, tick, toW,
     spotAt, hostAt, errandsAt, boatRide, boatSpot, ferry, interactables, update, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS,
     flag, FLAGS, rebuild, stale,
+    // part 3 (W-B3): the dungeon's progress, the hook before a spot errand, a flag in a given state (tests)
+    tunnelSet, beforeErrand, flagIn: fl, TKEYS,
     onBuild: fn => { BUILDS.push(fn); for (const [id, b] of Object.entries(BUILT)) { try { fn(id, b); } catch (e) { console.error('[ves] onBuild', e); } } },
     songOverride: null, S: () => S(), save, plainT, lang, hostName, T,
     get inside() { return inside; }, get cur() { return cur; }, get busy() { return busy; }, set busy(v) { busy = !!v; },
@@ -779,7 +1073,7 @@ const VES = (() => {
     get OUTSIDE() { return { x: 2.2, z: 62.2, yaw: PI }; },
     leaveRoom() { leave(); },
     seed() {},
-    _: { pushOne, groundY, MAPS, SEED, OUTER, padTests, part2Tests, PH, LINKS, WAY, SHUT, linkOpen, walk, refresh, nearStage },
+    _: { pushOne, groundY, MAPS, SEED, OUTER, padTests, part2Tests, PH, LINKS, WAY, SHUT, linkOpen, walk, refresh, nearStage, BEFORE, errandsHere, stopOpen, stopListed, lowWater, doorShut },
   };
   return api;
 })();
