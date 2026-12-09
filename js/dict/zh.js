@@ -706,7 +706,8 @@
         neg: ws.some(w => F(w, 'neg')),
         question: /[?？]/.test(text) || (!!lastW && has(lastW, '吗')) || ws.some(w => F(w, 'q') || F(w, 'qq')) || aNotA,
         numbers: ws.filter(w => w.num != null).map(w => w.num),
-        connectors: ws.filter(w => F(w, 'conn')).map(w => w.ch),
+        // (the pack marks its connectors %conj, 因为 所以 但是 虽然…, and one %conn: both count, or a Chinese text never shows one)
+        connectors: ws.filter(w => F(w, 'conn') || F(w, 'conj')).map(w => w.ch),
         clauses, subject,
         unknown: ws.filter(w => w.unknown).map(w => w.i) };
     }
@@ -1141,7 +1142,7 @@
     const all = [...E.values()];
     return {
       lang: 'zh', entries: E, tokens, analyze, check, fix, gloss, inflect, find,
-      connectors: all.filter(e => e.fl.conn).map(e => e.ch),
+      connectors: all.filter(e => e.fl.conn || e.fl.conj).map(e => e.ch),
       fillers: all.filter(e => e.fl.fill).map(e => e.ch),
       src: id => (E.get(id) ? E.get(id).lemma : null),
       sync: syncLex,

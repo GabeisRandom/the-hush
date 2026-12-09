@@ -56,43 +56,57 @@ const MOCK = (() => {
       lab: { report: 'Ergebnis', section: 'Modul', score: 'Punkte', min: 'zum Bestehen', final: 'Gesamtergebnis' },
       hello: ['Guten Tag! Heute üben wir im Format des Goethe-Zertifikats {level}. Die Teile kommen in derselben Reihenfolge wie in der echten Prüfung. Wir fangen an, wenn Sie bereit sind.', 'Good afternoon! Today we’re practicing in the format of the {title}. The parts come in the same order as in the real exam. We’ll start when you’re ready.'],
     },
-    // HSK (the six-level format), levels 1–4. Each section is scaled to 100; a pass is 120 of 200 (HSK 1–2) or 180 of 300 (3–4),
-    // with no minimum per section. HSK 1–3 recordings play twice, HSK 4 once. No speaking (the HSKK is a separate exam).
+    // HSK (the six-level format), levels 1–5. Each section is scaled to 100; a pass is 120 of 200 (HSK 1–2) or 180 of 300 (3–5),
+    // with no minimum per section. HSK 1–3 recordings play twice, HSK 4–5 once. No speaking (the HSKK is a separate exam).
+    // HSK 5 (wave X, DESIGN.md 21.35): 听力 2 parts, 45 items (20 short dialogues; 25 longer dialogues and passages), 阅读 3 parts,
+    // 45 items (cloze passages, short passages, long passages), 书写 2 parts, 10 items (8 sentences to put in order; two essays of
+    // about 80 characters, one with five given words and one about a picture: the essay item, essay.js). The essays weigh as much
+    // as the eight sentences together (w 4 each): the official weights aren't published. Since 2013 the HSK has no official pass
+    // line for levels 5–6; the paper uses the traditional 180 of 300 and says so (levelNote).
     // band: what a paper's results count as (DICT.log) and how its writing is graded. Not the old official claim (HSK 3 = B1,
     // HSK 4 = B2): these papers test 150–1,200 words, so HSK 1–2 count as A1, HSK 3 as A2 and HSK 4 as B1, like the zh pack's
-    // own bands (DESIGN.md 21.35, H).
+    // own bands (DESIGN.md 21.35, H); HSK 5 (about 2,500 words) counts as B2.
     hsk: {
-      lang: 'zh', name: 'HSK', levels: ['1', '2', '3', '4'], band: { 1: 1, 2: 1, 3: 2, 4: 3 }, site: 'chinesetest.cn',
+      lang: 'zh', name: 'HSK', levels: ['1', '2', '3', '4', '5'], band: { 1: 1, 2: 1, 3: 2, 4: 3, 5: 4 }, site: 'chinesetest.cn',
       sections: [
-        { id: 'tingli', part: 'listen', name: '[听力|tīng lì]', en: 'Listening', max: 100, time: { 1: 15, 2: 25, 3: 35, 4: 30 }, tasks: { 1: 4, 2: 4, 3: 4, 4: 3 }, items: { 1: 20, 2: 35, 3: 40, 4: 45 }, plays: { 1: 2, 2: 2, 3: 2, 4: 1 } },
-        { id: 'yuedu', part: 'read', name: '[阅读|yuè dú]', en: 'Reading', max: 100, time: { 1: 17, 2: 22, 3: 30, 4: 40 }, tasks: { 1: 4, 2: 4, 3: 3, 4: 3 }, items: { 1: 20, 2: 25, 3: 30, 4: 40 } },
-        { id: 'shuxie', part: 'write', kind: 'items', name: '[书写|shū xiě]', en: 'Writing', max: 100, time: { 3: 15, 4: 25 }, tasks: { 3: 2, 4: 2 }, items: { 3: 10, 4: 15 } },
+        { id: 'tingli', part: 'listen', name: '[听力|tīng lì]', en: 'Listening', max: 100, time: { 1: 15, 2: 25, 3: 35, 4: 30, 5: 30 }, tasks: { 1: 4, 2: 4, 3: 4, 4: 3, 5: 2 }, items: { 1: 20, 2: 35, 3: 40, 4: 45, 5: 45 }, plays: { 1: 2, 2: 2, 3: 2, 4: 1, 5: 1 } },
+        { id: 'yuedu', part: 'read', name: '[阅读|yuè dú]', en: 'Reading', max: 100, time: { 1: 17, 2: 22, 3: 30, 4: 40, 5: 45 }, tasks: { 1: 4, 2: 4, 3: 3, 4: 3, 5: 3 }, items: { 1: 20, 2: 25, 3: 30, 4: 40, 5: 45 } },
+        { id: 'shuxie', part: 'write', kind: 'items', name: '[书写|shū xiě]', en: 'Writing', max: 100, time: { 3: 15, 4: 25, 5: 40 }, tasks: { 3: 2, 4: 2, 5: 2 }, items: { 3: 10, 4: 15, 5: 10 } },
       ],
-      pass: { 1: { kind: 'total', min: 120 }, 2: { kind: 'total', min: 120 }, 3: { kind: 'total', min: 180 }, 4: { kind: 'total', min: 180 } },
-      total: { 1: 200, 2: 200, 3: 300, 4: 300 }, words: { pass: '[合格|hé gé]', fail: '[不合格|bù hé gé]' }, taskWord: ['[第|dì] {n} [部分|bù fen]', 'Part {n}'],
+      pass: { 1: { kind: 'total', min: 120 }, 2: { kind: 'total', min: 120 }, 3: { kind: 'total', min: 180 }, 4: { kind: 'total', min: 180 }, 5: { kind: 'total', min: 180 } },
+      levelNote: { 5: ['[自|zì] 2013 [年|nián] [起|qǐ] ， HSK 5 [级|jí] [和|hé] 6 [级|jí] [没有|méi yǒu] [官方|guān fāng] [的|de] [合格|hé gé] [分数线|fēn shù xiàn] 。 [这|zhè] [份|fèn] [练习|liàn xí] [用|yòng] [传统|chuán tǒng] [的|de] 180 [分|fēn] 。', 'Since 2013 the HSK has had no official pass mark for levels 5 and 6; this paper uses the traditional 180 of 300.'] },
+      // (the questions are numbered through the whole paper, 听力 1–45, 阅读 46–90, 书写 91–100, as the real one: exam_ui.js)
+      numbering: 'paper',
+      total: { 1: 200, 2: 200, 3: 300, 4: 300, 5: 300 }, words: { pass: '[合格|hé gé]', fail: '[不合格|bù hé gé]' }, taskWord: ['[第|dì] {n} [部分|bù fen]', 'Part {n}'],
       nospeak: ['[这|zhè] [份|fèn] [练习|liàn xí] [没有|méi yǒu] [口语|kǒu yǔ] [部分|bù fen] 。 HSKK [是|shì] [另|lìng] [一|yī] [种|zhǒng] [考试|kǎo shì] 。', 'There’s no speaking section: the HSKK is a separate exam.'],
       practice: ['[按照|àn zhào] HSK {level} [级|jí] [的|de] [格式|gé shì] [练习|liàn xí] 。 [题目|tí mù] [是|shì] [学院|xué yuàn] [自己|zì jǐ] [编写|biān xiě] [的|de] ， [不是|bù shì] [正式|zhèng shì] [考试|kǎo shì] 。', 'Practice in the format of HSK level {level}. Our own questions; not an official exam.'],
       note: ['[按照|àn zhào] [真实|zhēn shí] [考试|kǎo shì] [的|de] [方法|fāng fǎ] [计分|jì fēn] ， [尽量|jǐn liàng] [接近|jiē jìn] 。 [真实|zhēn shí] [考试|kǎo shì] [可能|kě néng] [不|bù] [一样|yī yàng] 。', 'Scored the way the real exam is, as closely as we can model it; the real exam may differ.'],
       lab: { report: '[成绩|chéng jì] [报告|bào gào]', section: '[部分|bù fen]', score: '[分数|fēn shù]', min: '[合格|hé gé] [分数线|fēn shù xiàn]', final: '[总分|zǒng fēn]' },
       hello: ['[您好|nín hǎo] ！ [今天|jīn tiān] [我们|wǒ men] [做|zuò] [一|yī] [份|fèn] HSK {level} [级|jí] [的|de] [练习|liàn xí] [试卷|shì juàn] 。 [您|nín] [准备|zhǔn bèi] [好|hǎo] [了|le] [我们|wǒ men] [就|jiù] [开始|kāi shǐ] 。', 'Hello! Today we’re doing an HSK level {level} practice paper. We’ll start when you’re ready.'],
     },
-    // JLPT (Japan Foundation / JEES), N5–N3. Scored in scaled sections out of 180, with a minimum in each scoring section
-    // (N5/N4: language knowledge + reading out of 120, at least 38; listening out of 60, at least 19. N3: three sections out of 60,
-    // at least 19 each). Recordings play once. No speaking or writing section.
+    // JLPT (Japan Foundation / JEES), N5–N2. Scored in scaled sections out of 180, with a minimum in each scoring section
+    // (N5/N4: language knowledge + reading out of 120, at least 38; listening out of 60, at least 19. N3 and N2: three sections out
+    // of 60, at least 19 each). Recordings play once. No speaking or writing section.
+    // N2 (wave X, DESIGN.md 21.35): two test periods, as the real one: 言語知識（文字・語彙・文法）・読解 (105 min; 14 mondai, 75
+    // items: the vocabulary and grammar mondai 1–9 count toward 言語知識, grp 'gengo', the reading mondai 10–14 toward 読解) and
+    // 聴解 (50 min; 5 mondai, 32 items). Pass 90 of 180. N2's item counts weren't changed in the 2020 revision (only N4 / N5's were).
     jlpt: {
-      lang: 'ja', name: 'JLPT', levels: ['N5', 'N4', 'N3'], band: { N5: 1, N4: 2, N3: 3 }, site: 'jlpt.jp',
+      lang: 'ja', name: 'JLPT', levels: ['N5', 'N4', 'N3', 'N2'], band: { N5: 1, N4: 2, N3: 3, N2: 4 }, site: 'jlpt.jp',
       sections: [
         // (N5 and N4 with the shorter tests from December 2020: fewer questions per mondai)
         { id: 'moji', part: 'read', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ）', en: 'Language knowledge: vocabulary', time: { N5: 20, N4: 25, N3: 30 }, items: { N5: 21, N4: 28, N3: 35 }, tasks: { N5: 4, N4: 5, N3: 5 }, grp: 'gengo' },
         { id: 'bunpo', part: 'read', name: '[言語|げんご] [知識|ちしき] （ [文法|ぶんぽう] ） ・ [読解|どっかい]', en: 'Language knowledge: grammar · Reading', time: { N5: 40, N4: 55, N3: 70 }, items: { N5: 22, N4: 29, N3: 39 }, tasks: { N5: 6, N4: 6, N3: 7 } },
-        { id: 'chokai', part: 'listen', name: '[聴解|ちょうかい]', en: 'Listening', time: { N5: 30, N4: 35, N3: 40 }, items: { N5: 24, N4: 28, N3: 28 }, tasks: { N5: 4, N4: 4, N3: 5 }, plays: 1, grp: 'choukai' },
+        // (N2's first period is one paper: vocabulary, grammar and reading together)
+        { id: 'gendoku', part: 'read', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ） ・ [読解|どっかい]', en: 'Language knowledge: vocabulary and grammar · Reading', time: { N2: 105 }, items: { N2: 75 }, tasks: { N2: 14 } },
+        { id: 'chokai', part: 'listen', name: '[聴解|ちょうかい]', en: 'Listening', time: { N5: 30, N4: 35, N3: 40, N2: 50 }, items: { N5: 24, N4: 28, N3: 28, N2: 32 }, tasks: { N5: 4, N4: 4, N3: 5, N2: 5 }, plays: 1, grp: 'choukai' },
       ],
       scoring: {
         N5: [{ id: 'gd', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ） ・ [読解|どっかい]', of: ['gengo', 'dokkai'], max: 120, min: 38 }, { id: 'ch', name: '[聴解|ちょうかい]', of: ['choukai'], max: 60, min: 19 }],
         N4: [{ id: 'gd', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ） ・ [読解|どっかい]', of: ['gengo', 'dokkai'], max: 120, min: 38 }, { id: 'ch', name: '[聴解|ちょうかい]', of: ['choukai'], max: 60, min: 19 }],
         N3: [{ id: 'g', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ）', of: ['gengo'], max: 60, min: 19 }, { id: 'd', name: '[読解|どっかい]', of: ['dokkai'], max: 60, min: 19 }, { id: 'c', name: '[聴解|ちょうかい]', of: ['choukai'], max: 60, min: 19 }],
+        N2: [{ id: 'g', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ）', of: ['gengo'], max: 60, min: 19 }, { id: 'd', name: '[読解|どっかい]', of: ['dokkai'], max: 60, min: 19 }, { id: 'c', name: '[聴解|ちょうかい]', of: ['choukai'], max: 60, min: 19 }],
       },
-      pass: { N5: { kind: 'scaled', min: 80 }, N4: { kind: 'scaled', min: 90 }, N3: { kind: 'scaled', min: 95 } },
+      pass: { N5: { kind: 'scaled', min: 80 }, N4: { kind: 'scaled', min: 90 }, N3: { kind: 'scaled', min: 95 }, N2: { kind: 'scaled', min: 90 } },
       // (the JLPT numbers its options 1–4, as its instructions say; the other formats letter them)
       total: 180, words: { pass: '[合格|ごうかく]', fail: '[不合格|ふごうかく]' }, taskWord: ['[問題|もんだい] {n}', 'Mondai {n}'], optLabels: '1234',
       nospeak: ['JLPT に は 「 [話|はな]す 」 と 「 [書|か]く 」 の [試験|しけん] は ありません 。', 'The JLPT has no speaking or writing section.'],
@@ -149,6 +163,15 @@ const MOCK = (() => {
       return o;
     });
     if (typeof EXAM !== 'undefined') EXAM.add(lang, { tasks });
+    // (a paper written in two files (wave X: HSK 5, JLPT N2): the second add joins the first, its sections' tasks after the
+    // first's in load order, so a part split across the files keeps its mondai in order)
+    const old = CONTENT[key];
+    if (old) {
+      const secs = Object.assign({}, old.sections || {});
+      for (const [s, ids] of Object.entries(def.sections || {})) secs[s] = [...new Set(arr(secs[s]).concat(arr(ids)))];
+      old.sections = secs; old.tasks = [...new Set(old.tasks.concat(tasks.map(t => t.id)))];
+      return old;
+    }
     CONTENT[key] = Object.assign({ key, lang, fmt, level }, def, { tasks: tasks.map(t => t.id) });
     return CONTENT[key];
   }
@@ -294,10 +317,11 @@ const MOCK = (() => {
     const p = paper(C.lang, C.fmt, C.level, o), l = C.lang, idk = IDK[l];
     const how = part => (typeof mode === 'string' ? mode : mode[part] || 'model');
     const att = { id: 'sim', kind: 'mock', format: C.fmt, level: C.level, lang: l, band: p.band, seed: o.seed || 5, sections: p.sections, res: {}, drill: p.drill, timed: !!o.timed };
+    const text = it => it.type === 'short' || it.type === 'essay';          // (an essay (essay.js) is answered like a short answer)
     const answer = (it, m) => {
-      if (m === 'model') return it.type === 'short' ? it.model : Array.isArray(it.key) ? it.key.slice() : it.key;
-      if (m === 'wrong') return it.type === 'short' ? idk : it.type === 'tf' ? !it.key : it.type === 'tfn' ? (it.key === true ? false : true) : Array.isArray(it.key) ? it.key.map((x, i, k) => k[(i + 1) % k.length]) : it.opts ? (it.key + 1) % it.opts.length : null;
-      return it.type === 'short' ? idk : null;
+      if (m === 'model') return text(it) ? it.model : Array.isArray(it.key) ? it.key.slice() : it.key;
+      if (m === 'wrong') return text(it) ? idk : it.type === 'tf' ? !it.key : it.type === 'tfn' ? (it.key === true ? false : true) : Array.isArray(it.key) ? it.key.map((x, i, k) => k[(i + 1) % k.length]) : it.opts ? (it.key + 1) % it.opts.length : null;
+      return text(it) ? idk : null;
     };
     for (const sec of p.sections) {
       const m = how(sec.part), res = { items: [], tasks: [], turns: [] };

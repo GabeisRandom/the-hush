@@ -1591,7 +1591,7 @@ const JA_TALK = (() => {
   };
   const baker3 = {
     id: 'baker.3', who: 'baker', band: 3, title: { en: 'The stone bread' },
-    open: [['[今日|きょう] は お[客|きゃく] さん が [少|すく]ない から 、 わたし の [昔|むかし] の [話|はなし] 、 [聞|き]いて くれます か ？', 'Not many customers today, so will you listen to a story from when I was young?']],
+    open: [['[今日|きょう] は お[客|きゃく]さん が [少|すく]ない から 、 わたし の [昔|むかし] の [話|はなし] 、 [聞|き]いて くれます か ？', 'Not many customers today, so will you listen to a story from when I was young?']],
     turns: [
       { id: 'first', goal: 'Tell her about the first time you cooked something by yourself (in the past).',
         ask: ['あなた が [初|はじ]めて [一人|ひとり] で [料理|りょうり] を した の は 、 いつ でした か ？ [何|なに] を [作|つく]りました か ？', 'When was the first time you cooked by yourself? What did you make?'],

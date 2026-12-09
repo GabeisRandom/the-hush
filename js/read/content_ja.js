@@ -441,7 +441,7 @@ READ.add('ja', {
   librarian: {
     lines: {
       hello: [
-        { text: 'いらっしゃい 、 いらっしゃい ！ お[客|きゃく] さん は [久|ひさ]しぶり です 。', en: 'Welcome, welcome! It’s been a while since we had a visitor.' },
+        { text: 'いらっしゃい 、 いらっしゃい ！ お[客|きゃく]さん は [久|ひさ]しぶり です 。', en: 'Welcome, welcome! It’s been a while since we had a visitor.' },
         { text: 'わたし は [文田|ふみた] と [申|もう]します 。 ここ で は 、 ひそひそ [声|ごえ] で は なく 、 [声|こえ] に [出|だ]して [本|ほん] を [読|よ]みます 。 [静寂|せいじゃく] は 、 [読|よ]み[上|あ]げられた [本|ほん] が [大嫌|だいきら]い な ん です よ 。', en: 'My name is Fumita. Here we don’t whisper: we read aloud. The Hush can’t stand a book read out loud, you see.' },
         { text: 'おや 、 この ふわふわ の [子|こ] は ？ {mimo} ちゃん ？ いい [名前|なまえ] です ね 。 ノア さん は 、 [毎日|まいにち] の よう に ここ へ [来|き]て いました 。 あの [子|こ] の お[友達|ともだち] なら 、 わたし の お[友達|ともだち] です 。', en: 'Oh, and who is this fluffy one? {mimo}? What a fine name. Noa came here almost every day. Any friend of hers is a friend of mine.' },
       ],

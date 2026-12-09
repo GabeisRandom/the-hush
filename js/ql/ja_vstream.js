@@ -298,7 +298,7 @@ QLINE.add({
         { who: 'ibuki', t: 'わあ 、 [夜市|よいち] に 、 [古|ふる]い [橋|はし] に 、 [水上舞台|すいじょうぶたい] … だれ か [案内|あんない] して くれません か ？', en: 'Wow: a night market, old bridges, a water stage… could someone show me around?' },
         { who: 'you', t: 'はい ！ わたし が ガイド です 。 まず [夜市|よいち] へ [行|い]きましょう ！', en: 'Yes! I’m the guide. Let’s go to the night market first!' },
         { go: 'v.stream', label: 'A visitor for the market', why: 'Bring Ibuki, the backpacker off the evening train, to Mayu’s bench in the night market.' },
-        { who: 'v.stream', t: 'QR コード で [来|き]た 、 [最初|さいしょ] の お[客|きゃく] さん だ ！ [町|まち] の グループ チャット に [書|か]こう 。', en: 'Our first visitor who came by QR code! Let’s post it in the town group chat.' },
+        { who: 'v.stream', t: 'QR コード で [来|き]た 、 [最初|さいしょ] の お[客|きゃく]さん だ ！ [町|まち] の グループ チャット に [書|か]こう 。', en: 'Our first visitor who came by QR code! Let’s post it in the town group chat.' },
         { who: 'v.stream', t: '[藤乃|ふじの] さん から 、 すぐ [音声|おんせい] メッセージ が [来|き]た よ 。 [聞|き]いて ！', en: 'A voice message came right away from Ms. Fujino. Listen!' },
         { listen: { t: 'お[部屋|へや] は ぜんぶ [準備|じゅんび] できて います 。 お[客|きゃく] さま 、 お[待|ま]ち して います ！', en: 'The rooms are all ready. We look forward to having guests!', opts: ['The inn’s rooms are ready for guests', 'The inn is full tonight', 'The inn is closed until the festival'], a: 0 } },
         { who: 'v.stream', t: '[辰|たつ] さん から も 。 [一秒|いちびょう] ： 「 おう 。 」 … あはは 、 [辰|たつ] さん らしい 。', en: 'One from Tatsu too. One second long: “Yup.” …Haha, that’s so him.' },

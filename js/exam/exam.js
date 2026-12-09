@@ -184,6 +184,8 @@ const EXAM = (() => {
       Object.assign(o, { left, opts: order.map(i => all[i]), key: left.map((_, i) => order.indexOf(i)) });
     } else if (it.type === 'order') {
       const parts = (it.parts || []).map(L1), order = shuffle(parts.map((_, i) => i), R);
+      // (never handed over already in order: a shuffle that changed nothing turns by one)
+      if (order.length > 1 && order.every((x, i) => x === i)) order.push(order.shift());
       Object.assign(o, { opts: order.map(i => parts[i]), key: parts.map((_, i) => order.indexOf(i)) });
     } else if (TYPES[it.type] && TYPES[it.type].resolve) Object.assign(o, TYPES[it.type].resolve(it, V, R, t) || {});
     return o;
@@ -375,10 +377,12 @@ const EXAM = (() => {
     // (a choice of two writing tasks counts once; HSK's 书写 is a writing part made of items)
     if (sec.part === 'write' && sec.kind !== 'items') { const ts = once(res.tasks, x => x.slotOf || x.id); return clamp(round(max * ts.reduce((a, x) => a + (x.score || 0), 0) / (WRITE_MAX * Math.max(1, sec.tasks.length)), step), 0, max); }
     if (sec.part === 'speak') { const ts = once(res.turns, x => x.id); return clamp(round(max * ts.reduce((a, x) => a + (x.s || 0), 0) / (TURN_MAX * Math.max(1, sec.tasks.length)), step), 0, max); }
-    const it = once(res.items, x => (x.task || '') + '#' + x.k), pts = it.reduce((a, x) => a + (x.pts || 1), 0);
+    // (an item's weight in its part: its w if it has one (wave X: HSK 5's two essays weigh 4 each), else its points)
+    const wOf = x => { const id = String(x.task || ''), t = task(id, C[id.split('.')[0]] ? id.split('.')[0] : null), raw = t && t.items && t.items[x.k]; return (raw && raw.w) || x.pts || 1; };
+    const it = once(res.items, x => (x.task || '') + '#' + x.k), pts = it.reduce((a, x) => a + wOf(x), 0);
     // (a timed part handed in at 0 counts the items it never reached as blank: the whole paper's points are the denominator)
     const all = Math.max(pts, res.ptsAll || 0);
-    return clamp(round(max * it.reduce((a, x) => a + (x.s || 0) * (x.pts || 1), 0) / Math.max(1, all), step), 0, max);
+    return clamp(round(max * it.reduce((a, x) => a + (x.s || 0) * wOf(x), 0) / Math.max(1, all), step), 0, max);
   }
   // a part is finished: score it, log it (DICT.log at the band), note the words met, save
   function finishSection(att, secId, res) {
@@ -652,6 +656,34 @@ const EXAM = (() => {
     const cj = isC(l) && typeof CJK !== 'undefined';
     const valid = (id, where, s) => { if (!cj || !s) return; for (const p of CJK.validate(String(s).replace(/\{[^}]+\}/g, 'X').replace(/⟦[^⟧]*⟧/g, 'X'), l) || []) bad(id, `${where}: ${p}`); };
     for (const band of [1, 2, 3, 4]) for (const p of PARTS) for (const slot of LEVEL[band][p]) { const n = tasksOf(l, band, p, slot).length; if (n < 2) out.push(`${BANDS[band]} ${p} ${slot}: ${n} task${n === 1 ? '' : 's'} (two are needed, so a retake differs)`); }
+    // an item list's checks (reading, listening, and a writing part made of items)
+    const items = (t, r) => (t.items || []).forEach((it, k) => {
+      const w = `items[${k}]`, ri = r.items[k];
+      if (!TYPES[it.type]) bad(t.id, `${w}: type ${it.type}`);
+      if (it.ask) { line(t.id, w + '.ask', it.ask); valid(t.id, w + '.ask', lineOf(it.ask).t); }
+      if ((it.type === 'mc' || it.type === 'gap') && !it.var) { if (!(it.opts || []).length) bad(t.id, w + ': no options'); (it.opts || []).forEach((o, j) => { line(t.id, `${w}.opts[${j}]`, o); valid(t.id, w + '.opt', lineOf(o).t); }); }
+      if (it.type === 'gap' && it.text) { line(t.id, w + '.text', it.text); valid(t.id, w + '.text', lineOf(it.text).t); }
+      if (it.type === 'tf' && typeof it.key !== 'boolean') bad(t.id, w + ': tf key must be true / false');
+      if (it.type === 'tfn' && ![true, false, 'n'].includes(it.key)) bad(t.id, w + ': tfn key must be true / false / n');
+      if (it.type === 'short' && !it.want && !it.var) bad(t.id, w + ': short needs a want or a var');
+      if (it.type === 'short' && !it.var && !it.model) bad(t.id, w + ': short needs a model');
+      if (it.type === 'order') (it.parts || []).forEach((pt, j) => { line(t.id, `${w}.parts[${j}]`, pt); valid(t.id, w + '.part', lineOf(pt).t); });
+      if (it.type === 'essay') {
+        // (wave X: an essay needs its points (each with a want), a model, and its five words or its picture to exist)
+        if (!(it.points || []).length) bad(t.id, w + ': an essay needs points');
+        (it.points || []).forEach((p, j) => { line(t.id, `${w}.points[${j}]`, p.t); valid(t.id, w + '.point', lineOf(p.t).t); if (!p.want) bad(t.id, `${w}.points[${j}]: no want`); });
+        if (!it.model) bad(t.id, w + ': an essay needs a model');
+        arr(it.words5).forEach(x => valid(t.id, w + '.words5', x));
+        if (it.pic && !(c.pics || {})[it.pic]) bad(t.id, `${w}: no picture words for ${it.pic} (content pics)`);
+      }
+      if (it.type === 'match' && it.letters) {
+        (it.labels || []).forEach((lb, j) => { line(t.id, `${w}.labels[${j}]`, lb); valid(t.id, w, lineOf(lb).t); });
+        (it.pairs || []).forEach((pr, j) => { line(t.id, `${w}.pairs[${j}][0]`, pr[0]); valid(t.id, w, lineOf(pr[0]).t); if (!(pr[1] >= 0 && pr[1] < (it.labels || []).length)) bad(t.id, `${w}.pairs[${j}]: label ${pr[1]} isn’t one of the labels`); });
+      } else if (it.type === 'match') (it.pairs || []).forEach((pr, j) => { line(t.id, `${w}.pairs[${j}][0]`, pr[0]); line(t.id, `${w}.pairs[${j}][1]`, pr[1]); valid(t.id, w, lineOf(pr[0]).t); valid(t.id, w, lineOf(pr[1]).t); });
+      if (it.var && !(t.vars || {})[it.var]) bad(t.id, `${w}: var ${it.var} isn’t in vars`);
+      if (ri && ri.opts) ri.opts.forEach(o => valid(t.id, w + '.opt', o.t));
+      if (ri && ri.model) valid(t.id, w + '.model', ri.model);
+    });
     for (const t of c.tasks.values()) {
       if (!PARTS.includes(t.part)) bad(t.id, 'part ' + t.part);
       if (!(t.band >= 1 && t.band <= 4)) bad(t.id, 'band ' + t.band);
@@ -668,26 +700,11 @@ const EXAM = (() => {
         for (const c of t.clips || []) if (c.label) { line(t.id, 'clips.label', c.label); valid(t.id, 'clips.label', lineOf(c.label).t); }
         for (const x of linesOf(t.head || [])) { if (!x.en) bad(t.id, 'head: no English'); valid(t.id, 'head', x.t); }
         if (!(t.items || []).length) bad(t.id, 'no items');
-        (t.items || []).forEach((it, k) => {
-          const w = `items[${k}]`, ri = r.items[k];
-          if (!TYPES[it.type]) bad(t.id, `${w}: type ${it.type}`);
-          if (it.ask) { line(t.id, w + '.ask', it.ask); valid(t.id, w + '.ask', lineOf(it.ask).t); }
-          if ((it.type === 'mc' || it.type === 'gap') && !it.var) { if (!(it.opts || []).length) bad(t.id, w + ': no options'); (it.opts || []).forEach((o, j) => { line(t.id, `${w}.opts[${j}]`, o); valid(t.id, w + '.opt', lineOf(o).t); }); }
-          if (it.type === 'tf' && typeof it.key !== 'boolean') bad(t.id, w + ': tf key must be true / false');
-          if (it.type === 'tfn' && ![true, false, 'n'].includes(it.key)) bad(t.id, w + ': tfn key must be true / false / n');
-          if (it.type === 'short' && !it.want && !it.var) bad(t.id, w + ': short needs a want or a var');
-          if (it.type === 'short' && !it.var && !it.model) bad(t.id, w + ': short needs a model');
-          if (it.type === 'match' && it.letters) {
-            (it.labels || []).forEach((lb, j) => { line(t.id, `${w}.labels[${j}]`, lb); valid(t.id, w, lineOf(lb).t); });
-            (it.pairs || []).forEach((pr, j) => { line(t.id, `${w}.pairs[${j}][0]`, pr[0]); valid(t.id, w, lineOf(pr[0]).t); if (!(pr[1] >= 0 && pr[1] < (it.labels || []).length)) bad(t.id, `${w}.pairs[${j}]: label ${pr[1]} isn’t one of the labels`); });
-          } else if (it.type === 'match') (it.pairs || []).forEach((pr, j) => { line(t.id, `${w}.pairs[${j}][0]`, pr[0]); line(t.id, `${w}.pairs[${j}][1]`, pr[1]); valid(t.id, w, lineOf(pr[0]).t); valid(t.id, w, lineOf(pr[1]).t); });
-          if (it.var && !(t.vars || {})[it.var]) bad(t.id, `${w}: var ${it.var} isn’t in vars`);
-          if (ri && ri.opts) ri.opts.forEach(o => valid(t.id, w + '.opt', o.t));
-          if (ri && ri.model) valid(t.id, w + '.model', ri.model);
-        });
+        items(t, r);
       } else if (t.part === 'write' && t.items) {
-        // (C: a writing part made of items, HSK's 书写: checked like a reading task's items above would be)
+        // (C: a writing part made of items, HSK's 书写: its items checked like a reading task's; wave X adds the essay)
         if (!(t.items || []).length) bad(t.id, 'no items');
+        items(t, r);
       } else if (t.part === 'write') {
         (t.prompt ? linesOf(t.prompt) : []).forEach(x => { if (!x.en) bad(t.id, 'prompt: no English'); valid(t.id, 'prompt', x.t); });
         if (t.form) {
@@ -759,6 +776,14 @@ const EXAM = (() => {
           if (t.part === 'listen' || t.part === 'read' || (t.part === 'write' && t.items)) for (const it of r.items) {
             if (seed === 3) counts.items++;
             const right = it.type === 'short' ? it.model : Array.isArray(it.key) ? it.key.slice() : it.key;
+            // (wave X: an essay is marked out of 12.5 like a writing task, and variety's top half needs words above the band that no
+            // pack has, so its model passes at 10 (0.8), as a writing task's does, typed in the notation or as plain characters)
+            if (it.type === 'essay') {
+              const s = scoreItem(it, right, l), sp = typeof CJK !== 'undefined' && CJK.plain ? scoreItem(it, CJK.plain(right), l) : s;
+              ok(s >= 0.8 && sp >= 0.8, `${t.id} #${it.k} (essay): the model scores ${Math.round(s * 125) / 10}/12.5 (plain ${Math.round(sp * 125) / 10})`);
+              ok(scoreItem(it, idk, l) === 0, `${t.id} #${it.k}: «${idk}» scores`); ok(scoreItem(it, 'I don’t know', l) === 0, `${t.id} #${it.k}: English scores`);
+              continue;
+            }
             ok(scoreItem(it, right, l) === 1, `${t.id} #${it.k} (${it.type}): the right answer scores ${scoreItem(it, right, l)} («${right}»)`);
             if (it.type === 'short') { ok(scoreItem(it, idk, l) === 0, `${t.id} #${it.k}: «${idk}» scores`); ok(scoreItem(it, 'I don’t know', l) === 0, `${t.id} #${it.k}: English scores`); }
             else if (it.type === 'mc' || it.type === 'gap') ok(scoreItem(it, (it.key + 1) % it.opts.length, l) === 0, `${t.id} #${it.k}: a wrong option scores`);

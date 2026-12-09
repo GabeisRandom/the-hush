@@ -512,7 +512,8 @@ const CJK = (() => {
       if (l === 'ja' && t.segs) {        // (names: Rosa-san, Mori-sensei)
         const last = U[U.length - 1], nx = toks[i + 1];
         if (HONORIFIC.has(t.s) && t.sp && last && last.name) { last.t += '-' + text; last.cost = last.t.length; continue; }
-        name = JA_NAMES.has(t.s) || (!HONORIFIC.has(t.s) && !!nx && !!nx.segs && nx.sp && HONORIFIC.has(nx.s));
+        // (a particle is never a name: «ゼミ の 先生» is «zemi no sensei», not «Zemi No-sensei»)
+        name = JA_NAMES.has(t.s) || (!HONORIFIC.has(t.s) && !NOCAP_JA.has(t.s) && !!nx && !!nx.segs && nx.sp && HONORIFIC.has(nx.s));
         if (name) text = text.replace(LETTER, c => c.toUpperCase());
       }
       // (R3) a line that starts with a particle («って言った», «と言って») carries on from before: no capital (not «Tte itta»)

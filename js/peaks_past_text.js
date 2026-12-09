@@ -137,7 +137,7 @@ const PKPTXT = (() => {
       'Um hóspede me perguntou uma vez por que a gente põe uma lâmpada em cada janela no inverno. Para ninguém passar direto por Escarcha no escuro.',
       'Ein Gast hat mich mal gefragt, warum im Winter in jedem Fenster eine Lampe steht. Damit niemand im Dunkeln an Escarcha vorbeiläuft.',
       '[有|yǒu] [个|gè] [客人|kè rén] [问|wèn] [过|guo] [我|wǒ] ， [为什么|wèi shén me] [冬天|dōng tiān] [每|měi] [个|gè] [窗户|chuāng hu] [都|dōu] [放|fàng] [一|yī] [盏|zhǎn] [灯|dēng] 。 [是|shì] [为了|wèi le] [不|bù] [让|ràng] [人|rén] [在|zài] [黑暗|hēi àn] [中|zhōng] [走过|zǒu guò] [霜村|Shuāng cūn] 。',
-      '[冬|ふゆ] に どうして [窓|まど] ごと に ランプ を [置|お]く の か 、 お[客|きゃく] さん に [聞|き]かれた こと が あります 。 [暗|くら]い [中|なか] 、 だれ も エスカルチャ を [通|とお]りすぎない よう に 。'),
+      '[冬|ふゆ] に どうして [窓|まど] ごと に ランプ を [置|お]く の か 、 お[客|きゃく]さん に [聞|き]かれた こと が あります 。 [暗|くら]い [中|なか] 、 だれ も エスカルチャ を [通|とお]りすぎない よう に 。'),
     'pili.hello': L('Hi! I’m {pili}! I saw the quiet boy. I was at the window, like now. Want me to tell you?',
       '¡Hola! ¡Soy Pili! Yo vi al niño callado. Estaba en la ventana, como ahora. ¿Quieres que te cuente?',
       'Oi! Eu sou a Pili! Eu vi o menino calado. Eu estava na janela, igual agora. Quer que eu conte?',

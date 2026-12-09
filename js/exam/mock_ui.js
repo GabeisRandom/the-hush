@@ -20,8 +20,8 @@ const MOCKUI = (() => {
 
   // the line every paper shows: practice in the format of…, our own questions, not an official exam
   function honestHTML(att, F) {
-    const p = F.practice || ['', ''];
-    return `<div class="honest"><b>${E(fill(p[1], att))}</b>${p[0] ? `<br>${T(fill(p[0], att))}` : ''}${F.nospeak ? `<br>${T(F.nospeak[0])} <i>(${E(F.nospeak[1])})</i>` : ''}</div>`;
+    const p = F.practice || ['', ''], ln = F.levelNote && att && F.levelNote[att.level];
+    return `<div class="honest"><b>${E(fill(p[1], att))}</b>${p[0] ? `<br>${T(fill(p[0], att))}` : ''}${F.nospeak ? `<br>${T(F.nospeak[0])} <i>(${E(F.nospeak[1])})</i>` : ''}${ln ? `<br>${T(ln[0])} <i>(${E(ln[1])})</i>` : ''}</div>`;
   }
   // how the format is passed, in a sentence
   function ruleText(F, level) {

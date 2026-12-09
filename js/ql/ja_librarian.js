@@ -96,7 +96,7 @@ QLINE.add({
         { who: 'librarian', t: '[外国|がいこく] を [旅行|りょこう]して 、 お[話|はなし] を して いる [人|ひと] です 。 でも 、 アルバ に は ホテル が ありません 。 わたし の [家|いえ] は [本|ほん] で いっぱい で 、 [寝|ね]る [場所|ばしょ] も ありません 。', en: 'She travels abroad, telling stories. But Alba has no hotel, and my house is so full of books, there’s nowhere to sleep.' },
         { pick: { q: 'What’s Mr. Fumita worried about?', opts: ['Alba has no hotel, and his house is full of books.', 'Miyo can’t find Alba on the map.', 'Nobody wants to come to story time.'], a: 0,
           why: 'ホテル が ありません: there’s no hotel. [本|ほん] で いっぱい: full of books.' } },
-        { who: 'haru', t: 'ねえ 、 フミ ちゃん ！ [久|ひさ]しぶり ！ … あら 、 お[客|きゃく] さん ？ はじめまして 、 ミヨ です 。', en: 'Hey, Fumi-chan! Long time no see! …Oh, a visitor? Nice to meet you, I’m Miyo.' },
+        { who: 'haru', t: 'ねえ 、 フミ ちゃん ！ [久|ひさ]しぶり ！ … あら 、 お[客|きゃく]さん ？ はじめまして 、 ミヨ です 。', en: 'Hey, Fumi-chan! Long time no see! …Oh, a visitor? Nice to meet you, I’m Miyo.' },
         { who: 'librarian', t: 'ミヨ さん ！ その [呼|よ]び[方|かた] は … 。 はっはっは 。', en: 'Miyo! Not that name, please… Ha ha ha.' },
         { say: { en: 'Miyo is a traveller. Ask her where she has come from.', frame: '___ [来|き]ました か ？', model: 'どこ から [来|き]ました か ？', want: [['どこ', 'から']] } },
         { who: 'haru', t: '[昨日|きのう] は 、 [海|うみ] の [向|む]こう の [国|くに] 。 [四十年|よんじゅうねん] 、 [外国|がいこく] を [旅行|りょこう]して いる の 。 ホテル が ない ？ [大丈夫|だいじょうぶ] 。 わたし は キャンプ が [大好|だいす]き ！', en: 'Yesterday, a country across the sea. I’ve been travelling abroad for forty years. No hotel? That’s fine. I love camping!' },

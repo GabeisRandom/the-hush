@@ -13,15 +13,28 @@ const EXAMUI = (() => {
   const L = () => (typeof LEX !== 'undefined' ? LEX.lang : 'es');
   const isC = () => typeof CJK !== 'undefined' && CJK.isCJK(L());
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const Tc = s => (isC() ? CJK.html(String(s == null ? '' : s), { lang: L() }) : E(s));
+  const Tc = (s, o) => (isC() ? CJK.html(String(s == null ? '' : s), Object.assign({ lang: L() }, o)) : E(s));
   // a line in the language as HTML (C: ⟦…⟧ is a word shown as written, underlined, with no reading over it: JLPT's kanji-reading
-  // and spelling questions, where the reading is the answer)
-  // (the line is drawn whole, each ⟦…⟧ standing in as a placeholder word, so the spacing and the capitals stay right)
-  const T = s => {
-    const str = String(s == null ? '' : s); if (!str.includes('⟦')) return Tc(str);
-    const tg = [], masked = str.replace(/⟦([^⟧]*)⟧/g, (m, w) => { tg.push(w); return `QZX${tg.length - 1}Q`; });
-    return Tc(masked).replace(/QZX(\d+)Q/gi, (m, n) => `<u class="tgt">${E(tg[+n])}</u>`);
+  // and spelling questions, where the reading is the answer). A ＿ standing alone is a slot of the ★ question (or the underline
+  // of «＿ の ことば»), drawn as a blank of its own, and so is a ★ in a line that has one, so «＿ ＿ ★ ＿» reads as four slots,
+  // not one long line (HSK's ★ statement, with no ＿, stays a star); a blank's number, （ ５１ ）, never breaks across two lines
+  // (and in rōmaji its digits are 51).
+  // (the line is drawn whole, each one standing in as a placeholder word, so the spacing and the capitals stay right)
+  // o: CJK.html's options ({ cap: false }: an answer that's only a piece of a sentence starts small, «ni yotte», «wake ni wa»)
+  const T = (s, o) => {
+    const str = String(s == null ? '' : s); if (!/[⟦＿（]/.test(str)) return Tc(str, o);
+    const tg = [], nb = [], slots = /(^|\s)＿(?=\s|$)/.test(str);
+    const masked = str.replace(/⟦([^⟧]*)⟧/g, (m, w) => { tg.push(w); return `QZX${tg.length - 1}Q`; })
+      .replace(/（ ([０-９0-9]+) ）/g, (m, n) => { nb.push(n); return `QZN${nb.length - 1}Q`; })
+      .replace(slots ? /(^|\s)(＿|★)(?=\s|$)/g : /$^/g, (m, sp, c) => `${sp}QZ${c === '★' ? 'K' : 'B'}Q`);
+    const roman = isC() && CJK.mode(L()) !== 'chars';
+    return Tc(masked, o).replace(/QZX(\d+)Q/gi, (m, n) => `<u class="tgt">${E(tg[+n])}</u>`)
+      .replace(/QZN(\d+)Q/gi, (m, n) => { const d = nb[+n]; return `<span class="nb">${roman ? `(${d.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))})` : `（${d}）`}</span>`; })
+      .replace(/QZ([BK])Q/gi, (m, c) => `<span class="slot">${c.toUpperCase() === 'K' ? '★' : '&nbsp;'}</span>`);
   };
+  // (an answer's own line: a whole sentence, one that ends in 。 ? !, starts with a capital; a piece of one doesn't, nor does an
+  // order question's chip, though the sentence built from them starts with one)
+  const TO = s => T(s, /[。？！.?!」]\s*$/.test(String(s == null ? '' : s)) ? undefined : { cap: false });
   const P = s => { const str = String(s == null ? '' : s).replace(/⟦([^⟧]*)⟧/g, '$1'); return isC() ? CJK.plain(str, { lang: L() }) : str; };
   const sleep = ms => new Promise(r => setTimeout(r, (X.fast ? 0 : ms)));
   const snd = k => { try { if (typeof Sound !== 'undefined') Sound.play(k); } catch (e) { /* */ } };
@@ -138,6 +151,8 @@ const EXAMUI = (() => {
 #ex .fix b.tk-red, #ex .fix .red { color: #c0392b; font-weight: 800; } #ex .gr { display: inline-block; font: 900 12px Bahnschrift, sans-serif; color: #fff; border-radius: 99px; padding: 0 7px; border: 2px solid ${INK}; margin-left: 4px; }
 #ex .gr.S { background: #e0a020; } #ex .gr.A { background: #21a493; } #ex .gr.B { background: #3f7fc9; } #ex .gr.C { background: #8a5ab0; } #ex .gr.D, #ex .gr.X { background: #8a8f9e; }
 /* the letter */
+/* (pinyin on the paper: Georgia has no ǎ ǐ ǒ ǔ, so Chrome builds them from a letter and a loose caron; Times New Roman has them) */
+#ex .rt [lang="zh-Latn"], #ex .lt-paper [lang="zh-Latn"], #ex .cert [lang="zh-Latn"] { font-family: "Times New Roman", "Segoe UI", system-ui, serif; }
 #ex .lt-paper { width: min(620px, 100%); margin: 0 auto; background: #fffdf6; border: 2px solid #d8c9a6; border-radius: 6px; padding: 22px 28px 20px; box-shadow: 0 6px 0 rgba(43,34,53,.12); font: 17px/1.6 Georgia, serif; position: relative; }
 #ex .lt-paper .seal { position: absolute; right: 18px; top: 14px; width: 64px; height: 64px; } #ex .lt-paper p { margin: 0 0 10px; } #ex .lt-paper .sig { font-family: "Segoe Script", "Ink Free", cursive; font-size: 20px; margin-top: 12px; }
 #ex .envelope { width: 300px; height: 190px; margin: 30px auto 10px; position: relative; cursor: pointer; } #ex .envelope canvas { width: 300px; height: 190px; }
@@ -171,7 +186,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
 #ex .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 760px) { #ex .choose { grid-template-columns: 1fr; } } #ex .choose .mk-card { cursor: pointer; } #ex .choose .mk-card:hover { box-shadow: 0 0 0 3px #f2d98a; }
 #ex .rep { max-width: 780px; margin: 0 auto; text-align: left; } #ex .rep .word { font: 900 28px Bahnschrift, sans-serif; letter-spacing: .06em; }
 #ex .mk-list { display: grid; gap: 10px; } #ex .mk-row { background: #fff; border: 2px solid rgba(43,34,53,.15); border-radius: 14px; padding: 10px 12px; } #ex .mk-row h4 { margin: 0; font: 800 18px Bahnschrift, sans-serif; }
-#ex .q canvas.qpic { display: block; width: 84px; height: 84px; margin: 2px 0 4px; } #ex u.tgt { text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; } #ex .opt.po canvas { width: 58px; height: 58px; }
+#ex .q canvas.qpic { display: block; width: 84px; height: 84px; margin: 2px 0 4px; } #ex u.tgt { text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 700; white-space: nowrap; } #ex .slot { display: inline-block; min-width: 2.4em; margin: 0 .18em; border-bottom: 2px solid currentColor; text-align: center; line-height: 1.15; } #ex .nb { white-space: nowrap; } #ex .opt.po canvas { width: 58px; height: 58px; }
 #ex .play .clab { font: 800 14px Bahnschrift, sans-serif; min-width: 92px; } #ex .blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 #ex .blocks .rt { padding: 9px 11px; font-size: 15.5px; } #ex .blab { display: inline-block; font: 900 14px Bahnschrift, sans-serif; background: ${INK}; color: #fbf6e7; border-radius: 7px; padding: 0 8px; margin: 0 0 5px; }
 #ex .mk-row .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; } #ex .mk-row .drills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; } #ex .mk-row .best { font-size: 13px; opacity: .8; margin-top: 3px; }
@@ -487,10 +502,17 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
     // (C: an item may show a picture (HSK's ✓/✗ against a picture); options may be pictures only (HSK's «pick the picture»),
     // and lettered labels may be pictures, shown once above the rows (HSK's pictures A–F))
     const raw = it.raw || {}, pic = raw.icon ? `<canvas class="qpic" width="120" height="120" data-icon="${E(raw.icon)}"></canvas>` : '';
+    // (a question that carries its paper number, «31. …» (HSK, Goethe), shows it once, as its label, in a drill too; an ask that's
+    // only its number, HSK's sentences to put in order («91»), is the label and nothing else)
+    const lead = /^\s*(\d+)(?:\s*[.．]\s+|\s*[.．]?\s*$)/, own = typeof n === 'number' && it.ask && lead.exec(String(it.ask.t || ''));
+    if (own) {
+      n = own[1]; const t = String(it.ask.t).replace(lead, '');
+      it = Object.assign({}, it, { ask: t ? Object.assign({}, it.ask, { t, en: String(it.ask.en || '').replace(lead, '') }) : null });
+    }
     const q = `<span class="qn">${n}</span>${pic}`;
     if (it.type === 'mc' || it.type === 'gap') {
       const ask = it.type === 'gap' && it.text ? lineHTML(it.text) : lineHTML(it.ask), only = raw.picsOnly, OL = optLab();
-      return `<div class="q" data-k="${it.k}">${q}${ask}<div class="opts">${it.opts.map((o, i) => `<button class="opt${only ? ' po' : ''}" type="button" data-o="${i}"><span class="lt">${OL[i]}</span>${o.icon ? `<canvas width="88" height="88" data-icon="${E(o.icon)}"></canvas>` : ''}${only && o.icon ? '' : `<span>${T(o.t)}</span>`}</button>`).join('')}</div></div>`;
+      return `<div class="q" data-k="${it.k}">${q}${ask}<div class="opts">${it.opts.map((o, i) => `<button class="opt${only ? ' po' : ''}" type="button" data-o="${i}"><span class="lt">${OL[i]}</span>${o.icon ? `<canvas width="88" height="88" data-icon="${E(o.icon)}"></canvas>` : ''}${only && o.icon ? '' : `<span>${TO(o.t)}</span>`}</button>`).join('')}</div></div>`;
     }
     if (it.type === 'tf' || it.type === 'tfn') {
       const lab = raw.labels ? EXAM._.linesOf(raw.labels) : TF(), vals = it.type === 'tfn' ? [true, false, 'n'] : [true, false];
@@ -503,7 +525,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
       return `<div class="q" data-k="${it.k}">${q}${lineHTML(it.ask)}${legend}${lab ? '' : `<div class="note" style="margin-top:6px">${it.opts.map((o, i) => `<b>${LET[i]}</b> ${T(o.t)}`).join(' · ')}</div>`}`
         + it.left.map((l, j) => `<div class="mrow"><span class="l">${T(l.t)}</span><span class="opts" data-row="${j}">${it.opts.map((o, i) => `<button class="opt" type="button" data-o="${i}">${lab ? T(o.t) : `<span class="lt">${LET[i]}</span>`}</button>`).join('')}</span></div>`).join('') + '</div>';
     }
-    if (it.type === 'order') return `<div class="q" data-k="${it.k}">${q}${lineHTML(it.ask)}<div class="built"></div><div class="chips">${it.opts.map((o, i) => `<button class="chip" type="button" data-o="${i}">${T(o.t)}</button>`).join('')}</div><button class="btn sm" type="button" data-reset>↺</button></div>`;
+    if (it.type === 'order') return `<div class="q" data-k="${it.k}">${q}${lineHTML(it.ask)}<div class="built"></div><div class="chips">${it.opts.map((o, i) => `<button class="chip" type="button" data-o="${i}">${T(o.t, { cap: false })}</button>`).join('')}</div><button class="btn sm" type="button" data-reset>↺</button></div>`;
     const U = UTYPES[it.type]; return U && U.html ? `<div class="q" data-k="${it.k}">${q}${U.html(it)}</div>` : '';
   }
   // the answers of a task's items, kept in A[k]
@@ -524,7 +546,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
         q.querySelectorAll('[data-row]').forEach(row => row.querySelectorAll('.opt').forEach(b => b.onclick = () => { row.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); b.classList.add('on'); a[+row.dataset.row] = +b.dataset.o; snd('click'); }));
       } else if (it.type === 'order') {
         const a = A[it.k] = [], built = q.querySelector('.built');
-        const draw = () => { built.innerHTML = a.map(i => T(it.opts[i].t)).join(' '); q.querySelectorAll('.chip').forEach(c => c.classList.toggle('used', a.includes(+c.dataset.o))); };
+        const draw = () => { built.innerHTML = a.map((i, k) => T(it.opts[i].t, k ? { cap: false } : undefined)).join(' '); q.querySelectorAll('.chip').forEach(c => c.classList.toggle('used', a.includes(+c.dataset.o))); };
         q.querySelectorAll('.chip').forEach(c => c.onclick = () => { const i = +c.dataset.o; if (!a.includes(i)) { a.push(i); snd('click'); draw(); } });
         q.querySelector('[data-reset]').onclick = () => { a.length = 0; draw(); };
       } else { const U = UTYPES[it.type]; if (U && U.wire) U.wire(q, it, v => { A[it.k] = v; }); }
@@ -532,6 +554,7 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
   }
   // tests: the answers the auto mode gives ('model': right, 'nose': «No sé» / nothing, 'wrong': a wrong one)
   function autoAnswer(it, how) {
+    { const U = UTYPES[it.type]; if (U && U.auto) return U.auto(it, how, idkText()); }      // (wave X: the essay)
     if (how === 'model') {
       if (it.type === 'short') return it.model || '';
       if (it.type === 'match' || it.type === 'order') return it.key.slice();
@@ -557,6 +580,10 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
       const items = t.items || [];
       // (the questions are numbered through the part as the paper counts them: a matching item of six is six numbers, «12–17»)
       let k0 = 0; for (let j = 0; j < i; j++) { const tj = EXAM.task(sec.tasks[j], att.lang); k0 += ((tj && tj.items) || []).reduce((a, it) => a + (it.pts || (it.type === 'match' ? (it.pairs || []).length : 1)), 0); }
+      // (HSK numbers its questions through the whole paper, 听力 1–45, 阅读 46–90, 书写 91–100 at level 5, so a practice paper's
+      // earlier parts count too, even in a drill of one part: the format's numbering: 'paper')
+      const PF = att.kind === 'mock' && typeof MOCK !== 'undefined' && MOCK.F ? MOCK.F[att.format] : null;
+      if (PF && PF.numbering === 'paper') for (const s of PF.sections) { if (s.id === sec.id) break; k0 += (MOCK.at(s.items, att.level) || 0); }
       // (C: a practice paper's task says which of the format's tasks it is: «Tarea 2», «Teil 3», «第二部分»)
       const tname = att.kind === 'mock' && t.tarea && typeof MOCKUI !== 'undefined' ? MOCKUI.taskName(att, t.tarea) : `${i + 1}/${n}`;
       const head = `<div class="tk-h"><span class="k">${E(secName(sec))} · ${E(tname)}</span>${t.title ? `<span class="tl">${T(t.title.t)}</span>` : ''}</div>`
@@ -958,12 +985,12 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
   function fixHTML(orig, fixed) { try { return TALK.diffHTML(orig, fixed).html; } catch (e) { return T(fixed); } }
   function answerHTML(it, a) {
     if (a == null || a === '') return '<i class="note">no answer</i>';
-    if (it.type === 'mc' || it.type === 'gap') return it.opts[a] ? T(it.opts[a].t) : '?';
+    if (it.type === 'mc' || it.type === 'gap') return it.opts[a] ? TO(it.opts[a].t) : '?';
     if (it.type === 'tf' || it.type === 'tfn') { const lab = it.raw && it.raw.labels ? EXAM._.linesOf(it.raw.labels) : TF(); return T((a === 'n' ? lab[2] : a ? lab[0] : lab[1]).t); }
     if (it.type === 'short') return T(a);
     if (it.type === 'match') return (Array.isArray(a) ? a : []).map((x, j) => `${T(it.left[j].t)}: ${x == null ? '?' : it.raw && it.raw.letters && it.opts[x] ? T(it.opts[x].t) : LET[x]}`).join(', ');
     { const U = UTYPES[it.type]; if (U && U.answer) return U.answer(it, a); }
-    if (it.type === 'order') return (Array.isArray(a) ? a : []).map(i => T((it.opts[i] || {}).t || '')).join(' ');
+    if (it.type === 'order') return (Array.isArray(a) ? a : []).map((i, k) => T((it.opts[i] || {}).t || '', k ? { cap: false } : undefined)).join(' ');
     return E(String(a));
   }
 
@@ -1068,7 +1095,8 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
     if (!EXAM.task(t.id)) EXAM.add(t.lang || L(), { tasks: [t] });
     const part = t.part || 'read', band = o.band || t.band || 1;
     const att = { id: 'd.' + Date.now().toString(36), lang: t.lang || L(), band, kind: 'world', title: { en: o.title || (t.title && t.title[1]) || 'A test' }, seed: (Date.now() & 0x7fffffff) >>> 0,
-      sections: [{ id: part, part, skill: o.skill || (EXAM.PART[part] || {}).skill, title: { en: o.title || PARTEN[part] }, max: 25, min: 0, tasks: [t.id] }], res: {} };
+      sections: [{ id: part, part, skill: o.skill || (EXAM.PART[part] || {}).skill, title: { en: o.title || PARTEN[part] }, max: 25, min: 0, tasks: [t.id],
+        kind: part === 'write' && (t.items || []).length ? 'items' : undefined }], res: {} };     // (a writing part made of items, HSK's 书写, as a mock draws it)
     running = att;
     try {
       const res = await section(att, att.sections[0]);
