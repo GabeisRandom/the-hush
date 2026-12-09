@@ -104,7 +104,9 @@ const CJK = (() => {
       if (!r) { len = 1; r = MORA.get(ch); }
       if (!r) { out += ch; dbl = false; i++; continue; }
       const last = out.slice(-1);
-      if (!o.flat && len === 1 && !(B && B.has(i)) && ((ch === 'う' && (last === 'o' || last === 'u')) || (ch === 'お' && last === 'o')
+      // (おう after a ょ-syllable is its own long ō: 女王 じょおう is «joō», 女王蜂 «joōbachi», not «jōu»)
+      const yoO = ch === 'お' && s[i - 1] === 'ょ' && s[i + 1] === 'う';
+      if (!o.flat && len === 1 && !yoO && !(B && B.has(i)) && ((ch === 'う' && (last === 'o' || last === 'u')) || (ch === 'お' && last === 'o')
         || (ch === 'あ' && last === 'a') || (ch === 'え' && last === 'e'))) { out = longer(out); i++; continue; }
       if (ch === 'ん' && !o.flat) { const nx = MORA.get(s.substr(i + 1, 2)) || MORA.get(s[i + 1] || ''); if (nx && /^[aiueoy]/.test(nx)) r = "n'"; }
       if (dbl) { r = (r.startsWith('ch') ? 't' : r[0]) + r; dbl = false; }
@@ -143,8 +145,10 @@ const CJK = (() => {
     return s.slice(0, k) + (s[k] === low[k] ? m : m.toUpperCase()) + s.slice(k + 1);
   }
   const toneOf = syl => { const d = String(syl).normalize('NFD'); return /\u0304/.test(d) ? 1 : /\u0301/.test(d) ? 2 : /\u030c/.test(d) ? 3 : /\u0300/.test(d) ? 4 : 0; };
-  // a word's syllables joined, with an apostrophe before a, o or e inside it: Xī'ān, Mǎ'ěrtǎ
-  const pyJoin = syls => syls.map((s, k) => (k && /^[aoeāáǎàōóǒòēéěè]/i.test(s) ? "'" + s : s)).join('');
+  // a word's syllables joined, with an apostrophe before a, o or e inside it: Xī'ān, Mǎ'ěrtǎ. A capital after a small letter starts
+  // a new word: a name in one bracket, [屈原|Qū Yuán], is «Qū Yuán», not «QūYuán» (a sign's CAPITALS stay joined)
+  const pyJoin = syls => syls.map((s, k) => (k && /^\p{Lu}/u.test(s) && /\p{Ll}$/u.test(syls[k - 1]) ? ' ' + s
+    : k && /^[aoeāáǎàōóǒòēéěè]/i.test(s) ? "'" + s : s)).join('');
   // toneless letters → syllables (the fewest pieces; an apostrophe forces a break; a stray letter stays on its own)
   function segment(s) {
     const out = [];
@@ -252,6 +256,7 @@ const CJK = (() => {
     if (e.rs[r] > (e.rs[e.r] || 0)) e.r = r;
     indexAdd(D[l].keys, keyOf(l, r), s);
     if (l === 'ja') indexAdd(D.ja.kana, toHira(r), s);
+    if (l === 'ja' && EXT_RE.test(r)) indexAdd(D.ja.keys, '\u0001' + canonKana(toHira(r), { ext: true }), s);      // (ミルクティー for «mirukutii»: candidates)
   }
   function addChar(ch, syl) { const C = D.zh.chars; let e = C.get(ch); if (!e) C.set(ch, e = {}); e[syl] = (e[syl] || 0) + 1; }
   const topReading = ch => { const e = D.zh.chars.get(ch); let b = '', n = 0; if (e) for (const k in e) if (e[k] > n) { n = e[k]; b = k; } return b; };
@@ -259,7 +264,9 @@ const CJK = (() => {
     src = String(src);
     if (!hasCJK(src) || added.has(l + src)) return;
     added.add(l + src);
-    for (const t of parse(src, l)) {
+    const toks = parse(src, l);
+    if (l === 'ja' && src.includes('は')) haSee(src, toks);
+    for (const t of toks) {
       if (!t.segs) continue;
       if (l === 'zh') {
         for (const g of t.segs) {
@@ -594,8 +601,15 @@ const CJK = (() => {
   //   o.dict: a number + counter that's also a word reads as the word (十分 じゅうぶん; lookup)
   // canonLoose(text, l) = canon(text, l, { loose: true }).
   const defLang = text => (isCJK(lang()) ? lang() : guess(String(text == null ? '' : text)) || 'zh');
+  // (o.ext: ティ / ディ / トゥ / ドゥ as ち / ぢ / つ / づ, the kana wāpuro «ti», «di», «tu», «du» type: «mirukutii» is ミルクティー)
+  // Only when the expected word has one and the typed text is rōmaji with a «ti» / «di» / «tu» / «du» in it (extTyped): «chi»,
+  // «tsu» or kana typed ち are still not ティ / トゥ, and ちいさい «tiisai» is still ち.
+  const extK = k => String(k).replace(/てぃ/g, 'ち').replace(/でぃ/g, 'ぢ').replace(/とぅ/g, 'つ').replace(/どぅ/g, 'づ');
+  const EXT_RE = /[てで]ぃ|[とど]ぅ|[テデ]ィ|[トド]ゥ/;
+  const extTyped = (typed, exp) => EXT_RE.test(String(exp == null ? '' : exp)) && /[td][iu]/i.test(String(typed == null ? '' : typed));
   function canonKana(h, o) {
     let loose = toHira(h);
+    if (o && o.ext) loose = extK(loose);
     if (!(o && o.ha)) loose = loose.replace(/は/g, 'わ');          // (o.ha: the caller already turned each particle は into わ)
     loose = loose.replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
     return romaji(loose, { flat: true }).toLowerCase().replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1').replace(/[^a-z]/g, '');
@@ -612,7 +626,7 @@ const CJK = (() => {
       return out;
     }
     const loose = !!(o && o.loose);
-    return canonKana(kanaOf(toks, { ha: !loose, dict: !!(o && o.dict) }), { ha: !loose });
+    return canonKana(kanaOf(toks, { ha: !loose, dict: !!(o && o.dict) }), { ha: !loose, ext: !!(o && o.ext) });
   }
   const canonLoose = (text, l) => canon(text, l, { loose: true });
   // ja, the particle は or a は inside a word, in a run of kana (hiragana) with no kanji in it. before: something comes
@@ -642,10 +656,30 @@ const CJK = (() => {
     }
     return out;
   }
+  // (polish round 5) A は inside a kana word isn't the particle, though the rules above would say so: つるはし, みはらし, やはり,
+  // [絵|え]はがき. It's the word's when the token is a word of the notation (nota: the text has [kanji|reading] brackets, so its
+  // tokens are words), or the whole token is a word the game knows (見晴らし read みはらし, 絵はがき, a kana word of its text), or
+  // it sits inside a kana word seen in the game's text (HA_SEEN: «つるはしをつかう» typed). Only a は inside the token (never its
+  // first kana: 「猫」はなし), never its last unless after は / っ (あはは, はっはっは), and never で / に / と / て / く + は + な /
+  // あ / い, the particle glued in ではない, てはいけない, ことはない, にはいかない, とはいえ.
+  const HA_SEEN = new Set();
+  const haInner = (k, p) => p > 0 && (p < k.length - 1 ? !(/[でにとてく]/.test(k[p - 1]) && /[なあい]/.test(k[p + 1])) : /[はっ]/.test(k[p - 1]));
+  const haSeenAt = (k, p) => { for (const w of HA_SEEN) for (let s = k.indexOf(w); s >= 0 && s < p; s = k.indexOf(w, s + 1)) if (p < s + w.length) return true; return false; };
+  // (addStr: a word with a は inside it, from a line of the game in the notation, with brackets: never what a player typed)
+  function haSee(src, toks) {
+    const bare = src.replace(/\{[^}]*\}/g, '');
+    if (!/\[[^\]|]+\|/.test(bare) || /[A-Za-z]/.test(bare.replace(/\[[^\]]*\]/g, ''))) return;
+    for (const t of toks) {
+      if (!t.segs || t.part) continue;
+      let full = '', kanaAt = [];
+      for (const g of t.segs) { if (g.han && !g.r) { full = ''; break; } const k = toHira(g.han ? g.r : g.s); if (!g.han) for (let q = 0; q < k.length; q++) kanaAt.push(full.length + q); full += k; }
+      if (full && kanaAt.some(p => full[p] === 'は' && haInner(full, p))) HA_SEEN.add(full);
+    }
+  }
   // a token's hiragana with each は decided: the particle → わ, in a word → は (a kanji's reading is all word: 晴れ; but kana a
   // dictionary word carries after its kanji are read like any run: a «今日は» learned glued keeps its particle). after: the
-  // token comes right after a closing quote or bracket.
-  function haToken(t, segs, after) {
+  // token comes right after a closing quote or bracket. nota: the text is the notation (see HA_SEEN).
+  function haToken(t, segs, after, nota) {
     if (t.part === 'wa') return 'わ';
     let out = '', run = '', before = !!after;
     const flush = () => { if (run) out += haRun(run, before); run = ''; };
@@ -658,16 +692,27 @@ const CJK = (() => {
       out += k; before = true;
     }
     flush();
-    return out;
+    if (out.indexOf('わ') < 0) return out;
+    const full = segs.map(g => toHira(g.k || g.s)).join('');
+    if (full.length !== out.length) return out;
+    const word = !!nota || HA_SEEN.has(full) || D.ja.words.has(t.s) || D.ja.kana.has(full);
+    let fixed = '', hit = false;
+    for (let p = 0; p < out.length; p++) {
+      const w = full[p] === 'は' && out[p] === 'わ' && haInner(full, p) && (word || haSeenAt(full, p));
+      fixed += w ? 'は' : out[p]; hit = hit || w;
+    }
+    if (hit && nota) HA_SEEN.add(full);
+    return fixed;
   }
   // ja: a text as hiragana (kanji through the dictionary, rōmaji converted, へ / を as え / お; は as わ everywhere, or with o.ha
   // only where it's the particle: haToken). o.dict: lookup's.
   function kanaOf(toks, o) {
     if (!Array.isArray(toks)) toks = expand(String(toks == null ? '' : toks), 'ja', {});
     const ha = !!(o && o.ha), lo = o && o.dict ? { dict: true } : undefined;
+    const nota = ha && toks.some(t => t.segs && t.segs.some(g => g.han && g.r));      // (the notation: its tokens are words)
     let kana = '', close = false;
     for (const t of toks) {
-      if (t.segs) { const segs = jaSegs(t, lo); kana += ha ? haToken(t, segs, close) : segs.map(g => g.k || g.s).join(''); }
+      if (t.segs) { const segs = jaSegs(t, lo); kana += ha ? haToken(t, segs, close, nota) : segs.map(g => g.k || g.s).join(''); }
       else if (t.kind === 'latin') { const k = toHira(toKana(t.s.replace(/[^a-zA-Z'\-āīūēōâîûêô]/g, ''), { final: true })); kana += ha ? haRun(k, false, true) : k; }
       close = t.kind === 'punct' && /[」』）)】〉》”’"]$/.test(t.s);
     }
@@ -683,11 +728,13 @@ const CJK = (() => {
   const bareCh = s => String(s == null ? '' : s).replace(/[\s　、。，．,.!?！？「」『』（）()…~～・:：;；"'“”‘’]/g, '');
   function same(a, b, l) {
     l = l || defLang(b);
-    if (/[぀-ヿ㐀-鿿]/.test(String(a == null ? '' : a))) { const ca = bareCh(chars(a, { lang: l })); if (ca && ca === bareCh(chars(b, { lang: l }))) return true; }
+    // (a is what was typed: never registered, so a typo doesn't become the IME's first candidate)
+    if (/[぀-ヿ㐀-鿿]/.test(String(a == null ? '' : a))) { const ca = bareCh(chars(a, { lang: l, register: false })); if (ca && ca === bareCh(chars(b, { lang: l }))) return true; }
     const x = canonLoose(a, l);
     if (!x) return false;
     const y = canonLoose(b, l);
     if (x === y) return true;
+    if (l === 'ja' && (extTyped(a, b) || extTyped(b, a)) && canon(a, l, { loose: true, ext: true }) === canon(b, l, { loose: true, ext: true })) return true;
     if (l !== 'ja' || !(numCtr(a) || numCtr(b))) return false;
     for (const s of [a, b]) if (/\[[^\]|]+\|/.test(String(s))) addSource(String(s), l);          // (the expected word's own reading: [十分|じゅうぶん]; never what was typed)
     const x2 = canon(a, l, { loose: true, dict: true }), y2 = canon(b, l, { loose: true, dict: true });
@@ -722,11 +769,55 @@ const CJK = (() => {
     l = l || defLang(src);
     if (l === 'ja') {          // (kana first: collapsing long vowels can run words together, を + うって → "otte"; loose: a は either way)
       const k = kanaOf(src), w = canonLoose(src, l);
-      return (!!k && kanaOf(text).includes(k)) || (!!w && canonLoose(text, l).includes(w));
+      if ((!!k && kanaOf(text).includes(k)) || (!!w && canonLoose(text, l).includes(w))) return true;
+      // (a word with ティ / ディ / トゥ / ドゥ typed the wāpuro way, «ti» ち: «mirukutii» says ミルクティー)
+      if (!extTyped(text, src)) return false;
+      const we = canon(src, l, { loose: true, ext: true });
+      return !!we && canon(text, l, { loose: true, ext: true }).includes(we);
     }
     const S = sylList(text), W = sylList(src);
     if (!W.length) return false;
     for (let i = 0; i + W.length <= S.length; i++) if (W.every((s, k) => S[i + k] === s)) return true;
+    return fitsRuns(sylChunks(text), W);
+  }
+  // (segment() takes the longer first syllable, «chuange» chuang + e, «dangao» dang + ao; when that misses, another split of a typed
+  // run into as few syllables may fit the word: «chuange» 船歌 chuán gē, «dangao» 蛋糕. Never one with more: «xian» stays one
+  // syllable, not 西安, which is «xi'an».) sylChunks: the text as a character's syllable { s } or a typed run of letters { run }
+  // (an apostrophe ends one); segCosts(p)[i]: what the first i letters cost as syllables, segment()'s way (1 each, a stray letter 10)
+  function sylChunks(text) {
+    const out = [];
+    for (const t of expand(String(text == null ? '' : text), 'zh', {})) {
+      if (t.segs) zhChars(t).forEach(c => String(c.r || '').split(' ').forEach(s => { const x = toneless(s); if (x) out.push({ s: x }); }));
+      else if (t.kind === 'latin') t.s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/v/g, 'u').replace(/[^a-z']/g, '').split("'").forEach(p => { if (p) out.push({ run: p }); });
+    }
+    return out;
+  }
+  function segCosts(p) {
+    const n = p.length, best = new Array(n + 1).fill(Infinity);
+    best[0] = 0;
+    for (let i = 0; i < n; i++) {
+      if (best[i] === Infinity) continue;
+      for (let k = 1; k <= 6 && i + k <= n; k++) { const c = best[i] + (SYL.has(p.slice(i, i + k)) ? 1 : k === 1 ? 10 : Infinity); if (c < best[i + k]) best[i + k] = c; }
+    }
+    return best;
+  }
+  function fitsRuns(C, W) {
+    const pre = C.map(x => (x.run ? segCosts(x.run) : null));
+    const rest = (c, o) => { const r = C[c].run.slice(o); return segCosts(r)[r.length]; };
+    // W[k…] from chunk c, letter o of a run; used: what this run has cost so far (the letters before W, then a syllable each)
+    const go = (c, o, k, used) => {
+      if (c >= C.length) return k === W.length;
+      const x = C[c];
+      if (!x.run) return k === W.length || (W[k] === x.s && go(c + 1, 0, k + 1, 0));
+      const all = pre[c][x.run.length];
+      if (k === W.length) return used + rest(c, o) <= all;
+      if (o === x.run.length) return used <= all && go(c + 1, 0, k, 0);
+      return x.run.startsWith(W[k], o) && go(c, o + W[k].length, k + 1, used + 1);
+    };
+    for (let c = 0; c < C.length; c++) {
+      if (!C[c].run) { if (go(c, 0, 0, 0)) return true; continue; }
+      for (let o = 0; o < C[c].run.length; o++) if (pre[c][o] < Infinity && go(c, o, 0, pre[c][o])) return true;
+    }
     return false;
   }
 
@@ -756,6 +847,7 @@ const CJK = (() => {
     for (let j = n; j > 0; j = prev[j]) seq.unshift(s.slice(prev[j], j));
     return seq;
   }
+  let PC_N = 0;
   function pinyinUnits(run, U) {
     for (const m of run.matchAll(/([^1-5']+)([1-5]?)|'/g)) {
       if (!m[1]) continue;
@@ -765,13 +857,13 @@ const CJK = (() => {
         if (/[a-z]/i.test(c)) letters.push({ c: c.toLowerCase() === 'v' ? 'u' : c.toLowerCase(), t: 0 });
       }
       if (!letters.length) continue;
-      const syls = segOrtho(letters.map(x => x.c).join(''));
+      const syls = segOrtho(letters.map(x => x.c).join('')), pc = ++PC_N;      // (pc: the letters typed together, for resplit())
       let k = 0;
       syls.forEach((sy, n) => {
         const span = letters.slice(k, k + sy.length); k += sy.length;
         let tone = Math.max(0, ...span.map(x => x.t)), byHand = tone > 0;
         if (n === syls.length - 1 && m[2]) { tone = +m[2] === 5 ? 0 : +m[2]; byHand = true; }
-        U.push({ syl: sy, tone, toneTyped: byHand, raw: tone ? markTone(sy, tone) : sy });
+        U.push({ syl: sy, tone, toneTyped: byHand, raw: tone ? markTone(sy, tone) : sy, pc });
       });
     }
   }
@@ -804,7 +896,8 @@ const CJK = (() => {
       if (l === 'zh' && /[A-Za-zÀ-ɏ̀-ͯ:]/.test(c)) { let j = i; while (j < s.length && /[A-Za-zÀ-ɏ̀-ͯ:'1-5]/.test(s[j])) j++; pinyinUnits(s.slice(i, j), U); i = j; continue; }
       if (l === 'ja' && /[A-Za-zāīūēōâîûêô'-]/.test(c)) {
         let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêô'-]/.test(s[j])) j++;
-        for (const ch of toKana(s.slice(i, j), { final: true })) U.push(/[a-z']/i.test(ch) ? { bad: true, raw: ch } : { k: toHira(ch), raw: ch });
+        const xt = /[td][iu]/i.test(s.slice(i, j));      // (xt: its ち / ぢ / つ / づ may be a «ti» / «di» / «tu» / «du» for ティ / ディ / トゥ / ドゥ: kanaAt)
+        for (const ch of toKana(s.slice(i, j), { final: true })) U.push(/[a-z']/i.test(ch) ? { bad: true, raw: ch } : xt && /[ちぢつづっチヂツヅッ]/.test(ch) ? { k: toHira(ch), raw: ch, xt: true } : { k: toHira(ch), raw: ch });
         i = j; continue;
       }
       if (/[、，,;；]/.test(c)) mark(',');
@@ -866,12 +959,14 @@ const CJK = (() => {
   // a reading (hiragana) against the units from p → the unit after it, or -1. last: it ends the word, so its last mora may
   // only be dropped if it's ー, or う / お after an o or a u (st.short records a dropped one). を typed is only を (rōmaji
   // «o» may be either, but を typed as a kana is the particle, not the お of おいくら)
+  const EXTM = { てぃ: 'ち', でぃ: 'ぢ', とぅ: 'つ', どぅ: 'づ', ってぃ: 'っち', っでぃ: 'っぢ', っとぅ: 'っつ', っどぅ: 'っづ' };      // (ティ typed «ti», スパゲッティ «supagetti»: see extK)
   function kanaAt(k, U, p, last, st) {
     const em = moraList(k);
     let q = p, prev = '';
     for (let a = 0; a < em.length; a++) {
       const m = em[a], longE = a > 0 && isLongM(m, prev), im = moraAt(U, q);
       if (im && looseK(im.m) === looseK(m) && !(im.m.includes('を') && !m.includes('を'))) { q += im.len; prev = m; continue; }
+      if (im && EXTM[m] && im.m === EXTM[m] && U[q].xt) { q += im.len; prev = m; continue; }
       if (im && longE && isLongM(im.m, prev)) { q += im.len; prev = m; continue; }
       if (longE && (a < em.length - 1 || !last || /^[うおー]$/.test(m))) { prev = m; if (st) st.short = true; continue; }
       if (im && a > 0 && isLongM(im.m, prev)) { q += im.len; a--; continue; }      // an extra long mark typed (oh, ou)
@@ -884,6 +979,23 @@ const CJK = (() => {
   // tone, or a name, any)
   const sameSound = (u, w, k) => [[u.syl, u.tn]].concat((u.al || []).map(r => [toneless(r), toneOf(r)]))
     .some(([sy, tn]) => !!sy && sy === w.syl[k] && (!tn || !w.tone[k] || tn === w.tone[k] || nameW(w)));
+  // zh: the same letters split another way (segOrtho reads «fangan» as fan + gan and «wanan» as wa + nan): where the word's own
+  // syllables take exactly the letters typed together (pc), as many pieces, it's the word: fāng àn 方案, wǎn ān 晚安. Never more
+  // pieces, so «xian» stays one syllable and isn't 西安 («xi'an» is)
+  function resplit(w, U, i) {
+    const n = w.syl.length;
+    for (let k = 0; k < n; k++) { const u = U[i + k]; if (!u || u.han || u.digit || u.bad || !u.syl) return null; }
+    for (let a = 0; a < n;) {
+      let b = a + 1, x = '', y = '';
+      while (b < n && U[i + b].pc === U[i + a].pc) b++;
+      for (let k = a; k < b; k++) { x += U[i + k].syl; y += w.syl[k]; }
+      if (x !== y) return null;
+      a = b;
+    }
+    let toneBad = false;
+    for (let k = 0; k < n; k++) { const u = U[i + k]; if (u.toneTyped && u.tone && w.tone[k] && u.tone !== w.tone[k] && !/^[一不]$/.test(w.ch[k])) toneBad = true; }
+    return { j: i + n, homo: false, toneBad, kana: false };
+  }
   function matchAt(w, U, i, l, o = {}) {
     l = l || w.l;
     if (l === 'zh') {
@@ -900,7 +1012,7 @@ const CJK = (() => {
           if (o.homo && u.syl && u.syl === w.syl[k] && !u.grp) { homo = true; continue; }
           return null;
         }
-        if (u.syl !== w.syl[k]) return null;
+        if (u.syl !== w.syl[k]) return resplit(w, U, i);
         if (u.toneTyped && u.tone && w.tone[k] && u.tone !== w.tone[k] && !/^[一不]$/.test(w.ch[k])) toneBad = true;
       }
       return { j: i + n, homo, toneBad, kana: false };
@@ -1098,6 +1210,7 @@ const CJK = (() => {
     const kana = toKana(raw, { final: true });
     if (!kana) return out;
     byFreq(D.ja.keys.get(canonKana(kana)), 'ja').forEach(s => add(s));
+    if (/[td][iu]/i.test(raw)) byFreq(D.ja.keys.get('\u0001' + canonKana(kana)), 'ja').forEach(s => add(s));      // (a ティ word typed «ti»: extK)
     const sent = convert(kana, 'ja');
     if (sent && sent !== kana) add(sent);
     add(kana); add(toKata(kana));
@@ -1257,6 +1370,9 @@ const CJK = (() => {
     Object.defineProperty(P, 'font', { configurable: true, enumerable: d.enumerable, get() { return d.get.call(this); },
       set(v) {
         const l = lang();
+        // (zh: Georgia has no ǎ ǐ ǒ ǔ ǚ, so pinyin on a gravestone or a sign would get a loose caron; Cambria has them and looks
+        // the closest. See the HTML rule in css() below)
+        if (l === 'zh' && typeof v === 'string') v = v.replace(/\bGeorgia\b/g, 'Cambria');
         if (isCJK(l) && typeof v === 'string' && !v.includes(l === 'zh' ? 'YaHei' : 'Yu Gothic')) {
           const m = v.match(GEN);
           v = m ? v.slice(0, m.index) + ', ' + FONTS[l] + ', ' + m[1] : v + ', ' + FONTS[l] + ', sans-serif';
@@ -1270,6 +1386,12 @@ const CJK = (() => {
     s.textContent = `
       [lang="zh-Hans"] { font-family: ${FONTS.zh}, sans-serif; }
       [lang="ja"] { font-family: ${FONTS.ja}, sans-serif; }
+      /* (pinyin in Georgia text: Georgia has no ǎ ǐ ǒ ǔ ǚ, so Chrome builds them from a letter and a loose caron, «Wo ̌»; Cambria has
+         them and looks the closest. The places that set game text in Georgia: books, the cover, Rosa's letter and other inline
+         Georgia, the finale's titles and credits, the final battle's hour card. exam_ui.js and life_ui.js have their own rule) */
+      #rd .rd-body [lang="zh-Latn"], #rd .rd-cover h2 [lang="zh-Latn"], [style*="Georgia"] [lang="zh-Latn"], .card.fin-card .big [lang="zh-Latn"],
+      #fin-cred .fin .big [lang="zh-Latn"], #fin-cred .roll h2 [lang="zh-Latn"], #fin-cred .roll .last [lang="zh-Latn"], #fins-act .t [lang="zh-Latn"],
+      #fb-hour [lang="zh-Latn"] { font-family: Cambria, "Times New Roman", serif; }
       .cjk ruby { ruby-position: over; ruby-align: center; }
       .cjk rt { font: 600 .58em/1.1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0; opacity: .82; text-transform: none; }
       .cjk-ja rt { font-family: "Segoe UI", ${FONTS.ja}, sans-serif; }

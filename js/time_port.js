@@ -146,8 +146,10 @@ const PORTT = (() => {
     if (l === 'ja') { try { const ro = nrm(CJK.roman(src, { lang: 'ja' })).replace(/[^a-z]/g, ''); if (ro.length >= 4 && nrm(text).replace(/[^a-z]/g, '').includes(ro)) return true; } catch (e) { /* */ } }
     return false;
   };
-  function has(text, item, lg) {
-    if (Array.isArray(item)) return item.every(x => has(text, x, lg));
+  function has(text, item, lg, raw) {
+    // (digits typed for a number word count as it: MOLT.nums, the way GRAM.grade reads them, «3» for tres / drei / 三)
+    if (!raw && typeof MOLT !== 'undefined' && MOLT && MOLT.nums && /[0-9０-９]/.test(String(text == null ? '' : text))) return MOLT.nums(text, lg).some(t => has(t, item, lg, true));
+    if (Array.isArray(item)) return item.every(x => has(text, x, lg, raw));
     if (isCl(lg)) return hasCJ(text, item, lg);
     return words(text, lg).includes(' ' + fold(item, lg).replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
   }

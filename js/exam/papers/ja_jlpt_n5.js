@@ -10,7 +10,8 @@
   const id = s => 'ja.jlpt.n5.' + s;
   const V = { m: { name: '[男|おとこ] の [人|ひと]', pitch: 0.88 }, f: { name: '[女|おんな] の [人|ひと]', pitch: 1.14 }, n: { name: 'ナレーター', pitch: 1.0, rate: 0.95 }, t: { name: '[先生|せんせい]', pitch: 1.04 } };
   const say = (who, text, en) => ({ who, text, en });
-  const clip = (n, lines) => ({ label: [String(n), String(n)], lines });
+  // (a recording's label is its number in its mondai, «1ばん», as the N5 / N4 papers write it: 聴解 starts each mondai at 1)
+  const clip = (n, lines) => ({ label: [`${n} ばん`, `No. ${n}`], lines });
 
   MOCK.add('ja', 'jlpt', 'N5', {
     sections: { moji: [id('m1'), id('m2'), id('m3'), id('m4')], bunpo: [id('b1'), id('b2'), id('b3'), id('b4'), id('b5'), id('b6')], chokai: [id('c1'), id('c2'), id('c3'), id('c4')] },
@@ -135,12 +136,12 @@
       { id: id('c2'), part: 'listen', tarea: 2, title: ['ポイント [理解|りかい]', 'Listening for key points'],
         intro: ['[問題|もんだい] ２ で は 、 はじめ に [質問|しつもん] を [聞|き]いて ください 。 それ から [話|はなし] を [聞|き]いて 、 いちばん いい もの を ひとつ えらんで ください 。', 'In mondai 2, first hear the question, then the conversation, and choose the best answer.'],
         voices: V,
-        clips: [clip(8, [say('n', '[女|おんな] の [人|ひと] は きのう [何|なに] を しました か 。', 'What did the woman do yesterday?'), say('m', 'きのう は [何|なに] を しました か 。', 'What did you do yesterday?'), say('f', '[友達|ともだち] と [映画|えいが] を [見|み] に [行|い]きました 。 その [後|あと] 、 レストラン で [晩|ばん]ごはん を [食|た]べました 。', 'I went to see a film with a friend. After that, we had dinner at a restaurant.')]),
-          clip(9, [say('n', '[男|おとこ] の [人|ひと] の [家族|かぞく] は [何人|なんにん] です か 。', 'How many people are in the man’s family?'), say('f', '[田中|たなか]さん の ご[家族|かぞく] は [何人|なんにん] です か 。', 'How many people are in your family, Mr. Tanaka?'), say('m', '[両親|りょうしん] と [姉|あね] と [私|わたし] です 。 [弟|おとうと] も います が 、 [今|いま] は [外国|がいこく] に います 。', 'My parents, my older sister and me. I have a younger brother too, but he’s abroad now.')]),
-          clip(10, [say('n', '[男|おとこ] の [人|ひと] は どうして きのう [学校|がっこう] を [休|やす]みました か 。', 'Why did the man miss school yesterday?'), say('f', 'きのう 、 どうして [学校|がっこう] を [休|やす]みました か 。', 'Why were you off school yesterday?'), say('m', '[頭|あたま] が [痛|いた]かった ん です 。 でも 、 [今日|きょう] は もう [元気|げんき] です 。', 'I had a headache. But I’m fine today.')]),
-          clip(11, [say('n', '[女|おんな] の [人|ひと] は [毎朝|まいあさ] [何時|なんじ] に [起|お]きます か 。', 'What time does the woman get up every morning?'), say('m', '[毎朝|まいあさ] [何時|なんじ] に [起|お]きます か 。', 'What time do you get up every morning?'), say('f', '[六時|ろくじ] です 。 でも 、 [日曜日|にちようび] は [九時|くじ] ごろ [起|お]きます 。', 'At six. But on Sundays I get up around nine.')]),
-          clip(12, [say('n', '[二人|ふたり] は どこ で [昼|ひる]ごはん を [食|た]べます か 。', 'Where will the two have lunch?'), say('f', 'お[昼|ひる] 、 どこ で [食|た]べましょう か 。 [食堂|しょくどう] は [人|ひと] が [多|おお]い です ね 。', 'Where shall we eat at lunchtime? The cafeteria is crowded.'), say('m', 'じゃあ 、 [公園|こうえん] で [食|た]べましょう 。 [天気|てんき] も いい です から 。', 'Then let’s eat in the park. The weather’s nice too.')]),
-          clip(13, [say('n', '[男|おとこ] の [人|ひと] は [今日|きょう] 、 [何|なに] で [会社|かいしゃ] に [行|い]きます か 。', 'How is the man getting to work today?'), say('f', '[会社|かいしゃ] まで [何|なに] で [行|い]きます か 。', 'How do you get to work?'), say('m', 'いつも は [自転車|じてんしゃ] です が 、 [雨|あめ] の [日|ひ] は バス で [行|い]きます 。 [今日|きょう] は [雨|あめ] です から 、 バス です 。', 'Usually by bike, but on rainy days I take the bus. It’s raining today, so the bus.')])],
+        clips: [clip(1, [say('n', '[女|おんな] の [人|ひと] は きのう [何|なに] を しました か 。', 'What did the woman do yesterday?'), say('m', 'きのう は [何|なに] を しました か 。', 'What did you do yesterday?'), say('f', '[友達|ともだち] と [映画|えいが] を [見|み] に [行|い]きました 。 その [後|あと] 、 レストラン で [晩|ばん]ごはん を [食|た]べました 。', 'I went to see a film with a friend. After that, we had dinner at a restaurant.')]),
+          clip(2, [say('n', '[男|おとこ] の [人|ひと] の [家族|かぞく] は [何人|なんにん] です か 。', 'How many people are in the man’s family?'), say('f', '[田中|たなか]さん の ご[家族|かぞく] は [何人|なんにん] です か 。', 'How many people are in your family, Mr. Tanaka?'), say('m', '[両親|りょうしん] と [姉|あね] と [私|わたし] です 。 [弟|おとうと] も います が 、 [今|いま] は [外国|がいこく] に います 。', 'My parents, my older sister and me. I have a younger brother too, but he’s abroad now.')]),
+          clip(3, [say('n', '[男|おとこ] の [人|ひと] は どうして きのう [学校|がっこう] を [休|やす]みました か 。', 'Why did the man miss school yesterday?'), say('f', 'きのう 、 どうして [学校|がっこう] を [休|やす]みました か 。', 'Why were you off school yesterday?'), say('m', '[頭|あたま] が [痛|いた]かった ん です 。 でも 、 [今日|きょう] は もう [元気|げんき] です 。', 'I had a headache. But I’m fine today.')]),
+          clip(4, [say('n', '[女|おんな] の [人|ひと] は [毎朝|まいあさ] [何時|なんじ] に [起|お]きます か 。', 'What time does the woman get up every morning?'), say('m', '[毎朝|まいあさ] [何時|なんじ] に [起|お]きます か 。', 'What time do you get up every morning?'), say('f', '[六時|ろくじ] です 。 でも 、 [日曜日|にちようび] は [九時|くじ] ごろ [起|お]きます 。', 'At six. But on Sundays I get up around nine.')]),
+          clip(5, [say('n', '[二人|ふたり] は どこ で [昼|ひる]ごはん を [食|た]べます か 。', 'Where will the two have lunch?'), say('f', 'お[昼|ひる] 、 どこ で [食|た]べましょう か 。 [食堂|しょくどう] は [人|ひと] が [多|おお]い です ね 。', 'Where shall we eat at lunchtime? The cafeteria is crowded.'), say('m', 'じゃあ 、 [公園|こうえん] で [食|た]べましょう 。 [天気|てんき] も いい です から 。', 'Then let’s eat in the park. The weather’s nice too.')]),
+          clip(6, [say('n', '[男|おとこ] の [人|ひと] は [今日|きょう] 、 [何|なに] で [会社|かいしゃ] に [行|い]きます か 。', 'How is the man getting to work today?'), say('f', '[会社|かいしゃ] まで [何|なに] で [行|い]きます か 。', 'How do you get to work?'), say('m', 'いつも は [自転車|じてんしゃ] です が 、 [雨|あめ] の [日|ひ] は バス で [行|い]きます 。 [今日|きょう] は [雨|あめ] です から 、 バス です 。', 'Usually by bike, but on rainy days I take the bus. It’s raining today, so the bus.')])],
         items: [mc(['[女|おんな] の [人|ひと] は きのう [何|なに] を しました か 。', 'What did the woman do yesterday?'], [['[映画|えいが] を [見|み]て 、 [晩|ばん]ごはん を [食|た]べました 。', 'Saw a film and had dinner.'], ['[映画|えいが] を [見|み]て 、 [買|か]い[物|もの] を しました 。', 'Saw a film and went shopping.'], ['[家|いえ] で [映画|えいが] を [見|み]ました 。', 'Watched a film at home.'], ['レストラン で [働|はたら]きました 。', 'Worked at a restaurant.']], ['[映画|えいが]']),
           mc(['[男|おとこ] の [人|ひと] の [家族|かぞく] は [何人|なんにん] です か 。', 'How many are in the man’s family?'], [['[五人|ごにん]', 'five'], ['[四人|よにん]', 'four'], ['[三人|さんにん]', 'three'], ['[六人|ろくにん]', 'six']], ['[家族|かぞく]']),
           mc(['どうして [学校|がっこう] を [休|やす]みました か 。', 'Why did he miss school?'], [['[頭|あたま] が [痛|いた]かった から', 'he had a headache'], ['[熱|ねつ] が あった から', 'he had a fever'], ['[忙|いそが]しかった から', 'he was busy'], ['[雨|あめ] が [降|ふ]った から', 'it rained']], ['[頭|あたま]']),
@@ -151,11 +152,11 @@
       { id: id('c3'), part: 'listen', tarea: 3, title: ['[発話|はつわ] [表現|ひょうげん]', 'What do you say?'],
         intro: ['[問題|もんだい] ３ で は 、 [話|はなし] を [聞|き]いて ください 。 [何|なん] と [言|い]います か 。 いちばん いい もの を ひとつ えらんで ください 。', 'In mondai 3, listen to the situation. What do you say? Choose the best answer.'],
         voices: V,
-        clips: [clip(14, [say('n', '[友達|ともだち] の [家|いえ] に [入|はい]ります 。 [何|なん] と [言|い]います か 。', 'You’re going into a friend’s house. What do you say?')]),
-          clip(15, [say('n', '[朝|あさ] 、 [先生|せんせい] に [会|あ]いました 。 [何|なん] と [言|い]います か 。', 'You meet your teacher in the morning. What do you say?')]),
-          clip(16, [say('n', '[店|みせ] で りんご が ほしい です 。 [何|なん] と [言|い]います か 。', 'At a shop, you want some apples. What do you say?')]),
-          clip(17, [say('n', '[友達|ともだち] に [本|ほん] を [借|か]りたい です 。 [何|なん] と [言|い]います か 。', 'You want to borrow a book from a friend. What do you say?')]),
-          clip(18, [say('n', '[今日|きょう] は [友達|ともだち] の [誕生日|たんじょうび] です 。 [何|なん] と [言|い]います か 。', 'Today is your friend’s birthday. What do you say?')])],
+        clips: [clip(1, [say('n', '[友達|ともだち] の [家|いえ] に [入|はい]ります 。 [何|なん] と [言|い]います か 。', 'You’re going into a friend’s house. What do you say?')]),
+          clip(2, [say('n', '[朝|あさ] 、 [先生|せんせい] に [会|あ]いました 。 [何|なん] と [言|い]います か 。', 'You meet your teacher in the morning. What do you say?')]),
+          clip(3, [say('n', '[店|みせ] で りんご が ほしい です 。 [何|なん] と [言|い]います か 。', 'At a shop, you want some apples. What do you say?')]),
+          clip(4, [say('n', '[友達|ともだち] に [本|ほん] を [借|か]りたい です 。 [何|なん] と [言|い]います か 。', 'You want to borrow a book from a friend. What do you say?')]),
+          clip(5, [say('n', '[今日|きょう] は [友達|ともだち] の [誕生日|たんじょうび] です 。 [何|なん] と [言|い]います か 。', 'Today is your friend’s birthday. What do you say?')])],
         items: [mc(['[友達|ともだち] の [家|いえ] に [入|はい]ります 。', 'Going into a friend’s house.'], [['おじゃまします 。', 'Sorry to intrude.'], ['いってきます 。', 'I’m off.'], ['おやすみなさい 。', 'Good night.']], ['おじゃまします']),
           mc(['[朝|あさ] 、 [先生|せんせい] に [会|あ]いました 。', 'Meeting your teacher in the morning.'], [['おはよう ございます 。', 'Good morning.'], ['こんばんは 。', 'Good evening.'], ['さようなら 。', 'Goodbye.']], ['おはよう']),
           mc(['[店|みせ] で りんご が ほしい です 。', 'Wanting apples at a shop.'], [['りんご を ください 。', 'Apples, please.'], ['りんご を どうぞ 。', 'Here are some apples.'], ['りんご が あります 。', 'There are apples.']], ['ください']),
@@ -165,9 +166,9 @@
       { id: id('c4'), part: 'listen', tarea: 4, title: ['[即時|そくじ] [応答|おうとう]', 'Quick responses'],
         intro: ['[問題|もんだい] ４ で は 、 [文|ぶん] を [聞|き]いて 、 いちばん いい [返事|へんじ] を ひとつ えらんで ください 。', 'In mondai 4, listen to the sentence and choose the best reply.'],
         voices: V,
-        clips: [clip(19, [say('m', 'お[名前|なまえ] は ？', 'Your name?')]), clip(20, [say('f', '[今日|きょう] は [何曜日|なんようび] です か 。', 'What day is it today?')]),
-          clip(21, [say('m', 'コーヒー 、 もう [一杯|いっぱい] いかが です か 。', 'Would you like another cup of coffee?')]), clip(22, [say('f', 'ここ に [座|すわ]って も いい です か 。', 'May I sit here?')]),
-          clip(23, [say('m', '[駅|えき] は どこ です か 。', 'Where’s the station?')]), clip(24, [say('f', 'いっしょ に [昼|ひる]ごはん を [食|た]べません か 。', 'Won’t you have lunch with me?')])],
+        clips: [clip(1, [say('m', 'お[名前|なまえ] は ？', 'Your name?')]), clip(2, [say('f', '[今日|きょう] は [何曜日|なんようび] です か 。', 'What day is it today?')]),
+          clip(3, [say('m', 'コーヒー 、 もう [一杯|いっぱい] いかが です か 。', 'Would you like another cup of coffee?')]), clip(4, [say('f', 'ここ に [座|すわ]って も いい です か 。', 'May I sit here?')]),
+          clip(5, [say('m', '[駅|えき] は どこ です か 。', 'Where’s the station?')]), clip(6, [say('f', 'いっしょ に [昼|ひる]ごはん を [食|た]べません か 。', 'Won’t you have lunch with me?')])],
         items: [mc(null, [['[山田|やまだ] です 。', 'It’s Yamada.'], ['[二十歳|はたち] です 。', 'I’m twenty.'], ['[日本|にほん] です 。', 'Japan.']], ['[名前|なまえ]']),
           mc(null, [['[水曜日|すいようび] です 。', 'Wednesday.'], ['[三日|みっか] です 。', 'The third.'], ['[十時|じゅうじ] です 。', 'Ten o’clock.']], ['[曜日|ようび]']),
           mc(null, [['いいえ 、 けっこう です 。', 'No, thank you.'], ['はい 、 [一杯|いっぱい] です 。', 'Yes, one cup.'], ['いいえ 、 [飲|の]みました 。', 'No, I drank it.']], ['けっこう']),

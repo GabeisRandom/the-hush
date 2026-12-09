@@ -67,7 +67,8 @@ QLINE.add({
         [10, 'たくましい', 'strong, sturdy', 4],
       ],
       phrases: [
-        { k: 1, t: '[好|す]き こそ もの の [上手|じょうず] なれ 。', en: 'What you love, you get good at.', note: 'Love a thing and you’ll keep at it, and keeping at it makes you good. Terao-san says it to the team’s sore-legged beginners.' },
+        // (k 1, 好きこそものの上手なれ。, is gone: Mr. Kamei's second act teaches it first, ja.vtown2 ch3. Never reuse 1)
+        { k: 6, t: 'ちょうど よかった ！', en: 'Perfect timing! (Just who I needed!)', note: 'When someone turns up, or something happens, right when you need it.' },
       ],
       steps: [
         { who: 'v.dragon', t: 'あ 、 ガイド さん ！ ちょうど よかった ！ おれ たち 、 [今|いま] [道場|どうじょう] から [戻|もど]った ところ です 。 [朝|あさ] は [道場|どうじょう] で [練習|れんしゅう] 、 [夕方|ゆうがた] は [艇庫|ていこ] で [船|ふね] を [見|み]ます 。', en: 'Oh, it’s you! Perfect timing! We just got back from the dojo. Mornings we train there; evenings we come to the boat shed to look at the boats.' },

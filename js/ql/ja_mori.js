@@ -43,7 +43,8 @@ QLINE.add({
         [15, 'ため', 'for (someone or something); in order to', 2],
       ],
       phrases: [
-        { k: 1, t: 'がんばって ！', en: 'Good luck! (Do your best!)', note: 'Before a test, a match, a big day. The answer: がんばります! (I’ll do my best.)' },
+        // (k 1, がんばって！, is gone: the Phrasebook has it already, ph.ot.ganbatte. Never reuse 1)
+        { k: 10, t: 'はい 、 そこ まで 。', en: 'Time’s up! (Pens down.)', note: 'What the teacher says when a test’s time is over. Also: «stop right there», to end a game.' },
         { k: 2, t: 'よく できました 。', en: 'Well done!', note: 'What teachers say (and write) for good work, often with a はなまる, a flower-circle.' },
       ],
       steps: [
@@ -132,7 +133,7 @@ QLINE.add({
         { who: 'mori', t: 'はがき の [下|した] の [方|ほう] は 、 あなた の [一言|ひとこと] の ため に [残|のこ]す こと に します 。', en: 'I’ll keep the bottom of the postcard for a line from you.' },
         { say: { en: 'Write a line to Emma at the bottom: say hello and that you’re Mori-sensei’s student.', model: 'はじめまして 。 [森|もり] [先生|せんせい] の [生徒|せいと] です 。 よろしく お[願|ねが]い します 。',
           want: ['はじめまして', '[生徒|せいと]', 'よろしく'] } },
-        { who: 'mori', t: 'ふふ 、 エマ さん 、 びっくり します よ 。 [文通|ぶんつう] の [友達|ともだち] が 、 [一人|ひとり] [増|ふ]えました ね 。', en: 'Hehe, Emma will be so surprised. Our circle of pen pals just grew by one.' },
+        { who: 'mori', t: 'ふふ 、 エマ さん 、 びっくりします よ 。 [文通|ぶんつう] の [友達|ともだち] が 、 [一人|ひとり] [増|ふ]えました ね 。', en: 'Hehe, Emma will be so surprised. Our circle of pen pals just grew by one.' },
       ],
     },
     {

@@ -918,8 +918,10 @@ const APTXT = (() => {
   const nrm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
   const fold = (s, lg) => { let t = nrm(s); if (lg === 'de') t = t.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); return t; };
   const words = (s, lg) => ' ' + fold(s, lg).replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
-  function has(text, item, lg) {
-    if (Array.isArray(item)) return item.every(x => has(text, x, lg));
+  function has(text, item, lg, raw) {
+    // (digits typed for a number word count as it: MOLT.nums, the way GRAM.grade reads them, «3» for tres / drei / 三)
+    if (!raw && typeof MOLT !== 'undefined' && MOLT && MOLT.nums && /[0-9０-９]/.test(String(text == null ? '' : text))) return MOLT.nums(text, lg).some(t => has(t, item, lg, true));
+    if (Array.isArray(item)) return item.every(x => has(text, x, lg, raw));
     if (isC(lg)) return typeof CJK !== 'undefined' && !!CJK.contains(text, item, lg);
     return words(text, lg).includes(' ' + fold(item, lg).replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
   }

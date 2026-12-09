@@ -41,7 +41,8 @@ QLINE.add({
         [10, 'おやすみ', 'good night (casual)', 1],
       ],
       phrases: [
-        { k: 1, t: '[塵|ちり] も [積|つ]もれば [山|やま] と なる 。', en: 'Even dust, piled up, becomes a mountain.', note: 'Little things add up: a bit at a time gets a big job done. Said to keep someone (or yourself) going through something slow.' },
+        // (k 1, 塵も積もれば山となる。, is gone: Miura-san's line teaches it first, ja.vhead ch4. Never reuse 1)
+        { k: 6, t: '[口|くち] は [悪|わる]い けど 、 [心|こころ] は やさしい 。', en: 'A sharp tongue, but a kind heart.', note: 'Said of someone gruff who means well, like Sōsuke-san. 口が悪い: to have a sharp tongue.' },
       ],
       steps: [
         { who: 'v.guide', t: 'ゆうべ は にぎやか だった なあ ！ [一晩中|ひとばんじゅう] [桟橋|さんばし] に [立|た]って いた から 、 [腰|こし] が ちょっと [痛|いた]い よ 。 でも 、 いい [気分|きぶん] だ 。', en: 'Wasn’t last night lively! I stood on the pier all night, so my back’s a bit sore. But I feel good.' },

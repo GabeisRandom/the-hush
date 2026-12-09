@@ -159,8 +159,10 @@ const MARSHT = (() => {
     try { const ws = s => ' ' + nrm(s).replace(/[^a-z]+/g, ' ').trim() + ' ', rw = ws(CJK.roman(src, { lang: l })); if (rw.trim().length >= 2 && ws(text).includes(rw)) return true; } catch (e) { /* */ }
     return false;
   };
-  function has(text, item, lg) {
-    if (Array.isArray(item)) return item.every(x => has(text, x, lg));
+  function has(text, item, lg, raw) {
+    // (digits typed for a number word count as it: MOLT.nums, the way GRAM.grade reads them, «3» for tres / drei / 三)
+    if (!raw && typeof MOLT !== 'undefined' && MOLT && MOLT.nums && /[0-9０-９]/.test(String(text == null ? '' : text))) return MOLT.nums(text, lg).some(t => has(t, item, lg, true));
+    if (Array.isArray(item)) return item.every(x => has(text, x, lg, raw));
     if (isCl(lg)) return hasCJ(text, item, lg);
     return words(text, lg).includes(' ' + fold(item, lg).replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
   }

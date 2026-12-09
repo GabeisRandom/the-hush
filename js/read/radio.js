@@ -66,7 +66,7 @@ const RADIO = (() => {
     const g = new THREE.Group(); g.name = 'radio-inn'; const GY = TOWN.GY || 0.25;
     g.position.set(SPOT.x, GY + 0.79, SPOT.z); g.rotation.y = SPOT.yaw; G.w3d.scene.add(g);
     const r = model(); r.g.rotation.y = 0.25; r.g.scale.setScalar(0.78); g.add(r.g);
-    return { g, r, solids: [], at: { x: SPOT.x - 1.35, z: SPOT.z } };
+    return { g, r, solids: [], at: { x: SPOT.x - 1.05, z: SPOT.z } };
   }
   function outdoor(dt, t, you) {
     if (!G) return;
@@ -82,7 +82,9 @@ const RADIO = (() => {
   const PROVIDER = {
     interactables() {
       if (!G || !OUT || OUT.broken || !on() || !G.state.flags.hatched) return [];
-      return [{ x: OUT.at.x, z: OUT.at.z, r: 1.5, label: 'Listen', run: () => tune('inn') }];
+      // (r 1.1, a step from the table: you listen standing at it. Hugo sweeps the street about 1.3 m west of OUT.at, and a wider reach,
+      // further out, took his Talk when you walked up to him from the east)
+      return [{ x: OUT.at.x, z: OUT.at.z, r: 1.1, label: 'Listen', run: () => tune('inn') }];
     },
   };
 

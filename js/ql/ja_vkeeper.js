@@ -51,7 +51,8 @@ QLINE.add({
         [11, '[計測|けいそく]する', 'measure (計測: a measurement)', 4],
       ],
       phrases: [
-        { k: 1, t: '[早起|はやお]き は [三文|さんもん] の [徳|とく] 。', en: 'The early riser gains three coins.', note: 'Literally «getting up early is worth three mon» (a mon was a tiny old coin): the early bird catches the worm. A keeper’s family motto.' },
+        // (k 1, 早起きは三文の徳。, is gone: the Phrasebook has it already, ph.talk.ja.hayaoki, written 得. Never reuse 1)
+        { k: 7, t: '[単純|たんじゅん] な の が いちばん いい 。', en: 'Simple is best.', note: 'Ishimaru-san’s rule for his knitting, and for most other things.' },
       ],
       steps: [
         { who: 'cat', t: 'シャーッ ！', en: '(a fat old tabby on the doorstep, fur on end) Hsssss!' },

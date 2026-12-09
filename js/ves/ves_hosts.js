@@ -7,7 +7,7 @@
 //                        v.s18 (that many chapters done in part 1's six lines) — the main act's chapters 3 and 5 wait on them ·
 //                        v.meet (10, and the market head's chapter 5: her notice calls the town meeting, the main act's chapter 4)
 //                        part 2 (W-B2, «Workshops and the water stage»; the bible's §10): v.p2 (main act 1's chapter 5: part 1's story is
-//                        over) · v.craft (main act 2's chapter 2: part 2's six lines open) · v.t4 / v.t10 / v.t18 (that many chapters done
+//                        over) · v.craft (main act 2's chapter 2: part 2's six lines open) · v.t4 / v.t18 (that many chapters done
 //                        in part 2's six lines) · v.dress (10, and the stage master's chapter 5: the cast is complete, main act 2's chapter 4)
 //                        part 3 (W-B3, «The Dragon Gate»; the bible's §11): v.p3 (main act 2's chapter 5: part 2's story is over) · v.hill
 //                        (main act 3's chapter 2, the keeper's keys: part 3's six lines open) · v.r4 (4 chapters done in part 3's six lines) ·
@@ -127,7 +127,7 @@ const VESQ = (() => {
   QLINE.GATES['v.p2'] = { ok: s => testing(s) || lineDone(s, 'vtown1', 5), en: 'the market’s big night (the old guide’s chapter 5 of «Vespera’s new guide»)' };
   QLINE.GATES['v.craft'] = { ok: s => testing(s) || lineDone(s, 'vtown2', 2), en: 'the old script (the old guide’s chapter 2 of «Workshops and the water stage»)' };
   const tk = k => ({ ok: s => testing(s) || count2(s) >= k, en: `${k} chapters of the craft street’s stories` });
-  QLINE.GATES['v.t4'] = tk(4); QLINE.GATES['v.t10'] = tk(10);
+  QLINE.GATES['v.t4'] = tk(4);
   // (the six lines run side by side, so a chapter that leans on another line's event waits for it; each gate's text names it)
   const who = (zh, ja) => (LANG() === 'ja' ? ja : zh);
   // the boatwright slips on the wet slipway in her chapter 2; the doctor's chapter 2 is the visit the evening after

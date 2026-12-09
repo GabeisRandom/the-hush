@@ -150,15 +150,29 @@ const READER = (() => {
   // ------------------------------------------------------------ words you can tap: es/pt/de through DICT.tokens, zh/ja by notation token
   const CJ_CHUNK = /(?:[^\s[\]]*\[[^\]]*\])+[^\s[\]]*|\S+/g;
   const CJ_PUNCT = /^[。、，！？「」『』（）：；…—・,.!?:;()«»"“”《》〈〉【】～〜]+$/;
+  const CJ_OPEN = /^[（「『“‘《〈【〔]/, CJ_OPEN_END = /[（「『“‘《〈【〔]$/;      // (CJK's OPENERS)
+  const CJ_HONOR = new Set(['さん', 'くん', 'ちゃん', 'さま', '様', '先生', 'せんせい']);      // (CJK's HONORIFIC: the word before one is a name)
+  const cjBase = s => String(s).replace(/\[([^|\]]+)\|[^\]]*\]/g, '$1');
   function wordsHTML(src) {
     const text = fill(src), l = L();
     if (cj()) {
       const roman = CJK.mode(l) !== 'chars', chunks = text.match(CJ_CHUNK) || [];
-      let out = '';
+      // (each word is its own CJK.html, so we say which one starts a sentence: in pinyin / rōmaji only that one gets a capital, as in
+      // a line («Nǎinai xiào zhe shuō», not «Nǎinai Xiào Zhe Shuō»); names keep theirs. A word ending in . ! ? starts the next sentence,
+      // as CJK's romanUnits does; punctuation alone («“») leaves it as it was. Spaces as in a line too: an opening quote or bracket
+      // takes the space before it and none after it, «shuō: “wǒ», not «shuō:“ wǒ». And names in rōmaji as in a line: the word
+      // before さん / 先生… is a name, with a capital, and the two are joined, «Mori-sensei», not «mori sensei»)
+      const jr = roman && l === 'ja';
+      let out = '', cap = true, prevOpen = false, prevName = false;
       chunks.forEach((ch, i) => {
-        const pun = CJ_PUNCT.test(ch);
-        if (roman && i && !pun) out += ' ';
-        out += pun ? CJK.html(ch, { lang: l }) : `<span class="rd-w" data-src="${esc(ch)}">${CJK.html(ch, { lang: l })}</span>`;
+        const pun = CJ_PUNCT.test(ch), hon = jr && CJ_HONOR.has(cjBase(ch));
+        const name = jr && !pun && !hon && i + 1 < chunks.length && CJ_HONOR.has(cjBase(chunks[i + 1]));
+        const h = CJK.html(ch, { lang: l, cap: cap || name });
+        if (roman && i && !prevOpen && (!pun || CJ_OPEN.test(ch))) out += hon && prevName ? '-' : ' ';
+        prevOpen = CJ_OPEN_END.test(ch); prevName = name;
+        out += pun ? h : `<span class="rd-w" data-src="${esc(ch)}">${h}</span>`;
+        const t = h.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').trim();
+        if (/[.!?。！？]["”」』]?$/.test(t)) cap = true; else if (/\p{L}/u.test(t)) cap = false;
       });
       return out;
     }

@@ -101,7 +101,8 @@ QLINE.add({
         [32, 'クイズ', 'quiz', 2],
       ],
       phrases: [
-        { k: 3, t: 'お[座|すわ]り ！', en: 'Sit! (to a dog)', note: 'The first thing a dog learns. Next comes お手! (paw!). From 座る, to sit.' },
+        // (k 3, お座り！, is gone: the Phrasebook has it already, ph.hq.sit. Never reuse 3)
+        { k: 11, t: 'じゃーん ！', en: 'Ta-da!', note: 'What you say as you show off something you made or found. Natsu says it a lot.' },
         { k: 4, t: 'いい [子|こ] だ ね 。', en: 'Good dog! / What a good kid.', note: 'Praise for a pet or a small child. With a dog, add a pat on the head.' },
       ],
       steps: [
@@ -133,7 +134,7 @@ QLINE.add({
         { pick: { q: 'Natsu’s Pipa quiz: which one may Pipa have a little of?', opts: ['キャベツ', 'ぶどう', 'ねぎ', 'コーヒー'], a: 0,
           why: 'A little キャベツ is fine. ぶどう, ねぎ and コーヒー are poison for dogs: never give them.' } },
         { who: 'natsu', t: '[正解|せいかい] ！ [一週間|いっしゅうかん] 、 がんばる よ 。 [毎日|まいにち] 、 ピパ の ジム ！', en: 'Correct! I’ll do my best for a whole week. Pipa’s gym, every day!' },
-        { who: 'natsu', t: 'ペット の [練習|れんしゅう] 、 スタート ！ おじいちゃん 、 きっと びっくり する よ ！', en: 'Pet practice: start! Grandpa’s going to be amazed!' },
+        { who: 'natsu', t: 'ペット の [練習|れんしゅう] 、 スタート ！ おじいちゃん 、 きっと びっくりする よ ！', en: 'Pet practice: start! Grandpa’s going to be amazed!' },
       ],
     },
     {

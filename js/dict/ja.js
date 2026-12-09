@@ -3365,6 +3365,7 @@
 あんこ n3 sweet bean paste @food
 梅干し うめぼし n3 pickled plum (umeboshi) @food
 鮭 さけ n2 salmon @food
+鮭#shake しゃけ n2 salmon (しゃけ: the everyday reading, as on a rice ball’s label) @food
 海苔 のり n2 nori (dried seaweed) @food
 昆布 こんぶ n3 kombu (kelp) @food
 出汁 だし n3 dashi (soup stock) @food

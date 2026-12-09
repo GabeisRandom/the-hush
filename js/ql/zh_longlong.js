@@ -236,7 +236,8 @@ QLINE.add({
       ],
       phrases: [
         { k: 7, t: '[求|qiú] [你|nǐ] [了|le] ！', en: 'Please, please! (I’m begging you!)', note: 'How kids plead: 求你了，帮帮我！ Friendly and a little dramatic.' },
-        { k: 8, t: '[有|yǒu] [道理|dào li] 。', en: 'That makes sense.', note: 'When someone makes a good point. 很有道理: that makes a lot of sense.' },
+        // (k 8, 有道理。, is gone: the Phrasebook has it already, ph.talk.zh.youdaoli. Never reuse 8)
+        { k: 11, t: '[我|wǒ] [没|méi] [办法|bàn fǎ] [了|le] ！', en: 'I’m out of ideas! (There’s nothing I can do!)', note: '没办法: there’s no way, nothing to be done. On its own, with a shrug: 没办法。(Oh well, it can’t be helped.)' },
       ],
       steps: [
         { who: 'longlong', t: '[嗷|áo] [呜|wū] … [下周|xià zhōu] [考试|kǎo shì] 。 [我|wǒ] [整天|zhěng tiān] [复习|fù xí] ， [受不了|shòu bu liǎo] [了|le] ！', en: 'Rawr… exams next week. I review all day long. I can’t stand it anymore!' },

@@ -218,7 +218,8 @@ QLINE.add({
       ],
       phrases: [
         { k: 7, t: '[哪里|nǎ lǐ] [哪里|nǎ lǐ] 。', en: 'Oh, it’s nothing.', note: 'A modest answer to praise, a little old-fashioned. Today 谢谢！ is just as polite.' },
-        { k: 8, t: '[一路|yī lù] [顺风|shùn fēng] ！', en: 'Have a good trip!', note: 'To someone setting off on a journey. (一路平安！ Safe travels!)' },
+        // (k 8, 一路顺风！, is gone: the Phrasebook has it already, ph.hq.trip. Never reuse 8)
+        { k: 11, t: '[好|hǎo] [消息|xiāo xi] ！', en: 'Good news!', note: 'How to start when you have news to share. The other kind: 坏消息 (bad news).' },
       ],
       steps: [
         { who: 'librarian', t: '[好|hǎo] [消息|xiāo xi] ！ [今天|jīn tiān] [下午|xià wǔ] [有|yǒu] [一|yī] [位|wèi] [作家|zuò jiā] [要|yào] [来|lái] [图书馆|tú shū guǎn] ！', en: 'Good news! This afternoon a writer is coming to the library!' },

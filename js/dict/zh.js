@@ -227,6 +227,34 @@
       }
       return j;
     }
+    // segOrtho, but when another split into as many syllables has more of its syllables inside headwords, that one: «wanan» is
+    // 晚安 (not wa nan), «pingan» 平安 (not pin gan). A tie keeps segOrtho's («dangao» dàn gāo); never more pieces («xian» stays one)
+    function segWords(str) {
+      const base = segOrtho(str);
+      if (!base || base.length < 2) return base;
+      const n = str.length, need = base.length, minTo = new Array(n + 1).fill(Infinity), all = [], cur = [];
+      minTo[n] = 0;
+      for (let i = n - 1; i >= 0; i--) for (let k = 1; k <= 6 && i + k <= n; k++) if (SYL.has(str.slice(i, i + k)) && minTo[i + k] + 1 < minTo[i]) minTo[i] = minTo[i + k] + 1;
+      (function dfs(i) {
+        if (all.length >= 48) return;
+        if (i === n) { all.push(cur.slice()); return; }
+        for (let k = 1; k <= 6 && i + k <= n; k++) {
+          if (!SYL.has(str.slice(i, i + k)) || cur.length + 1 + minTo[i + k] > need) continue;
+          cur.push([i, i + k]); dfs(i + k); cur.pop();
+        }
+      })(0);
+      const cov = sp => {         // syllables inside headwords of two or more
+        const sy = sp.map(([a, b]) => str.slice(a, b)), best = new Array(sy.length + 1).fill(0);
+        for (let k = 0; k < sy.length; k++) {
+          best[k + 1] = Math.max(best[k + 1], best[k]);
+          for (const e of bySyl.get(sy[k]) || []) { const L = e.syl.length; if (L > 1 && k + L <= sy.length && e.syl.every((y, q) => y === sy[k + q])) best[k + L] = Math.max(best[k + L], best[k] + L); }
+        }
+        return best[sy.length];
+      };
+      let pick = base, top = cov(base);
+      for (const sp of all) { const c = cov(sp); if (c > top) { top = c; pick = sp; } }
+      return pick;
+    }
     let runN = 0;
     const CAPS = /[A-ZĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛÜ]/;
     function pinyinRun(s, i, j, X, gap) {
@@ -244,7 +272,7 @@
       if (cur.length) pieces.push({ L: cur });
       const out = [];
       for (const pc of pieces) {
-        const str = pc.L.map(x => x.c).join(''), seg = segOrtho(str);
+        const str = pc.L.map(x => x.c).join(''), seg = segWords(str);
         if (!seg) { X.push({ k: 'latin', t: s.slice(i, j), s: i, e: j, gap, cap: CAPS.test(s[i]) }); return; }
         seg.forEach(([a, b], q) => {
           const L = pc.L.slice(a, b), last = q === seg.length - 1;
@@ -391,7 +419,7 @@
           for (let k = 0; k < L; k++) {
             const x = X[i + k];
             if (x.syl !== e.syl[k]) { ok = false; break; }
-            if (k && x.gap) gaps++;
+            if (k && x.gap && !(e.pos === 'name' && x.cap)) gaps++;      // (a name is written apart, each part capitalised: «Qū Yuán», 屈原)
             if (toneMis(e, k, x, X[i + k + 1])) mis++;
             else if (x.tt && x.tone && !e.tone[k] && L === 1) neut++;      // (a full tone typed on a one-syllable neutral word: zhè is 这, not 着)
           }
@@ -5047,6 +5075,9 @@
 子子孙孙 zǐ zǐ sūn sūn n4 generation after generation, all the descendants
 忽然 hū rán adv4 suddenly
 弯弯曲曲 wān wān qū qū adj4 winding, twisting
+// ---- polish round 5 (2026-12-08): words the HSK 5 paper's texts and the ruins' landing line use that had no headword (HSK 5: B2)
+陆地 lù dì n4 land, dry land #块,片 @nature
+流动 liú dòng v4 flow; move around (流动人口: a floating population)
 `);
   // @@ (more word chunks go above this line)
 })();

@@ -238,7 +238,8 @@ QLINE.add({
         [65, '[計算|けいさん]する', 'calculate, work out', 3],
       ],
       phrases: [
-        { k: 7, t: 'お[疲|つか]れ さま 。', en: 'Good work! (Thanks for all your hard work.)', note: 'For anyone finishing a job, a shift or a long day: family, coworkers, the shopkeeper closing up. Among friends: お疲れ!' },
+        // (k 7, お疲れさま。, is gone: the Phrasebook has it already, ph.su.otsukare. Never reuse 7)
+        { k: 10, t: 'どれ どれ 。', en: 'Let’s see… (Let me have a look.)', note: 'What you say as you lean in to look: a list, a photo, someone’s homework.' },
       ],
       steps: [
         { who: 'shige', t: '[明日|あした] は [祝日|しゅくじつ] だ 。 [一日中|いちにちじゅう] 、 [将棋|しょうぎ] を [指|さ]す つもり だった 。', en: 'Tomorrow’s a public holiday. I was going to play shogi all day.' },

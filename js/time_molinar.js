@@ -213,8 +213,24 @@ const MOLT = (() => {
     try { const ch = CJK.chars(src, { lang: l }).replace(/\s+/g, ''); if (/[぀-ヿ一-鿿]/.test(ch) && String(text || '').replace(/\s+/g, '').includes(ch)) return true; } catch (e) { /* */ }
     try { return !!CJK.contains(text, src, l); } catch (e) { return false; }
   };
-  function has(text, item, lg) {
-    if (Array.isArray(item)) return item.every(x => has(text, x, lg));
+  // numbers typed in digits count as the language's number words, the way GRAM.grade reads them («3» for 三, tres, três, drei, さん):
+  // the text as typed, then with its digits spelled out (zh / ja: gram.js's numForms; es / pt / de: speak.js's number words in each
+  // form, 1 as uno / un / una, um / uma, eins / ein / eine…). The other regions' graders ask this one (MOLT.nums).
+  function nums(text, lg) {
+    const t = String(text == null ? '' : text).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    if (!/[0-9]/.test(t)) return [t];
+    if (isCl(lg)) { try { if (typeof GRAM !== 'undefined' && GRAM && GRAM._ && typeof GRAM._.numForms === 'function') return GRAM._.numForms(t, lg); } catch (e) { /* */ } return [t]; }
+    const SP = typeof SPEAK !== 'undefined' && SPEAK && SPEAK._ ? SPEAK._ : null, say = SP && { es: SP.esNum, pt: SP.ptNum, de: SP.deNum }[lg];
+    if (typeof say !== 'function') return [t];
+    const out = [t];
+    for (const g of lg === 'de' ? ['eins', 'ein', 'eine', 'einen', 'einem', 'einer'] : [null, 'm', 'f']) {
+      try { out.push(t.replace(/[0-9]+/g, d => (d.length < 10 ? say(Number(d), g) : d))); } catch (e) { /* */ }
+    }
+    return [...new Set(out)];
+  }
+  function has(text, item, lg, raw) {
+    if (!raw && /[0-9０-９]/.test(String(text == null ? '' : text))) return nums(text, lg).some(t => has(t, item, lg, true));
+    if (Array.isArray(item)) return item.every(x => has(text, x, lg, raw));
     if (isCl(lg)) return hasCJ(text, item, lg);
     return words(text, lg).includes(' ' + fold(item, lg).replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim() + ' ');
   }
@@ -688,7 +704,7 @@ const MOLT = (() => {
   };
 
   return { CEN, RAD, CRACK, DOOR, DRESS, TXT, ECHO, NOA, PSTEPS, FSTEPS, L, LANGS, isCl, lang, nameOf, enName, fillMimo, fillEn, say, demo, hushed, think, you, frame2,
-    card, css, grade, ask, memTask, planTask, has, person, who, lock, shot, wait, mimoName, plainT, down, st, sp, sf, sn, via, check, sx,
+    card, css, grade, ask, memTask, planTask, has, nums, person, who, lock, shot, wait, mimoName, plainT, down, st, sp, sf, sn, via, check, sx,
     WORDS, look, teach, registerWords, wordsHTML, wordShown, get BYKEY() { return BYKEY; },
     get flare() { return flare; }, set flare(v) { flare = v; },
     _: { noaOpen, reportPast, reportFuture, crackCard, tick, catchUp: () => { caughtFor = null; catchUp(); }, t: { setup, near, go, probe, at, check: () => check(), drv } } };

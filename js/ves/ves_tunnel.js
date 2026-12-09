@@ -688,10 +688,13 @@ const VEST = (() => {
   }
   let FXM = null;          // (the murk fight's state: { f, phase, thin, thrash, … })
   const MURK_OP = 0.46;     // (the puffs' opacity before the murk thins)
+  // (the murk lies out in the canal (PMURK.main), the arena's water 0.55 below the towpath: the carp in it, its back and fin above the
+  // surface, the whirl low over the water; VG1's carp is ≈1 m tall at s 0.55, from 0.39 below its middle to its fin's tip 0.62 above)
+  const CARP_Y = -0.45, WHIRL_Y = -0.5;
   function murkModel() {
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-    const carp = carpMesh(); carp.position.set(0, 1.4, 0); carp.rotation.y = PI / 2 - 0.3; body.add(carp);
-    const whirl = new THREE.Group(); body.add(whirl);
+    const carp = carpMesh(); carp.position.set(0, CARP_Y, 0); carp.rotation.y = PI / 2 - 0.3; body.add(carp);
+    const whirl = new THREE.Group(); whirl.position.y = WHIRL_Y; body.add(whirl);
     const blobs = [];
     // (many small, see-through puffs in a wide ring: the gold carp shows through them)
     for (let i = 0; i < 20; i++) {
@@ -700,16 +703,16 @@ const VEST = (() => {
       m.position.set(Math.cos(a) * r, y, Math.sin(a) * r); m.scale.setScalar(0.3 + (i % 4) * 0.08); whirl.add(m); blobs.push({ m, a, r, y, s0: m.scale.x });
     }
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TK.glowTex, color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.scale.setScalar(4.2); glow.position.y = 1.4; body.add(glow);
-    const anchors = anchorsOf(body, [['top', [0, 3.3, 0]], ['mid', [0, 1.5, 0.9]], ['head', [0, 2.1, 0.6]], ['face', [0, 1.6, 1.3]], ['feet', [0, 0.05, 0]]]);
-    return { root, body, carp, whirl, blobs, glow, anchors, kind: 'ves_murk', scale: 1, radius: 1.9, height: 3.0, parts: [], labelH: 3.7, hover: 0, L: {} };
+    glow.scale.setScalar(4.2); glow.position.y = CARP_Y + 0.3; body.add(glow);
+    const anchors = anchorsOf(body, [['top', [0, 3.3 + WHIRL_Y, 0]], ['mid', [0, 1.5 + WHIRL_Y, 0.9]], ['head', [0, 2.1 + WHIRL_Y, 0.6]], ['face', [0, 1.6 + WHIRL_Y, 1.3]], ['feet', [0, WHIRL_Y, 0]]]);
+    return { root, body, carp, whirl, blobs, glow, anchors, kind: 'ves_murk', scale: 1, radius: 1.9, height: 3.0, parts: [], labelH: 3.7 + WHIRL_Y, hover: 0, L: {} };
   }
   function murkPose(h, F, t, dt) {
     const thin = FXM ? FXM.thin : 0, thrash = FXM ? FXM.thrash : 0;
     h.whirl.rotation.y = t * (1.3 - thin * 0.9) + (thrash ? Math.sin(t * 9) * 0.2 : 0);
     for (const b of h.blobs) { const k = 1 - thin * 0.92; b.m.material.opacity = MURK_OP * k; b.m.scale.setScalar(b.s0 * (0.4 + 0.6 * k)); b.m.position.y = b.y + Math.sin(t * 1.7 + b.a) * 0.18 - thin * 0.6; b.m.visible = k > 0.03; }
     const c = h.carp, u = c.userData;
-    c.position.y = 1.4 + Math.sin(t * 1.1) * 0.12;
+    c.position.y = CARP_Y + Math.sin(t * 1.1) * 0.08;
     c.rotation.y = PI / 2 - 0.3 + Math.sin(t * (0.7 + thrash * 3)) * (0.25 + thrash * 0.35);
     if (u.tail) u.tail.rotation.y = Math.sin(t * (3 + thrash * 6)) * 0.45;
     if (u.anim) { try { u.anim(dt || 0.016, t); } catch (e) { /* */ } }
@@ -980,7 +983,10 @@ const VEST = (() => {
     async main(K) {
       const { G: BG, A: AC, ST } = K; if (!FXM) return 'flee';
       const f = FXM.f, l = lang(), S = FXM.who = speakers(K);
-      BG.winLine = null; f.x = f.hx; f.z = f.hz; f.hidden = false;
+      // (out in the canal behind the towpath, the carp in the water, like the ruins' moray in its sea; the canal is z −4.25 to −10.85,
+      // and its blob shadow, drawn on the towpath's height, would hang over the water: never drawn)
+      f.hz = Math.min(f.hz, -6.0); BG.winLine = null; f.x = f.hx; f.z = f.hz; f.hidden = false;
+      try { if (f.shadow && f.shadow.material) { f.shadow.material = f.shadow.material.clone(); f.shadow.material.visible = false; } } catch (e) { /* */ }
       await K.intro({ foes: false });
       K.refreshLabels();
       ST.shot('focus', AC.mimo, f, { up: 1.2, dist: 11 });

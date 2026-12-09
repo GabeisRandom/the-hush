@@ -512,8 +512,9 @@ const VES = (() => {
     if (Object.keys(LINKS[pd] || {}).some(k => b.spots[k] && Math.hypot(b.spots[k].x - x, b.spots[k].z - z) < 1.0)) { const d = Math.hypot(x, z) || 1; x -= x / d * 1.6; z -= z / d * 1.6; }
     return { x, z };
   }
-  // (a person standing on the spot takes its errand into their Talk menu: two prompts on one spot would hide one of them. Part 3: only a
-  // host with a Talk (VESP's: Pp.talks); someone another module stands there for a scene leaves the prompt where it is)
+  // (a person standing on the spot: two prompts on one spot would hide one of them, so the errand's prompt takes their Talk's place
+  // (interactables) and their Talk menu lists it too (errandsAt). Part 3: only a host with a Talk (VESP's: Pp.talks); someone another
+  // module stands there for a scene leaves the prompt where it is)
   const someoneAt = (padId, x, z) => Object.values(PEOPLE).find(Pp => Pp.talks && Pp.pad === padId && Pp.g.visible !== false && Math.hypot(Pp.g.position.x - x, Pp.g.position.z - z) < 1.2) || null;
   const errandsAt = (padId, Pp) => errandsHere(padId).filter(it => someoneAt(padId, it.x, it.z) === Pp);
   // the walking links: [the pad it goes to, the spot you come in by there, the prompt]
@@ -557,7 +558,16 @@ const VES = (() => {
     const p = P(), b = BUILT[cur], out = [];
     const W = it => { const gy = it.y !== undefined ? it.y : (b.ground ? b.ground(it.x, it.z) : 0); out.push(Object.assign({}, it, { x: p.x + it.x, z: p.z + it.z, y: p.y + gy })); };
     for (const fn of ITEMS[cur] || []) { try { for (const it of fn() || []) if (it) W(it); } catch (e) { console.error('[ves] items', e); } }
-    for (const it of errandsHere(cur)) if (!someoneAt(cur, it.x, it.z)) W(it);
+    // (a host standing on an open errand's spot steps aside: the errand's own prompt takes their Talk's place, where they stand and as far
+    // as their Talk reaches, until it's done; in their Talk menu it came first behind a choice, the bridge's and the stage's errands)
+    const aside = new Set();
+    for (const it of errandsHere(cur)) {
+      const Pp = someoneAt(cur, it.x, it.z);
+      if (!Pp) { W(it); continue; }
+      aside.add(Pp.api);
+      W(Object.assign({}, it, { x: Pp.g.position.x, z: Pp.g.position.z, r: Math.max(it.r || 0, 2.6), atHost: true }));
+    }
+    if (aside.size) for (let i = out.length - 1; i >= 0; i--) if (out[i].label === 'Talk' && aside.has(out[i].p)) out.splice(i, 1);
     for (const s of b.signs || []) W({ x: s.x, z: s.z, r: 1.7, label: 'Read', run: () => readSign(s.k) });
     for (const [k, [to, at, label]] of Object.entries(LINKS[cur] || {})) {
       const s = b.spots[k]; if (!s) continue;
@@ -569,7 +579,7 @@ const VES = (() => {
     if (bs && S().arrived) W(stopOpen(cur) ? { x: bs.px, z: bs.pz, r: 2.0, label: 'Ferry', run: () => ferry.ride() } : { x: bs.px, z: bs.pz, r: 2.0, label: 'The ferry pier', run: async () => { think('ferry.dry', 4); } });
     // (people first: a sign right by someone you can talk to waits until you step away from them, e.g. the inn's desk sign in front of
     // Auntie Jian, who stands behind her counter)
-    const Y = G.sim.you, talkNear = out.some(it => it.label === 'Talk' && Math.hypot(it.x - Y.x, it.z - Y.z) < it.r);
+    const Y = G.sim.you, talkNear = out.some(it => (it.label === 'Talk' || it.atHost) && Math.hypot(it.x - Y.x, it.z - Y.z) < it.r);
     return talkNear ? out.filter(it => it.label !== 'Read') : out;
   }
   // a walk to the next pad (a short fade; you come in a few steps past the link, facing in)
@@ -897,7 +907,7 @@ const VES = (() => {
     Y.x = po.x - 40; Y.z = po.z; ok(PADS.old.song() === 'ves_dusk', 'far from the stage: not the old town’s song');
     go('craft', null, { quiet: true }); ok(['ves_craft', 'ves_dusk'].includes(PADS.craft.song()), 'the craft street’s song');
     go('tea', null, { quiet: true }); ok(['ves_tea', 'ves_inn'].includes(PADS.tea.song()), 'the teahouse’s song');
-    // a spot errand's E prompt on the craft street and in the teahouse; on a spot someone stands at, it's in their Talk
+    // a spot errand's E prompt on the craft street and in the teahouse; on a spot someone stands at, it takes their Talk's place
     if (typeof QLINE !== 'undefined' && QLINE.errands) {
       const e0 = QLINE.errands, mk = (spot, label) => ({ line: 'test', go: { spot, label }, label, why: 'a test', run: () => null });
       QLINE.errands = () => [mk('craft.bench', 'TEST bench'), mk('craft.lantern', 'TEST lantern'), mk('tea.window', 'TEST window')];
@@ -906,8 +916,8 @@ const VES = (() => {
       try {
         go('craft', null, { quiet: true }); await step(0.3); its = interactables();
         ok(near(its, 'craft', 'bench', /^TEST bench$/), 'no errand prompt at craft.bench');
-        const L = VP && VP.rig('v.lantern', 'craft');
-        ok(!its.some(it => it.label === 'TEST lantern') && !!L && errandsAt('craft', L).some(e => e.label === 'TEST lantern'), 'the errand at craft.lantern isn’t in the lantern maker’s Talk');
+        const L = VP && VP.rig('v.lantern', 'craft'), pc = PADS.craft;
+        ok(!!L && its.some(it => it.label === 'TEST lantern' && it.atHost && Math.hypot(it.x - (pc.x + L.g.position.x), it.z - (pc.z + L.g.position.z)) < 0.05) && !its.some(it => it.label === 'Talk' && it.p === L.api), 'the errand at craft.lantern doesn’t take the lantern maker’s Talk prompt, where they stand');
         go('tea', null, { quiet: true }); its = interactables();
         ok(near(its, 'tea', 'window', /^TEST window$/), 'no errand prompt at tea.window');
       } finally { QLINE.errands = e0; if (tg0 === undefined) delete S().testGates; else S().testGates = tg0; }
@@ -915,8 +925,9 @@ const VES = (() => {
   }
   // part 3's (W-B3; the helpers' contract): the flags from the story, the test gates, testNot and the overrides; the dungeon's progress
   // (tunnelSet); the path upriver, the iron door, the ferry's fifth stop, each locked then open; the hook before a spot errand (a hill spot
-  // and a tunnel spot: false, then true; VES.busy while it runs); a host's spot takes its errand into the Talk; the spots from afar; the
-  // six new people; the songs and the tunnel's fog; the crowds; the idle lines; the seeds. (padTests puts back state.ves; this, state.ql.)
+  // and a tunnel spot: false, then true; VES.busy while it runs); on a host's spot the errand's prompt takes their Talk's place; the
+  // spots from afar; the six new people; the songs and the tunnel's fog; the crowds; the idle lines; the seeds. (padTests puts back
+  // state.ves; this, state.ql.)
   async function part3Tests(ok, step) {
     const s = G.state, st = S(), l = lang(), ql0 = JSON.stringify(s.ql || {}), VP = typeof VESP !== 'undefined' && VESP ? VESP : null;
     const near = (items, pd, k, re) => { const sp = BUILT[pd].spots[k], p = PADS[pd]; return !!sp && items.some(it => re.test(it.label) && Math.hypot(it.x - (p.x + sp.x), it.z - (p.z + sp.z)) < 0.6); };
@@ -1002,9 +1013,9 @@ const VES = (() => {
           ok(r2 === 'ran' && ran[0] === `${pd}.${k}` && !busy, `part 3: the hook said true at ${pd}.${k}, and the errand didn’t run`);
         }
         go('hill', null, { quiet: true }); await step(0.2);
-        const E = VP && VP.rig('v.eng', 'hill'), inTalk = E ? errandsAt('hill', E) : [];
-        ok(!!E && E.g.visible !== false && inTalk.some(e => e.label === 'TEST mouth') && !interactables().some(i => i.label === 'TEST mouth'), 'part 3: the errand at hill.mouth isn’t in the engineer’s Talk');
-        if (inTalk[0]) { say = true; ran.length = 0; await inTalk[0].run(); ok(ran[0] === 'hill.mouth', 'part 3: the hook doesn’t wrap an errand in a Talk'); }
+        const E = VP && VP.rig('v.eng', 'hill'), itsH = interactables(), mouth = itsH.find(i => i.label === 'TEST mouth');
+        ok(!!E && E.g.visible !== false && !!mouth && mouth.atHost && !itsH.some(i => i.label === 'Talk' && i.p === E.api), 'part 3: the errand at hill.mouth doesn’t take the engineer’s Talk prompt');
+        if (mouth) { say = true; ran.length = 0; await mouth.run(); ok(ran[0] === 'hill.mouth', 'part 3: the hook doesn’t wrap the errand where a host stands'); }
       }
       // the six new people, at their places, out from p3
       if (VP) for (const id of VP.PART3) {

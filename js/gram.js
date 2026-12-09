@@ -205,6 +205,27 @@ const GRAM = (() => {
     return numForms(text, l).some(t => srcs.some(s => hasCJ(t, s, l)));
   }
   const keyLen = (s, l) => { try { return CJK.canonLoose(str(s), l).length; } catch (e) { return str(s).length; } };
+  // (polish round 5) zh: a mistake's fragment found only by its sound (CJK.contains goes by syllables, so toneless «hui qu» is 会去
+  // as much as 回去) where the model says the same syllables with its own words, and the answer says them that way (回去, «hui qu»,
+  // «huiqu», «huí qù»): it reads as the model, not the mistake. Typed in the mistake's characters (会去) or with its tones (huì qù),
+  // it's still the mistake.
+  function modelSays(t, frag, model, l) {
+    if (l !== 'zh' || typeof frag !== 'string' || typeof CJK === 'undefined' || !CJK.wordOf || !CJK.typed || !CJK.matchAt) return false;
+    try {
+      const ch = CJK.chars(frag, { lang: l }).replace(/\s+/g, '');
+      if (ch && t.replace(/\s+/g, '').includes(ch)) return false;
+      const f = CJK.wordOf(frag, l), m = CJK.wordOf(str(model), l), n = f.syl.length;
+      if (!n) return false;
+      let U = null;
+      for (let p = 0; p + n <= m.syl.length; p++) {
+        if (!f.syl.every((s, k) => s === m.syl[p + k]) || f.ch.every((c, k) => c === m.ch[p + k])) continue;
+        const w = { src: '', l, ch: m.ch.slice(p, p + n), syl: m.syl.slice(p, p + n), tone: m.tone.slice(p, p + n) };
+        U = U || CJK.typed(t, l).U;
+        for (let i = 0; i < U.length; i++) { const r = CJK.matchAt(w, U, i, l); if (r && !r.toneBad) return true; }
+      }
+    } catch (e) { /* */ }
+    return false;
+  }
   // a say item: { en, frame?, model, want: [fragment | [fragments]], no?: [{ has: [fragments], tip }] }. The classic mistakes (no)
   // come first, since one can share the right answer's fragments (是…了…的 has 是 and 的). The right form is an S; about half the
   // model or less is an A ("the whole sentence for an S", the time worlds' «more»).
@@ -213,7 +234,7 @@ const GRAM = (() => {
     sources(l);
     const t = str(text).trim();
     if (!item || !t) return { ok: false, letter: 'D', kind: t ? 'none' : 'empty', tip: '' };
-    for (const n of Array.isArray(item.no) ? item.no : []) if (n && Array.isArray(n.has) && n.has.length && has(t, n.has, l)) return { ok: false, letter: 'D', kind: 'no', tip: str(n.tip) };
+    for (const n of Array.isArray(item.no) ? item.no : []) if (n && Array.isArray(n.has) && n.has.length && has(t, n.has, l) && !n.has.some(f => modelSays(t, f, item.model, l))) return { ok: false, letter: 'D', kind: 'no', tip: str(n.tip) };
     if (!(Array.isArray(item.want) ? item.want : []).some(x => has(t, x, l))) return { ok: false, letter: 'D', kind: 'none', tip: '' };
     const mk = keyLen(item.model, l), tk = Math.max(...numForms(t, l).map(f => keyLen(f, l)));
     if (mk && tk < mk * 0.5) return { ok: true, letter: 'A', kind: 'short', tip: `Right! The whole sentence for an S: «${plain(item.model, l)}»` };

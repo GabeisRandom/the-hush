@@ -211,7 +211,8 @@ QLINE.add({
       ],
       phrases: [
         { k: 7, t: '[累|lèi] [死|sǐ] [了|le] ！', en: 'I’m dead tired!', note: '死了 after a feeling means «extremely»: 累死了, 饿死了, 热死了. Everyday talk; nobody is dying.' },
-        { k: 8, t: '[该|gāi] [你|nǐ] [了|le] ！', en: 'Your turn!', note: '该 + someone + 了: it’s their turn. At games, at the counter, in a queue.' },
+        // (k 8, 该你了！, is gone: the Phrasebook has it already, ph.play.yourTurn. Never reuse 8)
+        { k: 11, t: '[一半|yī bàn] [一半|yī bàn] ！', en: 'Fifty-fifty! (Half and half.)', note: 'For a tie, a vote split down the middle, or a chance you can’t call either way.' },
       ],
       steps: [
         { who: 'mei', t: '[孩子|hái zi] ， [你|nǐ] [看|kàn] [广场|guǎng chǎng] [上|shang] [的|de] [这个|zhè ge] [通知|tōng zhī] ！', en: 'Child, look at this notice from the plaza!' },
@@ -238,7 +239,7 @@ QLINE.add({
         { word: 46, en: 'increase, grow (in number)' },
         { who: 'lucas', t: '[面包|miàn bāo] [和|hé] [咖啡|kā fēi] [来|lái] [了|le] ！ … [好|hǎo] ， [该|gāi] [你|nǐ] [了|le] ， [梅|Méi] [奶奶|nǎi nai] ！', en: 'Bread and coffee, coming up! …All right, your turn, Grandma Mei!' },
         { who: 'mei', t: '[热|rè] [馒头|mán tou] [和|hé] [豆浆|dòu jiāng] ！ … [好|hǎo] [了|le] ， [大家|dà jiā] [举|jǔ] [手|shǒu] ！ [谁|shéi] [的|de] [早饭|zǎo fàn] [好|hǎo] ？', en: 'Hot steamed buns and soy milk! …Now then, everybody, hands up! Whose breakfast is better?' },
-        { who: 'mimo', t: '[一|yī] [半|bàn] [一|yī] [半|bàn] ！ [没|méi] [人|rén] [能|néng] [判断|pàn duàn] … [大家|dà jiā] [都|dōu] [看|kàn] [你|nǐ] ！', en: 'Half and half! Nobody can decide… Everyone’s looking at you!' },
+        { who: 'mimo', t: '[一半|yī bàn] [一半|yī bàn] ！ [没|méi] [人|rén] [能|néng] [判断|pàn duàn] … [大家|dà jiā] [都|dōu] [看|kàn] [你|nǐ] ！', en: 'Half and half! Nobody can decide… Everyone’s looking at you!' },
         { say: { en: 'Everyone wants you to decide. Be diplomatic: say both are delicious, and you can’t judge.', frame: '[两|liǎng] [个|gè] ___ 。', model: '[两|liǎng] [个|gè] [都|dōu] [很|hěn] [好吃|hǎo chī] ， [我|wǒ] [不能|bù néng] [判断|pàn duàn] 。',
           want: [['[都|dōu]', '[好吃|hǎo chī]']] } },
         { who: 'mimo', t: '[奶奶|nǎi nai] ！ [你|nǐ] [的|de] [馒头|mán tou] … [一|yī] [个|gè] [也|yě] [没有|méi yǒu] [了|le] ！', en: 'Grandma! Your buns… there isn’t a single one left!' },

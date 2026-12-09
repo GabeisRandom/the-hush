@@ -98,7 +98,8 @@ const MOCK = (() => {
         { id: 'bunpo', part: 'read', name: '[言語|げんご] [知識|ちしき] （ [文法|ぶんぽう] ） ・ [読解|どっかい]', en: 'Language knowledge: grammar · Reading', time: { N5: 40, N4: 55, N3: 70 }, items: { N5: 22, N4: 29, N3: 39 }, tasks: { N5: 6, N4: 6, N3: 7 } },
         // (N2's first period is one paper: vocabulary, grammar and reading together)
         { id: 'gendoku', part: 'read', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ） ・ [読解|どっかい]', en: 'Language knowledge: vocabulary and grammar · Reading', time: { N2: 105 }, items: { N2: 75 }, tasks: { N2: 14 } },
-        { id: 'chokai', part: 'listen', name: '[聴解|ちょうかい]', en: 'Listening', time: { N5: 30, N4: 35, N3: 40, N2: 50 }, items: { N5: 24, N4: 28, N3: 28, N2: 32 }, tasks: { N5: 4, N4: 4, N3: 5, N2: 5 }, plays: 1, grp: 'choukai' },
+        // (聴解 starts each mondai's questions again at 1, as the real paper does: 問題1 1番, 2番…, 問題2 1番…; numbering: 'task')
+        { id: 'chokai', part: 'listen', name: '[聴解|ちょうかい]', en: 'Listening', time: { N5: 30, N4: 35, N3: 40, N2: 50 }, items: { N5: 24, N4: 28, N3: 28, N2: 32 }, tasks: { N5: 4, N4: 4, N3: 5, N2: 5 }, plays: 1, grp: 'choukai', numbering: 'task' },
       ],
       scoring: {
         N5: [{ id: 'gd', name: '[言語|げんご] [知識|ちしき] （ [文字|もじ] ・ [語彙|ごい] ・ [文法|ぶんぽう] ） ・ [読解|どっかい]', of: ['gengo', 'dokkai'], max: 120, min: 38 }, { id: 'ch', name: '[聴解|ちょうかい]', of: ['choukai'], max: 60, min: 19 }],
@@ -190,7 +191,7 @@ const MOCK = (() => {
     const secs = sectionsOf(F, level).filter(s => !o.only || s.id === o.only).map(s => {
       const plays = at(s.plays, level);
       return {
-        id: s.id, part: s.part, kind: s.kind || null, skill: s.part === 'speak' ? 'talk' : s.part, grp: s.grp || null,
+        id: s.id, part: s.part, kind: s.kind || null, skill: s.part === 'speak' ? 'talk' : s.part, grp: s.grp || null, numbering: s.numbering || null,
         title: { t: s.name, en: `${stripRuby(s.name)} · ${s.en}` }, max: at(s.max, level) != null ? at(s.max, level) : (at(s.items, level) || 25), min: 0,
         step: s.step || 0.5, time: at(s.time, level), prep: at(s.prep, level) || 0, plays: Array.isArray(plays) ? null : plays, playsBy: Array.isArray(plays) ? plays : null,
         items: at(s.items, level) || 0, ntasks: at(s.tasks, level) || 0, tasks: arr((C.sections || {})[s.id]).slice(),

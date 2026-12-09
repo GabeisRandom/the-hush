@@ -504,6 +504,8 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
     const raw = it.raw || {}, pic = raw.icon ? `<canvas class="qpic" width="120" height="120" data-icon="${E(raw.icon)}"></canvas>` : '';
     // (a question that carries its paper number, «31. …» (HSK, Goethe), shows it once, as its label, in a drill too; an ask that's
     // only its number, HSK's sentences to put in order («91»), is the label and nothing else)
+    // (an item may also name its own label, raw.no: the JLPT N2's last talk, 3番, has two questions, «3 (1)» and «3 (2)»)
+    if (raw.no != null) n = String(raw.no);
     const lead = /^\s*(\d+)(?:\s*[.．]\s+|\s*[.．]?\s*$)/, own = typeof n === 'number' && it.ask && lead.exec(String(it.ask.t || ''));
     if (own) {
       n = own[1]; const t = String(it.ask.t).replace(lead, '');
@@ -578,8 +580,9 @@ body.ex-open #objective, body.ex-open #counters, body.ex-open #help, body.ex-ope
       const part = t.teil || t.tarea, maxPlays = t.plays || (sec.playsBy && part ? sec.playsBy[part - 1] : 0) || sec.plays || 2;
       const f = frame({ title: titleOf(att), sub: `${secName(sec)} · ${i + 1} of ${n}`, steps: steps(att, sec), xTitle: 'Leave the exam' });
       const items = t.items || [];
-      // (the questions are numbered through the part as the paper counts them: a matching item of six is six numbers, «12–17»)
-      let k0 = 0; for (let j = 0; j < i; j++) { const tj = EXAM.task(sec.tasks[j], att.lang); k0 += ((tj && tj.items) || []).reduce((a, it) => a + (it.pts || (it.type === 'match' ? (it.pairs || []).length : 1)), 0); }
+      // (the questions are numbered through the part as the paper counts them: a matching item of six is six numbers, «12–17»;
+      // a part numbered by task (the JLPT's 聴解: numbering: 'task') starts each task's questions again at 1)
+      let k0 = 0; if (sec.numbering !== 'task') for (let j = 0; j < i; j++) { const tj = EXAM.task(sec.tasks[j], att.lang); k0 += ((tj && tj.items) || []).reduce((a, it) => a + (it.pts || (it.type === 'match' ? (it.pairs || []).length : 1)), 0); }
       // (HSK numbers its questions through the whole paper, 听力 1–45, 阅读 46–90, 书写 91–100 at level 5, so a practice paper's
       // earlier parts count too, even in a drill of one part: the format's numbering: 'paper')
       const PF = att.kind === 'mock' && typeof MOCK !== 'undefined' && MOCK.F ? MOCK.F[att.format] : null;

@@ -58,8 +58,9 @@
 //            there; label: the prompt). An errand can't be a chapter's last step. Send errands to people the player has surely
 //            met by then (a host's first talk is its own meeting scene, the row shows from the next one) and to the line's own
 //            language's hosts; spots are outdoors (an errand spot indoors never shows).
-// Grading: every task is S–D. 2 misses show the answer, it's a D, and it goes on: nothing ever fails. The chapter's letter is the
-// tasks' average; the best one is kept. A finished chapter replays from the host's row as practice (no errands, no rewards).
+// Grading: every task is S–D. 2 misses show the answer (in a pick of two, 1: the other one is the answer), it's a D, and it goes on:
+// nothing ever fails. The chapter's letter is the tasks' average; the best one is kept. A finished chapter replays from the host's
+// row as practice (no errands, no rewards).
 // The first time: coins, the phrases into the Phrasebook, chapter 5's keepsake. Words: LEX items ql.<line>.<n> (kind 'word', the
 // save's language only; a word that's a LEX item already keeps that item), LEX.expose when met, LEX.attempt in the tasks,
 // LEX.learnt at the end for any still below LEARNING. Leaving a chapter (Esc) keeps it at its last errand (or its start).
@@ -97,7 +98,7 @@ const QLINE = (() => {
   const sameS = (a, b, l) => { try { return CJK.same(a, b, l); } catch (e) { return a === b; } };
   // a text's characters as typed (no spaces): the key words are compared by, exactly like the school's ensureCourse
   const keyOf = (src, l) => { try { return CJK.plain(str(src), { lang: l, mode: 'chars' }).replace(/\s/g, ''); } catch (e) { return str(src).replace(/\s/g, ''); } };
-  const romanOf = (src, l) => { try { return CJK.roman(str(src), { lang: l }); } catch (e) { return ''; } };
+  const romanOf = (src, l, o) => { try { return CJK.roman(str(src), Object.assign({ lang: l }, o || {})); } catch (e) { return ''; } };
   const mimoName = () => { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; };
   const EN = s => E(str(s).replace(/\{mimo\}/g, mimoName()));
   const mimoTag = l => (mimoName() === 'Mimo' ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : mimoName());
@@ -340,6 +341,8 @@ const QLINE = (() => {
     }
     if (l === 'ja') {                                                 // an inflected verb / adjective: its stem in a token
       const stem = key.replace(JA_END, '');
+      // (a する verb written apart, «[展示|てんじ] して» / «します» / «した», counts for «[展示|てんじ]する»: the stem, then a する form)
+      if (/する$/.test(key) && stem && T.some((x, k) => x && !x.name && x.s === stem && T[k + 1] && /^[しすさせ]/.test(T[k + 1].s))) return true;
       if (stem !== key && stem.length >= 2) return T.some(x => x && !x.name && x.s.startsWith(stem) && x.s.length > stem.length);
       const row = stem.length === 1 && /[一-鿿々]/.test(stem) && JA_ROW[key.slice(-1)];
       if (row) return T.some(x => x && !x.name && x.s.length > 1 && x.s[0] === stem && row.includes(x.s[1]));
@@ -623,19 +626,21 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     let misses = 0, peeked = false, shown = false;
     const isIt = v => { try { if (lexOK() && LEX.item(id) && LEX.lang === l) return LEX.check(id, v).ok; } catch (e) { /* */ } return sameS(v, w[1], l); };
     const res = await typed(R, {
-      top: taskTop('A word', `How do you say «${str(s.en || w[2])}»?`, l), ph: 'the word…', want: keyOf(w[1], l), roman: romanOf(w[1], l),
-      show: why => { peeked = true; why.innerHTML = `It’s ${jh(w[1], l, { ruby: 'always' })} · Type it!`; R.kit.speak(w[1]); },
+      // (an English with its own «…» in it gets “…” inside ours: never «… «…» …»; the word is a word, not a sentence: no capital in
+      // pinyin / rōmaji, «joōbachi», as newCards shows it)
+      top: taskTop('A word', `How do you say «${str(s.en || w[2]).replace(/«/g, '“').replace(/»/g, '”')}»?`, l), ph: 'the word…', want: keyOf(w[1], l), roman: romanOf(w[1], l, { cap: false }),
+      show: why => { peeked = true; why.innerHTML = `It’s ${jh(w[1], l, { ruby: 'always', cap: false })} · Type it!`; R.kit.speak(w[1]); },
       giveUp: () => ({ letter: 'D', misses, ms: Date.now() - t0, shown: true }),
       check: (v, why) => {
         if (isIt(v)) {
           const letter = shown ? 'D' : peeked ? 'C' : misses ? 'B' : 'S';
           snd(letter === 'S' ? 'chest' : 'review'); cheer(R, true); usedChars(R, v, w[1]); R.kit.speak(w[1]);
-          why.innerHTML = `<span class="gr-grade ${letter}">${letter}</span>${jh(w[1], l, { ruby: 'always' })} · ${EN(w[2])}`;
+          why.innerHTML = `<span class="gr-grade ${letter}">${letter}</span>${jh(w[1], l, { ruby: 'always', cap: false })} · ${EN(w[2])}`;
           return { done: { letter, misses, ms: Date.now() - t0 } };
         }
         misses++; snd('wrong'); cheer(R, false);
-        if (misses >= 2 && !shown) { shown = true; why.innerHTML = `It’s ${jh(w[1], l, { ruby: 'always' })} · type it, or Go on`; R.kit.speak(w[1]); return { shown: true }; }
-        why.innerHTML = shown ? `It’s ${jh(w[1], l, { ruby: 'always' })}` : 'Not quite… it’s in this chapter.';
+        if (misses >= 2 && !shown) { shown = true; why.innerHTML = `It’s ${jh(w[1], l, { ruby: 'always', cap: false })} · type it, or Go on`; R.kit.speak(w[1]); return { shown: true }; }
+        why.innerHTML = shown ? `It’s ${jh(w[1], l, { ruby: 'always', cap: false })}` : 'Not quite… it’s in this chapter.';
         return null;
       },
     });
@@ -644,7 +649,8 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     if (!res.shown) { const nx = await next(R, 'Next ▸', res.letter === 'S' ? { auto: 2000 } : {}); if (nx && nx.quit) return nx; }
     return res;
   }
-  // pick one (number keys or click): a wrong one is marked and you pick again; a second miss shows the right one (D)
+  // pick one (number keys or click): a wrong one is marked and you pick again; a second miss shows the right one (D). With two options
+  // the first miss does: the one left is the answer, so there's no second try to grade
   async function choose(R, opts, a, o = {}) {
     const l = R.l, P = R.P, order = shuffle(opts.map((_, i) => i)), right = order.indexOf(a), t0 = Date.now();
     P.body.innerHTML = `${o.top || ''}<div class="sc-opts gr-opts${opts.every(x => !isNote(x)) ? ' en' : ''}">${order.map((oi, k) => `<button class="sc-opt gr-opt" data-k="${k}"><kbd>${k + 1}</kbd><span class="tx">${isNote(opts[oi]) ? jh(opts[oi], l) : mixed(opts[oi], l)}</span></button>`).join('')}</div><div class="sc-note gr-why"></div>`;
@@ -667,7 +673,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
           res({ letter, misses, ms: Date.now() - t0 }); return;
         }
         misses++; btns[k].classList.add('wrong'); btns[k].disabled = true; snd('wrong'); cheer(R, false);
-        if (misses >= 2) {
+        if (misses >= Math.min(2, btns.length - 1)) {
           done = true; btns[right].classList.add('right'); btns.forEach((b, j) => { if (j !== right && !b.classList.contains('wrong')) b.classList.add('dim'); b.disabled = true; });
           why.innerHTML = `<span class="gr-grade D">D</span>${o.why ? mixed(o.why, l) : 'The right one is marked. Read it once, then go on.'}${cardsBox(R, o.cardsSrc)}`; wire(R, why);
           res({ letter: 'D', misses, ms: Date.now() - t0 }); return;
@@ -789,7 +795,8 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     }
     save();
     const nx = nextN(line), st = nx ? status(line, nx) : null;
-    const after = practice ? 'Practice keeps your best letter.' : !nx ? 'That’s the whole story so far.' : st.k === 'open' ? `Chapter ${nx} is open: talk to ${HOSTS[line.host] ? HOSTS[line.host].en : 'them'} again.` : st.why ? `Chapter ${nx} comes ${st.why}.` : '';
+    // (the host by name, in the language and the script mode: 白爷爷 / Bái yé ye, not «the librarian»)
+    const after = practice ? 'Practice keeps your best letter.' : !nx ? 'That’s the whole story so far.' : st.k === 'open' ? `Chapter ${nx} is open: talk to ${HOSTS[line.host] ? hostName(line.host, l) : 'them'} again.` : st.why ? `Chapter ${nx} comes ${st.why}.` : '';
     R.head(`${plain(line.title, l, { cap: false })} · ${practice ? 'Practice' : `Chapter ${ch.n}`}`, practice ? 'Practiced!' : 'Chapter done!');
     const words = (ch.words || []).filter(Array.isArray).map(w => `<span class="sc-word"><span class="wbig">${jh(w[1], l, { cap: false })}</span><span>${EN(w[2])}</span></span>`).join('');
     R.P.body.innerHTML = `<div class="ql-end"><div class="sc-q">${jh(ch.title, l, { cap: false })}<small>${EN(ch.en)}</small></div>`
@@ -871,9 +878,10 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
         if (line.host !== hostId) continue;
         ensure(l);
         if (es) {
-          const ch = chapterOf(line, cur.n);
-          if (es.go === hostId) out.push(mk(line, 'resume', `${T(line)}: chapter ${cur.n} goes on`, `${plain(ch.title, l, { cap: false })} · ${str(ch.en)}`));
-          else out.push(mk(line, 'errand', `${T(line)}: chapter ${cur.n}, the errand`, es.why));
+          // (the row says what the errand is: its own label, and its why under it)
+          const eLab = str(es.label || (es.go && typeof es.go === 'object' && es.go.label) || '');
+          if (es.go === hostId) out.push(mk(line, 'resume', `${T(line)}: chapter ${cur.n}, ${eLab || 'it goes on'}`, es.why));
+          else out.push(mk(line, 'errand', `${T(line)}: chapter ${cur.n}, ${eLab || 'the errand'}`, es.why));
         } else {
           const n = nextN(line), st = n ? status(line, n) : null, ch = n ? chapterOf(line, n) : null;
           if (st && st.k === 'open') out.push(mk(line, 'play', `${T(line)}: chapter ${n}`, `${plain(ch.title, l, { cap: false })} · ${str(ch.en)}`, n));
@@ -932,8 +940,49 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   function qTarget(line, ch) {
     const L = peekS(line), cur = L && L.cur, es = errandStep(line, cur);
     if (es && cur.n === ch.n) return goPos(line, es.go);
-    if (status(line, ch.n).k !== 'open') return null;
+    if (status(line, ch.n).k !== 'open') { const w = waitAt(line, ch); return w ? w.at : null; }
     try { return HOSTS[line.host].at(); } catch (e) { return null; }
+  }
+  // A chapter waiting for its gate: where that happens, when there's a clear place (its compass pin; the text says what it waits for).
+  // Vespera's gates (ves_hosts.js) wait for chapters of the town's lines: the first of the lines a gate names that has a chapter to play
+  // now (or an errand out), else the nearest line of that part's six with one. Alba's (Rosa, the hill, the bells) wait for the story:
+  // the main quest's next step. A first chapter waits for its host (meet them); v.arrive for the ticket office (the host's place from Alba).
+  const VP1 = ['vinn', 'vcook', 'vhead', 'vferry', 'vkid', 'vstream'], VP2 = ['vlantern', 'vboat', 'vstage', 'vmusic', 'vtea', 'vherb'];
+  const VP3 = ['vkeeper', 'veng', 'vmayor', 'vreporter', 'vfisher', 'vdragon'];
+  const WAIT = {          // gate → [the lines it names, in order; the part's lines it counts]
+    'v.app': [['vtown1']], 'v.p2': [['vtown1']], 'v.craft': [['vtown2']], 'v.p3': [['vtown2']], 'v.hill': [['vtown3']], 'v.river': [['vtown3']],
+    'v.festday': [['vtown3']], 'v.s4': [[], VP1], 'v.s10': [[], VP1], 'v.s18': [[], VP1], 'v.meet': [['vhead'], VP1],
+    'v.t4': [[], VP2], 'v.sprain': [['vboat']], 'v.cast': [['vstage']], 'v.dress': [['vstage', 'vboat', 'vmusic'], VP2], 'v.t18': [['vlantern'], VP2],
+    'v.r4': [[], VP3], 'v.deep': [['vkeeper', 'veng', 'vmayor'], VP3], 'v.fest': [['vdragon', 'vmayor'], VP3],
+  };
+  const STORY_GATES = ['rosa', 'boss', 'bell1', 'bell2', 'bell3'];
+  // where a line's next chapter can be played now: its errand's target, or its host while the chapter's open (else null)
+  function playAt(line) {
+    const L = peekS(line), cur = L && L.cur, es = errandStep(line, cur);
+    if (es) return goPos(line, es.go);
+    const n = nextN(line); if (!n || status(line, n).k !== 'open') return null;
+    try { return HOSTS[line.host].at(); } catch (e) { return null; }
+  }
+  // → { at: { x, z }, who (for the hint) } or null (no clear place)
+  function waitAt(line, ch) {
+    const g = G(), s = g && g.state, H = HOSTS[line.host], gt = gateOf(ch), ok = p => p && isFinite(p.x) && isFinite(p.z);
+    if (!s || status(line, ch.n).k !== 'locked') return null;
+    const hostAt = h => { try { const p = h.at(); return ok(p) ? { at: p, who: h.en } : null; } catch (e) { return null; } };
+    if (H && ch.n === 1 && !H.met(s)) return hostAt(H);
+    if (gt === 'v.arrive') return H ? hostAt(H) : null;
+    if (STORY_GATES.includes(gt)) {
+      try { const m = QUESTS._.mainQ(), st = m && QUESTS.current(m), p = st && st.target ? st.target() : null; return ok(p) ? { at: p, who: 'the story' } : null; } catch (e) { return null; }
+    }
+    const W = WAIT[gt]; if (!W) return null;
+    const of = nm => { const ln = BY.get(`${line.lang}.${nm}`); return ln && ln !== line ? ln : null; };
+    const who = ln => (HOSTS[ln.host] ? HOSTS[ln.host].en : str(ln.host));
+    for (const nm of W[0] || []) { const ln = of(nm), p = ln ? playAt(ln) : null; if (ok(p)) return { at: p, who: who(ln) }; }
+    const Y = g.sim && g.sim.you; let best = null, bd = Infinity;
+    for (const nm of W[1] || []) {
+      const ln = of(nm), p = ln ? playAt(ln) : null; if (!ok(p)) continue;
+      const d = Y ? Math.hypot(p.x - Y.x, p.z - Y.z) : 0; if (d < bd) { bd = d; best = { at: p, who: who(ln) }; }
+    }
+    return best;
   }
   function questOf(line) {
     const H = HOSTS[line.host] || { en: str(line.host), where: 'in Alba' };
@@ -947,7 +996,14 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
         get why() { return `${str(line.en)}, chapter ${ch.n}: ${str(ch.en)}.`; },
         done: s => !!(s && s.ql && s.ql[line.lang] && s.ql[line.lang][line.id] && s.ql[line.lang][line.id].ch && s.ql[line.lang][line.id].ch[ch.n]),
         target: () => qTarget(line, ch),
-        get hint() { const L = peekS(line), es = errandStep(line, L && L.cur); return `{mimo} points the way to ${es ? goName(line, es.go) : H.en}.`; },
+        get hint() {
+          const L = peekS(line), es = errandStep(line, L && L.cur);
+          if (es) return `{mimo} points the way to ${goName(line, es.go)}.`;
+          const st = status(line, ch.n); if (st.k === 'open') return `{mimo} points the way to ${H.en}.`;
+          // (waiting: what for, and where that happens when there's a clear place)
+          const w = waitAt(line, ch), why = str(st.why || 'after the chapter before it');
+          return w ? (w.who === 'the story' ? `{mimo} points the way the story goes: this chapter comes ${why}.` : `{mimo} points the way to ${w.who}: this chapter comes ${why}.`) : `{mimo} waits with you: this chapter comes ${why}.`;
+        },
         get word() { const w = (ch.words || []).find(Array.isArray); return w ? wid(line, w[0]) : null; },
       })),
     };
@@ -980,10 +1036,20 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       if (!LINES.length) return [];
       const l = LANG(); if (!isCJ(l)) return [];
       const out = [];
+      let own = null;
       for (const line of LINES) {
         if (line.lang !== l) continue;
         const L = peekS(line), es = errandStep(line, L && L.cur), go = es && es.go;
         if (go && typeof go === 'object' && isFinite(go.x) && isFinite(go.z)) out.push({ x: go.x, z: go.z, r: go.r || 2.2, label: str(go.label || 'Look'), run: () => resume(line.id) });
+        // (an errand to a story / town NPC: while their Talk is in reach, the errand's prompt is right where you stand, so nothing
+        // nearer takes the E: Radio Alba's Listen by the south end of Hugo's sweep, the bakery's Talk and door on Teo's walk. The
+        // person the errand sends you to wins while it's open; their Talk menu still has it too, through talkHook)
+        else if (typeof go === 'string' && go && !HOSTS[go]) {
+          const g = G(), Y = g && g.sim && g.sim.you; if (!Y) continue;
+          if (own === null) { try { own = (typeof STORY !== 'undefined' && STORY._test && STORY._test.interactables && STORY._test.interactables()) || []; } catch (e) { own = []; } }
+          const t = own.find(it => it && it.who === go && it.label === 'Talk' && Math.hypot(it.x - Y.x, it.z - Y.z) < it.r);
+          if (t) out.push({ x: Y.x, z: Y.z, r: 1, label: str(es.label || 'Talk'), run: () => resume(line.id) });
+        }
       }
       return out;
     },
@@ -1094,6 +1160,18 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     }
     try { const d = SCHOOL._.courseData(l); for (const e of (d && d.chars) || []) for (const x of e.learn || []) if (x && x.w) course.set(keyOf(x.w, l), e.c); } catch (e) { wa('the script school’s course isn’t loaded: the words weren’t checked against it'); }
     if (!course.size) wa('the script school’s course has no words to check against');
+    // a phrase is taught in one place: not by two lines, and not if the Phrasebook has it already (another module's LEX phrase, or one
+    // of its alternatives). Compared as plain text without punctuation or spaces, so different tokens still match, and in ja by its kana
+    // reading too (塵 / ちり, 物 / もの, お座り / おすわり)
+    const PH_P = /[\s。！？、，…!?,.「」『』“”"]/g;
+    const phKeys = src => { const k = [keyOf(src, l).replace(PH_P, '')]; if (l === 'ja') k.push(readingOf(src, l).replace(PH_P, '')); return [...new Set(k.filter(Boolean))]; };
+    const phHave = new Map(), seenPh = new Map();
+    if (lexOK()) for (const id of LEX.ids()) {
+      if (!/^ph\./.test(id) || /^ph\.ql\./.test(id)) continue;
+      const it = LEX.item(id); if (!it || typeof it[l] !== 'string' || !it[l]) continue;
+      const alt = it.alt ? (Array.isArray(it.alt) ? it.alt : it.alt[l]) : null;
+      for (const a of [it[l]].concat(Array.isArray(alt) ? alt : [])) for (const k of phKeys(a)) if (!phHave.has(k)) phHave.set(k, id);
+    }
     const seenW = new Map(), lineIds = new Set();
     for (const line of lines) {
       const at = line.id;
@@ -1148,6 +1226,11 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
           val(x.t, pat); txt(x.en, `${pat}: en`);
           const pk = keyOf(x.t, l).replace(/[。！？、，…]/g, '');
           if (pk && !steps.some(s => stepTexts(s, l).some(t => keyOf(t, l).replace(/[。！？、，…]/g, '').includes(pk)))) wa(`${pat}: it isn’t said in the chapter`);
+          if (typeof x.t === 'string' && x.t.trim()) {
+            const ks = phKeys(x.t), twice = ks.map(k => seenPh.get(k)).find(Boolean), pb = ks.map(k => phHave.get(k)).find(Boolean);
+            if (twice) add(`${pat} «${x.t}»: another line teaches it too (${twice})`); else ks.forEach(k => seenPh.set(k, `${line.id} ch${ch.n} phrase k${x.k}`));
+            if (pb) add(`${pat} «${x.t}»: the Phrasebook has it already (${pb})`);
+          }
         });
         if (ch.keep != null) {
           if (ch.n !== 5) wa(`${cat}: a keepsake (keep) is chapter 5’s`);
