@@ -167,7 +167,9 @@ const READER = (() => {
       chunks.forEach((ch, i) => {
         const pun = CJ_PUNCT.test(ch), hon = jr && CJ_HONOR.has(cjBase(ch));
         const name = jr && !pun && !hon && i + 1 < chunks.length && CJ_HONOR.has(cjBase(chunks[i + 1]));
-        const h = CJK.html(ch, { lang: l, cap: cap || name });
+        // (pinyin / rōmaji: punctuation as a line shows it, «……» → «…», “ ” → " ", ——→ —: CJK.html leaves a chunk without a CJK
+        // character as it is, and a line's punctuation goes through asciiPunct with its words)
+        const h = CJK.html(roman && pun && CJK.asciiPunct ? CJK.asciiPunct(ch) : ch, { lang: l, cap: cap || name });
         if (roman && i && !prevOpen && (!pun || CJ_OPEN.test(ch))) out += hon && prevName ? '-' : ' ';
         prevOpen = CJ_OPEN_END.test(ch); prevName = name;
         out += pun ? h : `<span class="rd-w" data-src="${esc(ch)}">${h}</span>`;

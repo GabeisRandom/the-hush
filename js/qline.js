@@ -100,10 +100,13 @@ const QLINE = (() => {
   const keyOf = (src, l) => { try { return CJK.plain(str(src), { lang: l, mode: 'chars' }).replace(/\s/g, ''); } catch (e) { return str(src).replace(/\s/g, ''); } };
   const romanOf = (src, l, o) => { try { return CJK.roman(str(src), Object.assign({ lang: l }, o || {})); } catch (e) { return ''; } };
   const mimoName = () => { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; };
-  const EN = s => E(str(s).replace(/\{mimo\}/g, mimoName()));
+  // English for the screen: {mimo} filled in, and any words written plainly in it as the mode shows them (CJK.enText: «sān yàng»
+  // in pinyin mode, the characters in character mode). ENs: as text (a header, a toast, a menu row)
+  const ENs = s => { const t = str(s).replace(/\{mimo\}/g, mimoName()); try { return CJK.enText(t, LANG()); } catch (e) { return t; } };
+  const EN = s => E(ENs(s));
   const mimoTag = l => (mimoName() === 'Mimo' ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : mimoName());
   // English with characters in it (a question, a tip): GRAM's renderer, else as it is
-  const mixed = (s, l) => { try { if (typeof GRAM !== 'undefined' && GRAM._ && GRAM._.t && GRAM._.t.mixedHTML) return GRAM._.t.mixedHTML(str(s), null, l); } catch (e) { /* */ } return EN(s); };
+  const mixed = (s, l, o) => { try { if (typeof GRAM !== 'undefined' && GRAM._ && GRAM._.t && GRAM._.t.mixedHTML) return GRAM._.t.mixedHTML(str(s), null, l, o); } catch (e) { /* */ } return EN(s); };
   const save = () => { const g = G(); if (g && g.save) { try { g.save(); } catch (e) { /* (storage blocked) */ } } };
   const toast = m => { try { UI.toast(m); } catch (e) { /* */ } };
 
@@ -166,6 +169,12 @@ const QLINE = (() => {
       met: metSt('school'), meet: setSt('school'), at: roomAt('SCHOOL') },
   };
   const hostName = (id, l) => { const H = HOSTS[id]; return H ? (H.name[l] ? plain(H.name[l], l) : H.en) : id; };
+  // a host in English text (hints, the quest log, «talk to…»): the name in the language and the script mode, with the English after
+  // it when that says something else: «Bái yéye (the librarian)», «梅奶奶 (Grandma Mei)»; «Otoha», «Mori-sensei», «Xiǎoyú» alone, and
+  // «Shige-san», «Kamei-san» (not «Kamei-san (Mr. Kamei)»: a -san or a Mr. says nothing new)
+  const flatName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const coreName = s => flatName(String(s || '').replace(/-(san|kun|chan|sama|sensei|senpai)$/i, '').replace(/^(Mr|Mrs|Ms|Miss|Dr)\.?\s+/i, ''));
+  const hostLabel = (id, l) => { const H = HOSTS[id]; if (!H) return id; const n = hostName(id, l); return n && coreName(n) !== coreName(H.en) ? `${n} (${H.en})` : (n || H.en); };
   const sealOf = line => { const H = HOSTS[line.host], s = line.seal || (H && (typeof H.seal === 'string' ? H.seal : H.seal && H.seal[line.lang])); return s || (line.lang === 'ja' ? '話' : '话'); };
   // a story / town NPC by its id: the story's own (Rosa, Bruno…), or one of Alba's, Molinar's or Remanso's people
   function npcAt(id) {
@@ -203,7 +212,7 @@ const QLINE = (() => {
     if (isDone(line, n)) return { k: 'done', best: peekS(line).ch[n].best };
     if (n > 1 && !isDone(line, n - 1)) return { k: 'after', why: `after chapter ${n - 1}` };
     const H = HOSTS[line.host];
-    if (n === 1 && H && !H.met(s)) return { k: 'locked', why: `after you meet ${H.en}` };
+    if (n === 1 && H && !H.met(s)) return { k: 'locked', why: `after you meet ${hostLabel(line.host, line.lang)}` };
     const gt = GATES[gateOf(ch)];
     if (gt && !gt.ok(s)) return { k: 'locked', why: `after ${gt.en}` };
     return { k: 'open' };
@@ -226,7 +235,7 @@ const QLINE = (() => {
   const goName = (line, go) => {
     const l = line.lang;
     if (go && typeof go === 'object') return go.label || 'the spot';
-    if (HOSTS[go]) return HOSTS[go].en;
+    if (HOSTS[go]) return hostLabel(go, l);
     const c = line.cast && line.cast[go]; return (c && c.en) || go;
   };
 
@@ -650,10 +659,12 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     return res;
   }
   // pick one (number keys or click): a wrong one is marked and you pick again; a second miss shows the right one (D). With two options
-  // the first miss does: the one left is the answer, so there's no second try to grade
+  // the first miss does: the one left is the answer, so there's no second try to grade. o.shape: a question about how characters
+  // look (朋 is 月 + 月): in pinyin / rōmaji mode too, its options and its why show the characters, with the reading over them
   async function choose(R, opts, a, o = {}) {
     const l = R.l, P = R.P, order = shuffle(opts.map((_, i) => i)), right = order.indexOf(a), t0 = Date.now();
-    P.body.innerHTML = `${o.top || ''}<div class="sc-opts gr-opts${opts.every(x => !isNote(x)) ? ' en' : ''}">${order.map((oi, k) => `<button class="sc-opt gr-opt" data-k="${k}"><kbd>${k + 1}</kbd><span class="tx">${isNote(opts[oi]) ? jh(opts[oi], l) : mixed(opts[oi], l)}</span></button>`).join('')}</div><div class="sc-note gr-why"></div>`;
+    const so = o.shape && cmode(l) !== 'chars' ? { mode: 'chars', ruby: 'always' } : undefined;
+    P.body.innerHTML = `${o.top || ''}<div class="sc-opts gr-opts${opts.every(x => !isNote(x)) ? ' en' : ''}">${order.map((oi, k) => `<button class="sc-opt gr-opt" data-k="${k}"><kbd>${k + 1}</kbd><span class="tx">${isNote(opts[oi]) ? jh(opts[oi], l, so) : mixed(opts[oi], l, so)}</span></button>`).join('')}</div><div class="sc-note gr-why"></div>`;
     P.foot.innerHTML = `<span>1–${order.length} or click to pick${o.peek ? ' · S: show the words' : ''}</span><span>${o.peek ? '<button class="sc-btn light ql-peek">Show the words</button>' : ''}</span>`;
     wire(R, P.body); if (o.wire) o.wire(P.body);
     const btns = [...P.body.querySelectorAll('.gr-opt')], why = P.body.querySelector('.gr-why');
@@ -669,13 +680,13 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
           done = true; btns[k].classList.add('right'); btns.forEach((b, j) => { if (j !== k) b.classList.add('dim'); b.disabled = true; });
           const letter = down(misses ? 'B' : 'S', peeked ? 2 : 0);
           snd('review'); cheer(R, true);
-          why.innerHTML = `<span class="gr-grade ${letter}">${letter}</span>${o.why ? mixed(o.why, l) : ''}${cardsBox(R, o.cardsSrc)}`; wire(R, why);
+          why.innerHTML = `<span class="gr-grade ${letter}">${letter}</span>${o.why ? mixed(o.why, l, so) : ''}${cardsBox(R, o.cardsSrc)}`; wire(R, why);
           res({ letter, misses, ms: Date.now() - t0 }); return;
         }
         misses++; btns[k].classList.add('wrong'); btns[k].disabled = true; snd('wrong'); cheer(R, false);
         if (misses >= Math.min(2, btns.length - 1)) {
           done = true; btns[right].classList.add('right'); btns.forEach((b, j) => { if (j !== right && !b.classList.contains('wrong')) b.classList.add('dim'); b.disabled = true; });
-          why.innerHTML = `<span class="gr-grade D">D</span>${o.why ? mixed(o.why, l) : 'The right one is marked. Read it once, then go on.'}${cardsBox(R, o.cardsSrc)}`; wire(R, why);
+          why.innerHTML = `<span class="gr-grade D">D</span>${o.why ? mixed(o.why, l, so) : 'The right one is marked. Read it once, then go on.'}${cardsBox(R, o.cardsSrc)}`; wire(R, why);
           res({ letter: 'D', misses, ms: Date.now() - t0 }); return;
         }
         why.innerHTML = '<span class="no">✗</span> Not that one. Pick again!';
@@ -698,7 +709,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   }
   async function tPick(R, ch, s) {
     const it = s.pick, l = R.l;
-    const r = await choose(R, it.opts, it.a, { top: taskTop('Pick one', it.q, l), why: it.why, cardsSrc: isNote(it.opts[it.a]) ? it.opts[it.a] : '' });
+    const r = await choose(R, it.opts, it.a, { top: taskTop('Pick one', it.q, l), why: it.why, shape: !!it.shape, cardsSrc: isNote(it.opts[it.a]) ? it.opts[it.a] : '' });
     if (!r.quit) R.kit.speak(isNote(it.opts[it.a]) ? it.opts[it.a] : '');
     return r;
   }
@@ -730,7 +741,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     const steps = ch.steps || [], l = R.l;
     // (one dot per thing you do: the tasks, and the errands unless it's practice; the scene lines between them don't count)
     const beat = x => !!x && x.t == null && !(o.practice && x.go != null), beats = Math.max(1, steps.filter(beat).length), beatAt = i => steps.slice(0, i).filter(beat).length;
-    R.head(`${plain(R.line.title, l, { cap: false })} · ${o.practice ? 'Practice' : `Chapter ${ch.n}`}`, `${plain(ch.title, l, { cap: false })} · ${str(ch.en)}`);
+    R.head(`${plain(R.line.title, l, { cap: false })} · ${o.practice ? 'Practice' : `Chapter ${ch.n}`}`, `${plain(ch.title, l, { cap: false })} · ${ENs(ch.en)}`);
     for (let i = o.from || 0; i < steps.length; i++) {
       const s = steps[i]; if (!s) continue;
       R.kit.dots(beats, beatAt(i));
@@ -769,7 +780,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       L.cur = { n: ch.n, at: r.errand + 1, go: true, letters: R.letters.slice(), met: [...R.met] };
       save();
       const nx = await errandScreen(R, ch, s);
-      toast(`◆ ${str(s.why).replace(/\{mimo\}/g, mimoName())}`);
+      toast(`◆ ${ENs(s.why)}`);
       return { errand: s, quit: !!(nx && nx.quit), log: R.log };
     }
     return finish(R, ch, practice);
@@ -789,14 +800,14 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       if (ph.length) gifts.push(`${ph.length} new phrase${ph.length > 1 ? 's' : ''} in your Phrasebook`);
       if (ch.keep && ch.keep[l]) {
         const g = G(); g.state.bag = g.state.bag || {}; g.state.bag[keepId(line)] = 1; expose(keepId(line));
-        const k = `Key item: ${plain(ch.keep[l], l)} (${str(ch.keep.en)})`; gifts.push(k); toast(k);
+        const k = `Key item: ${plain(ch.keep[l], l)} (${ENs(ch.keep.en)})`; gifts.push(k); toast(k);
       }
       try { const g = G(), M = g.sim.mimo; M.happy = 1.5; g.w3d.fx.sparkle(M.x, M.ry + 0.8, M.z, 18); } catch (e) { /* (no Mimo in view) */ }
     }
     save();
     const nx = nextN(line), st = nx ? status(line, nx) : null;
-    // (the host by name, in the language and the script mode: 白爷爷 / Bái yé ye, not «the librarian»)
-    const after = practice ? 'Practice keeps your best letter.' : !nx ? 'That’s the whole story so far.' : st.k === 'open' ? `Chapter ${nx} is open: talk to ${HOSTS[line.host] ? hostName(line.host, l) : 'them'} again.` : st.why ? `Chapter ${nx} comes ${st.why}.` : '';
+    // (the host by name, in the language and the script mode: «白爷爷 (the librarian)» / «Bái yéye (the librarian)»; hostLabel)
+    const after = practice ? 'Practice keeps your best letter.' : !nx ? 'That’s the whole story so far.' : st.k === 'open' ? `Chapter ${nx} is open: talk to ${HOSTS[line.host] ? hostLabel(line.host, l) : 'them'} again.` : st.why ? `Chapter ${nx} comes ${st.why}.` : '';
     R.head(`${plain(line.title, l, { cap: false })} · ${practice ? 'Practice' : `Chapter ${ch.n}`}`, practice ? 'Practiced!' : 'Chapter done!');
     const words = (ch.words || []).filter(Array.isArray).map(w => `<span class="sc-word"><span class="wbig">${jh(w[1], l, { cap: false })}</span><span>${EN(w[2])}</span></span>`).join('');
     R.P.body.innerHTML = `<div class="ql-end"><div class="sc-q">${jh(ch.title, l, { cap: false })}<small>${EN(ch.en)}</small></div>`
@@ -826,7 +837,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     const ch = chapterOf(line, n); if (!ch) return Promise.resolve(false);
     if (o.practice ? !isDone(line, n) : !o.resume && status(line, n).k !== 'open') return Promise.resolve(false);
     const R = host(SCHOOL.kit, true, line);
-    R.open(plain(line.title, line.lang, { cap: false }), str(ch.en));
+    R.open(plain(line.title, line.lang, { cap: false }), ENs(ch.en));
     return runChapter(R, ch, o).catch(e => { console.error('[qline] chapter', e); return { error: true }; })
       .finally(() => { R.done(); if (!R.closed) { try { SCHOOL.kit.close(); } catch (e) { /* */ } } });
   }
@@ -854,9 +865,9 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     if (a.kind === 'locked') { const st = status(line, a.n); toast(`${plain(line.title, line.lang, { cap: false })}, chapter ${a.n}: later, ${st.why || 'not yet'}.`); return false; }
     if (a.kind === 'errand' && es) {
       try { G().sim.lock = 1; } catch (e) { /* */ }
-      const v = await UI.choose(str(es.label || 'The errand'), [{ label: 'Where do I go?', sub: str(es.why), value: 'where' }, { label: 'Start the chapter over', sub: 'from its first line', value: 'over' }]);
+      const v = await UI.choose(ENs(es.label || 'The errand'), [{ label: 'Where do I go?', sub: ENs(es.why), value: 'where' }, { label: 'Start the chapter over', sub: 'from its first line', value: 'over' }]);
       try { G().sim.lock = 0; } catch (e) { /* */ }
-      if (v === 'where') { toast(`◆ ${str(es.why).replace(/\{mimo\}/g, mimoName())}`); try { QUESTS.track('ql.' + line.id, 'user'); } catch (e) { /* */ } return false; }
+      if (v === 'where') { toast(`◆ ${ENs(es.why)}`); try { QUESTS.track('ql.' + line.id, 'user'); } catch (e) { /* */ } return false; }
       if (v === 'over') { S(line).cur = null; save(); return open(line.id, L.cur ? L.cur.n : nextN(line)); }
     }
     return false;
@@ -865,7 +876,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   // ------------------------------------------------------------ a host's rows: QLINE.rows(hostId) → [{ label, sub, value }] for its
   // UI.choose menu; value.run() plays it (value.ql says what it is). [] outside zh / ja, or with no line for this host.
   const T = line => plain(line.title, line.lang, { cap: false });
-  const mk = (line, kind, label, sub, n) => { const a = { kind, line: line.id, n }; return { label, sub: str(sub).replace(/\{mimo\}/g, mimoName()), value: { ql: a, run: () => act(a) } }; };
+  const mk = (line, kind, label, sub, n) => { const a = { kind, line: line.id, n }; return { label: ENs(label), sub: ENs(sub), value: { ql: a, run: () => act(a) } }; };
   function rows(hostId) {
     const out = [];
     try {
@@ -902,7 +913,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       R.seal();
       let pick = list[0];
       if (list.length > 1) {
-        R.head(`${HOSTS[hostId].en}’s stories`, '');
+        R.head(`${hostName(hostId, line0.lang)}’s stories`, '');
         const items = list.map(r => r.label);
         const r = await choose(R, items, -1, { top: '<div class="sc-q">Which one?</div>', pickAny: true });
         if (!r || r.quit) return 'menu';
@@ -911,7 +922,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       const a = pick.value.ql, line = BY.get(a.line), L = peekS(line);
       R.line = line; R.l = line.lang; R.seal();
       if (a.kind === 'locked') { toast(`${pick.label}: ${pick.sub}`); return 'menu'; }
-      if (a.kind === 'errand') { const es = errandStep(line, L && L.cur); toast(`◆ ${str(es ? es.why : '').replace(/\{mimo\}/g, mimoName())}`); return 'menu'; }
+      if (a.kind === 'errand') { const es = errandStep(line, L && L.cur); toast(`◆ ${ENs(es ? es.why : '')}`); return 'menu'; }
       let n = a.n; const o = {};
       if (a.kind === 'resume') { o.resume = true; n = L.cur.n; }
       if (a.kind === 'replay') {
@@ -931,10 +942,10 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   let INIT = false;
   function qText(line, ch) {
     const L = peekS(line), cur = L && L.cur, es = errandStep(line, cur), H = HOSTS[line.host], title = `«${plain(ch.title, line.lang, { cap: false })}»`;
-    if (isDone(line, ch.n)) return `Chapter ${ch.n} ${title}: ${str(ch.en)}`;
-    if (es && cur.n === ch.n) return `Chapter ${ch.n}: ${str(es.why)}`;
+    if (isDone(line, ch.n)) return `Chapter ${ch.n} ${title}: ${ENs(ch.en)}`;
+    if (es && cur.n === ch.n) return `Chapter ${ch.n}: ${ENs(es.why)}`;
     const st = status(line, ch.n);
-    if (st.k === 'open') return `Chapter ${ch.n} ${title}: talk to ${H ? H.en : 'them'}`;
+    if (st.k === 'open') return `Chapter ${ch.n} ${title}: talk to ${H ? hostLabel(line.host, line.lang) : 'them'}`;
     return `Chapter ${ch.n} ${title}: later, ${st.why || 'after the chapter before it'}`;
   }
   function qTarget(line, ch) {
@@ -967,7 +978,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
   function waitAt(line, ch) {
     const g = G(), s = g && g.state, H = HOSTS[line.host], gt = gateOf(ch), ok = p => p && isFinite(p.x) && isFinite(p.z);
     if (!s || status(line, ch.n).k !== 'locked') return null;
-    const hostAt = h => { try { const p = h.at(); return ok(p) ? { at: p, who: h.en } : null; } catch (e) { return null; } };
+    const hostAt = h => { try { const p = h.at(); return ok(p) ? { at: p, who: hostLabel(line.host, line.lang) } : null; } catch (e) { return null; } };
     if (H && ch.n === 1 && !H.met(s)) return hostAt(H);
     if (gt === 'v.arrive') return H ? hostAt(H) : null;
     if (STORY_GATES.includes(gt)) {
@@ -975,7 +986,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     }
     const W = WAIT[gt]; if (!W) return null;
     const of = nm => { const ln = BY.get(`${line.lang}.${nm}`); return ln && ln !== line ? ln : null; };
-    const who = ln => (HOSTS[ln.host] ? HOSTS[ln.host].en : str(ln.host));
+    const who = ln => (HOSTS[ln.host] ? hostLabel(ln.host, ln.lang) : str(ln.host));
     for (const nm of W[0] || []) { const ln = of(nm), p = ln ? playAt(ln) : null; if (ok(p)) return { at: p, who: who(ln) }; }
     const Y = g.sim && g.sim.you; let best = null, bd = Infinity;
     for (const nm of W[1] || []) {
@@ -988,18 +999,18 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     const H = HOSTS[line.host] || { en: str(line.host), where: 'in Alba' };
     const q = {
       id: 'ql.' + line.id, kind: 'side', ql: line.id,
-      get title() { return str(line.en) || T(line); },
-      get giver() { return `${H.en}, ${H.where}`; },
+      get title() { return ENs(line.en) || T(line); },
+      get giver() { return `${HOSTS[line.host] ? hostLabel(line.host, line.lang) : H.en}, ${H.where}`; },
       started: s => !!(s && s.lang === line.lang && s.ql && s.ql[line.lang] && s.ql[line.lang][line.id]),
       steps: (line.chapters || []).filter(Boolean).map(ch => ({
         get text() { return qText(line, ch); },
-        get why() { return `${str(line.en)}, chapter ${ch.n}: ${str(ch.en)}.`; },
+        get why() { return `${ENs(line.en)}, chapter ${ch.n}: ${ENs(ch.en)}.`; },
         done: s => !!(s && s.ql && s.ql[line.lang] && s.ql[line.lang][line.id] && s.ql[line.lang][line.id].ch && s.ql[line.lang][line.id].ch[ch.n]),
         target: () => qTarget(line, ch),
         get hint() {
           const L = peekS(line), es = errandStep(line, L && L.cur);
           if (es) return `{mimo} points the way to ${goName(line, es.go)}.`;
-          const st = status(line, ch.n); if (st.k === 'open') return `{mimo} points the way to ${H.en}.`;
+          const st = status(line, ch.n); if (st.k === 'open') return `{mimo} points the way to ${HOSTS[line.host] ? hostLabel(line.host, line.lang) : H.en}.`;
           // (waiting: what for, and where that happens when there's a clear place)
           const w = waitAt(line, ch), why = str(st.why || 'after the chapter before it');
           return w ? (w.who === 'the story' ? `{mimo} points the way the story goes: this chapter comes ${why}.` : `{mimo} points the way to ${w.who}: this chapter comes ${why}.`) : `{mimo} waits with you: this chapter comes ${why}.`;
@@ -1027,7 +1038,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     for (const line of LINES) {
       if (line.lang !== l) continue;
       const L = peekS(line), es = errandStep(line, L && L.cur);
-      if (es && typeof es.go === 'string' && !HOSTS[es.go] && es.go === it.who) out.push({ label: str(es.label || `${line.en}: the errand`), sub: str(es.why).replace(/\{mimo\}/g, mimoName()), run: () => resume(line.id) });
+      if (es && typeof es.go === 'string' && !HOSTS[es.go] && es.go === it.who) out.push({ label: ENs(es.label || `${line.en}: the errand`), sub: ENs(es.why), run: () => resume(line.id) });
     }
     return out.length ? out : null;
   }
@@ -1048,7 +1059,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
           const g = G(), Y = g && g.sim && g.sim.you; if (!Y) continue;
           if (own === null) { try { own = (typeof STORY !== 'undefined' && STORY._test && STORY._test.interactables && STORY._test.interactables()) || []; } catch (e) { own = []; } }
           const t = own.find(it => it && it.who === go && it.label === 'Talk' && Math.hypot(it.x - Y.x, it.z - Y.z) < it.r);
-          if (t) out.push({ x: Y.x, z: Y.z, r: 1, label: str(es.label || 'Talk'), run: () => resume(line.id) });
+          if (t) out.push({ x: Y.x, z: Y.z, r: 1, label: ENs(es.label || 'Talk'), run: () => resume(line.id) });
         }
       }
       return out;
@@ -1061,7 +1072,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
     for (const line of LINES) {
       if (line.lang !== l) continue;
       const L = peekS(line), es = errandStep(line, L && L.cur); if (!es) continue;
-      out.push({ line: line.id, go: es.go, label: str(es.label || ''), why: str(es.why).replace(/\{mimo\}/g, mimoName()), run: () => resume(line.id) });
+      out.push({ line: line.id, go: es.go, label: ENs(es.label || ''), why: ENs(es.why), run: () => resume(line.id) });
     }
     return out;
   }
@@ -1083,7 +1094,7 @@ body #sc-panel .ql-menu { display: flex; flex-direction: column; gap: 6px; width
       if (!wanted(hid) || SCHOOL.extras.some(x => x && x.id === id)) continue;
       const one = () => rows(hid);
       SCHOOL.extras.push({ id, key: 'S', lang: HOSTS[hid].langs[0],          // (S: stories. The list has B C H K Q, G grammar, T tones)
-        label: () => { const r = one(); return r.length === 1 ? r[0].label : `${HOSTS[hid].en}’s stories`; },
+        label: () => { const r = one(); return r.length === 1 ? r[0].label : `${hostName(hid, LANG())}’s stories`; },
         sub: () => { const r = one(); return !r.length ? 'Nothing waiting right now' : r.length === 1 ? r[0].sub : r.map(x => x.label).join(' · '); },
         ok: () => one().length > 0, run: kit => schoolRun(kit, hid) });
     }

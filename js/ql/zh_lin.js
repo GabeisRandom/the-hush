@@ -64,7 +64,7 @@ QLINE.add({
         { who: 'lin', t: '[梅花|méi huā] ！ [你|nǐ] [选|xuǎn] [得|de] [真|zhēn] [好|hǎo] 。 [我们|wǒ men] [把|bǎ] [它|tā] [夹|jiā] [在|zài] [词典|cí diǎn] [里|lǐ] 。', en: 'Plum blossom! You chose well. Let’s press it inside the dictionary.' },
         { who: 'lin', t: '[你|nǐ] [知道|zhī dào] [吗|ma] ？ [科莱特|Kē lái tè] [的|de] [第一|dì yī] [封|fēng] [信|xìn] [里|lǐ] ， [有|yǒu] [一|yī] [个|gè] [字|zì] [写|xiě] [错|cuò] [了|le] 。', en: 'Do you know? In Colette’s very first letter, one character was written wrong.' },
         { who: 'lin', t: '[她|tā] [把|bǎ] 「 [朋友|péng you] 」 [写|xiě] [成|chéng] [了|le] 「 [明|míng] [友|yǒu] 」 ： [一|yī] [个|gè] [日|rì] [一|yī] [个|gè] [月|yuè] ， [不是|bù shì] [两|liǎng] [个|gè] [月|yuè] 。', en: 'She wrote 朋友 as 明友: a sun and a moon, instead of two moons.' },
-        { pick: { q: 'Which character is two moons side by side?', opts: ['[朋|péng]', '[明|míng]', '[林|lín]'], a: 0,
+        { pick: { q: 'Which character is two moons side by side?', opts: ['[朋|péng]', '[明|míng]', '[林|lín]'], a: 0, shape: true,
           why: '朋 is 月 + 月, two moons. 明 is 日 + 月, sun and moon (bright). 林 is 木 + 木, two trees.' } },
         { who: 'lin', t: '[我|wǒ] [一直|yī zhí] [没有|méi yǒu] [改|gǎi] 。 「 [明|míng] [友|yǒu] 」 [也|yě] [很|hěn] [好|hǎo] [啊|a] ： [一|yī] [个|gè] [明亮|míng liàng] [的|de] [朋友|péng you] ！', en: 'I never corrected it. 明友 is lovely too: a bright friend!' },
         { who: 'lin', t: '[四十|sì shí] [年|nián] [了|le] ， [我们|wǒ men] [一直|yī zhí] [在|zài] [信|xìn] [里|lǐ] [聊天|liáo tiān] 。 [语言|yǔ yán] [不|bù] [一样|yī yàng] ， [心|xīn] [是|shì] [一样|yī yàng] [的|de] 。', en: 'For forty years we’ve been chatting in our letters. Our languages are different; our hearts are the same.' },

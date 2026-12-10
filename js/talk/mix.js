@@ -10,7 +10,8 @@
 // eaten, eating), checked against the form it has in the language (comí ↔ ate, not "did … eat"). A match that isn't sure
 // (two candidates, a count that doesn't line up, a helper verb in the way) leaves the English.
 //   MIX.line(t, en, o) → { full, html, en, under, parts }   o: { key, force (ids taught just now), count (note the woven
-//        words: once per line said), noFull, pos (the parts of speech that may swap) }
+//        words: once per line said), noFull, whole (always whole in the language, whatever the weave: a scene that is, as the
+//        ticket clerk's in zh / ja), pos (the parts of speech that may swap) }
 //   MIX.html(t, en, o) · MIX.parts(t, en, o) · MIX.tlHTML(t, mark) · MIX.note(parts)
 //   MIX.newWords(t, o) → the words of a line you haven't met yet (DICT.level < 2, not taught): what to pre-teach
 //   MIX.known(id) · MIX.mode(entry) · MIX.taught(id) (you used a pre-taught word right) · MIX.isTaught(id) · MIX.words(t)
@@ -1248,7 +1249,7 @@ const MIX = (() => {
     if (!t) return { full: false, html: E(en), en, under: false, parts: [{ s: en }], say: '' };
     if (!en || !ok()) return fallback;
     try {
-      const w = W(), full = !o.noFull && UI.fullLine(o.key || t, w);
+      const w = W(), full = !!o.whole || (!o.noFull && UI.fullLine(o.key || t, w));
       if (full) {
         const force = o.force instanceof Set ? o.force : new Set(o.force || []), mark = new Map();
         if (force.size) for (const x of words(t)) if (force.has(x.id)) mark.set(x.id, glossIn(x, t, en));

@@ -83,7 +83,13 @@ const RADIO = (() => {
     interactables() {
       if (!G || !OUT || OUT.broken || !on() || !G.state.flags.hatched) return [];
       // (r 1.1, a step from the table: you listen standing at it. Hugo sweeps the street about 1.3 m west of OUT.at, and a wider reach,
-      // further out, took his Talk when you walked up to him from the east)
+      // further out, took his Talk when you walked up to him from the east. Facing away from the table, it's his Talk you want: the
+      // radio offers nothing then, so the nearest is no longer the radio's spot behind you. 2026-12-09)
+      const Y = G.sim && G.sim.you;
+      if (Y && typeof Y.yaw === 'number') {
+        const dx = SPOT.x - Y.x, dz = SPOT.z - Y.z, d = Math.hypot(dx, dz);
+        if (d > 0.3 && (Math.sin(Y.yaw) * dx + Math.cos(Y.yaw) * dz) / d < -0.25) return [];      // (side-on: still the nearest wins)
+      }
       return [{ x: OUT.at.x, z: OUT.at.z, r: 1.1, label: 'Listen', run: () => tune('inn') }];
     },
   };

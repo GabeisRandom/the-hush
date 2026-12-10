@@ -299,7 +299,7 @@ const CJK = (() => {
     + '[磨坊镇|Mò fáng zhèn] [静水村|Jìng shuǐ cūn] [镜湖|Jìng hú] [寂静|Jì jìng] [古塔|gǔ tǎ]',
     ja: 'ミモ ロサ ブルーノ ノア マルタ ウーゴ シロ マルガ マリーナ バルトロ ラロ モルガナ ダンテ ポー オーロラ アルバ モリナール レマンソ '
     + '[鏡湖|かがみこ] [静寂|せいじゃく] [古|ふる]い [塔|とう] '
-    + '[拝見|はいけん]' };          // (拝見 is no name: a word read without brackets before any line registers it; Chapter 5 registers its lines only as they're shown)
+    + '[拝見|はいけん] [甲斐|かい] [姪|めい] [藍|あい] [鵜|う]' };          // (拝見 is no name: a word read without brackets before any line registers it; Chapter 5 registers its lines only as they're shown. 甲斐 … 鵜: kanji a gloss shows in English, «niece (姪)», that no line writes alone: CJK.enText)
   let scanned = false, lexN = -1;
   function ensure() {
     if (!scanned) {
@@ -591,6 +591,103 @@ const CJK = (() => {
   const roman = (src, o = {}) => plain(src, Object.assign({}, o, { mode: 'roman' }));
   const chars = (src, o = {}) => plain(src, Object.assign({}, o, { mode: 'chars' }));
 
+  // English with words in it written plainly, without brackets (a gloss «kind, sort (三样: three kinds)», a note «服 is “to
+  // give in to”»), as the mode shows it: in pinyin / rōmaji mode each run of characters, kana and their punctuation reads word
+  // by word («sān yàng», «ni kurabete»), in character mode the text stays as it is. The words and their readings in context are
+  // the dictionary pack's (DICT: 葡萄 pú tao, 来ない こない, 与えないで あたえないで), else this module's. A character nothing can
+  // read stays as it is. 2026-12-09 (the leftovers of 21.36)
+  const EN_RUN = /[\u3001-\u3003\u3005-\u3007\u3008-\u3011\u301c\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f\uff5e]+/g;
+  const EN_WORDY = /[\u3005-\u3007\u3040-\u30fa\u30fc-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  const enMemo = new Map();
+  const notaOf = (s, r) => (r && r !== s && [...s].some(isHan) ? `[${s}|${r}]` : s);
+  const ZH_LIGHT = new Set([...'的了吗呢吧啊么着过们得地子']), TONED = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
+  // (zh: a character standing alone that the pack only knows from a word with a light tone, 服 from 衣服 «fu»: its toned reading)
+  const toned = c => { const e = D.zh.chars.get(c); let b = '', n = 0; if (e) for (const k in e) if (TONED.test(k) && e[k] > n) { n = e[k]; b = k; } return b; };
+  // readRun(run, l): characters written plainly → the notation, word by word ('に比べて' → 'に [比|くら]べて', '三样' → '[三|sān] [样|yàng]').
+  // Where the game's own text has a longer word than the pack's, the game's wins: its names and its readings ([晚霞镇|Wǎn xiá zhèn],
+  // [夜市|よいち], not 夜 + 市 よる いち)
+  const JA_TEIRU = /([てで])(い(?:ます|ません|ました|ませんでした|る|ない|なかった|た|て))$/, JA_DESU = /^(.+?)(です|でした|でしょう)$/;
+  function readRun(run, l) {
+    const segN = g => {
+      const c = [...g.s];
+      if (l !== 'zh' || !g.r || g.r.split(' ').length === c.length) return notaOf(g.s, g.r);
+      return c.map(x => notaOf(x, topReading(x))).join(' ');      // (a reading that doesn't fit the word: each character's own)
+    };
+    const own = t => lookup(t, l).map(segN).join(l === 'zh' ? ' ' : '');
+    // (zh: a character outside any word the pack knows takes its toned reading, where the pack or the game's own count would give
+    // the light one a word gave it: 服 «fú», not «fu»; 明友 (a misspelling of 朋友) «míng yǒu», not «míng you». The light particles
+    // keep theirs. 2026-12-09)
+    const retone = s => (l === 'zh' ? s.replace(/\[([^\]|])\|([a-zü]+)\]/g, (m0, c) => { const t = !ZH_LIGHT.has(c) && toned(c); return t ? `[${c}|${t}]` : m0; }) : s);
+    let P = null, W = null;
+    if (typeof DICT !== 'undefined' && DICT.pack) { try { P = DICT.pack(l); if (P && P.analyze) W = P.analyze(run).words; } catch (e) { W = null; } }
+    if (!W) return retone(own(run));
+    const fromW = w => {
+      if (!w.src || !/\[/.test(w.src)) return own(w.t);
+      if (l === 'zh' && !w.id) return retone(w.src);
+      // (ja: an adverb's に and a な-adjective's な stand apart, as the lines write them: 最後 に, 妙 な; 大きな stays one word)
+      if (l === 'ja' && /[にな]$/.test(w.t) && w.t.length > 1 && P.entries && P.entries.has('ja:' + w.t.slice(0, -1))) return w.src.replace(/([にな])$/, ' $1');
+      return w.src;
+    };
+    const ch = [...run], WD = D[l].words;
+    let out = [];
+    if (ch.length !== run.length) out = W.map(fromW);      // (a character outside the BMP: the pack's offsets are its own)
+    else {
+      const at = new Map(W.map(w => [w.s, w]));
+      for (let i = 0; i < ch.length;) {
+        const w = at.get(i), wl = w ? w.e - w.s : 0;
+        let g = null;
+        for (let k = Math.min(10, ch.length - i); k > Math.max(1, wl) && !g; k--) { const piece = ch.slice(i, i + k).join(''), e = WD.get(piece); if (e) g = { s: piece, r: e.r, n: k }; }
+        if (g) { out.push(segN(g)); i += g.n; continue; }
+        if (w && wl > 0) { out.push(fromW(w)); i = w.e; continue; }
+        out.push(retone(own(ch[i]))); i++;
+      }
+    }
+    if (l === 'ja') {
+      // (a grammar fragment after 〜 is where the pack guesses worst: «〜ませんか» ま + せん, «〜たことが» たこ + と; a て-form + いる
+      // is one word to the pack but two in the lines, 洗って います; です stands apart, いい です; ありました + ら is one word)
+      out = out.flatMap(t => { const x = t.replace(JA_TEIRU, '$1 $2'), d = JA_DESU.exec(x); return (d && !/\|[^\]]*$/.test(d[1]) ? `${d[1]} ${d[2]}` : x).split(' '); });
+      for (let i = 0; i < out.length; i++) {
+        const a = out[i], b = out[i + 1], c = out[i + 2];
+        if (a === 'ま' && b === 'せん') out.splice(i, 2, 'ません');
+        else if (a === 'ばい' && b === 'い') out.splice(i, 2, 'ば', 'いい');
+        else if (a === 'たこ' && b === 'と') out.splice(i, 2, 'た', 'こと');
+        else if (a === 'なん' && b === 'て') out.splice(i, 2, 'なんて');
+        else if (a === 'わた' && b === 'くし') out.splice(i, 2, 'わたくし');
+        else if (a === 'いた' && /^し(ます|ました|ません)$/.test(b)) out.splice(i, 2, a + b);
+        else if (a === 'く' && b === 'て' && c === 'も') out.splice(i, 3, 'くても');
+        else if ((b === 'ら' || b === 'り') && /[ただ]$/.test(a)) out.splice(i, 2, a + b);
+        else if (/^[〜～]$/.test(a) && b === '[方|ほう]') out[i + 1] = '[方|かた]';
+      }
+    }
+    return out.join(' ');
+  }
+  const enRun = (run, l) => (EN_WORDY.test(run) ? plain(readRun(run, l), { lang: l, mode: 'roman', cap: false, register: false }) : asciiPunct(run));
+  function enText(s, l) {
+    const src = String(s == null ? '' : s);
+    l = l || lang();
+    if (!isCJK(l) || mode(l) === 'chars' || !EN_WORDY.test(src)) return src;
+    ensure();
+    const k = `${l}${D[l].words.size}\u0001${src}`;
+    if (enMemo.has(k)) return enMemo.get(k);
+    let out = src;
+    // (no spaces around a run in the English, as characters are written: «自从(他)来到…» → «zìcóng (tā) láidào…»; a quoted sentence
+    // starts with a capital: «我们轮流选。» → «Wǒmen lúnliú xuǎn.», and so does a run that starts a sentence of the English: «I never
+    // corrected it. 明友 is lovely too» → «… Míng yǒu is lovely too» (not after «e.g.» and the like; the English's own first word,
+    // a gloss's head, stays as written: «mántou: plain steamed buns»))
+    try {
+      out = src.replace(EN_RUN, (run, at) => {
+        let r = enRun(run, l);
+        if (!EN_WORDY.test(run)) return r;
+        const before = src.slice(0, at);
+        if ((/[«“"‘]\s*$/.test(before) && /[。！？]/.test(run)) || (/[.!?]\s+$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+$/i.test(before))) r = r.replace(/\p{L}/u, c => c.toUpperCase());
+        return (/[)\]\w]/.test(src[at - 1] || ' ') ? ' ' : '') + r + (/[(\[\w]/.test(src[at + run.length] || ' ') ? ' ' : '');
+      });
+    } catch (e) { out = src; }
+    if (enMemo.size > 3000) enMemo.clear();
+    enMemo.set(k, out);
+    return out;
+  }
+
   // ---------------------------------------------------------------- typed answers
   // canon(text, l): the key answers are compared by (a key, not for showing). zh: toneless pinyin (ü = v = u), no spaces or
   // punctuation, tone digits dropped, characters through the dictionary. ja: rōmaji the same way: kana and katakana alike,
@@ -612,7 +709,10 @@ const CJK = (() => {
     if (o && o.ext) loose = extK(loose);
     if (!(o && o.ha)) loose = loose.replace(/は/g, 'わ');          // (o.ha: the caller already turned each particle は into わ)
     loose = loose.replace(/へ/g, 'え').replace(/を/g, 'お').replace(/ぢ/g, 'じ').replace(/づ/g, 'ず');
-    return romaji(loose, { flat: true }).toLowerCase().replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1').replace(/[^a-z]/g, '');
+    const r = romaji(loose, { flat: true }).toLowerCase();
+    // (o.long: long vowels kept, written double, ou = oo: いい «ii», そう «soo»; for a short fragment, where folding would leave «i»)
+    if (o && o.long) return r.replace(/ou/g, 'oo').replace(/[^a-z]/g, '');
+    return r.replace(/ou/g, 'o').replace(/([aiueo])\1+/g, '$1').replace(/[^a-z]/g, '');
   }
   function canon(text, l, o) {
     l = l || defLang(text);
@@ -626,7 +726,7 @@ const CJK = (() => {
       return out;
     }
     const loose = !!(o && o.loose);
-    return canonKana(kanaOf(toks, { ha: !loose, dict: !!(o && o.dict) }), { ha: !loose, ext: !!(o && o.ext) });
+    return canonKana(kanaOf(toks, { ha: !loose, dict: !!(o && o.dict) }), { ha: !loose, ext: !!(o && o.ext), long: !!(o && o.long) });
   }
   const canonLoose = (text, l) => canon(text, l, { loose: true });
   // ja, the particle は or a は inside a word, in a run of kana (hiragana) with no kanji in it. before: something comes
@@ -768,12 +868,17 @@ const CJK = (() => {
   function contains(text, src, l) {
     l = l || defLang(src);
     if (l === 'ja') {          // (kana first: collapsing long vowels can run words together, を + うって → "otte"; loose: a は either way)
-      const k = kanaOf(src), w = canonLoose(src, l);
-      if ((!!k && kanaOf(text).includes(k)) || (!!w && canonLoose(text, l).includes(w))) return true;
+      const k = kanaOf(src);
+      let w = canonLoose(src, l), long = false;
+      if (!!k && kanaOf(text).includes(k)) return true;
+      // (a short fragment whose long vowel folds away, いい «ii» → «i», そう → «so», would match inside almost any word: it's
+      // compared with its long vowels kept. 2026-12-09)
+      if (w && w.length <= 2) { const u = canon(src, l, { loose: true, long: true }); if (u.length > w.length) { w = u; long = true; } }
+      if (!!w && canon(text, l, { loose: true, long }).includes(w)) return true;
       // (a word with ティ / ディ / トゥ / ドゥ typed the wāpuro way, «ti» ち: «mirukutii» says ミルクティー)
       if (!extTyped(text, src)) return false;
-      const we = canon(src, l, { loose: true, ext: true });
-      return !!we && canon(text, l, { loose: true, ext: true }).includes(we);
+      const we = canon(src, l, { loose: true, ext: true, long });
+      return !!we && canon(text, l, { loose: true, ext: true, long }).includes(we);
     }
     const S = sylList(text), W = sylList(src);
     if (!W.length) return false;
@@ -1427,7 +1532,7 @@ const CJK = (() => {
   const tag = (l, m) => (isCJK(l || lang()) ? LANGTAG[l || lang()][m || mode(l)] : (l || lang()));
 
   return { isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
-    toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars,
+    toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag,
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)

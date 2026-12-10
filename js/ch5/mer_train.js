@@ -53,24 +53,9 @@ const MTRAIN = (() => {
   };
   // the ticket office: Don Anselmo (formal); the tickets are paid by the university's letter
   // (zh / ja: his lines whole in the language, EN on request, as when he sells Vespera at the same window a moment before (ves_train.js,
-  // VES.say). A TALK scene follows the weave (MIX.line asks UI.fullLine), so in a fresh save he spoke English; TALK has no «whole»
-  // option, so for the length of his talk UI.fullLine says yes to his own scene's lines, and only to them, and to TALK's «Sorry? I
-  // didn't catch that» / «Let me ask again», which he says too)
+  // VES.say). A TALK scene follows the weave (MIX.line asks UI.fullLine), so in a fresh save he'd speak English: his talk is played
+  // { whole } (TALK.play → the talk panel → MIX.line), every line of it, TALK's «Sorry? I didn't catch that» / «Let me ask again» too)
   const isCJ = () => lang() === 'zh' || lang() === 'ja';
-  async function clerkWhole(fn) {
-    if (!isCJ() || typeof UI === 'undefined' || typeof UI.fullLine !== 'function') return fn();
-    const own = new Set(), sp = s => String(s).replace(/\s+/g, ''), seen = new Set();
-    const walk = o => {
-      if (typeof o === 'string') { if (/[぀-ヿ㐀-鿿]/.test(o)) own.add(sp(o)); return; }
-      if (!o || typeof o !== 'object' || seen.has(o)) return;
-      seen.add(o); Object.values(o).forEach(walk);
-    };
-    try { walk(X().scene('ticket', lang())); } catch (e) { /* */ }
-    try { const lt = TALK.LT && TALK.LT[lang()]; if (lt) walk([lt.huh, lt.again]); } catch (e) { /* */ }
-    const f0 = UI.fullLine, mine = (k, W) => own.has(sp(k)) || f0(k, W);
-    UI.fullLine = mine;
-    try { return await fn(); } finally { if (UI.fullLine === mine) UI.fullLine = f0; }
-  }
   async function ticketTalk() {
     if (busy) return; busy = true;
     try {
@@ -79,7 +64,7 @@ const MTRAIN = (() => {
       MER.lock(true);
       G.cam.override = { pos: new THREE.Vector3(clerk.api.x + 3.2, clerk.api.y + 2.2, clerk.api.z + 4.6), look: new THREE.Vector3(clerk.api.x, clerk.api.y + 1.3, clerk.api.z), dur: 0.8 };
       if (!st.tix) {
-        const r = await clerkWhole(() => MER.talk('ticket', clerk));
+        const r = await MER.talk('ticket', clerk, { whole: isCJ() });
         MER.lock(false);
         if (r && !r.quit) { st.tix = true; (st.grades = st.grades || {}).ticket = r.grades; MER.save(); MER.think('think.tickets', 5); try { QUESTS.tick(); } catch (e) { /* */ } }
       } else {

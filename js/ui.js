@@ -503,6 +503,8 @@ const UI = (() => {
     // pages other modules add (UI.journalTabs: { id, label(state) → its button text, or null to hide it; html(state); wire(el, state) }):
     // free talk's "My Spanish" and People (js/talk/meter.js), the reading log (js/read/)
     const extra = (UI.journalTabs || []).filter(t => { try { return !!(t && t.id && t.label(state)); } catch (e) { return false; } });
+    // (a gloss or a note with words written plainly in it, «kind, sort (三样: three kinds)»: in pinyin / rōmaji mode, read as the mode does)
+    const enM = s => { if (!isC()) return s; try { return CJK.enText(s, lang); } catch (e) { return s; } };
     if (!['quests', 'words', 'phrases', 'bag', 'letters', 'pages', 'settings'].includes(tab) && !extra.some(t => t.id === tab)) tab = 'quests';
     // phrases: slang, swears and everyday expressions the townsfolk teach you (LEX items of kind 'phrase' you've been taught,
     // plus town life's, which it keeps in its own save: the smokers' slang and the swearer's words)
@@ -537,7 +539,7 @@ const UI = (() => {
       html += list.length ? '<div class="words">' + list.map(w => {
         const s = LEX.st(w.id), shown = LEX.taught(w.id) || s.peek;
         const dots = [1, 2, 3, 4].map(k => `<i class="${s.stage >= k ? 'f' : ''}"></i>`).join('');
-        return `<div class="wcard ${LEX.taught(w.id) ? 'taught' : ''}"><canvas data-icon="${w.icon}" width="56" height="56"></canvas><b>${shown ? (isC() ? CJK.html(LEX.src(w.id), { lang }) : esc(LEX.form(w.id, { article: true }))) : '?'}</b><span>${esc(w.en)}</span>`
+        return `<div class="wcard ${LEX.taught(w.id) ? 'taught' : ''}"><canvas data-icon="${w.icon}" width="56" height="56"></canvas><b>${shown ? (isC() ? CJK.html(LEX.src(w.id), { lang }) : esc(LEX.form(w.id, { article: true }))) : '?'}</b><span>${esc(enM(w.en))}</span>`
           + (shown ? `<button data-hear="${w.id}" title="Hear it">🔊</button>` : `<button data-learn="${w.id}">Learn it</button>`) + `<span class="dots">${dots}</span></div>`;
       }).join('') + '</div>' : '<p class="empty">No words yet.</p>';
       html += `<p class="note">? = seen, but not learned yet: <b>Learn it</b> shows you the word and says it. Dots: seen → taught → known → mastered. Pace right now: ${LEX.pace().toFixed(2)}× · working set ${LEX.open()}/${LEX.limit()}</p>`;
@@ -560,7 +562,7 @@ const UI = (() => {
       for (const [r, title] of groups) {
         const list = phrases.filter(it => reg(it) === r); if (!list.length) continue;
         html += `<h4 class="ph-h">${title}</h4><div class="phrases">` + list.map(it => {
-          return `<div class="phrase"><b>${isC() && r !== 'swear' ? CJK.html(it.said, { lang }) : esc(it.said)}</b><span>${esc(it.en)}</span>${it.region ? `<i>${esc(it.region)}</i>` : ''}${it.note ? `<small>${esc(it.note)}</small>` : ''}`
+          return `<div class="phrase"><b>${isC() && r !== 'swear' ? CJK.html(it.said, { lang }) : esc(it.said)}</b><span>${esc(enM(it.en))}</span>${it.region ? `<i>${esc(it.region)}</i>` : ''}${it.note ? `<small>${esc(enM(it.note))}</small>` : ''}`
             + (r === 'swear' && KEYS.opts.bleep ? '' : `<button data-say="${esc(it.voice)}" title="Hear it">🔊</button>`) + '</div>';
         }).join('') + '</div>';
       }

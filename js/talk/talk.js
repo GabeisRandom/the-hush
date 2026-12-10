@@ -982,7 +982,8 @@ const TALK = (() => {
   function headerFor(who, p, sc, o) {
     const st = who ? bondState(who) : null;
     return { who, name: nameOf(who, p), look: lookOf(who, p), band: sc.band || 1, title: titleOf(sc), small: !!o.small,
-      rank: st ? st.rank : null, rankUp: o.rankUp || null, en: S().en, phone: !!o.phone };       // (phone: a call, js/ch5's landlady: talk_ui.js)
+      rank: st ? st.rank : null, rankUp: o.rankUp || null, en: S().en, phone: !!o.phone,       // (phone: a call, js/ch5's landlady: talk_ui.js)
+      whole: !!o.whole };          // (whole: their lines whole in the language, whatever the weave, MIX.line's o.whole: Meridiana's ticket clerk in zh / ja)
   }
   async function play(sc, o = {}) {
     if (typeof sc === 'string') sc = scene(sc);

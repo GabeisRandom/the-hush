@@ -249,7 +249,7 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         if (!T().fast) { const ty = add('tk-m them typing', '•••'); await wait(Math.min(1100, 260 + len * 18)); ty.remove(); }
         if (V !== view) return;
         // (mixed by the weave, the words taught in this talk in the language; 🔊 says the whole line and shows it written)
-        const el = tapEn(add('tk-m them', `${lineHTML(line.t, line.en, { force: line.force, count: true })}<button class="tk-say" title="Hear it in ${E(LANGNAME[L()] || 'the language')}">🔊</button>`));
+        const el = tapEn(add('tk-m them', `${lineHTML(line.t, line.en, { force: line.force, count: true, whole: !!h.whole })}<button class="tk-say" title="Hear it in ${E(LANGNAME[L()] || 'the language')}">🔊</button>`));
         el.querySelector('.tk-say').onclick = () => { sayOrNote(line.t); el.classList.remove('tk-ph'); const tl = el.querySelector('.tk-tl'); if (tl) { tl.classList.remove('hidden'); scroll(); } };
         // (on the phone at B2: you hear the line first; its words show when you tap it or press 🔊)
         if (h.phone && (h.band || 0) >= 4 && line.t) { el.classList.add('tk-ph'); el.addEventListener('click', () => el.classList.remove('tk-ph'), { once: true }); try { sayOrNote(line.t); } catch (e) { /* */ } }

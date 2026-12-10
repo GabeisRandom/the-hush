@@ -182,7 +182,7 @@ const MER = (() => {
     // (the first time it matters, a one-line tip in the talk itself: what the chip under a name means)
     let note = o.note; if (reg && !st.regTip) { st.regTip = true; note = '💬 ' + enOf('tip.reg'); }
     // (wave 3: a scene on the phone, SC[id].phone: the talk panel says so, and at B2 their lines are heard before they're read)
-    const pr = TALK.play(sc, { person, who: null, note, phone: !!(o.phone || (X().SC[id] || {}).phone) });
+    const pr = TALK.play(sc, { person, who: null, note, phone: !!(o.phone || (X().SC[id] || {}).phone), whole: !!o.whole });
     try { chip(reg); } catch (e) { /* */ }
     const r = await pr;
     if (person) person.talking = false;

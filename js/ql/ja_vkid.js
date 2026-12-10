@@ -32,7 +32,7 @@ QLINE.add({
         [5, '[室|しつ]', 'room (図書室: the school library; 実験室: a lab)', 3],
         [6, 'つまり', 'in other words, so (summing up)', 3],
         [7, 'つながる', 'connect, be connected', 3],
-        [8, 'びっくり', 'a surprise; surprised (びっくりした: what a surprise)', 3],
+        [8, '[楽|たの]しみ', 'something to look forward to (すごく楽しみ: I can’t wait)', 2],          // (was びっくり, which Otoha teaches as びっくりする)
         [9, 'ところで', 'by the way', 3],
       ],
       phrases: [
