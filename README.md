@@ -1,10 +1,29 @@
 # The Hush
 
+![The Hush: the title screen, over the town of Alba](screenshots/01-title.jpg)
+
 **A language-learning RPG where you talk your way through.** You arrive in the town of Alba with an egg, a surprise for your friend Noa, but Noa is gone, and a gray silence called the Hush is taking people's voices. The little creature that hatches, Mimo, learns words from *you*. Every battle command, every conversation and every quest happens in the language you're learning, so you're using it from the first minute instead of just reading it.
 
 ### ▶ [Play The Hush in your browser](https://gabeisrandom.github.io/the-hush/)
 
 🚧 **Early access.** The whole story can be played from the train ride to the credits, in five languages. It's being play-tested right now, so expect rough edges. Fixes and new things land often, and the game updates itself.
+
+## A look inside (no spoilers)
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/02-talk-german.jpg" alt="Talking with Oma Rosa in German"><br><sub><b>Talk in your own words.</b> Oma Rosa asks, you answer in German, and a good answer earns an S. New words come up as you need them.</sub></td>
+    <td width="50%" valign="top"><img src="screenshots/03-battle-spanish.jpg" alt="A battle in Spanish"><br><sub><b>Battles in full sentences.</b> «¡Salta sobre la polilla roja!» lands a perfect hit. When a foe attacks, you tell Mimo how to dodge.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/04-characters-chinese.jpg" alt="A character lesson at Teacher Lin’s"><br><sub><b>Learn to read.</b> Teacher Lin shows you the characters for words you already say, then builds from there.</sub></td>
+    <td width="50%" valign="top"><img src="screenshots/05-karaoke-japanese.jpg" alt="Karaoke with Otoha in Japanese"><br><sub><b>Side stories in every language.</b> Sing Otoha’s original songs at her karaoke machine.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/06-talk-chinese.jpg" alt="Talking with Rosa in Chinese"><br><sub><b>Characters with pinyin</b> (or kana and kanji with rōmaji) until you know them, or pinyin and rōmaji only.</sub></td>
+    <td width="50%" valign="top"><img src="screenshots/07-town-molinar.jpg" alt="The market square in Molinar"><br><sub><b>Towns full of people.</b> Molinar’s market square, its well and its chess tables.</sub></td>
+  </tr>
+</table>
 
 ## Languages
 
@@ -14,16 +33,20 @@
 - Chinese (Mandarin), with pinyin or with characters
 - Japanese, with rōmaji or with kana and kanji
 
-You can start from zero. The game follows your pace: the faster you pick words up, the more of the story switches into your language. It teaches about 1,800 words per language, up to around a B1 level.
+You can start from zero. The game follows your pace: the faster you pick words up, the more of the story switches into your language. It teaches over 2,000 words and phrases per language, from your first word to about B1, and its books, radio shows, newspaper and practice papers go on toward B2.
+
+Chinese and Japanese get extra help with what makes them harder: a script school that takes you from your first character to about 1,200 Chinese characters or 650 kanji (and all the kana), grammar lessons, a tone trainer for Chinese, extra quest lines with people you'll know, and a river town of their own.
 
 ## What's in it
 
-- A big world to explore: Alba and eight regions, and then each of them long ago and in the future
+- A big world to explore: the town of Alba and eight regions around it, with dozens of houses to walk into and a minimap
 - Turn-based battles where you tell Mimo what to do in full sentences, and good grammar hits harder
 - People to talk with freely, a phone with group chats, pen pals, part-time jobs and town debates
-- A radio quiz show, a book club and a shelf of stories at your level
-- Level exams at the Academy, plus practice papers in the style of real exams
-- Side stories for each language: dominoes, Carnaval, a Christmas market, Chinese New Year, a summer festival and more
+- Over 120 side quests in every language, and a neighbor on the plaza bench who always knows who could use a hand
+- A library with stories at your level, a book club, a weekly newspaper, a radio quiz show and a radio detective serial
+- Level exams at the Academy, plus practice papers in the style of real exams, up to B2 (HSK 5 and JLPT N2 in Chinese and Japanese)
+- Side stories for each language: dominoes, Day of the Dead, Carnaval, a Christmas market, Chinese New Year, kung fu, karaoke, a summer festival and more
+- New: answer out loud. Turn on Settings → Speaking to say your answers into a microphone instead of typing them (Chrome or Edge, online)
 - Original music for every place and every boss
 
 ## Controls
@@ -36,6 +59,7 @@ You can start from zero. The game follows your pace: the faster you pick words u
 | Ask Mimo the way | Q |
 | Journal | Tab or J |
 | Phone · flashcards | C · F |
+| Speak an answer | F4 (once Speaking is on) |
 | Save | P, or Ctrl+S (⌘S on a Mac); the game also saves by itself |
 | Every key | H (you can change any key in the journal's Settings) |
 
