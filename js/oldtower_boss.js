@@ -510,7 +510,7 @@ const OLDBOSS = (() => {
       document.body.appendChild(el);
       const R = rng(41), items = [];
       for (let i = 0; i < 46; i++) items.push({ kind: i % 3 === 0 ? 'gear' : i % 3 === 1 ? 'clock' : 'page', a: R() * TAU, r: 0.2 + R() * 0.9, z: 0.1 + R() * 1.0, spin: (R() - 0.5) * 4, rot: R() * TAU, s: 0.6 + R() * 0.8, n: 1 + ((R() * 31) | 0) });
-      const known = typeof LEX !== 'undefined' ? LEX.taughtList().filter(id => id.startsWith('v.') || id.startsWith('w.')).slice(-12).map(id => LEX.form(id)) : [];
+      const known = typeof LEX !== 'undefined' ? LEX.taughtList().filter(id => id.startsWith('v.') || id.startsWith('w.')).slice(-12).map(id => (isC() ? plainWord(LEX.src(id)) : LEX.form(id))) : [];   // (zh / ja: as the mode shows them, final polish)
       const words = (FX ? FX.words : []).concat(known).filter(Boolean).slice(0, 14).map((w, i) => ({ w, a: i * 2.4, z: 0.15 + (i % 7) * 0.13, r: 0.3 + (i % 4) * 0.15 }));
       FALL = { el, cv: el.querySelector('canvas'), cap: el.querySelector('.cap'), end: el.querySelector('.end'), t: 0, items, words, res, capNow: -1, ended: false, endT: 0 };
       const key = e => { if (!FALL) return; if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); e.stopPropagation(); if (FALL.ended && FALL.t - FALL.endT > 0.8) finishFall(); else if (!FALL.ended) FALL.t = Math.max(FALL.t, FALL_T); } };
@@ -567,7 +567,7 @@ const OLDBOSS = (() => {
       clockDraw(c, rr, -t * 6, -t * 0.9, true); c.restore();
     }
     // the falling things: clocks, gears, pages with days on them (they rush out past you)
-    const pages = { es: ['lunes', 'martes', 'ayer', 'antes'], pt: ['segunda', 'terça', 'ontem', 'antes'], de: ['Montag', 'Dienstag', 'gestern', 'früher'], zh: ['昨天', '星期一', '以前', '过去'], ja: ['きのう', '月曜日', 'むかし', 'まえ'], en: ['Monday', 'yesterday', 'before', 'long ago'] }[lang()] || [];
+    const pages = ({ es: ['lunes', 'martes', 'ayer', 'antes'], pt: ['segunda', 'terça', 'ontem', 'antes'], de: ['Montag', 'Dienstag', 'gestern', 'früher'], zh: ['[昨天|zuó tiān]', '[星期一|xīng qī yī]', '[以前|yǐ qián]', '[过去|guò qù]'], ja: ['きのう', '[月曜日|げつようび]', 'むかし', 'まえ'], en: ['Monday', 'yesterday', 'before', 'long ago'] }[lang()] || []).map(plainWord);     // (zh / ja: as the mode shows them, final polish)
     const go = smoothstep(2.2, 4.0, t) * (1 - endK);
     for (const it of F.items) {
       const z = 1 - ((it.z + t * 0.16) % 1), p = 1 / (0.12 + z * 1.6), x = cx + Math.cos(it.a) * it.r * S * 0.45 * p * 0.35, y = cy + Math.sin(it.a) * it.r * S * 0.45 * p * 0.35, s = S * 0.025 * it.s * p;

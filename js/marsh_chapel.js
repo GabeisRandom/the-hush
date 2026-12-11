@@ -38,7 +38,7 @@ const CHAPEL_D = (() => {
   const lang = () => (G && G.state.lang) || 'es';
   const cjk = l => l === 'zh' || l === 'ja';
   const plainOf = s => (cjk(lang()) && typeof CJK !== 'undefined' && CJK.plain ? CJK.plain(String(s), { lang: lang() }) : String(s));
-  const ex = w => (lang() === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow', 'v.call', 'v.dig', 'v.light'].filter(id => LEX.item(id));
   const has = id => !!LEX.item(id);

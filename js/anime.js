@@ -725,8 +725,17 @@ const ANIME = (() => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.receiveShadow = !o.basic; return m;
   };
   const starPath = (c, cx, cy, r1, r2) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } c.closePath(); };
+  // (in rōmaji mode the signs, posters and screens say it in rōmaji, as the ramen shop's plaque does: a line in the notation is read the
+  // way the mode reads it, smaller if it must be to fit, «カラオケ と ダンス！» → «Karaoke to dansu!»; final polish, 2026-12-11)
   function jtext(c, text, x, y, px, color, o = {}) {
+    const roman = cmode() === 'roman' && /[\u3040-\u30ff\u3400-\u9fff]/.test(text);
+    // (character mode: a line written with its words spaced, «カラオケ と», is drawn as characters are written, «カラオケと»)
+    if (roman || /\[[^\]|]+\|[^\]]+\]/.test(text) || /[\u3040-\u30ff\u3400-\u9fff] +[\u3040-\u30ff\u3400-\u9fff]/.test(text)) text = JP(text);
     c.font = `${o.w || 800} ${px}px ${FONT}`; c.textAlign = o.align || 'center'; c.textBaseline = 'middle';
+    if (roman) {
+      const W = c.canvas.width, room = (c.textAlign === 'center' ? 2 * Math.min(x, W - x) : c.textAlign === 'left' || c.textAlign === 'start' ? W - x : x) - 12, w = c.measureText(text).width;
+      if (room > 0 && w > room) c.font = `${o.w || 800} ${Math.max(10, Math.floor(px * room / w))}px ${FONT}`;
+    }
     if (o.stroke) { c.lineWidth = o.stroke; c.strokeStyle = o.sc || INK; c.lineJoin = 'round'; c.strokeText(text, x, y); }
     c.fillStyle = color; c.fillText(text, x, y);
   }
@@ -751,7 +760,7 @@ const ANIME = (() => {
         c.strokeStyle = '#fffaf0'; c.lineWidth = 4; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(0, 160 + i * 34); c.lineTo(W, 150 + i * 36); c.stroke(); }
         c.fillStyle = '#ffcf3f'; c.save(); c.translate(128, 120); c.rotate(-0.5); c.fillRect(-60, -10, 120, 20); c.lineWidth = 4; c.strokeStyle = INK; c.strokeRect(-60, -10, 120, 20); c.restore();
         c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 5; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(30, 60 + i * 22); c.quadraticCurveTo(90, 40 + i * 22, 130, 64 + i * 22); c.stroke(); }
-        jtext(c, '風のリレー', W / 2, 322, 40, '#fffaf0', { stroke: 8, sc: '#2f6f3a' });
+        jtext(c, '[風|かぜ] の リレー', W / 2, 322, 40, '#fffaf0', { stroke: 8, sc: '#2f6f3a' });
       } else {
         const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffb35a'); g.addColorStop(1, '#e0643f'); c.fillStyle = g; c.fillRect(0, 0, W, H);
         c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(190, 80, 34, 0, TAU); c.fill();
@@ -759,7 +768,7 @@ const ANIME = (() => {
         c.fillStyle = '#3a2a2a'; c.beginPath(); c.ellipse(128, 168, 42, 30, 0, 0, TAU); c.fill(); c.beginPath(); c.arc(128, 128, 26, 0, TAU); c.fill();
         c.beginPath(); c.moveTo(108, 112); c.lineTo(112, 86); c.lineTo(124, 104); c.closePath(); c.fill(); c.beginPath(); c.moveTo(148, 112); c.lineTo(144, 86); c.lineTo(132, 104); c.closePath(); c.fill();
         c.fillStyle = '#ffe15a'; c.beginPath(); c.arc(119, 126, 4, 0, TAU); c.arc(137, 126, 4, 0, TAU); c.fill();
-        jtext(c, 'ねこまちカフェ', W / 2, 318, 32, '#fffaf0', { stroke: 7, sc: '#8a3a2a' });
+        jtext(c, 'ねこまち・カフェ', W / 2, 318, 32, '#fffaf0', { stroke: 7, sc: '#8a3a2a' });
       }
       c.lineWidth = 10; c.strokeStyle = '#fffaf0'; c.strokeRect(5, 5, W - 10, H - 10);
     });
@@ -903,7 +912,7 @@ const ANIME = (() => {
     });
   }
   function trophyTex() {
-    return canvasTex(256, 128, c => { c.fillStyle = '#5a3a2a'; c.fillRect(0, 0, 256, 128); jtext(c, 'ステップ王', 128, 64, 44, '#ffe15a', { stroke: 5, sc: '#2b1d15' }); });
+    return canvasTex(256, 128, c => { c.fillStyle = '#5a3a2a'; c.fillRect(0, 0, 256, 128); jtext(c, 'ステップ [王|おう]', 128, 64, 44, '#ffe15a', { stroke: 5, sc: '#2b1d15' }); });
   }
   function buildRoom(R, which) {
     const g = new THREE.Group(); g.name = 'anime-room-' + which; g.position.set(R.x, R.y, R.z); g.visible = false; G.w3d.scene.add(g);

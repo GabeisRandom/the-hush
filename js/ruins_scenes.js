@@ -657,7 +657,7 @@
   const lang = () => G.state.lang || 'es';
   const cjk = l => l === 'zh' || l === 'ja';
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow', 'v.call', 'v.dig'].filter(id => LEX.item(id));
   const person = id => (B ? B.people.find(p => p.id === id) || null : null);
   const lock = on => { G.sim.lock = on ? 1 : 0; };

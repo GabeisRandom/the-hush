@@ -1036,6 +1036,7 @@ const MIX = (() => {
     if (ON.cjJoin) out = cjJoin(out, meta);
     if (ON.article) articles(out);
     if (L() === 'es' && tokPart.size) openers(T, tokPart, full);
+    if (tokPart.size) cjStops(T, tokPart, out);
     // (plain stretches next to each other, after a word went back to English, as one)
     out = out.reduce((a, p) => { const b = a[a.length - 1]; if (b && !b.tl && !p.tl && Object.keys(b).length === 1 && Object.keys(p).length === 1) b.s += p.s; else a.push(p); return a; }, []);
     return out.length ? out : [{ s: en }];
@@ -1172,6 +1173,10 @@ const MIX = (() => {
   // zh / ja in characters: two woven words that are next to each other in the line too are written together, the way the line
   // writes them («很好», never «很 好»). Pinyin and rōmaji keep their spaces (that's how the notation reads there), and so does a
   // word with its gloss after it: «很 (very) 好».
+  // (and, in character mode, a woven word right next to more of the language in the English, «our lavender {w.honey}», «the roof
+  // key», «your friend Noa», takes no space either: «薰衣草蜂蜜», «屋顶钥匙», «朋友诺娅», as characters are written. A word with
+  // its gloss after it keeps the space. Final polish, DESIGN 21.39)
+  const CJ_CH = /[\u3005\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
   function cjJoin(out, meta) {
     if (!isC() || CJK.mode(L()) !== 'chars') return out;
     for (let q = 2; q < out.length; q++) {
@@ -1179,6 +1184,14 @@ const MIX = (() => {
       if (!a.src || !b.src || g.tl || /\S/.test(g.s) || a.gl) continue;
       const ma = meta.get(a), mb = meta.get(b);
       if (ma && mb && mb.k === ma.k + ma.kn) g.s = '';
+    }
+    const endsCJ = p => !!p && !p.gl && CJ_CH.test(String(p.s || '').slice(-1)), startsCJ = p => !!p && CJ_CH.test(String(p.s || '').charAt(0));
+    for (let q = 0; q < out.length; q++) {
+      const g = out[q], a = out[q - 1], b = out[q + 1];
+      if (g.tl || !g.s || Object.keys(g).length !== 1) continue;
+      if (!/\S/.test(g.s)) { if (a && b && (a.tl || b.tl) && endsCJ(a) && startsCJ(b)) g.s = ''; continue; }
+      if (a && a.tl && endsCJ(a) && /^\s+/.test(g.s) && CJ_CH.test(g.s.trimStart().charAt(0))) g.s = g.s.trimStart();
+      if (b && b.tl && startsCJ(b) && /\s+$/.test(g.s) && CJ_CH.test(g.s.trimEnd().slice(-1))) g.s = g.s.trimEnd();
     }
     return out.filter(p => p.tl || p.s);
   }
@@ -1192,6 +1205,28 @@ const MIX = (() => {
       let read = p.s; if (p.src) { try { read = CJK.roman(p.src, { lang: L() }); } catch (e) { read = p.s; } }
       const an = VOWEL.test(String(read).replace(/^[\s¿¡«“"'(]+/, ''));
       g.s = g.s.replace(/\b(a|an|A|An)(\s+)$/, (m, a, sp) => (an ? 'an' : 'a').replace(/^a/, a[0]) + sp);
+    }
+  }
+  // zh / ja in characters: a sentence that came out all in the language is punctuated the language's way, «挖，挖，挖！», «票！»,
+  // never «挖, 挖, 挖!» (final polish, DESIGN 21.39: the English marks between and after its words become full-width ones)
+  const CJ_FW = { zh: { '!': '！', '?': '？', '.': '。', ',': '，', ';': '；', ':': '：' }, ja: { '!': '！', '?': '？', '.': '。', ',': '、', ';': '、', ':': '：' } };
+  function cjStops(T, tokPart, out) {
+    if (!isC() || CJK.mode(L()) !== 'chars') return;
+    const FW = CJ_FW[L()]; if (!FW) return;
+    const fw = m => [...m].map(c => FW[c] || c).join('');
+    let s0 = 0;
+    for (let i = 1; i <= T.length; i++) {
+      if (i < T.length && !T[i].start) continue;
+      const range = T.slice(s0, i);
+      if (range.length && range.every((x, j) => !x.guard && tokPart.has(s0 + j))) {
+        const q0 = out.indexOf(tokPart.get(s0)), q1 = out.indexOf(tokPart.get(i - 1));
+        if (q0 >= 0 && q1 >= q0) {
+          for (let q = q0 + 1; q < q1; q++) { const g = out[q]; if (g && !g.tl && Object.keys(g).length === 1 && /^\s*[!?.,;:]+\s*$/.test(g.s)) g.s = fw(g.s.trim()); }
+          const g = out[q1 + 1];
+          if (g && !g.tl && Object.keys(g).length === 1) g.s = g.s.replace(/^[!?.,;:]+(?=\s|$|[»”"')\]])/, fw);
+        }
+      }
+      s0 = i;
     }
   }
   // es: a question or exclamation that came out all in Spanish gets its ¿ / ¡ («¡Hola, hola!», «¿Pan?»)

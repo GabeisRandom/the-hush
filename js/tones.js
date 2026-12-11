@@ -33,6 +33,8 @@ const TONES = (() => {
   }
   const game = () => G || (typeof window !== 'undefined' && window.__g && window.__g.game) || null;
   const lang = () => { const g = game(); return (g && g.state && g.state.lang) || (typeof LEX !== 'undefined' && LEX.lang) || ''; };
+  // (English with a word in characters, «不 before a 4th tone»: in pinyin mode read the way the mode shows it, CJK.enText)
+  const enZ = s => { const t = String(s == null ? '' : s); try { return typeof CJK !== 'undefined' && lang() === 'zh' ? CJK.enText(t, 'zh') : t; } catch (e) { return t; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -505,7 +507,7 @@ const TONES = (() => {
     for (const cd of cards) {
       say(cd.key);
       const [a, b] = cd.draw;
-      P.body.innerHTML = `<div class="sc-q">${esc(cd.title)}<small>${esc(cd.sub)}</small></div>`
+      P.body.innerHTML = `<div class="sc-q">${esc(enZ(cd.title))}<small>${esc(enZ(cd.sub))}</small></div>`
         + `<div class="tn-row"><div class="tn-mini">${chart(a.map(t => ({ t, shape: SHAPE[t], dur: DUR[t] })), { w: 150, h: 96, label: false })}<span>written: ${esc(a.join(' + '))}</span></div>`
         + `<span class="tn-arrow">→</span><div class="tn-mini">${chart(b.map(t => ({ t, shape: SHAPE[t], dur: DUR[t] })), { w: 150, h: 96, label: false, anim: true })}<span>said: ${esc(b.join(' + '))}</span></div></div>`
         + `<div class="tn-exs">${cd.rows.map(([w, wr, sd]) => ex(w, wr, sd)).join('')}</div><div class="sc-hint" style="max-width:600px">${esc(cd.hint)}</div>`
@@ -603,7 +605,7 @@ const TONES = (() => {
     say('end');
     const pct = earPct();
     K.dots(0, 0);
-    P.title.innerHTML = `${esc(s.name)}<small>Done!</small>`;
+    P.title.innerHTML = `${esc(enZ(s.name))}<small>Done!</small>`;
     P.body.innerHTML = `<div class="sc-q">${esc(s.name)} ✓<small>${bad ? `${bad} miss${bad > 1 ? 'es' : ''} out of ${n}` : `all ${n} right`}</small></div>`
       + `<div class="sc-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>`
       + `<div class="sc-note">${pct != null ? `Tone ear: ${pct}% of your last ${st.ear.last.length} sounds.` : ''} ${stars < 3 ? 'Every set replays: the more you hear them, the clearer they get.' : ''}</div>`;

@@ -1036,7 +1036,7 @@ const CAVES = (() => {
   const name = () => G.state.mimoName || 'Mimo';
   const lang = () => G.state.lang || 'es';
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const VERBS = ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing'];
   const person = id => (B ? B.people.find(p => p.id === id) || null : null);
   const lock = on => { G.sim.lock = on ? 1 : 0; };

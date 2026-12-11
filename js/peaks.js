@@ -1375,7 +1375,7 @@ const PEAKS = (() => {
   const name = () => G.state.mimoName || 'Mimo';
   const lang = () => G.state.lang || 'es';
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   // every verb Mimo might know by now (climb, region 4's, only if it exists)
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow'].filter(id => LEX.item(id));
   const person = id => (B ? B.people.find(p => p.id === id) || null : null);
@@ -1702,7 +1702,7 @@ const PEAKS = (() => {
     if (C.villageDist(Y.x, Y.z) < 14) {
       // the Posada's bed (it has no inside): the same rest the other inns give, ♥ back for 2 coins (hearts.js)
       const iF = C.frontOf(C.bld('inn'), 1.6);
-      if (typeof HEARTS !== 'undefined' && HEARTS.rest && Math.hypot(Y.x - iF.x, Y.z - iF.z) < 8) list.push({ x: iF.x, z: iF.z, y: C.VY, r: 2.6, label: HEARTS.now() < HEARTS.max() ? 'Rest (2 coins)' : 'Rest', run: innRest });
+      if (typeof HEARTS !== 'undefined' && HEARTS.rest && Math.hypot(Y.x - iF.x, Y.z - iF.z) < 8) list.push({ x: iF.x, z: iF.z, y: C.VY, r: 2.6, low: true, label: HEARTS.now() < HEARTS.max() ? 'Rest (2 coins)' : 'Rest', run: innRest });
       const rep = typeof QUESTS !== 'undefined' && QUESTS.reportDue && QUESTS.reportDue('tobias');      // (DESIGN.md 16: after the bell, report back)
       const t = person('tobias'); if (t) list.push({ x: t.x, z: t.z, y: t.y, r: 2.6, label: rep ? 'Report' : 'Talk', run: f.tobias ? tobiasAgain : tobiasScene });
       for (const p of B.people) {

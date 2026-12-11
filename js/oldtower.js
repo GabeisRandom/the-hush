@@ -62,7 +62,7 @@ const OLDTOWER = (() => {
   const snd = (k, ...a) => { try { Sound.play(k, ...a); } catch (e) { /* (no audio yet) */ } };
   const chime = () => { if (!(typeof BFX !== 'undefined' && BFX.solved && BFX.solved())) snd('chest'); };
   // Mimo's «¡Nada!» (zh / ja: the word in the mode, with a full-width ！ after characters)
-  const ex = w => (isC() ? w + (/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]$/i.test(w) ? '!' : '！') : (lang() === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!');
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const nrm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
   // a lines.js line's first version in a language (zh / ja: the mode's plain text), or the English
   // (lines.js's are lists of versions; a region's own map, like PORT.LINES, may hold plain strings)

@@ -1801,7 +1801,7 @@ const TOWNLIFE = (() => {
   // ================================================================ the game side
   const LNAME = { es: 'Spanish', pt: 'Portuguese', de: 'German', zh: 'Chinese', ja: 'Japanese' };
   const lock = on => { if (G) G.sim.lock = on ? 1 : 0; };
-  const exclaim = w => (cjkGame() ? w + (/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]$/i.test(w) ? '!' : '！') : lang() === 'es' ? '¡' + cap(w) + '!' : cap(w) + '!');
+  const exclaim = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const pickOne = a => a[(Math.random() * a.length) | 0];
   const sound = (...a) => { if (typeof Sound !== 'undefined') Sound.play(...a); };
   // say it out loud (the 🔊 button tells you if there's no voice for the language; the automatic one stays quiet). zh / ja:

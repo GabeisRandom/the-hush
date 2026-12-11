@@ -39,7 +39,7 @@ const ISLE = (() => {
   const Q = () => { const q = G.state.lakeQ || (G.state.lakeQ = {}); q.seen = q.seen || {}; q.told = q.told || {}; return q; };
   const F = () => G.state.flags;
   const lang = () => UI.lang || (G && G.state.lang) || 'es';
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const lk = () => (G && G.lake) || null;
   const bart = () => { const L = lk(); return (L && L.objects && L.objects.bartolo) || null; };

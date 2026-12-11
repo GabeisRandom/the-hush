@@ -456,14 +456,23 @@ const MHBOSS = (() => {
     const raw = String(text || '').replace(/[¡!¿?。！？]/g, ' ').trim();
     const MW = MAT_WORDS[lg] || {}, matIn = s => { const f = s.replace(/\s+/g, ''), n = ' ' + nrmW(s) + ' '; for (const [k, list] of Object.entries(MW)) if (list.some(w => (/[぀-ヿ一-鿿]/.test(w) ? f.includes(w) : n.includes(' ' + nrmW(w) + ' ')))) return k; return null; };
     if (lg === 'zh' || lg === 'ja') {
-      const parts = raw.split(/[，,、;；]/).map(s => s.trim()).filter(Boolean); if (parts.length < 2) return null;
+      let parts = raw.split(/[，,、;；]/).map(s => s.trim()).filter(Boolean);
+      // (no comma between the halves, «moshi Mimo ga tondara kabutomushi o utsu deshō», «要是米莫跳就会打红色的»: split after the «if»
+      // form, or before 就 / 会; the trap's reader needs no comma either. Final polish, 2026-12-11)
+      if (parts.length < 2) {
+        const E = '(?![\\p{L}\\u0300-\\u036f])', B = '(?<![\\p{L}\\u0300-\\u036f])';
+        const m = lg === 'ja' ? raw.match(new RegExp(`^(.*?(?:たら|だら|なら|れば|えば|けば|せば|てば|めば|ねば|べば|げば|(?:tara|dara|nara|reba|eba)${E}))\\s*(\\S.*)$`, 'iu'))
+          : raw.match(new RegExp(`^(.+?)\\s*((?:就|${B}ji[uùúǔū]${E}).*)$`, 'iu')) || raw.match(new RegExp(`^(.+?)\\s*((?:会|${B}hu[iìíǐī]${E}).*)$`, 'iu'));
+        if (m && m[1].trim() && m[2].trim()) parts = [m[1].trim(), m[2].trim()];
+      }
+      if (parts.length < 2) return null;
       const ifRe = lg === 'zh' ? /要是|如果|假如|假设|万一|的话/ : /もし|たら|なら|れば|えば|けば|せば|てば|めば|ねば|べば|げば/, ifRom = lg === 'zh' ? /\b(yao ?shi|ru ?guo|jia ?ru|jia ?she|de ?hua)\b/ : /\bmoshi\b|tara\b|nara\b|reba\b/;
       const i = parts.findIndex(s => ifRe.test(s.replace(/\s+/g, '')) || ifRom.test(nrmW(s))); if (i < 0) return null;
       const clause = parts[i], rest = parts.filter((_, j) => j !== i).join('、'), all = raw.replace(/\s+/g, ''), rr = nrmW(rest);
       if (!rest) return null;
       let mood = 'S', main = 'S';
       if (lg === 'zh') { const rf = rest.replace(/\s+/g, ''), would = /会|能|可以/.test(rf) || /\b(hui|neng|ke ?yi)\b/.test(rr); if ((/了/.test(rf) || /\ble\b/.test(rr)) && !would) mood = 'X'; if (!would) main = 'B'; void all; }
-      else { if (/(た|だ|ました)$/.test(rest.replace(/\s+/g, '')) || /(ta|da|mashita)$/.test(rr.replace(/[^a-z]/g, ''))) mood = 'X'; if (!/でしょう|だろう|のに|かも/.test(rest.replace(/\s+/g, '')) && !/(deshou|darou|noni|kamo)/.test(rr.replace(/[^a-z]/g, ''))) main = 'B'; }
+      else { if (/(た|だ|ました)$/.test(rest.replace(/\s+/g, '')) || /(ta|da|mashita)$/.test(rr.replace(/[^a-z]/g, ''))) mood = 'X'; if (!/でしょう|だろう|のに|かも/.test(rest.replace(/\s+/g, '')) && !/(desho|daro|noni|kamo)/.test(rr.replace(/[^a-z]/g, ''))) main = 'B'; }     // (rr has no macrons: «deshō» is «desho»)
       return { mood, mat: matIn(clause), rest, main, ifPart: clause };
     }
     const W = IFX[lg]; if (!W) return null;
@@ -654,8 +663,9 @@ const MHBOSS = (() => {
     es: s => s,
     pt: s => s.replace(/\b(vai|vou|iria|ia)\s+([a-zà-ú]+?)r\b/gi, '$2').split(/\s+/).map(w => (verbsIn(w, 'pt').length ? w.replace(/(ríamos|riamos|riam|rias|ria|rão|rá)$/i, '') : w)).join(' '),
     de: s => { const t = s.replace(/\b(würde|würdest|würden|wurde|wird|wirst|werde|werden)\b/gi, ' ').replace(/\b(er|es|ihm)\b/g, ' ').replace(/\s+/g, ' ').trim(); const m = t.match(/^(.*?)\s*\b([a-zäöüß]+?)en\s*[.!]?$/i); return m ? `${m[2]}e ${m[1]}`.trim() : t; },
-    zh: s => s.replace(/就|会|能|可以|将/g, ' ').replace(/\b(jiu|hui|neng|ke ?yi|jiang)\b/gi, ' ').replace(/\s+/g, ' ').trim(),
-    ja: s => s.replace(/でしょう|だろう|かもしれない|かも|のに/g, ' ').replace(/\b(deshou|deshō|darou|darō|kamoshirenai|kamo|noni)\b/gi, ' ').replace(/\s+/g, ' ').trim(),
+    // (zh / ja typed in pinyin / rōmaji: word edges that know «ō» and «ù» are letters, as JS's \b doesn't: «deshō», «jiù»; final polish)
+    zh: s => s.replace(/就|会|能|可以|将/g, ' ').replace(/(?<![\p{L}\u0300-\u036f])(?:ji[uùúǔū]|hu[iìíǐī]|n[eéěèē]ng|k[eéěèē] ?y[iíǐìī]|ji[aáǎàā]ng)(?![\p{L}\u0300-\u036f])/giu, ' ').replace(/\s+/g, ' ').trim(),
+    ja: s => s.replace(/でしょう|だろう|かもしれない|かも|のに/g, ' ').replace(/(?<![\p{L}\u0300-\u036f])(?:deshou|deshō|desho|darou|darō|daro|kamoshirenai|kamo|noni)(?![\p{L}\u0300-\u036f])/giu, ' ').replace(/\s+/g, ' ').trim(),
   };
   // the what-if said right for one foe: «Si {mimo} saltara, golpearía al rojo» (the battle's own clause, its verb turned)
   function ifModel(L, verb, f, ifVerb, d) {

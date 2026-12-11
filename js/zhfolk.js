@@ -144,7 +144,7 @@ const ZHF = (() => {
   function vtext(c, chars, x, y0, y1, maxW, color, font) {
     const n = [...chars].length, step = (y1 - y0) / n, px = Math.min(maxW, step * 0.86);
     c.font = `700 ${Math.round(px)}px ${font || FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color;
-    [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5)));
+    c.__art = 1; [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5))); c.__art = 0;
   }
 
   // ============================================================ people: a small rig (legs + torso, head, two arms)

@@ -274,7 +274,7 @@
   const lang = () => G.state.lang || 'es';
   const cjk = l => l === 'zh' || l === 'ja';
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const plainOf = src => (cjk(lang()) && typeof CJK !== 'undefined' && CJK.plain ? CJK.plain(src, { lang: lang() }) : src);
   const frameOf = src => (cjk(lang()) && typeof CJK !== 'undefined' && CJK.plain ? CJK.plain(src, { lang: lang(), cap: false }) : src);
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow', 'v.call'].filter(id => LEX.item(id));

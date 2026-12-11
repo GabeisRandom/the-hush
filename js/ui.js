@@ -58,6 +58,12 @@ const UI = (() => {
   function enCJ(s) {
     if (s == null || !isC()) return s;
     s = String(s);
+    // (pinyin / rōmaji mode: a word written plainly in English text, «ordering (点菜)», «Directions (跳过去, 跳上去)», is read the way
+    // the mode shows it, CJK.enText: «ordering (diǎncài)». Only English without the notation: a line in the language keeps its
+    // tokens for CJK.html. The final polish pass, 2026-12-11)
+    if (/[A-Za-z]{2}/.test(s) && /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(s) && !/\[[^\]|]+\|[^\]]+\]/.test(s)) {
+      try { if (CJK.mode(lang) === 'roman') return CJK.enText(s, lang); } catch (e) { /* (as before) */ }
+    }
     if (!/ [\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(s)) return s;
     return s.replace(CJ_RUN, m => { try { return CJK.plain(m, { lang, cap: false }); } catch (e) { return m; } });
   }
@@ -112,8 +118,18 @@ const UI = (() => {
   }
   // Count a line's woven words once, when it's said (so glosses fade after a few times).
   const noteWoven = parts => parts.forEach(p => { if (p.tl) LEX.woven(p.id); });
+  // zh / ja in characters (2026-12-10, the final polish pass): a woven word handed over in the notation with no src goes through
+  // CJK like the others, never as «[哈哈哈|hā hā hā]»; and a line woven whole, no English word left in it, takes the language's
+  // own punctuation, «挖，挖，挖！», «（上面！）», never «挖, 挖, 挖!»
+  const FW = { zh: { ',': '，', '.': '。', '!': '！', '?': '？', ':': '：', ';': '；', '(': '（', ')': '）' },
+    ja: { ',': '、', '.': '。', '!': '！', '?': '？', ':': '：', ';': '；', '(': '（', ')': '）' } };
+  const NOTE_RE = /\[[^\]|]+\|[^\]]+\]/;
   function partsHTML(parts, n = 1e9) {
     let out = '', left = n;
+    const cj = typeof CJK !== 'undefined' && CJK.isCJK(lang) && CJK.mode(lang) === 'chars';
+    if (cj) parts = parts.map(p => (!p.src && p.tl && NOTE_RE.test(p.s || '') ? Object.assign({}, p, { src: p.s, len: CJK.len(p.s, { lang, cap: p.cap }) }) : p));
+    const whole = cj && parts.some(p => p.tl) && parts.every(p => p.tl || !/[A-Za-z]/.test(p.s || ''));
+    if (whole) parts = parts.map(p => (p.tl ? p : Object.assign({}, p, { s: String(p.s || '').replace(/\.\.\./g, '…').replace(/[,.!?:;()]/g, c => FW[lang][c]).replace(/\s+/g, '') })));
     for (const p of parts) {
       if (left <= 0) break;
       if (p.src) {
@@ -249,7 +265,7 @@ const UI = (() => {
     return new Promise(resolve => {
       const box = $('command'), input = $('command-input'), hintEl = $('command-hint');
       ICONS.draw($('command-pic'), o.icon || 'star');
-      $('command-title').textContent = o.title || `What should ${o.name} do?`;
+      $('command-title').textContent = o.title ? (isC() ? CJK.enText(o.title, lang) : o.title) : `What should ${o.name} do?`;     // (a word written plainly in it reads as the mode shows it)
       const known = (o.verbs || []).filter(id => LEX.item(id) && LEX.taught(id)), cj = isC();
       const wordHTML = (id, ruby) => (cj ? CJK.html(LEX.src(id), { lang, ruby }) : esc(LEX.form(id)));       // (zh / ja: with its reading)
       const chips = known.length ? `${esc(o.name)} knows: ` + known.map(id => `<span class="vchip" title="${esc((LEX.item(id) || {}).en || '')}">${wordHTML(id)}</span>`).join('') : '';
@@ -348,9 +364,24 @@ const UI = (() => {
       setTimeout(() => { addEventListener('keydown', k, true); addEventListener('pointerdown', c, true); }, 250);
     });
   }
+  // (English with words written plainly in it, «了 after the verb says it happened», «过: you have, at some time»: in pinyin / rōmaji
+  // mode it reads the way the mode shows it, CJK.enText, in every card at once; in character mode a run written with its words
+  // spaced, «ぎょうざ を ひとつ», comes out as characters are written, «ぎょうざをひとつ». What's tagged with a language (the engine's
+  // own words, .cjk; a seal or a calligraphy, lang="zh") or marked data-art stays as drawn. Final polish, 2026-12-11)
+  const CJK_TXT = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  function romanEnglish(el) {
+    if (!el || !isC() || !CJK_TXT.test(el.textContent)) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = [];
+    while (w.nextNode()) {
+      const n = w.currentNode, a = CJK_TXT.test(n.data) && n.parentElement ? n.parentElement.closest('[lang], .cjk, ruby, [data-art]') : el;
+      if (!a || !el.contains(a)) list.push(n);
+    }
+    for (const n of list) { try { n.data = CJK.enText(n.data, lang); } catch (e) { /* (left as it was) */ } }
+  }
   // A card in the middle: a found word, or one of Noa's notebook pages.
   async function card(html, o = {}) {
     const el = $('card'); el.innerHTML = html; el.className = 'card ' + (o.kind || ''); el.classList.remove('hidden');
+    romanEnglish(el);
     if (o.icon) ICONS.draw(el.querySelector('canvas'), o.icon);
     el.querySelectorAll('[data-act="en"]').forEach(b => b.onclick = e => { e.stopPropagation(); el.querySelector('.en').classList.toggle('show'); fitCard(el); });
     el.querySelectorAll('[data-act="say"]').forEach(b => b.onclick = e => { e.stopPropagation(); speak(b.dataset.text); });
@@ -504,7 +535,7 @@ const UI = (() => {
     // free talk's "My Spanish" and People (js/talk/meter.js), the reading log (js/read/)
     const extra = (UI.journalTabs || []).filter(t => { try { return !!(t && t.id && t.label(state)); } catch (e) { return false; } });
     // (a gloss or a note with words written plainly in it, «kind, sort (三样: three kinds)»: in pinyin / rōmaji mode, read as the mode does)
-    const enM = s => { if (!isC()) return s; try { return CJK.enText(s, lang); } catch (e) { return s; } };
+    const enM = s => { if (!isC() && !/[\[«]/.test(s)) return s; try { return typeof CJK !== 'undefined' ? CJK.enText(s, lang) : s; } catch (e) { return s; } };
     if (!['quests', 'words', 'phrases', 'bag', 'letters', 'pages', 'settings'].includes(tab) && !extra.some(t => t.id === tab)) tab = 'quests';
     // phrases: slang, swears and everyday expressions the townsfolk teach you (LEX items of kind 'phrase' you've been taught,
     // plus town life's, which it keeps in its own save: the smokers' slang and the swearer's words)
@@ -666,7 +697,7 @@ const UI = (() => {
   { const st = document.createElement('style'); st.textContent = '.settings .seg { display: flex; gap: 6px; } .settings .seg button { min-width: 0; } .settings .seg button.on { background: var(--ink); color: var(--paper); }'; document.head.appendChild(st); }
   return {
     get lang() { return lang; }, set lang(l) { lang = l; },
-    words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, reveal, page, letter, toast, panelUp, cardUp, fade, chapter, objective, compass, counters, journal, helpBar,
+    words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, romanEnglish, reveal, page, letter, toast, panelUp, cardUp, fade, chapter, objective, compass, counters, journal, helpBar,
     weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, enCJ,
     sayText, speak, lineFor, LANGNAME,           // (zh / ja: what to speak, saying it with the right voice, lines that never fall back to Spanish)
     onSay: null, onWrong: null, onJournalClose: null, onQuitToTitle: null, onSaveNow: null, _lineKey: '', mimoName: 'Mimo',

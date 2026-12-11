@@ -5079,5 +5079,10 @@
 陆地 lù dì n4 land, dry land #块,片 @nature
 流动 liú dòng v4 flow; move around (流动人口: a floating population)
 `);
+  // (2026-12-11, the final polish pass: words the English tips write plainly that the reader couldn't read in pinyin mode)
+  W.push(`
+趋向补语 qū xiàng bǔ yǔ n4 direction complement (跳过去, 跳上去)
+氏 shì n4 the family of (in a shop's name: 闻氏药铺, the Wen family's herb shop)
+`);
   // @@ (more word chunks go above this line)
 })();

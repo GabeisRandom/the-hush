@@ -29,7 +29,7 @@ const MINE = (() => {
   const VERBS = ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing'];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const S = () => G.state.mine || (G.state.mine = {});
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   let inside = false, cur = -1, quick = {}, lightK = 0.3, lightT = 0.3, lamp = null, lights = null, hemiCol = null;
   const rooms = [];

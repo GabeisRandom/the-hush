@@ -393,16 +393,18 @@ const GRANDMA = (() => {
   };
   const glowSprite = (c, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TK.glowTex, color: c, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.setScalar(s); return sp; };
   // vertical text on a board (chars top to bottom, as big as they fit), a red seal, text that fits a width
+  // (c.__art: calligraphy, shown in the language's own script in every mode, the characters being what's on show; its Read card or the
+  // plaque beside it gives the mode's reading. game/text-recorder.js notes it, so the audit counts it as meant; final polish, 2026-12-11)
   function vtext(c, chars, x, y0, y1, maxW, color, font) {
     const n = [...chars].length, step = (y1 - y0) / n, px = Math.min(maxW, step * 0.86);
     c.font = `700 ${Math.round(px)}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color;
-    [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5)));
+    c.__art = 1; [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5))); c.__art = 0;
   }
   function seal(c, x, y, s, glyph) {
     c.save(); c.translate(x, y); c.rotate(-0.06);
     c.fillStyle = RED; c.fillRect(-s / 2, -s / 2, s, s);
     c.strokeStyle = PAPER; c.lineWidth = s * 0.05; c.strokeRect(-s * 0.4, -s * 0.4, s * 0.8, s * 0.8);
-    c.fillStyle = PAPER; c.font = `700 ${Math.round(s * 0.62)}px ${FONT.zh}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(glyph, 0, s * 0.03);
+    c.fillStyle = PAPER; c.font = `700 ${Math.round(s * 0.62)}px ${FONT.zh}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText(glyph, 0, s * 0.03); c.__art = 0;
     c.restore();
   }
   function fitText(c, text, maxW, px, weight, family) { let s = Math.round(px); c.font = `${weight} ${s}px ${family}`; while (s > 10 && c.measureText(text).width > maxW) { s--; c.font = `${weight} ${s}px ${family}`; } return s; }
@@ -436,7 +438,7 @@ const GRANDMA = (() => {
       c.strokeStyle = '#c9a24a'; c.lineWidth = 4; c.strokeRect(28, 28, 968, 200);
       c.fillStyle = GOLD; c.textAlign = 'center'; c.textBaseline = 'middle';
       if (l === 'zh') {
-        c.font = `700 150px ${FONT.zh}`; c.fillText('梅园餐馆', 512, cmode() === 'roman' ? 110 : 132);
+        c.font = `700 150px ${FONT.zh}`; c.__art = 1; c.fillText('梅园餐馆', 512, cmode() === 'roman' ? 110 : 132); c.__art = 0;
         if (cmode() === 'roman') { c.font = `700 40px ${LATIN}`; c.fillText('Méiyuán Cānguǎn', 512, 206); }
         return;
       }
@@ -596,7 +598,7 @@ const GRANDMA = (() => {
       br([[40, 560], [110, 470], [130, 380], [200, 300], [250, 180]], 14); br([[130, 380], [80, 300], [70, 220]], 8); br([[200, 300], [270, 330]], 6); br([[110, 470], [210, 450]], 6);
       const flower = (x, y, r) => { c.fillStyle = '#e86a8a'; for (let i = 0; i < 5; i++) { const a = i * TAU / 5; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, 0, TAU); c.fill(); } c.fillStyle = '#ffd96b'; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill(); };
       [[250, 180, 16], [230, 220, 12], [200, 300, 15], [270, 330, 13], [70, 220, 14], [80, 300, 12], [130, 380, 15], [210, 450, 13], [165, 340, 10], [95, 260, 9]].forEach(([x, y, r]) => flower(x, y, r));
-      c.fillStyle = INK; c.font = `700 40px ${FONT.zh}`; c.textAlign = 'center'; c.textBaseline = 'middle'; ['梅', '花'].forEach((ch, i) => c.fillText(ch, 268, 90 + i * 46));
+      c.fillStyle = INK; c.font = `700 40px ${FONT.zh}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; ['梅', '花'].forEach((ch, i) => c.fillText(ch, 268, 90 + i * 46)); c.__art = 0;
       seal(c, 268, 196, 34, '梅');
     });
   }
@@ -930,10 +932,15 @@ const GRANDMA = (() => {
     }, true);
     return PANEL;
   }
+  // English with a word in it written plainly («Festival foods (节日美食)»): in pinyin mode, read (CJK.enText)
+  // (her lessons are the zh game's; in any other game a Chinese word stays as written, never read as Japanese)
+  const enS = s => { const t = String(s == null ? '' : s); try { return typeof CJK !== 'undefined' && L() === 'zh' ? CJK.enText(t, 'zh') : t; } catch (e) { return t; } };
+  // a hint about a character's parts, «酸 has 酉, a wine jar, on its left: …»: in pinyin mode only what follows the colon
+  const hintS = s => { let t = String(s == null ? '' : s); try { if (typeof CJK !== 'undefined' && L() === 'zh' && CJK.mode('zh') === 'roman') t = t.replace(/^\S{1,2} has \S{1,2}, [^:]+: (\S)/u, (m, c) => c.toUpperCase()); } catch (e) { /* */ } return enS(t); };
   function openPanel(title, sub, o = {}) {
     const P = panelEl();
     P.seal.textContent = o.seal || '梅';
-    P.title.innerHTML = esc(title) + (sub ? `<small>${esc(sub)}</small>` : '');
+    P.title.innerHTML = esc(enS(title)) + (sub ? `<small>${esc(enS(sub))}</small>` : '');
     P.dots.innerHTML = ''; P.say.innerHTML = ''; P.body.innerHTML = ''; P.foot.innerHTML = '';
     P.el.classList.remove('gm-hidden'); P.el.classList.toggle('gm-dock', !!o.dock);
     if (typeof Input !== 'undefined') Input.typing = true; if (G) G.sim.lock = 1;
@@ -1290,7 +1297,7 @@ const GRANDMA = (() => {
     panelSay(isZh() ? '[这些|zhè xiē] [是|shì] [我|wǒ] [妈妈|mā ma] [的|de] [菜谱|cài pǔ] 。' : '', isZh() ? 'These are my mother’s recipes.' : 'Every dish has its story. Order them all, and ask her about the festivals!');
     PANEL.body.innerHTML = `<div class="gm-cards">${CARDS.map(c => {
       const on = st.cards.includes(c.key), d = DISHES.find(q => q.key === c.key), word = d ? (cjOn() ? CJK.html(d[L()][0], { lang: L() }) : esc(d[L()] ? d[L()][0][0] : d.key)) : '';
-      return `<div class="gm-rcard${on ? '' : ' locked'}">${icon(c.icon)}<b>${on ? esc(c.en) : '?'}</b>${on && word ? `<div>${word}</div>` : ''}<div>${on ? esc(c.tip) : (d ? 'Order it, and she’ll tell you its story.' : 'Ask her about the festivals.')}</div></div>`;
+      return `<div class="gm-rcard${on ? '' : ' locked'}">${icon(c.icon)}<b>${on ? esc(enS(c.en)) : '?'}</b>${on && word ? `<div>${word}</div>` : ''}<div>${on ? esc(enS(c.tip)) : (d ? 'Order it, and she’ll tell you its story.' : 'Ask her about the festivals.')}</div></div>`;
     }).join('')}</div>`;
     paintIcons(PANEL.body);
     await next('Close'); closePanel(); endRun();
@@ -1355,7 +1362,7 @@ const GRANDMA = (() => {
   // a lesson card for a word: big, its reading, a picture, the English, a hint, a 🔊 button
   function wordCard(src, en, ico, hint) {
     PANEL.body.innerHTML = `<div class="gm-row">${icon(ico, 'lg')}${zhHTML(src, 'gm-big')}<div class="gm-info"><div class="gm-read">${esc(CJK.roman(src, { lang: 'zh', cap: false }))} <button class="gm-sayb">🔊</button></div>`
-      + `<div class="gm-mean">${esc(en)}</div><div class="gm-hint">${esc(hint || '')}</div></div></div>`;
+      + `<div class="gm-mean">${esc(enS(en))}</div><div class="gm-hint">${esc(hintS(hint || ''))}</div></div></div>`;
     paintIcons(PANEL.body); PANEL.body.querySelector('.gm-sayb').onclick = () => sayIt(src); sayIt(src);
   }
   // a model answer (notation) for the notes: in the mode, with its reading

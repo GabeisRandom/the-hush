@@ -28,7 +28,7 @@ const ICETOWER = (() => {
   const OUTSIDE = { x: 240, z: -271.4, yaw: 0 };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const S = () => G.state.tower || (G.state.tower = {});
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow'].filter(id => LEX.item(id));
   const has = id => !!LEX.item(id);

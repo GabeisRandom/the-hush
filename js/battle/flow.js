@@ -350,7 +350,8 @@
     const mixed = W < 0.62 ? coachMix(txt, en, key) : null;
     // zh / ja: the line through CJK (ruby that fades, or pinyin / rōmaji), each word with its meaning on hover; the English has «words» too
     if (G.L.cjk && UI.cj) {
-      if (mixed !== null) UI.coach(UI.cj.mix(mixed), UI.cj.line(txt, G.L.gloss), 'tl-toggle', true, who, G.L.name);
+      // (the button's name of the language, the way the mode shows it: 中文 / Zhōngwén; final polish, 2026-12-11)
+      if (mixed !== null) UI.coach(UI.cj.mix(mixed), UI.cj.line(txt, G.L.gloss), 'tl-toggle', true, who, typeof CJK !== 'undefined' && CJK.mode() !== 'chars' ? (G.L.nameRoman || G.L.name) : G.L.name);
       else UI.coach(UI.cj.line(txt, G.L.gloss), UI.cj.mix(UI.esc(en)), '', true, who);
     } else if (mixed !== null) UI.coach(mixed, glossify(txt), 'tl-toggle', true, who, G.L.name);
     else UI.coach(glossify(txt), en, '', false, who);
@@ -802,9 +803,15 @@
   // an example at the rung you're asked for, made from the foes in front of you, so its gender is
   // right («¡Salta sobre la roja!» with a red moth); the fixed one from lang.js otherwise
   function rungExample(need) {
-    const fight = targetable().filter(x => !x.shy && !x.noAuto).sort((a, b) => needOf(b) - needOf(a)), f = fight[0], verbs = attackVerbs();
+    // (not a sand worm down under the sand while another is up: nothing reaches it, so an example naming it can't be done)
+    const fight0 = targetable().filter(x => !x.shy && !x.noAuto).sort((a, b) => needOf(b) - needOf(a)), fight = fight0.some(x => !x.under) ? fight0.filter(x => !x.under) : fight0;
+    const f = fight[0], verbs = attackVerbs();
     const verb = verbs.includes('jump') ? 'jump' : verbs[0];
     G.rungFoe = null;
+    // (every one down under the sand, and Mimo can dig: digging is what works now («¡Cava!», «挖！»), not a jump on a mound; the
+    // pill goes back to a foe once one is up. Final polish, 2026-12-11)
+    G.rungDig = fight0.length > 0 && fight0.every(x => x.under) && knows('v.dig') && !!(G.L.frames && G.L.frames.digT);
+    if (G.rungDig) return G.L.frames.digT.text;
     if (!f || !verb || verb === 'attack' || verb === 'throw') return G.L.examples[need];
     G.rungFoe = f; G.rungCol = f.color;  // (the foe the example names: when it's gone, or it changed color, fightLoop says it again)
     if (need === 2) { const d = uniqueDesc(f); if (d) return P.sayAction(G.L, verb, f, descOpts(d)); }
@@ -837,6 +844,13 @@
     const what = need === 1 ? 'a verb is enough for an S' : need === 2 ? 'say who for an S' : 'aim at a part for an S';
     UI.rung(`Rung ${need} · ${what}: <b>«${UI.esc(ex)}»</b>`);
     G.rungOwn = UI.U && UI.U.e && UI.U.e.rung ? UI.U.e.rung.innerHTML : null;      // (what this pill put there, to know it's still ours)
+    G.rungEx = G.rungFoe || G.rungDig ? ex : null;
+  }
+  // the foe the rung's example names is gone, calmed, under the sand, another color, or the example no longer picks it out
+  function rungStale() {
+    if (G.rungDig) return !targetable().filter(x => !x.shy && !x.noAuto).every(x => x.under);      // (a dig, and one's up now)
+    const f = G.rungFoe; if (!f) return false;
+    return !f.alive || f.gone || f.calmed || f.under || f.color !== G.rungCol || (!!G.rungEx && !(() => { try { return P.parse(G.rungEx, ctx()).ok; } catch (e) { return true; } })());
   }
   function setupScaffolds() {
     rungPill();
@@ -2041,9 +2055,10 @@
     for (;;) {
       G.turn++;
       updateWeak(); pickGlow(); refreshLabels();
-      // (the rung's example named a foe that's gone since, or that changed color (Meridiana's gossip): say it again with one that's
-      // still there, unless another rung shows now)
-      if (!G.tutorial && G.rungFoe && (!G.rungFoe.alive || G.rungFoe.gone || G.rungFoe.calmed || G.rungFoe.color !== G.rungCol) && UI.U && UI.U.e && UI.U.e.rung && UI.U.e.rung.innerHTML === G.rungOwn) rungPill();
+      // (the rung's example named a foe that's gone since, or that changed color (Meridiana's gossip), or it no longer picks one out,
+      // «¡Salta sobre el gusano del medio!» once a worm has gone down under the sand and two are left: say it again with one that's
+      // still there, unless another rung shows now. Final polish, 2026-12-11: the example the game showed, typed, got «which one?»)
+      if (!G.tutorial && (G.rungFoe || G.rungDig) && UI.U && UI.U.e && UI.U.e.rung && UI.U.e.rung.innerHTML === G.rungOwn && rungStale()) rungPill();
       await maybeFood();                      // hurt, with food in the bag: the Coach teaches «come» (once)
       if (_.tac && _.tac.turn) await _.tac.turn();     // (a foe tells you what it's about to do: battle/tactics.js)
       if (allDone()) return 'win';            // (moves planned in the Future land at the start of your turn: battle/timebattle.js)
@@ -2928,7 +2943,7 @@
       || (/^tac:/.test(String(G.focus || '')) && _.tac && _.tac.INFO && (_.tac.INFO[G.focus.slice(4)] || {}).name) || 'practice';     // (a battle skill's practice: its name)
     const session = G.round > 1 ? `<div class="sub"><span class="lbl">This session</span> ${['S', 'A', 'B', 'C', 'D'].filter(k => s.grades[k]).map(k => `<span class="gc g${k}">${k}<small>×${s.grades[k]}</small></span>`).join('')}</div>` : '';
     const [t] = line('pWin');
-    UI.result(`<div class="p-focus">Practice · ${focusEN} · round ${G.round}</div><h2>All down!</h2><div class="sub">${UI.esc(G.coachName)}: «${UI.esc(t)}»</div>`
+    UI.result(`<div class="p-focus">Practice · ${focusEN} · round ${G.round}</div><h2>All down!</h2><div class="sub">${UI.esc(CJK.said(G.coachName))}«${UI.esc(t)}»</div>`
       + (bg ? gradesHTML({ grades, battleGrade: bg, best: b ? { text: b.x.text, grade: b.x.grade } : null }, 'round') : '') + session
       + '<div class="bt-pbtns"><button class="bt-again">Again ⏎</button><button class="bt-done">Done ⎋</button></div><div class="next">New dummies, same practice · or done for today</div>');
     emit('practice-card', { round: G.round });
@@ -3950,7 +3965,7 @@
     autoCommand, uniqueDesc, descOpts, maxRung, needOf, showWord, gradeOf, GRADES, theWord, results, targetTip, stationBubble,
     eatSentence, pushExample, bestFood, bagFoods, attackVerbs, COINS,
     // where they stand: the word that tells a look-alike apart, the words the Coach would teach now, an example, the swap
-    posNeeded, posKeysDue, posExample, frogsHop, order: P.order,
+    posNeeded, posKeysDue, posExample, frogsHop, order: P.order, rungPill, rungExample, rungStale,
     // practice (the dummies a focus would get now) and the Corn Society (open / close the cape, call a squad, heat the floor)
     practiceFoes, capeOpen: () => G.boss && capeOpen(G.boss.f), capeClose: () => G.boss && capeClose(G.boss.f), callSquad: () => G.boss && callSquad(G.boss.f),
     heatUp: () => G.boss && heatUp(G.boss.f),
@@ -3992,8 +4007,14 @@
     // an armadillo on its back first (its belly takes ×2), the colonel with his cape open, else the one with the gold word
     // (the giant armadillo: push it when it's dizzy, else its helpers first)
     const arma = G.arma && G.arma.f.alive && fight.includes(G.arma.f) ? G.arma.f : null;
-    const f = fight.find(x => x.flipped) || (arma && arma.dizzy > 0 ? arma : null) || (arma ? fight.find(x => x !== arma) || arma : null)
+    let f = fight.find(x => x.flipped) || (arma && arma.dizzy > 0 ? arma : null) || (arma ? fight.find(x => x !== arma) || arma : null)
       || fight.find(x => x.species === 'colonel') || (G.glow && fight.includes(G.glow.foe) ? G.glow.foe : fight[0]);
+    // a sand worm under the sand (ruins_battle.js): nothing reaches it, so the example digs it out («¡Cava!», 挖, 掘って) when
+    // Mimo knows how, else goes for one that's up (2026-12-10: the example kept hitting a buried worm, and a fight never ended)
+    if (f.under) {
+      if (knows('v.dig') && bump < 3) return P.wrapS(L, showWord('v.dig'));
+      f = fight.find(x => !x.under) || f;
+    }
     const verbs = attackVerbs();
     let verb = verbs[(G.turn + (G.autoSalt || 0) + bump) % verbs.length];
     if (verb === 'sing' || verb === 'climb' || verb === 'blow' || verb === 'call' || verb === 'light' || verb === 'dig') return P.wrapS(L, showWord('v.' + verb));     // (a song, a climb, a call, a light, a dig: no target: «¡Canta!», «¡Trepa!», «¡Llama!», «¡Ilumina!», «¡Cava!»)

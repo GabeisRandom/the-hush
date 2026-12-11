@@ -181,7 +181,7 @@ const SCHOOL = (() => {
       words: [{ w: 'もり', en: 'forest', icon: 'sc_forest' }, { w: 'とり', en: 'bird', icon: 'bird' }, { w: 'あめ', en: 'rain', icon: 'sc_rain' }, { w: 'くるま', en: 'car', icon: 'sc_car' }],
       rounds: ['meet', 'sound', 'listen', 'word', 'type'] },
     { id: 'j5', title: 'Hiragana: や, わ, ん and the dots', blurb: 'The last kana, and two little dots that change a sound', kana: true,
-      rows: [{ k: 'やゆよ', tip: 'y + a, u, o. Small ゃ ゅ ょ blend into the kana before them: き + ゃ = きゃ (kya).' },
+      rows: [{ k: 'やゆよ', tip: 'y + a, u, o. Small ゃ, ゅ, ょ blend into the kana before them: き + ゃ = きゃ (kya).' },
         { k: 'わをん', tip: 'を sounds like o (it’s only a little grammar word), and ん is a humming n.' },
         { k: 'がざだばぱ', tip: 'Two dots (゛) make a sound buzz: か ka → が ga, さ → ざ za, た → だ da, は → ば ba. A little circle (゜) makes は → ぱ pa. A small っ doubles the next sound.' }],
       extra: 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽっゃゅょ',
@@ -209,7 +209,7 @@ const SCHOOL = (() => {
       rounds: ['meet', 'pair', 'sound', 'word', 'type'] },
     { id: 'jk3', title: 'Katakana: マ to ン, and the extras', blurb: 'The last katakana, the dots and the small ones: ジュース, チョコ', kana: true, kata: true,
       rows: [{ k: 'マミムメモ', tip: 'm + each vowel. ミ and モ you know from ミモ!' },
-        { k: 'ヤユヨ', tip: 'y + a, u, o. Small ャ ュ ョ blend into the kana before them: チ + ョ = チョ (cho).' },
+        { k: 'ヤユヨ', tip: 'y + a, u, o. Small ャ, ュ, ョ blend into the kana before them: チ + ョ = チョ (cho).' },
         { k: 'ラリルレロ', tip: 'The tapped r. ロ is a plain little box.' },
         { k: 'ワヲン', tip: 'ワ (wa), ヲ (o, rarely used) and ン (n). ン’s stroke rises from below; ソ’s falls from above.' },
         { k: 'ガザダバパ', tip: 'The two dots and the circle work just like in hiragana: カ → ガ, ハ → バ → パ. A small ッ doubles the next sound: クッキー.' }],
@@ -435,16 +435,18 @@ const SCHOOL = (() => {
     m.receiveShadow = true; return m;
   };
   // vertical text on a board (a signboard, a hanging scroll): chars top to bottom, as big as they fit
+  // (c.__art: calligraphy, shown in the language's own script in every mode, the characters being what's on show; its Read card or the
+  // plaque beside it gives the mode's reading. game/text-recorder.js notes it, so the audit counts it as meant; final polish, 2026-12-11)
   function vtext(c, chars, x, y0, y1, maxW, color, font) {
     const n = [...chars].length, step = (y1 - y0) / n, px = Math.min(maxW, step * 0.86);
     c.font = `700 ${Math.round(px)}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color;
-    [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5)));
+    c.__art = 1; [...chars].forEach((ch, i) => c.fillText(ch, x, y0 + step * (i + 0.5))); c.__art = 0;
   }
   function seal(c, x, y, s, glyph, font) {      // a red seal stamp: a square with the glyph cut out in white
     c.save(); c.translate(x, y); c.rotate(-0.06);
     c.fillStyle = RED; c.beginPath(); c.rect(-s / 2, -s / 2, s, s); c.fill();
     c.strokeStyle = '#fffaf0'; c.lineWidth = s * 0.05; c.strokeRect(-s * 0.4, -s * 0.4, s * 0.8, s * 0.8);
-    c.fillStyle = '#fffaf0'; c.font = `700 ${Math.round(s * 0.62)}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(glyph, 0, s * 0.03);
+    c.fillStyle = '#fffaf0'; c.font = `700 ${Math.round(s * 0.62)}px ${font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText(glyph, 0, s * 0.03); c.__art = 0;
     c.restore();
   }
 
@@ -470,7 +472,7 @@ const SCHOOL = (() => {
       c.fillStyle = zh ? '#1d1822' : '#d9b27a'; c.fillRect(16, 16, 224, 736);
       if (!zh) { c.fillStyle = 'rgba(90,58,34,0.18)'; for (let i = 0; i < 40; i++) c.fillRect(16 + (i * 53) % 224, 16, 2, 736); }
       vtext(c, zh ? '书法' : '寺子屋', 128, 50, zh ? 560 : 620, 190, zh ? '#e8c35a' : '#2b2235', FONT[l]);
-      if (zh) { c.font = `700 40px ${FONT.zh}`; c.fillStyle = '#e8c35a'; c.textAlign = 'center'; c.fillText('林老师', 128, 625); }
+      if (zh) { c.font = `700 40px ${FONT.zh}`; c.fillStyle = '#e8c35a'; c.textAlign = 'center'; c.__art = 1; c.fillText('林老师', 128, 625); c.__art = 0; }      // (the sign's card reads it)
       seal(c, 128, 700, 64, zh ? '林' : '森', FONT[l]);
     });
   }
@@ -480,7 +482,7 @@ const SCHOOL = (() => {
       const pw = 512 / 3;
       for (let i = 0; i < 3; i++) { c.fillStyle = '#27406b'; c.fillRect(i * pw + 4, 0, pw - 8, 340); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(i * pw + 4, 0, pw - 8, 26); }
       c.fillStyle = '#fffaf0'; c.font = `700 92px ${FONT.ja}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      ['て', 'ら', 'こ', 'や'].forEach((ch, i) => c.fillText(ch, 64 + i * 128, 190));
+      c.__art = 1; ['て', 'ら', 'こ', 'や'].forEach((ch, i) => c.fillText(ch, 64 + i * 128, 190));      // (the hiragana are the point: the card reads them)
     });
   }
   function buildOutside(l) {
@@ -2327,7 +2329,7 @@ const SCHOOL = (() => {
       const cv = document.createElement('canvas'), s = 18; cv.width = cv.height = Math.ceil(s * dpr);
       const c = cv.getContext('2d'); c.scale(dpr, dpr);
       c.fillStyle = RED; c.strokeStyle = INK; c.lineWidth = 1.4; c.beginPath(); c.rect(2, 2, s - 4, s - 4); c.fill(); c.stroke();
-      c.fillStyle = PAPER; c.font = `700 11px ${FONT[L()]}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L() === 'ja' ? 'あ' : '字', s / 2, s / 2 + 0.5);
+      c.fillStyle = PAPER; c.font = `700 11px ${FONT[L()]}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText(L() === 'ja' ? 'あ' : '字', s / 2, s / 2 + 0.5);      // (the school's mark: an icon)
       MARK[k] = cv;
     }
     return { x: OUT.door.x, z: OUT.door.z, img: MARK[k] };

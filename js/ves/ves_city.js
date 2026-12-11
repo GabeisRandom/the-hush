@@ -8,6 +8,7 @@
 //   VES.go(id, at, o)         into a pad (at: a spot name of the build's, or { x, z, yaw } in pad coordinates); VES.leave(to)
 //   VES.spotAt(name)          world { x, z } of a named spot (VESQ.SPOTS, 'market.stall'…): QLINE.spots.at answers with it while you're
 //                             here (from another pad: the way there), and with Alba's ticket office (VESQ.OFFICE) anywhere else
+//   VES.wayHome(p)            a quest goal on none of the pads (back home): the way to the train home (QUESTS.target routes through it)
 //   VES.hostAt(id)            where a host stands (VESQ.HOME; the guide meets your first train on the station's platform)
 //   VES.items(id, fn) / tick(fn) / onBuild(fn)   E prompts on a pad, per-frame hooks, a pad's first build (ves_people.js, ves_train.js)
 //   VES.ferry.ride(to)        the ferry between the piers (a boat at each one); the walking links between pads are E prompts
@@ -763,6 +764,15 @@ const VES = (() => {
     return (stageNear = d < (stageNear ? 18 : 15));
   }
   const tick = fn => TICKS.push(fn);
+  // ------------------------------------------------------------ the way home (QUESTS.target, so the mini-map's pin and Ask Mimo): a
+  // goal on none of the pads is back home (a quest of Alba's, Meridiana's: theirs answer with Alba's spots while you're here), so the
+  // way there is the train on the station's platform, from another pad the way to the station (final polish, 2026-12-11)
+  const onPads = p => Object.values(PADS).some(q => Math.abs(p.x - q.x) <= q.w / 2 + 4 && Math.abs(p.z - q.z) <= q.d / 2 + 4);
+  function wayHome(p) {
+    if (!inside || !cur || !p || !isFinite(p.x) || !isFinite(p.z) || onPads(p)) return null;
+    const w = spotAt('station.platform'); if (!w) return null;
+    return { x: w.x, z: w.z, home: true, hint: cur === 'station' ? '{mimo} hops onto the platform. The way home is the evening train!' : '{mimo} looks back toward the station. The way home is the evening train!' };
+  }
   // ------------------------------------------------------------ the mini-map: each pad's picture (drawn once), people, marks
   const KM = 3;
   function ownMap() {
@@ -816,7 +826,7 @@ const VES = (() => {
   async function padTests() {
     const out = { pass: 0, fail: 0, fails: [] }, ok = (c, m) => { if (c) out.pass++; else { out.fail++; out.fails.push(m); } };
     const step = async s => { if (typeof window !== 'undefined' && window.__g && window.__g.go) await window.__g.go(s); };
-    const keep = JSON.parse(JSON.stringify(S())), back = cur, Y = G.sim.you, M = G.sim.mimo;
+    const keep = JSON.parse(JSON.stringify(S())), back = cur, Y = G.sim.you, M = G.sim.mimo, pos0 = { x: Y.x, y: Y.y, z: Y.z, yaw: Y.yaw, mx: M.x, mz: M.z };
     for (const id of Object.keys(PADS)) {
       const p = PADS[id];
       ok(go(id, null, { quiet: true }) && inside && cur === id, `${id}: go in`);
@@ -845,7 +855,12 @@ const VES = (() => {
     try { await part2Tests(ok, step); } catch (e) { ok(false, `part 2's tests broke: ${e && e.message}`); }
     try { await part3Tests(ok, step); } catch (e) { ok(false, `part 3's tests broke: ${e && e.stack || e}`); }
     const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, keep);
-    if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true }); else leave();
+    if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true });
+    else {
+      // (outside before: back where you stood, so a test never leaves you at Alba's platform, where a new game's prologue greets you
+      // and waits; final polish, 2026-12-11)
+      leave(); Object.assign(Y, { x: pos0.x, y: pos0.y, z: pos0.z, yaw: pos0.yaw }); M.x = pos0.mx; M.z = pos0.mz; G.sim.snap();
+    }
     return out;
   }
   // part 2's (W-B2): the pads' places, the gates on the lane, the teahouse door and the ferry, the six new people, the flags and a pad
@@ -954,13 +969,15 @@ const VES = (() => {
       st.testFlags = { tunnelOpen: false }; ok(!flag('tunnelOpen') && flag('p3'), 'part 3: testFlags doesn’t override a part 3 flag'); delete st.testFlags;
       // the dungeon's progress
       ok(tunnelSet('sluice') && st.tunnel.sluice === true && flag('tSluice') && !flag('tLamps'), 'part 3: tunnelSet(sluice)');
-      ok(tunnelSet('sluice', false) && !flag('tSluice') && !tunnelSet('nope'), 'part 3: tunnelSet(sluice, false), or a key that isn’t one');
+      // (a key that isn't one: tunnelSet says so in the console, which this check expects, so it's kept quiet here)
+      const bad = (() => { const w0 = console.warn; console.warn = () => { }; try { return tunnelSet('nope'); } finally { console.warn = w0; } })();
+      ok(tunnelSet('sluice', false) && !flag('tSluice') && !bad, 'part 3: tunnelSet(sluice, false), or a key that isn’t one');
       st.testNot = ['riverUp', 'festival', 'keeperLamp'];
       ok(!flag('riverUp') && tunnelSet('opened') && flag('riverUp') && flag('tLamps') && !flag('festival'), 'part 3: the wheel turned (tunnelSet(opened)), and the river isn’t up');
       tunnelSet('opened', false); ok(!flag('riverUp'), 'part 3: tunnelSet(opened, false), and the river stays up'); delete st.testNot;
       // the path upriver: no prompt before p3; then there, and it walks to the hill and back (lead: as someone who's been to Vespera, the
       // piers' prompts are theirs; a plain load hasn't arrived: padTests puts state.ves back after)
-      clear(); setQL('vtown2', null); st.arrived = true;
+      clear(); setQL('vtown2', null); st.arrived = true; st.rowed = true;      // (and rowed in: arrived alone is a first evening cut short, ves_train.js)
       go('old', null, { quiet: true }); await step(0.2); let its = interactables();
       ok(!near(its, 'old', 'toHill', /./) && !Object.values(PEOPLE).some(Pp => VP && VP.PART3.includes(Pp.host) && Pp.g.visible !== false), 'part 3: before p3, the path upriver or a part 3 host shows');
       ok(!ferry.listed().includes('hill'), 'part 3: before p3, the ferry lists the hill');
@@ -1073,7 +1090,7 @@ const VES = (() => {
   }
   const api = {
     Y0, PADS, BUILT, PEOPLE, BOATS, LOOKS, pad, go, leave, built, person, place, show, faceTo, say, think, lock, shot, card, readSign, items, tick, toW,
-    spotAt, hostAt, errandsAt, boatRide, boatSpot, ferry, interactables, update, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS,
+    spotAt, hostAt, errandsAt, boatRide, boatSpot, ferry, interactables, update, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS, wayHome,
     flag, FLAGS, rebuild, stale,
     // part 3 (W-B3): the dungeon's progress, the hook before a spot errand, a flag in a given state (tests)
     tunnelSet, beforeErrand, flagIn: fl, TKEYS,

@@ -60,7 +60,7 @@ const RUFTXT = (() => {
       'Schau dir die Insel an! Grün, mit Wasser, das man trinken kann. Ich glaube nicht, dass das Meer am Ende gewinnt.', '[你|nǐ] [看|kàn] [那|nà] [座|zuò] [岛|dǎo] ！ [绿|lǜ] [绿|lǜ] [的|de] ， [还有|hái yǒu] [能|néng] [喝|hē] [的|de] [水|shuǐ] 。 [我|wǒ] [不|bù] [觉得|jué de] [大海|dà hǎi] [最后|zuì hòu] [会|huì] [赢|yíng] 。',
       '[島|しま] を [見|み]て ！ [緑|みどり] で 、 [飲|の]める [水|みず] も ある 。 [結局|けっきょく] 、 [海|うみ] が [勝|か]つ とは [思|おも]わない 。'),
     // the frozen (hushed: only their *starred* words are left), what they ask, waking
-    'fermin.frozen': L('*When*… *dig*… *again*…', '*¿Cuándo*… volveré a *cavar*… *otra vez*…', '*Quando*… eu vou *cavar*… *de novo*…', '*Wann*… werde ich *graben*… *wieder*…',
+    'fermin.frozen': L('*When*… *dig*… *again*…', '*¿Cuándo*… volveré a *cavar*… *otra vez*…?', '*Quando*… eu vou *cavar*… *de novo*…', '*Wann*… werde ich *graben*… *wieder*…',
       '*[什么|shén me] [时候|shí hou]* … [我|wǒ] [才|cái] [能|néng] *[挖|wā]* … *[再|zài]* …', '*いつ* … また *[掘|ほ]れる* … *また* …'),
     'fermin.ask': L('Dig… I want to dig. When will I dig again?', 'Cavar… quiero cavar. ¿Cuándo volveré a cavar?', 'Cavar… eu quero cavar. Quando eu vou cavar de novo?', 'Graben … ich will graben. Wann werde ich wieder graben?',
       '[挖|wā] … [我|wǒ] [想|xiǎng] [挖|wā] 。 [我|wǒ] [什么|shén me] [时候|shí hou] [才|cái] [能|néng] [再|zài] [挖|wā] ？', '[掘|ほ]りたい … また いつ [掘|ほ]れる ん だ ろう ？'),
@@ -70,7 +70,7 @@ const RUFTXT = (() => {
     'fermin.chat': L('My mother’s mark is down there on the rock, under the water. The {w.sea} came higher than the river ever did.', 'La marca de mi madre está ahí abajo, en la roca, bajo el agua. El mar subió más que el río.', 'A marca da minha mãe está lá embaixo, na pedra, debaixo d’água. O mar subiu mais do que o rio.',
       'Die Markierung meiner Mutter ist da unten am Felsen, unter Wasser. Das Meer ist höher gestiegen als der Fluss je.', '[我|wǒ] [妈妈|mā ma] [刻|kè] [的|de] [记号|jì hao] [在|zài] [下面|xià mian] [的|de] [石头|shí tou] [上|shang] ， [在|zài] [水|shuǐ] [下|xià] 。 [海水|hǎi shuǐ] [比|bǐ] [河水|hé shuǐ] [涨|zhǎng] [得|de] [还|hái] [高|gāo] 。',
       '[母|はは] の しるし は 、 あの [下|した] の [岩|いわ] に ある 。 [水|みず] の [下|した] に 。 [海|うみ] は [川|かわ] より も [高|たか]く [来|き]た ん だ 。'),
-    'nadia.frozen': L('*Together*… *when*… *eat*…', '*Juntos*… *¿cuándo*… *comer*…', '*Juntos*… *quando*… *comer*…', '*Zusammen*… *wann*… *essen*…', '*[一起|yī qǐ]* … *[什么|shén me] [时候|shí hou]* … *[吃|chī]* …', '*いっしょ* に … *いつ* … *[食|た]べる* …'),
+    'nadia.frozen': L('*Together*… *when*… *eat*…', '*Juntos*… *¿cuándo*… *comer*…?', '*Juntos*… *quando*… *comer*…', '*Zusammen*… *wann*… *essen*…', '*[一起|yī qǐ]* … *[什么|shén me] [时候|shí hou]* … *[吃|chī]* …', '*いっしょ* に … *いつ* … *[食|た]べる* …'),
     'nadia.ask': L('We used to eat together, all of us, at one long table. When will we eat together again?', 'Antes comíamos juntos, todos, en una mesa larga. ¿Cuándo comeremos juntos otra vez?', 'A gente comia junto, todo mundo, numa mesa comprida. Quando a gente vai comer junto de novo?',
       'Früher haben wir zusammen gegessen, alle, an einem langen Tisch. Wann essen wir wieder zusammen?', '[以前|yǐ qián] [我们|wǒ men] [大家|dà jiā] [在|zài] [一|yī] [张|zhāng] [长|cháng] [桌子|zhuō zi] [上|shang] [一起|yī qǐ] [吃饭|chī fàn] 。 [我们|wǒ men] [什么|shén me] [时候|shí hou] [才|cái] [能|néng] [再|zài] [一起|yī qǐ] [吃饭|chī fàn] ？',
       '[前|まえ] は 、 [長|なが]い テーブル で みんな いっしょ に [食|た]べて いた 。 また いつ いっしょ に [食|た]べられる の ？'),
@@ -244,7 +244,7 @@ const RUFTXT = (() => {
       zh: { tag: 'What’s still to come: «once…, then…»', ex: [['[等|děng] … [了|le] ， … [就|jiù] …', 'once …, then …'], ['[一|yī] … [就|jiù] …', 'as soon as …'], ['[等|děng] [潮水|cháo shuǐ] [退|tuì] [了|le]', 'once the tide goes out']],
         note: '[等|děng] [潮水|cháo shuǐ] [退|tuì] [了|le] ， [我们|wǒ men] [就|jiù] [去|qù] [找|zhǎo] [钟|zhōng] 。 First [等|děng] (wait until) and what has to happen, with [了|le]; then [就|jiù] and the plan. [一|yī] … [就|jiù] … is "as soon as": [潮水|cháo shuǐ] [一|yī] [退|tuì] ， [我们|wǒ men] [就|jiù] [去|qù] 。' },
       ja: { tag: 'What’s still to come: the -tara form', ex: [['〜 たら', 'when / once …'], ['[潮|しお] が [引|ひ]いたら', 'when the tide goes out'], ['[船|ふね] が [戻|もど]ったら', 'when the boat comes back']],
-        note: 'For something still to come, the past form + ra: [引|ひ]いたら , [戻|もど]ったら . Then the plan: [潮|しお] が [引|ひ]いたら 、 [鐘|かね] を [探|さが]しに [行|い]こう 。' } },
+        note: 'For something still to come, the past form + ra: [引|ひ]いたら, [戻|もど]ったら. Then the plan: [潮|しお] が [引|ひ]いたら 、 [鐘|かね] を [探|さが]しに [行|い]こう 。' } },
     doubt: { tag: 'Doubting a fear: «no creo que» + the subjunctive',
       es: { tag: 'Doubting a fear: «no creo que» + the subjunctive', ex: [['No creo que + subjuntivo', 'I don’t think …'], ['Dudo que + subjuntivo', 'I doubt …'], ['no creo que se hunda', 'I don’t think it’ll sink'], ['creo que se hunde', 'I think it’s sinking (belief: the indicative)']],
         note: 'When you doubt something, its verb goes into the subjunctive: «No creo que se hunda», «Dudo que se pierda». When you believe it, the indicative: «Creo que se hunde».' },
@@ -255,7 +255,7 @@ const RUFTXT = (() => {
       zh: { tag: 'Doubting a fear: «I don’t think…»', ex: [['[我|wǒ] [不|bù] [觉得|jué de] …', 'I don’t think …'], ['[不|bù] [一定|yī dìng] …', 'not necessarily …'], ['[我|wǒ] [怀疑|huái yí] …', 'I doubt …']],
         note: '[我|wǒ] [不|bù] [觉得|jué de] [神庙|shén miào] [会|huì] [沉|chén] 。 [不|bù] goes before [觉得|jué de] (I don’t think that…). [我|wǒ] [觉得|jué de] [它|tā] [不|bù] [会|huì] [沉|chén] is right too, but it’s a prediction, not a doubt. [不|bù] [一定|yī dìng] is a gentle "not necessarily".' },
       ja: { tag: 'Doubting a fear: «I don’t think that…»', ex: [['〜 とは [思|おも]いません', 'I don’t think …'], ['〜 かどうか [分|わ]かりません', 'I’m not sure whether …'], ['[沈|しず]む とは [思|おも]いません', 'I don’t think it’ll sink']],
-        note: 'The plain form, then とは [思|おも]いません : [沈|しず]む とは [思|おも]いません . The とは adds "I really don’t think so". Softer: [沈|しず]む かどうか [分|わ]かりません .' } },
+        note: 'The plain form, then とは [思|おも]いません: [沈|しず]む とは [思|おも]いません. The とは adds "I really don’t think so". Softer: [沈|しず]む かどうか [分|わ]かりません.' } },
   };
   // ------------------------------------------------------------ the tasks (RUINT.grade): want (S; an A with an accent missing or none
   // of `more`), alt (right, a little off: A), mood (the indicative after «cuando» / «no creo que», or the future inside a «cuando»: B),

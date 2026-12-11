@@ -177,7 +177,9 @@ const VESQ = (() => {
   QLINE.GATES['v.festday'] = { ok: s => testing(s) || lineDone(s, 'vtown3', 5), en: 'the Dragon Gate Festival’s first night (the old guide’s chapter 5 of «The Dragon Gate»)' };
 
   // ------------------------------------------------------------ the test drivers: QLINE._.t.setup(line, n) opens the town's gates too
-  function testOpen(s) { s.ves = s.ves || {}; s.ves.arrived = true; s.ves.testGates = true; }
+  // (arrived and rowed in together, as after a real first evening: arrived alone is a first evening cut short, which the guide takes up
+  // again, ves_train.js; final polish, 2026-12-11)
+  function testOpen(s) { s.ves = s.ves || {}; s.ves.arrived = true; s.ves.rowed = true; s.ves.testGates = true; }
   try {
     const T = QLINE._ && QLINE._.t, s0 = T && T.setup;
     if (s0 && !s0._ves) {

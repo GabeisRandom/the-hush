@@ -877,7 +877,8 @@ const PAST_SC = (() => {
     const haTxt = A.isC() && typeof CJK !== 'undefined' ? CJK.plain(ha, { lang: lg }) : ha, where = (dw && (high ? dw.high : dw.low)) || (high ? '↑' : '↓');
     ST.shot('action', f, tgt, { yaw: 0.04, up: 0.7 });
     if (f.h && f.h.L) f.h.L.laugh = 1; laughSfx(3, 0.85);
-    K.say(f, `${haTxt} … ${where}`, { cls: 'foe shout boss', en: `${ha}… ${high ? 'up high' : 'down low'}`, dur: K.readTime(haTxt + where) + 2.0 });
+    const haEn = (PTXT.LAUGHS.en || [])[0] || 'Ha, ha, ha!';      // (its English line in English, never the laugh in the notation; final polish)
+    K.say(f, `${haTxt} … ${where}`, { cls: 'foe shout boss', en: `${haEn}… ${high ? 'up high' : 'down low'}`, dur: K.readTime(haTxt + where) + 2.0 });
     K.emit('shout', { text: haTxt, high, foe: f, boss: true }); K.dodgeHint(true);
     await K.wait(K.readTime(haTxt + where) + 0.15);
     K.emit('windup', { foe: f, high, boss: true });

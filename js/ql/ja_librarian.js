@@ -32,7 +32,7 @@ QLINE.add({
         [16, 'なぜ', 'why', 2],
       ],
       phrases: [
-        { k: 1, t: 'お[久|ひさ]しぶり です 。', en: 'It’s been a long time.', note: 'Polite; with friends, just 久しぶり！. For people, places, even a book.' },
+        { k: 1, t: 'お[久|ひさ]しぶり です 。', en: 'It’s been a long time.', note: 'Polite; with friends, just 久しぶり！ For people, places, even a book.' },
         { k: 2, t: 'ごめんなさい と [伝|つた]えて ください 。', en: 'Please tell them I’m sorry.', note: '～と伝えてください passes a message on. Any message fits: ありがとう と…, よろしく と….' },
       ],
       steps: [
@@ -88,7 +88,7 @@ QLINE.add({
         [32, 'だから', 'so, that’s why', 2],
       ],
       phrases: [
-        { k: 3, t: 'どこ から [来|き]ました か ？', en: 'Where have you come from?', note: 'For a traveller, or anyone new in town. The answer: ～ から [来|き]ました .' },
+        { k: 3, t: 'どこ から [来|き]ました か ？', en: 'Where have you come from?', note: 'For a traveller, or anyone new in town. The answer: ～ から [来|き]ました.' },
         { k: 4, t: 'お[茶|ちゃ] でも いかが です か ？', en: 'Would you like some tea?', note: 'でも softens it: “tea, or something”. いかが is a polite どう; to a friend: お[茶|ちゃ] でも どう ？' },
       ],
       steps: [

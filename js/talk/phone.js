@@ -52,21 +52,39 @@ const PHONE = (() => {
   // ============================================================ the skins (one shell; each language its own original app)
   const SKINS = {
     es: { app: 'Chisme', logo: '¡!', hd: 'linear-gradient(100deg,#e8457a,#ff8a3d)', acc: '#e8457a', bg: '#fff4ea', dot: 'rgba(232,69,122,.13)', me: '#ffd6e8', them: '#ffffff', ink: '#2b2235',
-      typing: n => `${n} está escribiendo…`, voice: 'Nota de voz', tr: 'Texto', read: 'visto', chats: 'Chats', msg: 'Mensaje…', gift: 'Regalo', moments: null, pattern: 'tri' },
+      typing: n => `${n} está escribiendo…`, voice: 'Nota de voz', tr: 'Texto', read: 'visto', chats: 'Chats', msg: 'Mensaje…', gift: 'Regalo', moments: null, pattern: 'tri', meName: 'Yo' },
     pt: { app: 'Prosa', logo: '♥', hd: '#ff7a59', acc: '#ff6a4d', bg: '#fff6ec', dot: 'rgba(255,122,89,.12)', me: '#ffd9c7', them: '#ffffff', ink: '#2b2235',
-      typing: n => `${n} está digitando…`, voice: 'Áudio', tr: 'Transcrição', read: '♥♥', chats: 'Conversas', msg: 'Mensagem…', gift: 'Presente', moments: null, pattern: 'dot' },
+      typing: n => `${n} está digitando…`, voice: 'Áudio', tr: 'Transcrição', read: '♥♥', chats: 'Conversas', msg: 'Mensagem…', gift: 'Presente', moments: null, pattern: 'dot', meName: 'Eu' },
     de: { app: 'Schnack', logo: '⚓', hd: '#3d405b', acc: '#e07a5f', bg: '#f4f1de', dot: 'rgba(61,64,91,.10)', me: '#f2cc8f', them: '#ffffff', ink: '#2b2235',
-      typing: n => `${n} schreibt…`, voice: 'Sprachnachricht', tr: 'Text', read: 'gelesen', chats: 'Chats', msg: 'Nachricht…', gift: 'Geschenk', moments: null, pattern: 'grid' },
-    zh: { app: '信鸽', logo: '✉', hd: '#2e3a59', acc: '#e9b949', bg: '#f3f0e8', dot: 'rgba(46,58,89,.09)', me: '#fbe7b2', them: '#ffffff', ink: '#2b2235',
-      typing: n => `${n} 正在输入…`, voice: '语音', tr: '转文字', read: '', chats: '消息', msg: '发消息…', gift: '红包', moments: '朋友圈', pattern: 'wave',
+      typing: n => `${n} schreibt…`, voice: 'Sprachnachricht', tr: 'Text', read: 'gelesen', chats: 'Chats', msg: 'Nachricht…', gift: 'Geschenk', moments: null, pattern: 'grid', meName: 'Ich' },
+    zh: { app: '[信鸽|Xìn gē]', logo: '✉', hd: '#2e3a59', acc: '#e9b949', bg: '#f3f0e8', dot: 'rgba(46,58,89,.09)', me: '#fbe7b2', them: '#ffffff', ink: '#2b2235',
+      typing: n => `${n} [正在|zhèng zài] [输入|shū rù]…`, voice: '[语音|yǔ yīn]', tr: '[转|zhuǎn] [文字|wén zì]', read: '', chats: '[消息|xiāo xi]', msg: '[发|fā] [消息|xiāo xi]…',
+      gift: '[红包|hóng bāo]', moments: '[朋友圈|péng you quān]', pattern: 'wave',
       // (the group 红包, 朋友圈 comments, 扫码 pay: the app's own words; the lines in a chat are in the notation, so they're read too)
-      luckyGift: '拼手气红包', best: '手气最佳', allGone: '已领完', me: '我', comment: '评论', reply: '回复', scan: '扫一扫 · 对准二维码', payTo: '付款给', payOk: '支付成功', poor: '余额不足',
+      luckyGift: '[拼|pīn] [手气|shǒu qì] [红包|hóng bāo]', best: '[手气|shǒu qì] [最佳|zuì jiā]', allGone: '[已|yǐ] [领完|lǐng wán]', meName: '[我|wǒ]', comment: '[评论|píng lùn]',
+      reply: '[回复|huí fù]', scan: '[扫一扫|sǎo yi sǎo] · [对准|duì zhǔn] [二维码|èr wéi mǎ]', payTo: '[付款|fù kuǎn] [给|gěi]', payOk: '[支付|zhī fù] [成功|chéng gōng]', poor: '[余额|yú é] [不足|bù zú]',
       grabbed: (who, from) => `${who} [领取|lǐng qǔ] [了|le] ${from} [的|de] [红包|hóng bāo]`, giftOf: from => `${from} [的|de] [红包|hóng bāo]`, bestIs: who => `👑 [手气|shǒu qì] [最佳|zuì jiā] ： ${who}`,
       you: '[你|nǐ]', shares: (n, t) => `${n} [个|gè] [红包|hóng bāo] ， [共|gòng] ${t} [金币|jīn bì]`, scanned: m => `[扫码|sǎo mǎ] [成功|chéng gōng] · ${m}` },
     ja: { app: 'ぴよ', logo: '🐤', hd: '#8e7cc3', acc: '#ffd166', bg: '#f7f3ff', dot: 'rgba(142,124,195,.13)', me: '#fff3c4', them: '#ffffff', ink: '#2b2235',
-      typing: n => `${n}が入力中…`, voice: 'ボイス', tr: '文字', read: '🐤', chats: 'トーク', msg: 'メッセージ…', gift: 'ギフト', moments: null, pattern: 'dot' },
+      typing: n => `${n} が [入力中|にゅうりょくちゅう]…`, voice: 'ボイス', tr: '[文字|もじ]', read: '🐤', chats: 'トーク', msg: 'メッセージ…', gift: 'ギフト', moments: null, pattern: 'dot',
+      meName: '[私|わたし]' },
   };
-  const skin = () => SKINS[L()] || SKINS.es;
+  // (the app's own words on its labels are in the notation like every line (CJK.md): shown the way the mode shows them, characters or
+  // pinyin / rōmaji; the system lines, payOk, poor, grabbed…, stay in the notation for the weave. Final polish, 2026-12-11: they were
+  // bare characters, so pinyin mode showed 信鸽 and 消息; and zh's «me: '我'» had overwritten its bubble colour «me»)
+  const LABELS = ['app', 'voice', 'tr', 'read', 'chats', 'msg', 'gift', 'moments', 'luckyGift', 'best', 'allGone', 'meName', 'comment', 'reply', 'scan', 'payTo'];
+  let skinMemo = null;
+  const skin = () => {
+    const raw = SKINS[L()] || SKINS.es;
+    if (!isC()) return raw;
+    const key = L() + ':' + CJK.mode(L());
+    if (skinMemo && skinMemo.key === key) return skinMemo.k;
+    const k = Object.assign({}, raw);
+    for (const f of LABELS) if (typeof k[f] === 'string' && k[f]) k[f] = plain(k[f]);
+    k.typing = n => plain(raw.typing(n));
+    skinMemo = { key, k };
+    return k;
+  };
 
   // ============================================================ stickers and photos: simple original drawings (the game's paper style)
   const INK = '#2b2235';
@@ -344,7 +362,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
   const chatDef = id => { const x = EXTRA[id]; if (x) { let t = id, sb = ''; try { t = x.name(); sb = x.sub ? x.sub() : ''; } catch (e) { /* */ } return { title: t, members: [id], sub: { en: sb }, face: id }; } return ((C() && C().chats) || {})[id] || { title: id, members: [id] }; };
   const member = k => { const x = EXTRA[k]; if (x) { let n = k; try { n = x.name(); } catch (e) { /* */ } return { name: n, color: x.color || '#8a5a48', face: k, look: x.look }; } return ((C() && C().members) || {})[k] || { name: TALK.nameOf(k) || k, color: '#8a5a48', face: k }; };
   // a member's name as plain text in the mode (zh / ja names come in the notation), and as the notation for lines
-  const nmP = k => (k === 'me' ? (skin().me || 'Me') : plain(member(k).name || k));
+  const nmP = k => (k === 'me' ? (skin().meName || 'Me') : plain(member(k).name || k));
   const nmS = k => (k === 'me' ? (skin().you || 'you') : (member(k).name || k));
   const nmE = k => (k === 'me' ? 'you' : (member(k).en || nmP(k)));             // (for the English under a line: members' en names)
   const chatState = id => { const ch = P().chats; return ch[id] || (ch[id] = { msgs: [], unread: 0 }); };
@@ -618,9 +636,9 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
       const who = nmP(first.from), what = first.audio ? '🎤 ' + skin().voice : first.sticker ? '🖼️' : first.gift ? '🧧 ' + skin().gift : plain(first.t).slice(0, 48);
       // (now: with the phone open on another chat, its banner shows on top of it like a real phone's; other toasts wait for the
       // phone to close, ui.js toast)
-      try { UI.toast(`📱 ${plain(who)}: ${what}${n > 1 ? ` (+${n - 1})` : ''}`, { now: S.open }); } catch (e) { /* */ }
+      try { UI.toast(`📱 ${CJK.said(plain(who), what)}${n > 1 ? ` (+${n - 1})` : ''}`, { now: S.open }); } catch (e) { /* */ }
     }
-    if (moWho && !(S.open && S.view === 'moments')) { try { UI.toast(`📱 ${skin().moments || ''}: ${nmP(moWho)}`, { now: S.open }); } catch (e) { /* */ } chip(); }
+    if (moWho && !(S.open && S.view === 'moments')) { try { UI.toast(`📱 ${CJK.said(skin().moments || '', nmP(moWho))}`, { now: S.open }); } catch (e) { /* */ } chip(); }
     if (G && G.save) G.save();
     if (run.wait && S.open && S.cur === th.chat && S.view === 'chat') answer(th);
   }
@@ -847,7 +865,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     if (!EXTRA[id] || !G || !G.state) return null;
     const live = S.open && S.cur === id && S.view === 'chat';
     const p = post(id, Object.assign({ who: id }, line), live);
-    if (!live && o.banner) { try { UI.toast(`📱 ${nmP(id)}: ${plain(line.t || line.en || '').slice(0, 48)}`, { now: S.open }); } catch (e) { /* */ } }
+    if (!live && o.banner) { try { UI.toast(`📱 ${CJK.said(nmP(id), plain(line.t || line.en || '').slice(0, 48))}`, { now: S.open }); } catch (e) { /* */ } }
     chip();
     return p;
   }

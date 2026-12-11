@@ -133,7 +133,7 @@ const STORY = (() => {
   // ------------------------------------------------------------ game-time helpers
   const wait = s => new Promise(r => waiters.push({ at: clock + s, r }));
   const tween = (s, fn) => new Promise(r => tweens.push({ t0: clock, s, fn, r }));
-  const exclaim = w => (UI.lang === 'es' ? '¡' + cap(w) + '!' : cap(w) + '!');
+  const exclaim = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const ask = () => (UI.lang === 'es' ? '¿…?' : '…?');
   const lock = on => { G.sim.lock = on ? 1 : 0; };
 
@@ -399,7 +399,10 @@ const STORY = (() => {
   }
   function demoHTML(t, marks) {
     const M = markList(marks), done = new Set(); if (!M.length) return '';
-    const glossOnce = m => (done.has(m.g) ? '' : (done.add(m.g), `<span class="gl">(${esc(m.en)})</span>`));
+    // (a gloss with a word written plainly in it, «fighting — he meant 大家 dàjiā»: in pinyin / rōmaji mode read as the mode shows it,
+    // the reading once, «he meant dàjiā»; CJK.enText. Final polish, 2026-12-11)
+    const enG = x => { try { return isCJ() ? CJK.enText(String(x || ''), UI.lang) : x; } catch (e) { return x; } };
+    const glossOnce = m => (done.has(m.g) ? '' : (done.add(m.g), `<span class="gl">(${esc(enG(m.en))})</span>`));
     if (isCJ()) {          // chunk by chunk (MIX.tlHTML's way): a word's run of tokens wrapped, spaces between words in pinyin / rōmaji
       const l = UI.lang, roman = CJK.mode(l) !== 'chars', ch = String(t).match(CJ_CHUNK) || [], tag = new Array(ch.length).fill(null);
       // (a mark is the notation's chunks, so a word of two or more syllables, «[游泳|yóu yǒng]», is one chunk and matches whole; DESIGN.md
@@ -415,7 +418,7 @@ const STORY = (() => {
       let out = '', cap = true;
       ch.forEach((c, i) => {
         const pun = !/\[/.test(c) && /^[\p{P}\p{S}]+$/u.test(c), h = CJK.html(c, { lang: l, cap }), g = tag[i];
-        out += (out && roman && !pun ? ' ' : '') + (g ? `<span class="w" data-en="${esc(g.m.en)}">${h}</span>${g.last ? glossOnce(g.m) : ''}` : h);
+        out += (out && roman && !pun ? ' ' : '') + (g ? `<span class="w" data-en="${esc(enG(g.m.en))}">${h}</span>${g.last ? glossOnce(g.m) : ''}` : h);
         cap = pun ? /[。！？.!?「『“]/.test(c) || cap : false;
       });
       return out;
@@ -425,7 +428,7 @@ const STORY = (() => {
     const re = new RegExp(`(^|[^\\p{L}])(${M.map(m => escRe(esc(m.w))).join('|')})(?![\\p{L}])`, 'giu');
     return html.split(/(<[^>]*>)/).map(seg => (seg.startsWith('<') ? seg : seg.replace(re, (all, pre, w) => {
       const m = M.find(x => esc(x.w).toLowerCase() === w.toLowerCase());
-      return m ? `${pre}<span class="w" data-en="${esc(m.en)}">${w}</span>${glossOnce(m)}` : all;
+      return m ? `${pre}<span class="w" data-en="${esc(enG(m.en))}">${w}</span>${glossOnce(m)}` : all;
     }))).join('');
   }
   // the line object: typed out as the plain line, then shown with its marks (ui.js drawLine: L.html once the line is out)
@@ -1510,8 +1513,12 @@ const STORY = (() => {
     const room = G.indoorMod && G.indoorMod();
     if (room && !(typeof MILL !== 'undefined' && room === MILL)) {
       const rt = room.target && room.target();
-      if (!rt) { sim.mimoSay('!', 1.4); Sound.play('chirp'); think('{mimo} points at the door. The way on is outside!'); return; }
-      t = rt; roomHint = rt.hint || '{mimo} points the way. Over there!';
+      // (a world of its own under the open sky, another time of a region or a town by train, has no door: with no goal of its own,
+      // the quest's, which knows the way back from there (QUESTS.target: TIME.reach, the town's wayHome); final polish, 2026-12-11)
+      const open = [typeof PAST !== 'undefined' && PAST, typeof FUTURE !== 'undefined' && FUTURE, typeof TIME !== 'undefined' && TIME,
+        typeof MER !== 'undefined' && MER, typeof VES !== 'undefined' && VES].includes(room);
+      if (!rt && !open) { sim.mimoSay('!', 1.4); Sound.play('chirp'); think('{mimo} points at the door. The way on is outside!'); return; }
+      if (rt) { t = rt; roomHint = rt.hint || '{mimo} points the way. Over there!'; }
     }
     if (!t) { think('{mimo} looks around happily. Nothing to do right now!'); return; }
     const dx = t.x - Y.x, dz = t.z - Y.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d;
@@ -1621,9 +1628,10 @@ const STORY = (() => {
     // Lalo swimming by the broken bridge catches Mimo's eye (once, if it doesn't know «nada» yet)
     if (S.flags.ch1 && !S.flags.laloSeen && !inRoom && Y.x < -100 && Y.x > -135) { const P = lPerson('lalo'); if (P && !LEX.taught('v.swim') && Math.hypot(P.x - Y.x, P.z - Y.z) < 13) { run(laloScene); return; } }
     if (S.flags.ch1 && !S.flags.farmerSeen && !inRoom && Y.x > 100 && Y.x < 140) { const F = mPerson('farmer'); if (F && !LEX.taught('v.push') && Math.hypot(F.x - Y.x, F.z - Y.z) < 13) { run(farmerScene); return; } }
-    // the nearest thing to press E on
+    // the nearest thing to press E on (a low one, an inn's «Rest», only when nothing else is in reach: the Posada's front is also
+    // where its frozen clock hangs, and «Rest» won from every spot in front of it; final polish, DESIGN 21.39)
     let best = null, bd = 1e9;
-    for (const it of interactables()) { const d = Math.hypot(it.x - Y.x, it.z - Y.z); if (d < it.r && d < bd) { bd = d; best = it; } }
+    for (const it of interactables()) { const d = Math.hypot(it.x - Y.x, it.z - Y.z); if (d < it.r && STORY.beats(it, d, best, bd)) { bd = d; best = it; } }
     G.prompt = roomGrace > 0 ? null : best;
     if (best && inp.interact && roomGrace <= 0) { run(talkMenu(best)); return; }
     if (inp.look) { run(askMimo); return; }
@@ -1696,7 +1704,9 @@ const STORY = (() => {
   const base = STORY.update, init0 = STORY.init, extra = STORY.extra = STORY.extra || [];
   let G = null, grace = 0, roomWas = null;
   STORY.init = function (game) { G = game; return init0.call(this, game); };
-  const near = (list, Y) => { let best = null, bd = 1e9; for (const it of list) { const d = Math.hypot(it.x - Y.x, it.z - Y.z); if (d < it.r && d < bd) { bd = d; best = it; } } return [best, bd]; };
+  // (which E: the nearest in reach, a low one, «Rest», only when nothing else is; STORY.beats)
+  STORY.beats = (it, d, best, bd) => !best || (!!it.low !== !!best.low ? !it.low : d < bd);
+  const near = (list, Y) => { let best = null, bd = 1e9; for (const it of list) { const d = Math.hypot(it.x - Y.x, it.z - Y.z); if (d < it.r && STORY.beats(it, d, best, bd)) { bd = d; best = it; } } return [best, bd]; };
   STORY.update = function (dt, inp) {
     if (!G || !extra.length) return base(dt, inp);
     const S = G.state, Y = G.sim.you, room = (G.indoorMod && G.indoorMod()) || null;
@@ -1707,7 +1717,7 @@ const STORY = (() => {
     if (ready) { const all = []; for (const P of extra) if (P.interactables) { try { all.push(...P.interactables()); } catch (e) { console.error('[story extra]', e); } } [mine, md] = near(all, Y); }
     // whose E is it: the story's own nearest thing, or ours?
     let ours = false;
-    if (mine) { const [, td] = near(STORY._test.interactables(), Y); ours = md <= td; }
+    if (mine) { const [tb, td] = near(STORY._test.interactables(), Y); ours = !tb || (!!mine.low !== !!tb.low ? !mine.low : md <= td); }
     if (ours && inp && inp.interact && grace <= 0) { base(dt, Object.assign({}, inp, { interact: false })); G.prompt = null; STORY.run(STORY.talkMenu ? STORY.talkMenu(mine) : mine.run); return; }
     base(dt, inp);
     if (ours && !STORY.busy && !STORY.line) G.prompt = grace > 0 ? null : mine;

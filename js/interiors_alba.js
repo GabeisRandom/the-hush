@@ -682,7 +682,7 @@
     mark: { silvia: st => (st === 0 ? '!' : st === 1 ? '◆' : null) } });
 
   // ---- 8. The new girl (a favor) · «¿Cómo te llamas?»
-  HQ.phrase({ id: 'ph.hq.name', en: 'What’s your name?', es: '¿Cómo te llamas?', pt: 'Como você se chama?', de: 'Wie heißt du?', zh: '[你|nǐ] [叫|jiào] [什么|shén me] [名字|míng zi] ？', ja: 'お[名前|なまえ] は ？', note: 'The answer: es «Me llamo…», pt «Eu me chamo…», de «Ich heiße…», zh «我叫…», ja «…です».' });
+  HQ.phrase({ id: 'ph.hq.name', en: 'What’s your name?', es: '¿Cómo te llamas?', pt: 'Como você se chama?', de: 'Wie heißt du?', zh: '[你|nǐ] [叫|jiào] [什么|shén me] [名字|míng zi] ？', ja: 'お[名前|なまえ] は ？', note: 'The answer: es «Me llamo…», pt «Eu me chamo…», de «Ich heiße…», zh «[我|wǒ] [叫|jiào]…», ja «…です».' });
   HQ.keep({ id: 'k.hqStar', en: 'a paper star from Valentina', es: 'estrella de papel', pt: 'estrela de papel', de: 'Papierstern', zh: '[纸|zhǐ] [星星|xīng xing]', ja: '[紙|かみ] の [星|ほし]', g: { es: 'f', pt: 'f', de: 'm' }, icon: 'star' });
   const Q8 = HQ.quest({ id: 'hq.name', home: 'alba-house-28', done: 3, coins: 6, phrase: 'ph.hq.name', keep: 'k.hqStar',
     title: () => 'The new girl', who: () => `${n('daniela')}, new in Alba`,

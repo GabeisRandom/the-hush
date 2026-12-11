@@ -51,7 +51,7 @@ const ALBA_FUT_HALL = (() => {
   function floatText(text, x, y, z, o = {}) {
     css(); const p = screenOf(x, y, z); if (!p.on) return;
     const el = document.createElement('div'); el.className = 'af-float' + (o.gold ? ' gold' : '') + (o.small ? ' small' : '');
-    el.innerHTML = isCl(lang()) && typeof CJK !== 'undefined' && /\[/.test(text) ? CJK.html(text, { lang: lang() }) : esc(text);
+    el.innerHTML = isCl(lang()) && typeof CJK !== 'undefined' && /[[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? CJK.html(text, { lang: lang() }) : esc(text);     // (kana alone too, «ハハ ！»: as the mode shows it)
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.transform = `translate(-50%, -${150 + Math.random() * 80}%) rotate(${(Math.random() - 0.5) * 14}deg)`; el.style.opacity = '0'; });
     setTimeout(() => el.remove(), 1600);

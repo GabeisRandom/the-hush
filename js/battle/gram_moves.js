@@ -649,7 +649,10 @@
     if (!k) return false;
     x.setMood(x.A.mimo, 'confused', 1.4);
     const ready = T.unlocked(k);
-    x.UI.hint(`That’s a grammar move: ${MV[k].name}. ${ready ? 'Bruno can show you how to use it in a fight (the board at his training yard).' : `Learn ${pointName(k)} first, then Bruno shows you at his training yard.`}`, true);
+    // (the term written plainly, 趋向补语: read in pinyin / rōmaji mode by CJK.enText, as the toasts and the yard's board do; the hint's own
+    // renderer reads only the words it has seen; final polish, 2026-12-11)
+    const enT = s => { const C = CJ(); try { return C && C.mode(x.G.L.code) === 'roman' ? C.enText(s, x.G.L.code) : s; } catch (e) { return s; } };
+    x.UI.hint(enT(`That’s a grammar move: ${MV[k].name}. ${ready ? 'Bruno can show you how to use it in a fight (the board at his training yard).' : `Learn ${pointName(k)} first, then Bruno shows you at his training yard.`}`), true);
     return true;
   });
 

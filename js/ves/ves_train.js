@@ -392,8 +392,9 @@ const VTRAIN = (() => {
     P.api.talking = false; VES.faceTo(P, Y.x, Y.z);
   }
   // the first evening: the old guide meets the train (he comes every evening, in case someone comes): you count as met, his main act
-  // opens (QLINE.open('<lang>.vtown1', 1), once written; a short hello until then), and he rows you in to his pier in the old town
-  async function arrival() {
+  // opens (QLINE.open('<lang>.vtown1', 1), once written; a short hello until then), and he rows you in to his pier in the old town.
+  // o.resume: a first evening cut short and taken up again (below), where a chapter 1 you've played since isn't opened again
+  async function arrival(o = {}) {
     if (!G || VES.busy) return;
     const s = G.state, st = S(), l = lang(), V = typeof VESP !== 'undefined' && VESP ? VESP : null, P = V ? V.rig('v.guide', 'station') : null;
     VES.busy = true;
@@ -405,8 +406,9 @@ const VTRAIN = (() => {
       VES.lock(true);
       if (P) await hurry(P);
       const id = l + '.vtown1', L = QLINE.line ? QLINE.line(id) : null;
+      let done1 = false; try { done1 = !!o.resume && QLINE.status(id, 1).k === 'done'; } catch (e) { done1 = false; }
       // (the panel runs over the hurry's shot: still locked, so the camera stays on the two of you)
-      if (L && (L.chapters || []).some(c => c && c.n === 1)) r = await QLINE.open(id, 1);
+      if (L && !done1 && (L.chapters || []).some(c => c && c.n === 1)) r = await QLINE.open(id, 1);
       // (your own trip, so the goal line and the compass follow the guide's story from here: after Chapter 5 the main quest only rests
       // on «Meridiana listens», and before it, its step stays in the corner's smaller line; a side quest you picked keeps its place)
       try { const t = QUESTS.tracked(); if (r && (!t || t.kind === 'main')) QUESTS.track('ql.' + id, 'user'); } catch (e) { /* */ }
@@ -543,5 +545,17 @@ const VTRAIN = (() => {
     tagQuests();
   }
   VES.INITS.push(init);
+  // a first evening cut short: the game closed or reloaded while the guide's chapter was open, before he rowed you in (st.rowed: the
+  // evening train home only runs after it, so a load left you in Vespera for good). He meets you on the platform again and the evening
+  // goes on (final polish, 2026-12-11)
+  let resuming = false;
+  VES.tick(() => {
+    const st = S();
+    if (resuming || !st.arrived || st.rowed || busy || VES.busy || !G || (typeof STORY !== 'undefined' && STORY.busy)) return;
+    resuming = true;
+    STORY.run(async () => {
+      try { if (VES.cur !== 'station') VES.go('station', 'platform', { quiet: true }); await arrival({ resume: true }); } finally { resuming = false; }
+    });
+  });
   return { ride, back, arrival, announce, ticketTalk, PROVIDER, onSale, afterEnd, _: { duskOn, duskOff, riverKit, tagQuests, carriage, get DK() { return DK; } } };
 })();

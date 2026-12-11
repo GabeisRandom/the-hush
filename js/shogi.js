@@ -32,6 +32,8 @@ const SHOGI = (() => {
   const flags = () => (G && G.state && G.state.flags) || {};
   const cj = () => typeof CJK !== 'undefined';
   const cmode = () => (cj() ? CJK.mode('ja') : 'roman');
+  // (a reading in kana in the English, ««２四歩» is に よん ふ»: in rōmaji mode, «ni yon fu». The pieces stay as they're carved)
+  const kanaRo = s => { const t = String(s == null ? '' : s); try { return cj() && cmode() === 'roman' ? t.replace(/[ぁ-ゖァ-ヺー]+(?: [ぁ-ゖァ-ヺー]+)*/g, k => CJK.plain(k, { lang: 'ja', mode: 'roman', cap: false })) : t; } catch (e) { return t; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (src, o) => (cj() ? CJK.html(String(src), Object.assign({ lang: 'ja' }, o || {})) : esc(src));
   const JP = (src, o) => (cj() ? CJK.plain(String(src), Object.assign({ lang: 'ja' }, o || {})) : String(src));
@@ -357,10 +359,10 @@ const SHOGI = (() => {
     empty: 'Say the square, then the piece: «２四歩» is に よん ふ.',
     square: 'Start with the square: its file (1–5, counted from the right) and its rank (一–五, from the top). «２四歩» is に よん ふ.',
     range: 'This little board only goes up to 5: files 1–5, ranks 一–五.',
-    piece: 'And which piece? Say it after the square: 玉 金 銀 角 飛 歩 (or と 成銀 馬 龍).',
+    piece: 'And which piece? Say it after the square: 玉, 金, 銀, 角, 飛, 歩 (or と, 成銀, 馬, 龍).',
     nolast: '同 means “on the same square as the last move”, and there isn’t one yet.',
     big: 'The 桂馬 and the 香車 only live on the big 9×9 board.',
-    extra: 'Something extra at the end: after the piece come only 打, 成 or 不成 (and 右 左 上 引 寄 when two could go).',
+    extra: 'Something extra at the end: after the piece come only 打, 成 or 不成 (and 右, 左, 上, 引, 寄 when two could go).',
     own: 'One of your own pieces is already on that square.',
     none: 'You don’t have that piece (any more).',
     nohand: 'You don’t have that piece in hand (持ち駒).',
@@ -377,9 +379,9 @@ const SHOGI = (() => {
   // a typed move, all the way → { m, k (its kifu), notes, clean, check } or { err (text), code } or { ask, ms }
   function readMove(text, p, last) {
     const r = parseMove(text, last);
-    if (r.err) return { err: WHY[r.err] || 'Hmm?', code: r.err };
+    if (r.err) return { err: kanaRo(WHY[r.err] || 'Hmm?'), code: r.err };
     const z = resolveMove(r, p);
-    if (z.err) return { err: WHY[z.err] || 'Hmm?', code: z.err };
+    if (z.err) return { err: kanaRo(WHY[z.err] || 'Hmm?'), code: z.err };
     if (z.ask) return Object.assign(z, { r });
     const m = z.m, k = kifu(m, p, last), notes = []; let clean = true;
     if (z.forced) { notes.push('a pawn on the far rank must promote: say 成 (なり)'); clean = false; }
@@ -468,7 +470,7 @@ const SHOGI = (() => {
     // chapter 2: saying moves
     'sg.c2.a': T2('[将棋|しょうぎ] で は 、 [指|さ]した [手|て] を [声|こえ] に [出|だ]して [言|い]う 。', 'In shogi, you say your moves out loud.'),
     'sg.c2.b': T2('[数字|すうじ] [二|ふた]つ と 、 [駒|こま] の [名前|なまえ] だ 。', 'Two numbers, then the piece’s name.'),
-    'sg.c2.files': T2('[横|よこ] は [右|みぎ] から １ ２ ３ ４ ５ 。 [縦|たて] は [上|うえ] から [一|いち] [二|に] [三|さん] [四|よん] [五|ご] 。', 'Across, from the right: 1 2 3 4 5. Down, from the top: 一 二 三 四 五.'),
+    'sg.c2.files': T2('[横|よこ] は [右|みぎ] から １ ２ ３ ４ ５ 。 [縦|たて] は [上|うえ] から [一|いち] [二|に] [三|さん] [四|よん] [五|ご] 。', 'Across, from the right: 1, 2, 3, 4, 5. Down, from the top: 一, 二, 三, 四, 五.'),
     'sg.c2.yon': T2('[四|よん] は 「 し 」 じゃ なくて 、 「 よん 」 と [読|よ]む 。', 'Read 四 as よん, not し.'),
     'sg.c2.sq': T2('この [場所|ばしょ] は ？', 'What’s this square?'),
     'sg.c2.where': T2('あんた の [玉|ぎょく] は どこ だ ？', 'Where’s your king?'),
@@ -607,8 +609,11 @@ const SHOGI = (() => {
       const red = code > 8 && !o.ch, two = code === 11 && !o.ch, ch = o.ch || pChar(code, side), a = o.alpha === undefined ? 1 : o.alpha, sayK = o.say || pSay(code, side);
       c.globalAlpha = a; c.fillStyle = red ? '#c8322a' : '#1d1418'; c.textAlign = 'center'; c.textBaseline = 'middle';
       const read = o.read && !two ? (cmode() === 'roman' ? JR(sayK).toLowerCase() : sayK) : '';
+      // (the piece's kanji is the piece, carved on it: art, c.__art, as the calligraphy is; its reading under it is the mode's own)
+      c.__art = 1;
       if (two) { c.font = `900 ${Math.round(s * 0.3)}px ${BRUSH}`; c.fillText('成', 0, -s * 0.13); c.fillText('銀', 0, s * 0.2); }
       else { c.font = `900 ${Math.round(s * (read ? 0.44 : 0.5))}px ${BRUSH}`; c.fillText(ch, 0, read ? -s * 0.03 : s * 0.05); }
+      c.__art = 0;
       if (read) { c.font = `700 ${Math.round(s * 0.15)}px ${cmode() === 'roman' ? '"Segoe UI", sans-serif' : FONT}`; c.fillStyle = red ? '#a8322a' : '#4a3a2a'; c.fillText(read, 0, s * 0.31); }
       c.globalAlpha = 1;
     } else if (o.blank) { c.font = `900 ${Math.round(s * 0.4)}px ${FONT}`; c.fillStyle = 'rgba(43,34,53,.45)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('？', 0, s * 0.05); }
@@ -634,7 +639,7 @@ const SHOGI = (() => {
     c.beginPath(); c.arc(cx, cy, R, a0, a1); c.arc(cx, cy, r0, a1, a0, true); c.closePath(); c.fillStyle = '#fffaf0'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#2b2235'; c.stroke();
     for (let i = 1; i < 12; i++) { const a = a0 + (a1 - a0) * i / 12; c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineWidth = 1.5; c.strokeStyle = 'rgba(43,34,53,.22)'; c.stroke(); }
     c.beginPath(); for (let i = 0; i <= 12; i++) { const a = a0 + (a1 - a0) * i / 12; c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); } c.lineWidth = 5; c.strokeStyle = '#a8784e'; c.stroke();
-    c.font = `900 50px ${BRUSH}`; c.fillStyle = '#1d1418'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('一歩', cx - 6, cy - 90);
+    c.font = `900 50px ${BRUSH}`; c.fillStyle = '#1d1418'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText('一歩', cx - 6, cy - 90); c.__art = 0;     // (his calligraphy: art)
     c.fillStyle = '#d6332a'; c.fillRect(cx + 50, cy - 74, 15, 15);
   }));
   // an open fan whose rivet sits at the group's origin, opening upward (local +y), w wide
@@ -644,7 +649,7 @@ const SHOGI = (() => {
     c.fillStyle = '#c9a26a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#7a5236'; c.lineWidth = 8; c.strokeRect(4, 4, W - 8, H - 8);
     for (let i = 0; i < 5; i++) { c.strokeStyle = 'rgba(122,82,54,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, 20 + i * 15); c.lineTo(W - 10, 16 + i * 16); c.stroke(); }
     let px = 58; c.font = `900 ${px}px ${BRUSH}`; while (c.measureText('待ったなし').width > W - 40 && px > 20) { px -= 2; c.font = `900 ${px}px ${BRUSH}`; }
-    c.fillStyle = '#1d1418'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('待ったなし', W / 2, H / 2 + 3);
+    c.fillStyle = '#1d1418'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText('待ったなし', W / 2, H / 2 + 3); c.__art = 0;     // (a brush-written board: art)
   });
   function towel(p, col = '#fffaf2', stripe = '#d6332a') {           // (Tetsu's twisted towel headband, as in matsuri.js)
     const k = K(), r = 0.25;
@@ -1552,10 +1557,10 @@ const SHOGI = (() => {
 
   // ================================================================ the menu
   const CH = [
-    { n: 1, title: 'The pieces', sub: () => 'their names in kanji (王将 飛車 角行 金将 銀将 桂馬 香車 歩兵) and how they move', gate: f => !!f.rosa, wait: 'after Rosa’s welcome', run: () => chapter1(), again: 'The pieces again' },
+    { n: 1, title: 'The pieces', sub: () => 'their names in kanji (王将, 飛車, 角行, 金将, 銀将, 桂馬, 香車, 歩兵) and how they move', gate: f => !!f.rosa, wait: 'after Rosa’s welcome', run: () => chapter1(), again: 'The pieces again' },
     { n: 2, title: 'Saying moves', sub: () => 'squares by number: «２四歩» is に よん ふ; and 同', gate: f => !!f.boss, wait: 'after the big Hushling on the hill', run: () => chapter2(), again: 'Saying moves again' },
-    { n: 3, title: 'Drops and promotion', sub: () => '持ち駒 and 打つ; 成る or 不成; と金 成銀 馬 龍; 二歩', gate: f => (f.bells || 0) >= 1, wait: 'after the first bell', run: () => chapter3(), again: 'Drops and promotion again' },
-    { n: 4, title: 'Mate puzzles and manners', sub: () => '詰将棋 (王手, 詰み); お願いします, 参りました, ありがとうございました', gate: f => (f.bells || 0) >= 2, wait: 'after the second bell', run: () => chapter4(), again: 'Mate puzzles again' },
+    { n: 3, title: 'Drops and promotion', sub: () => '持ち駒 and 打つ; 成る or 不成; と金, 成銀, 馬, 龍; 二歩', gate: f => (f.bells || 0) >= 1, wait: 'after the first bell', run: () => chapter3(), again: 'Drops and promotion again' },
+    { n: 4, title: 'Mate puzzles and manners', sub: () => 'mate puzzles (詰将棋, 王手, 詰み) and the manners: お願いします, 参りました, ありがとうございました', gate: f => (f.bells || 0) >= 2, wait: 'after the second bell', run: () => chapter4(), again: 'Mate puzzles again' },
     { n: 5, title: 'The evening game', sub: () => 'a real game against Shige', gate: f => (f.bells || 0) >= 3, wait: 'after the third bell', run: () => chapter5(), again: 'Play a game with Shige' },
   ];
   let talking = false;
@@ -1602,7 +1607,7 @@ const SHOGI = (() => {
         step(1, 'Learn the shogi pieces with Shige (駒)', 'Their names in kanji, and how each one moves.', '{mimo} hops forward one square at a time, like a pawn.'),
         step(2, 'Saying moves (after the big Hushling on the hill)', 'Squares are numbers: «２四歩» is に よん ふ. And 同.', '{mimo} counts on its paws: ichi, ni, san…'),
         step(3, 'Drops and promotion (after the first bell)', 'Captured pieces change sides: 打つ, 成る, 不成, 二歩.', '{mimo} flips over, like a promoted piece.'),
-        step(4, 'Mate puzzles and manners (after the second bell)', '詰将棋, 王手, 詰み; お願いします, 参りました, ありがとうございました.', '{mimo} bows very low.'),
+        step(4, 'Mate puzzles and manners (after the second bell)', 'Mate puzzles: 詰将棋, 王手, 詰み. Manners: お願いします, 参りました, ありがとうございました.', '{mimo} bows very low.'),
         step(5, 'An evening game with Shige (after the third bell)', 'A real game of 5五将棋, and the empty seat across from him.', '{mimo} sits on the empty cushion, waiting.'),
       ],
       story: [
@@ -1622,7 +1627,7 @@ const SHOGI = (() => {
       const cv = document.createElement('canvas'), s = 18; cv.width = cv.height = Math.ceil(s * dpr);
       const c = cv.getContext('2d'); c.scale(dpr, dpr);
       c.fillStyle = '#c49a52'; c.strokeStyle = '#2b2235'; c.lineWidth = 1.4; penta(c, s / 2, s / 2 + 0.5, s - 4, s - 3); c.fill(); c.stroke();
-      c.fillStyle = '#1d1418'; c.font = `900 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('将', s / 2, s / 2 + 2);
+      c.fillStyle = '#1d1418'; c.font = `900 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.__art = 1; c.fillText('将', s / 2, s / 2 + 2); c.__art = 0;     // (a shogi piece, drawn: art)
       MARK[dpr] = cv;
     }
     return { x: SEAT.sg.x, z: SEAT.sg.z, img: MARK[dpr] };

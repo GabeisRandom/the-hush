@@ -308,7 +308,7 @@ QLINE.add({
         [82, 'おしまい', 'the end, over (これでおしまい: that’s all)', 3],
       ],
       phrases: [
-        { k: 9, t: '[一生|いっしょう] [忘|わす]れない ！', en: 'I’ll never forget it as long as I live!', note: '一生 is your whole life: a promise to remember something forever. Kids also beg 一生のお願い!, “my once-in-a-lifetime favor!”' },
+        { k: 9, t: '[一生|いっしょう] [忘|わす]れない ！', en: 'I’ll never forget it as long as I live!', note: '一生 is your whole life: a promise to remember something forever. Kids also beg 一生のお願い (“my once-in-a-lifetime favor!”).' },
         { k: 10, t: 'みんな の おかげ です 。', en: 'It’s all thanks to everyone.', note: 'What winners say on a stage or in an interview. おかげ: thanks to (a good result).' },
       ],
       keep: { ja: '[新聞|しんぶん] の [切|き]り[抜|ぬ]き', en: 'The newspaper clipping: “Nine-year-old robot dancer goes forward on stage!”', icon: 'newspaper' },

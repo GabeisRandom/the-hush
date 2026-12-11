@@ -40,6 +40,9 @@ const MATSURI = (() => {
   // the notation (CJK.md) → HTML / plain text in the mode / rōmaji / characters
   const J = (src, o) => (cj() ? CJK.html(String(src), Object.assign({ lang: 'ja' }, o || {})) : esc(src));
   const JP = (src, o) => (cj() ? CJK.plain(String(src), Object.assign({ lang: 'ja' }, o || {})) : String(src));
+  // (English with a Japanese word in it, «These are 擬態語 (gitaigo)»: in rōmaji mode read the way the mode shows it, CJK.enText;
+  // only in a Japanese game. The final polish pass, 2026-12-11)
+  const enJ = s => { const t = String(s == null ? '' : s); try { return typeof CJK !== 'undefined' && L() === 'ja' ? CJK.enText(t, 'ja') : t; } catch (e) { return t; } };
   const JR = src => (cj() ? CJK.roman(String(src), { lang: 'ja' }) : String(src));
   const JC = src => JP(src, { mode: 'chars' });
   const rnd = n => Math.floor(Math.random() * n);
@@ -217,7 +220,7 @@ const MATSURI = (() => {
   const R_MT = 'Summer festival (夏祭り)';
   const PH = [
     { id: 'ph.mt.kudasai', ja: 'たこ[焼|や]き を ください 。', alt: ['たこ[焼|や]き ください 。'], en: 'Takoyaki, please.', note: '〜を ください: “please give me 〜”. At a stall the を often drops: たこ焼き ください.', sit: 'You’re at the takoyaki stall. Ask for takoyaki!' },
-    { id: 'ph.mt.futatsu', ja: 'ふたつ ください 。', alt: ['ふたつ お[願|ねが]い します 。'], en: 'Two, please.', note: 'ひとつ ふたつ みっつ よっつ いつつ: the counting words that work for almost anything.', sit: 'The keeper asks how many. You want two!' },
+    { id: 'ph.mt.futatsu', ja: 'ふたつ ください 。', alt: ['ふたつ お[願|ねが]い します 。'], en: 'Two, please.', note: 'ひとつ、ふたつ、みっつ、よっつ、いつつ: the counting words that work for almost anything.', sit: 'The keeper asks how many. You want two!' },
     { id: 'ph.mt.ikura', ja: 'いくら です か ？', alt: ['いくら ？'], en: 'How much is it?', note: 'The answer comes in 円 (yen): ひゃく えん, にひゃく えん, さんびゃく えん…', sit: 'There’s no price on the sign. Ask how much it is!' },
     { id: 'ph.mt.oishii', ja: 'おいしい ！', en: 'Yummy! / Delicious!', note: 'Say it the moment you take a bite: the cook will love it.', sit: 'You bite into hot yakisoba. Tell the keeper how it tastes!' },
     { id: 'ph.mt.atsu', ja: 'あつっ ！', alt: ['あつい ！'], en: 'Hot!', note: 'あつい = hot; あつっ! is the yelp when takoyaki burns your tongue.', sit: 'You popped a whole takoyaki in your mouth. Yelp!' },
@@ -975,7 +978,7 @@ const MATSURI = (() => {
   function lesson(ids, o) {
     const items = ids.map(id => PHI[id]), steps = [];
     items.forEach((p, i) => steps.push({ kind: 'New · type it to learn it', tiles: [`<div class="mt-tile"><div class="jw" style="font-size:34px">${J(p.ja, { ruby: 'always' })}</div><small>“${esc(p.en)}”</small></div>`],
-      gl: `<div style="font-size:14px;opacity:.8">${esc(p.note)}</div>`, answer: p.ja, alts: p.alt, voice: p.ja, placeholder: JP(p.ja), say: i === 0 && o.intro ? o.intro : null }));
+      gl: `<div style="font-size:14px;opacity:.8">${esc(enJ(p.note))}</div>`, answer: p.ja, alts: p.alt, voice: p.ja, placeholder: JP(p.ja), say: i === 0 && o.intro ? o.intro : null }));
     shuffle(items.slice()).forEach((p, i) => steps.push({ kind: 'From memory · what do you say?', tiles: [], gl: `<div style="font-size:19px;font-weight:800">${esc(p.sit)}</div>`, answer: p.ja, alts: p.alt,
       say: i === 0 ? ['[今|いま] は 、 [見|み]ないで ！', 'Now, without looking!'] : null }));
     return drill(steps, o).then(r => { if (!r.quit) ids.forEach(teach); return r; });
@@ -1033,7 +1036,12 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
     if (cj() && CJK.ime && CJK.ime.box) CJK.ime.box.style.display = 'none';
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
-  function hudCue(o) { const Q = HUD.q; Q.ic.innerHTML = o.icon || '祭'; Q.t.innerHTML = o.title || ''; Q.sub.innerHTML = o.sub || ''; Q.bar.style.width = Math.round((o.bar || 0) * 100) + '%'; }
+  // (the English in a cue, «A winning ticket is あたり», reads the way the mode shows it, UI.romanEnglish: «atari» in rōmaji mode;
+  // the lines drawn with J() keep theirs. Final polish, 2026-12-11)
+  function hudCue(o) {
+    const Q = HUD.q; Q.ic.innerHTML = o.icon || '祭'; Q.t.innerHTML = o.title || ''; Q.sub.innerHTML = o.sub || ''; Q.bar.style.width = Math.round((o.bar || 0) * 100) + '%';
+    try { UI.romanEnglish(Q.t); UI.romanEnglish(Q.sub); } catch (e) { /* (as written) */ }
+  }
   const hudFb = (html, ok) => { HUD.q.fb.className = 'fb ' + (ok === undefined ? '' : ok ? 'ok' : 'no'); HUD.q.fb.innerHTML = html || ''; };
   const hudMode = typing => { HUD.q.form.classList.toggle('hidden', !typing); HUD.q.picks.classList.toggle('hidden', typing); };
   // ask for one call until it's said (or shown, then moved on): → 'S'…'D', or 'quit' / 'over'. list: [notation…];
@@ -1227,7 +1235,7 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
     kori: () => [
       { kind: 'Read the flag', tiles: ['<div class="mt-flag">氷</div>'], say: ['あの [旗|はた] 、 なんて [読|よ]む ？', 'How do you read that flag?'], gl: 'This flag flies wherever there’s shaved ice in summer. 氷 means ice.', answer: '[氷|こおり]', placeholder: 'k…' },
       { kind: 'Order two flavors', tiles: [signHTML(STALL.kori)].concat(FLAVORS.slice(0, 2).map(f => tileHTML('🍧', f.ja, f.en, f.col))), say: ['わたし は いちご ！ それ と 、 メロン も [頼|たの]んで ！', 'Strawberry for me! And order a melon one too!'],
-        gl: 'Join two things with と: A を ひとつ と 、 B を ひとつ ください', answer: 'いちご を ひとつ と 、 メロン を ひとつ ください 。', alts: ['いちご と メロン を ひとつ ずつ ください 。', 'いちご と メロン を ください 。'], spoken: true },
+        gl: 'Join two things with と: A を ひとつ と 、B を ひとつ ください', answer: 'いちご を ひとつ と 、 メロン を ひとつ ください 。', alts: ['いちご と メロン を ひとつ ずつ ください 。', 'いちご と メロン を ください 。'], spoken: true },
       { kind: 'Order {mimo}’s', tiles: [tileHTML('🍧', 'ブルーハワイ', 'Blue Hawaii', '#9fd0ff')], say: ['{mimo} は … [青|あお]い の ？ ブルーハワイ だ ！', '{mimo} wants… the blue one? Blue Hawaii!'], answer: 'ブルーハワイ を ひとつ ください 。', alts: ['ブルーハワイ を ください 。'], spoken: true },
       { kind: 'Too fast! Say it', tiles: [tileHTML('🥶', '', 'you gulped it')], say: ['[急|いそ]いで [食|た]べちゃ だめ ！', 'Don’t eat it so fast!'], gl: 'A brain freeze goes キーン: <b>[頭|あたま] が キーン と する！</b>', answer: '[頭|あたま] が キーン と する ！', alts: ['キーン ！'] },
       { kind: 'Ramune: count with 本', tiles: [tileHTML('🍾', 'ラムネ', '× 2', '#cdeefa')], say: ['ラムネ も ！ ラムネ は 「 [本|ほん] 」 で [数|かぞ]える よ 。', 'Ramune too! You count ramune with «hon».'],
@@ -1426,7 +1434,7 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
       await scene(async () => { atStall('kuji'); await keeperSay('kuji', 'mt.kuji.hi'); await kidSay('mt.kuji.joke'); });
       atStall('kuji'); lock(true); KJ.ticket = null; KJ.open = 0; mgOpen('くじ引き · the lottery', kjDraw); hudOpen('くじ引き · the lottery');
       KJ.ticket = KUJI[0]; sfx('page');
-      hudCue({ icon: '🎫', title: `${J('[読|よ]んで ！')} <small>Read your ticket out loud!</small>`, sub: '一等 いっとう · 二等 にとう · 三等 さんとう (等: a prize’s rank)' });
+      hudCue({ icon: '🎫', title: `${J('[読|よ]んで ！')} <small>Read your ticket out loud!</small>`, sub: '一等 (いっとう) · 二等 (にとう) · 三等 (さんとう) — 等 (とう): a prize’s rank' });
       let g = await hudCall([KUJI[0].ja], 'second prize'); if (g === 'quit') { quit = true; return; } push(g);
       hudCue({ icon: '🎉', title: `${J('あたり ？ はずれ ？')} <small>A winner? Shout it!</small>`, sub: 'A winning ticket is あたり; a miss is はずれ' });
       g = await hudCall(['あたり ！'], 'A winner!'); if (g === 'quit') { quit = true; return; } push(g);
@@ -1478,7 +1486,7 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
           const g = await hudCall(['[左|ひだり] 。', '[左|ひだり] が [上|うえ] 。'], 'left'); if (g === 'quit') { quit = true; break; } push(g);
           hudClose(); await scene(async () => { standBy(); shotKid(); await kidSay('mt.c3.left'); }); mimoClose(); lock(true); hudOpen(`浴衣 · dress ${G.state.mimoName}`);
         }
-        hudCue({ icon: D0.icon, title: `${esc(D0.en)} <small>${esc(D0.note)}</small>`, sub: `Tell ${esc(G.state.mimoName)}!`, bar: (i + (i >= 1 ? 1 : 0)) / (DRESS.length + 1) });
+        hudCue({ icon: D0.icon, title: `${esc(enJ(D0.en))} <small>${esc(enJ(D0.note))}</small>`, sub: `Tell ${esc(G.state.mimoName)}!`, bar: (i + (i >= 1 ? 1 : 0)) / (DRESS.length + 1) });
         const g = await hudCall([D0.src].concat(D0.alts), D0.en); if (g === 'quit') { quit = true; break; } push(g);
         if (YUK) YUK.show(DRESS.slice(0, i + 1).map(d => d.id));
         mimoHop(); sfx(D0.id === 'geta' ? 'wood' : 'poof'); await wait(DRILL.fast ? 0.05 : 0.9);
@@ -1812,7 +1820,7 @@ body.mt-hud .bubble, body.mt-hud #thought, body.mt-hud .prompt, body.mt-hud #obj
     { n: 1, title: 'The food stalls', sub: () => 'order with ください; count with つ, 個 and 本; read the signs', gate: f => !!f.rosa, wait: 'after Rosa’s welcome', run: () => chapter1(), again: 'Order at the stalls again' },
     { n: 2, title: 'The festival games', sub: () => 'goldfish (匹), water yo-yos (colors), the cork gun (上の右…), the lottery', gate: f => !!f.boss, wait: 'after the big Hushling on the hill', run: () => chapter2(), again: 'The festival games again' },
     { n: 3, title: 'Yukata and bon-odori', sub: () => `dress ${mimoN()} (着て・しめて・はいて・持って), then the dance by call`, gate: f => (f.bells || 0) >= 1, wait: 'after the first bell', run: () => chapter3(), again: 'Dress up and dance again' },
-    { n: 4, title: 'The taiko', sub: () => 'Grandpa Tetsu: the drum’s spoken rhythm (ドン カッ ドドン ドコ) and the shouts', gate: f => (f.bells || 0) >= 2, wait: 'after the second bell', run: () => chapter4(), again: 'A drum lesson with Grandpa again' },
+    { n: 4, title: 'The taiko', sub: () => 'Grandpa Tetsu: the drum’s spoken rhythm (ドン, カッ, ドドン, ドコ) and the shouts', gate: f => (f.bells || 0) >= 2, wait: 'after the second bell', run: () => chapter4(), again: 'A drum lesson with Grandpa again' },
     { n: 5, title: 'The festival night', sub: () => 'lead the dance and the drum against the Hush; fireworks; sparklers', gate: f => (f.bells || 0) >= 3, wait: 'after the third bell', run: () => chapter5() },
   ];
   let talking = false;

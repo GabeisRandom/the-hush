@@ -825,7 +825,7 @@ const TALK = (() => {
   function nameOf(who, p, l = L()) {
     const b = who && BOND[who];
     let v = b ? (b.name[l] || b.name.en || who) : (p && p.name) || NPC_NAMES[who] || (p && NPC_NAMES[p.id]) || '';
-    return isC(l) && typeof CJK !== 'undefined' && /\[/.test(v) ? CJK.plain(v, { lang: l }) : v;
+    return isC(l) && typeof CJK !== 'undefined' && /[[\u3040-\u30ff\u3400-\u9fff]/.test(v) ? CJK.plain(v, { lang: l }) : v;     // (a name in kana alone, «バルトロ», too: Barutoro in rōmaji mode)
   }
   function personOf(who) {
     const b = BOND[who]; if (!b || !G) return null;
@@ -976,8 +976,14 @@ const TALK = (() => {
 
   // ============================================================ a scene in the panel
   // the intro line (P6a): what free talk wants, and the Spanglish bridge (talk/bridge.js) for the words you don't know yet
-  const MIXED = { es: 'Tengo un dog', pt: 'Eu tenho um dog', de: 'Ich habe einen dog', zh: '我 有 dog', ja: 'dog が すき です' };
-  const introLine = (l = L()) => `Free talk: answer in your own words, in ${langName()}. Missing a word? Mix in the English one («${MIXED[l] || MIXED.es}»): they’ll say it back in ${langName()}, and you’ll have met it.`;
+  // (zh / ja in the notation, shown as the mode shows it: «我有 dog», «Wǒ yǒu dog»; final polish, 2026-12-11)
+  const MIXED = { es: 'Tengo un dog', pt: 'Eu tenho um dog', de: 'Ich habe einen dog', zh: ['[我|wǒ] [有|yǒu]', ''], ja: ['', 'が [好|す]き です'] };
+  const mixedOf = l => {
+    const m = MIXED[l] || MIXED.es; if (typeof m === 'string') return m;
+    const p = s => { try { return s && typeof CJK !== 'undefined' ? CJK.plain(s, { lang: l, cap: false }) : s; } catch (e) { return s; } };
+    return [p(m[0]), 'dog', p(m[1])].filter(Boolean).join(' ').replace(/^\p{Ll}/u, c => c.toUpperCase());
+  };
+  const introLine = (l = L()) => `Free talk: answer in your own words, in ${langName()}. Missing a word? Mix in the English one («${mixedOf(l)}»): they’ll say it back in ${langName()}, and you’ll have met it.`;
   // o: { who, person, rankUp (the rank this conversation earns), small, view (another view, e.g. tests) }
   function headerFor(who, p, sc, o) {
     const st = who ? bondState(who) : null;

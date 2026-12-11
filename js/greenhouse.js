@@ -31,7 +31,7 @@ const GREENHOUSE = (() => {
   const VERBS = ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb'];
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const S = () => G.state.green || (G.state.green = {});
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const name = () => G.state.mimoName || 'Mimo';
   let inside = false, cur = -1, quick = {}, carried = null;

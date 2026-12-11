@@ -89,7 +89,7 @@ const GFTXT = (() => {
     'melisa.frozen': L('*Bees*… *nothing*… *silence*…', '*Abejas*… *nada*… *silencio*…', '*Abelhas*… *nada*… *silêncio*…', '*Bienen*… *nichts*… *Stille*…',
       '*[蜜蜂|mì fēng]* … *[没有|méi yǒu]* … *[安静|ān jìng]* …', '*ハチ* … *いない* … *[静|しず]か* …'),
     'melisa.awake': L('Who… you said a {w.gd_wish}. Out loud. Nobody here has done that in years… I’d love to hear them too. Thank you.',
-      '¿Quién… dijiste un deseo. En voz alta. Aquí nadie lo hacía desde hace años… A mí también me encantaría oírlas. Gracias.',
+      '¿Quién…? Dijiste un deseo. En voz alta. Aquí nadie lo hacía desde hace años… A mí también me encantaría oírlas. Gracias.',
       'Quem… você disse um desejo. Em voz alta. Aqui ninguém fazia isso fazia anos… Eu também adoraria ouvir elas. Obrigada.',
       'Wer … du hast einen Wunsch gesagt. Laut. Das hat hier seit Jahren keiner getan … Ich würde sie auch so gern hören. Danke.',
       '[谁|shéi] … [你|nǐ] [大声|dà shēng] [说出|shuō chū] [了|le] [愿望|yuàn wàng] 。 [这里|zhè lǐ] [好多|hǎo duō] [年|nián] [没有人|méi yǒu rén] [这样|zhè yàng] [做|zuò] [了|le] … [我|wǒ] [也|yě] [希望|xī wàng] [能|néng] [听到|tīng dào] [它们|tā men] 。 [谢谢|xiè xie] 。',

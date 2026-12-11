@@ -1120,7 +1120,7 @@
   const cl = c => `[${c}|${CLPY[c] || 'gè'}]`;
   const DE = '[的|de]';
   L.zh = {
-    code: 'zh', cjk: true, name: '中文', variety: 'Mandarin Chinese (Simplified characters)', idk: true,
+    code: 'zh', cjk: true, name: '中文', nameRoman: 'Zhōngwén', variety: 'Mandarin Chinese (Simplified characters)', idk: true,
     // (the es / pt / de parser's index is still built for every language: these keep it empty)
     arts: {}, preps: [], voc: [], fillers: [], conj: [], talk: [], copulas: {}, floatRel: [], joiner: '， [然后|rán hòu]',
     // cl: the usual measure word; cls: the ones that are fine with it
@@ -1419,7 +1419,7 @@
 
   // ---------------------------------------------------------------- Japanese
   L.ja = {
-    code: 'ja', cjk: true, name: '日本語', variety: 'Standard Japanese', idk: true,
+    code: 'ja', cjk: true, name: '日本語', nameRoman: 'Nihongo', variety: 'Standard Japanese', idk: true,
     arts: {}, preps: [], voc: [], fillers: [], conj: [], talk: [], copulas: {}, floatRel: [], joiner: '、 それから',
     species: {
       hushling: { w: 'だまりっこ', en: 'hushling', g: 'm' },

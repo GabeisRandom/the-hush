@@ -533,9 +533,9 @@
       for (let i = 0; i < N;) {
         const c = text[i];
         if (/\s/.test(c)) { gap = true; i++; continue; }
-        if (/[A-Za-zāīūēōâîûêôĀĪŪĒŌ]/.test(c)) {
+        if (/[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ]/.test(c)) {
           let j = i;
-          while (j < N && /[A-Za-zāīūēōâîûêôĀĪŪĒŌ'’-]/.test(text[j])) j++;
+          while (j < N && /[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'’-]/.test(text[j])) j++;
           const tok = text.slice(i, j), hm = tok.match(HON_TAIL);
           if (hm) {             // (the word before the honorific is a name, whatever it spells: 渡る, 待つ…)
             const h = i + hm[1].length, u0 = romaPush(i, h, gap);
@@ -907,7 +907,7 @@
         if (alts.length) w.alts = alts;
         // written back the way it was typed: kana stays kana; kanji (or rōmaji) gets the dictionary's kanji with readings
         const kataTyped = us.some(u => u.kata);
-        if (en.pos === 'part') w.src = r.s;
+        if (en.pos === 'part') w.src = hasHan(r.s) ? notate(r.s, r.r) || r.s : r.s;      // (a particle with a kanji in it, に対して: its reading)
         else if (typedKana && !us.some(u => u.rom) && !hasHan(r.s)) w.src = kataTyped ? raw : toHira(r.r) === r.s ? r.s : raw;
         else if (typedKana && !us.some(u => u.rom)) w.src = toHira(r.r);
         else w.src = notate(r.s, r.r) || r.s;
@@ -968,7 +968,7 @@
       + 'of in on at for from by about eat eats drink play going live work study speak know think need help just also because').split(' '));
     function englishAnswer(plain, X) {
       if (!X.length || !X.every(u => u.k === 'latin' || u.k === 'num' || u.k === 'punct' || (u.k === 'kana' && u.rom))) return false;
-      const toks = plain.match(/[A-Za-zāīūēōâîûêôĀĪŪĒŌ'’-]+/g) || [];
+      const toks = plain.match(/[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'’-]+/g) || [];
       let eng = 0, all = 0;
       toks.forEach((t, n) => {
         if (n > 0 && /^[A-ZĀĪŪĒŌ]/.test(t)) return;
@@ -1393,7 +1393,7 @@
       if (/\[[^\]|]+\|/.test(raw)) { s = plainOf(raw); r = readOf(raw); }
       const keys = [looseKey(s)];
       if (r) keys.push(looseKey(r));
-      if (/^[A-Za-zāīūēōâîûêô'’-]+$/.test(s)) { const us = []; romaRun(s, 0, s.length, us); if (us.length && !us.some(u => u.bad)) keys.push(looseKey(us.map(u => u.ch).join(''))); }
+      if (/^[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'’-]+$/.test(s)) { const us = []; romaRun(s, 0, s.length, us); if (us.length && !us.some(u => u.bad)) keys.push(looseKey(us.map(u => u.ch).join(''))); }
       for (const k of keys) {
         ensure(k);
         const base = x => (x.s === x.e.s || x.r === x.e.r ? 1 : 0), exact = x => (x.s === s || x.r === s ? 1 : 0);
@@ -5223,6 +5223,21 @@
 いたずらっ子 いたずらっこ n3 mischievous child, little rascal
 いたずらする vs3 play a prank
 ずら part3 (dialect: Yamanashi / Shizuoka area) sentence ending, like だ / でしょう
+`);
+  // (2026-12-11, the final polish pass: words the English tips write plainly that the reader couldn't read in rōmaji mode)
+  W.push(`
+盾 たて n3 shield
+噛む かむ vg3 bite
+に対して にたいして part3 toward, in response to; against
+に対する にたいする part3 toward…, against… (before a noun: に対する気持ち)
+擬態語 ぎたいご n4 mimetic word (a word that draws a look or a feeling: キラキラ)
+擬音語 ぎおんご n4 onomatopoeia, a sound word
+大帝 たいてい n4 great emperor
+同人誌 どうじんし n4 dōjinshi, a fan-made comic
+単行本 たんこうぼん n4 a series collected in book form (tankōbon)
+週刊 しゅうかん n4 weekly (a magazine) @hobby
+お品書き おしながき n4 menu (at a Japanese restaurant) @food
+厨房 ちゅうぼう n4 kitchen (of a restaurant)
 `);
   // @@ (more word chunks go above this line)
 })();

@@ -299,7 +299,8 @@ const CJK = (() => {
     + '[磨坊镇|Mò fáng zhèn] [静水村|Jìng shuǐ cūn] [镜湖|Jìng hú] [寂静|Jì jìng] [古塔|gǔ tǎ]',
     ja: 'ミモ ロサ ブルーノ ノア マルタ ウーゴ シロ マルガ マリーナ バルトロ ラロ モルガナ ダンテ ポー オーロラ アルバ モリナール レマンソ '
     + '[鏡湖|かがみこ] [静寂|せいじゃく] [古|ふる]い [塔|とう] '
-    + '[拝見|はいけん] [甲斐|かい] [姪|めい] [藍|あい] [鵜|う]' };          // (拝見 is no name: a word read without brackets before any line registers it; Chapter 5 registers its lines only as they're shown. 甲斐 … 鵜: kanji a gloss shows in English, «niece (姪)», that no line writes alone: CJK.enText)
+    + '[拝見|はいけん] [甲斐|かい] [姪|めい] [藍|あい] [鵜|う] '
+    + 'ほな まいど なんしよーと' };          // (town life's dialect words, quoted bare in its English notes: «hona», not «ho na»; final polish)          // (拝見 is no name: a word read without brackets before any line registers it; Chapter 5 registers its lines only as they're shown. 甲斐 … 鵜: kanji a gloss shows in English, «niece (姪)», that no line writes alone: CJK.enText)
   let scanned = false, lexN = -1;
   function ensure() {
     if (!scanned) {
@@ -512,10 +513,15 @@ const CJK = (() => {
           const pv = toks[i - 1], nx = toks[i + 1], word = x => !!x && (x.kind === 'han' || x.kind === 'latin');
           if (word(pv) && word(nx)) { openP = false; closeP = false; } else if (nx && nx.kind !== 'punct') { openP = true; closeP = !!pv && /^[・　]$/.test(pv.s); }      // (・ is already a space)
         }
+        // (a · between items with a space on each side in the line keeps them, «[扫一扫|sǎo yi sǎo] · [对准|duì zhǔn]…» → «sǎoyisǎo ·
+        // duìzhǔn», not «sǎoyisǎo· duìzhǔn»; final polish, 2026-12-11)
+        if (t.s === '·' && t.sp) { openP = false; closeP = false; }
       }
       else if (t.kind === 'latin') { text = t.s; closeP = /^[,.!?;:)\]…]+$/.test(t.s); openP = /^[(\["“¿¡]+$/.test(t.s); }
       else text = t.segs ? romanWord(t, l) : t.s;
       if (!text) continue;
+      // (a mark that reads as a space, ・ between two names or words, «ねこまち・カフェ»: the word after it takes its one space, not two)
+      if (t.kind === 'punct' && !text.trim()) { prevOpen = false; continue; }
       if (l === 'ja' && t.segs) {        // (names: Rosa-san, Mori-sensei)
         const last = U[U.length - 1], nx = toks[i + 1];
         if (HONORIFIC.has(t.s) && t.sp && last && last.name) { last.t += '-' + text; last.cost = last.t.length; continue; }
@@ -596,9 +602,15 @@ const CJK = (() => {
   // by word («sān yàng», «ni kurabete»), in character mode the text stays as it is. The words and their readings in context are
   // the dictionary pack's (DICT: 葡萄 pú tao, 来ない こない, 与えないで あたえないで), else this module's. A character nothing can
   // read stays as it is. 2026-12-09 (the leftovers of 21.36)
+  const EN_SPACED = /([\u3005-\u3007\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]) +(?=[\u3001\u3002\u300d\u300f\uff01\uff09\uff0c\uff1a\uff1b\uff1f])/g;
   const EN_RUN = /[\u3001-\u3003\u3005-\u3007\u3008-\u3011\u301c\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f\uff5e]+/g;
   const EN_WORDY = /[\u3005-\u3007\u3040-\u30fa\u30fc-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   const enMemo = new Map();
+  const EN_RUN_PAREN = new RegExp(`(${EN_RUN.source})(\\s*\\(([^()]+)\\))`, 'g');
+  // (a word and its reading side by side in the English, «打架, dǎjià: to fight», «he meant 大家 dàjiā», «親切 しんせつ»: in pinyin /
+  // rōmaji mode the reading is said once, «dǎjià: to fight»; final polish, 2026-12-11)
+  const EN_RUN_SAID = new RegExp(`(${EN_RUN.source})(,?[ \\u00a0]+)(${EN_RUN.source}|[A-Za-z\\u00c0-\\u024f\\u1e00-\\u1eff\\u0300-\\u036f'’]+)`, 'g');
+  const enSame = (a, b) => { const n = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s'’-]/g, ''); return !!n(a) && n(a) === n(b); };
   const notaOf = (s, r) => (r && r !== s && [...s].some(isHan) ? `[${s}|${r}]` : s);
   const ZH_LIGHT = new Set([...'的了吗呢吧啊么着过们得地子']), TONED = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
   // (zh: a character standing alone that the pack only knows from a word with a light tone, 服 from 衣服 «fu»: its toned reading)
@@ -662,25 +674,107 @@ const CJK = (() => {
     return out.join(' ');
   }
   const enRun = (run, l) => (EN_WORDY.test(run) ? plain(readRun(run, l), { lang: l, mode: 'roman', cap: false, register: false }) : asciiPunct(run));
+  // a reading given in the English («[盾|たて]», «[噛まれました|かまれました]», «[趋向补语|qū xiàng bǔ yǔ]»): character mode shows the
+  // characters; in pinyin / rōmaji mode the reader learns the word and reads it where it stands, with the rest of its run. A word of
+  // the other language (a note with both, zh «[我|wǒ] [叫|jiào]» in a Japanese game) is read in its own.
+  const EN_NOTE = /\[([^\]|]+)\|([^\]]+)\]/g;
+  function enNote(m, b, r, l) {
+    if (mode(l) === 'chars') return b;
+    const tl = /[\u3040-\u30ff]/.test(r) ? 'ja' : 'zh';
+    if (tl === l) { addWord(l, b, l === 'ja' ? r.replace(/\s+/g, '') : r.trim()); return b; }
+    try { return plain(m, { lang: tl, mode: 'roman', cap: false, register: false }); } catch (e) { return r; }
+  }
+  // a quoted phrase with readings, «[我|wǒ] [叫|jiào]…», «お[大事|だいじ] に なさって ください»: read whole in its own language (plain:
+  // no spaces between characters, words apart in pinyin / rōmaji, a capital to start), the language its readings' (kana: ja). The
+  // game's own language in the game's mode; the other one in pinyin / rōmaji in the romanized mode (in characters in the character
+  // mode); both in pinyin / rōmaji in an es / pt / de game (the house quests' notes give every language's way: «zh «我叫…», ja «…です»»
+  // read «我sake…» in a Japanese game; final polish, 2026-12-11)
+  const EN_QNOTE = /«([^«»]*\[[^\]|]+\|[^\]]+\][^«»]*)»/g;
+  // (the same in 「…」, 『…』 or “…”, a sign or a note quoted in the English, «says 「[禁止|jìn zhǐ] [游泳|yóu yǒng]」»: one quoted sentence,
+  // «says “Jìnzhǐ yóuyǒng”», its spaces inside dropped; the corner brackets kept in character mode. Final polish, 2026-12-11)
+  // (character mode: a run of the notation in the English, «[每|měi] [年|nián] [七月|qī yuè] ， [水|shuǐ] …: every July…», is written the
+  // way characters are, no spaces between its words: «每年七月，水…»; before, each word's characters came out with the notation's
+  // spaces between them. Final polish, 2026-12-11)
+  const EN_TOK = '\\[[^\\]|]+\\|[^\\]]+\\]|[\\u3001-\\u3003\\u3005-\\u3007\\u3008-\\u3011\\u301c\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uff01\\uff08\\uff09\\uff0c\\uff1a\\uff1b\\uff1f\\uff5e…]+';
+  const EN_NRUN = new RegExp(`(?:${EN_TOK})(?: +(?:${EN_TOK}))*`, 'g');
+  // (and a run written plainly with its words spaced, «Ask nicely: «帰って ください»», the same: «帰ってください», as the line itself
+  // shows it; a list in the English keeps its marks, «ひとつ、ふたつ», «玉, 金». Final polish, 2026-12-11)
+  const EN_CJ_SP = /[\u3005-\u3007\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\]] +[\[\u3001-\u3003\u3005-\u3007\u3008-\u3011\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01\uff1f…]/;
+  const enCharsRun = (run, l) => {
+    const noted = /\[[^\]|]+\|/.test(run);
+    if (!noted && !/ /.test(run)) return run;
+    const tl = noted ? (/\|[^\]]*[\u3040-\u30ff]/.test(run) ? 'ja' : /\|[^\]]*[A-Za-z\u00c0-\u024f]/.test(run) ? 'zh' : l) : (/[\u3040-\u30ff]/.test(run) ? 'ja' : l);
+    try { return plain(run, { lang: tl, mode: 'chars', cap: false, register: false }); } catch (e) { return run; }
+  };
+  const EN_QNOTE2 = /([「『“])([^「」『』“”«»]*\[[^\]|]+\|[^\]]+\][^「」『』“”«»]*)([」』”])/g;
+  const enQuote2 = (m, o, inner, c, l, start) => { const md = isCJK(l) && mode(l) === 'chars' ? 'chars' : 'roman', q = enQuote(m, inner.trim(), l, start); return q === m ? m : (md === 'chars' ? o : '“') + q.slice(1, -1) + (md === 'chars' ? c : '”'); };
+  // (a quote that's one word named in the English, «[帰|かえ]れ», «[谢谢|xiè xie]», stays in small letters, «kaere», «xièxie»; one with
+  // more words or its own marks, «[不|bù] ，», «[我|wǒ] [叫|jiào] …», is said, so it starts with a capital. Final polish, 2026-12-11)
+  const qCap = inner => !/^\s*(…|\.\.\.|〜|～)/.test(inner) && (/\s/.test(inner.replace(/\[[^\]]*\]/g, 'X').trim()) || /[。！？，、!?,]/.test(inner));
+  // (a quote that starts a sentence of the English takes a capital too, «[谢谢|xiè xie]» means thanks → «Xièxie» means…)
+  const sentStart = (all, at) => { const b = String(all).slice(0, at); return /(^|[.!?]\s+)$/.test(b) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+$/i.test(b); };
+  function enQuote(m, inner, l, start) {
+    const rs = [...inner.matchAll(EN_NOTE)];
+    const tl = rs.some(t => /[\u3040-\u30ff]/.test(t[2])) || /[\u3040-\u30ff]/.test(inner.replace(EN_NOTE, '')) ? 'ja' : 'zh';
+    const md = isCJK(l) && mode(l) === 'chars' ? 'chars' : 'roman';
+    try {
+      if (tl === l && md === 'roman') for (const t of rs) addWord(l, t[1], l === 'ja' ? t[2].replace(/\s+/g, '') : t[2].trim());
+      return '«' + plain(inner, { lang: tl, mode: md, register: false, cap: qCap(inner) || (!!start && !/^\s*(…|\.\.\.|〜|～)/.test(inner)) }) + '»';
+    } catch (e) { return m; }
+  }
+  // (a quote of kana alone, «…です», «おめでとう ！»: Japanese wherever it stands, so rōmaji in a Chinese game's pinyin mode and in an
+  // es / pt / de game; a Japanese game's own reader reads it in its run, words apart)
+  const EN_QKANA = /«([^«»\u3400-\u4dbf\u4e00-\u9fff\[]*[\u3040-\u30ff][^«»\u3400-\u4dbf\u4e00-\u9fff\[]*)»/g;
+  const kanaQuote = (m, inner, at, all) => { try { return '«' + plain(inner, { lang: 'ja', mode: 'roman', register: false, cap: qCap(inner) || (typeof at === 'number' && sentStart(all, at) && !/^\s*(…|\.\.\.|〜|～)/.test(inner)) }) + '»'; } catch (e) { return m; } };
+  const KANA = /[\u3040-\u30ff]/;
   function enText(s, l) {
-    const src = String(s == null ? '' : s);
+    let src = String(s == null ? '' : s);
     l = l || lang();
-    if (!isCJK(l) || mode(l) === 'chars' || !EN_WORDY.test(src)) return src;
+    const noted = src.indexOf('|') >= 0 && /\[[^\]|]+\|[^\]]+\]/.test(src);
+    if (!isCJK(l)) {
+      if (noted) src = src.replace(EN_QNOTE, (m, inner, at, all) => enQuote(m, inner, l, sentStart(all, at))).replace(EN_QNOTE2, (m, o, inner, c, at, all) => enQuote2(m, o, inner, c, l, sentStart(all, at))).replace(EN_NOTE, (m, b, r) => { try { return plain(m, { lang: KANA.test(r) ? 'ja' : 'zh', mode: 'roman', cap: false, register: false }); } catch (e) { return r; } });
+      return KANA.test(src) ? src.replace(EN_QKANA, kanaQuote) : src;
+    }
+    if (noted) {
+      if (mode(l) !== 'chars') ensure();
+      src = src.replace(EN_QNOTE, (m, inner, at, all) => enQuote(m, inner, l, sentStart(all, at))).replace(EN_QNOTE2, (m, o, inner, c, at, all) => enQuote2(m, o, inner, c, l, sentStart(all, at)));
+      if (mode(l) === 'chars') src = src.replace(EN_NRUN, run => enCharsRun(run, l));
+      src = src.replace(EN_NOTE, (m, b, r) => enNote(m, b, r, l));
+    } else if (mode(l) === 'chars' && EN_CJ_SP.test(src)) src = src.replace(EN_NRUN, run => enCharsRun(run, l));
+    if (l === 'zh' && mode(l) !== 'chars' && KANA.test(src)) src = src.replace(EN_QKANA, kanaQuote);
+    if (mode(l) === 'chars' || !EN_WORDY.test(src)) return src;
     ensure();
     const k = `${l}${D[l].words.size}\u0001${src}`;
     if (enMemo.has(k)) return enMemo.get(k);
     let out = src;
     // (no spaces around a run in the English, as characters are written: «自从(他)来到…» → «zìcóng (tā) láidào…»; a quoted sentence
     // starts with a capital: «我们轮流选。» → «Wǒmen lúnliú xuǎn.», and so does a run that starts a sentence of the English: «I never
-    // corrected it. 明友 is lovely too» → «… Míng yǒu is lovely too» (not after «e.g.» and the like; the English's own first word,
+    // corrected it. 明友 is lovely too» → «… Míng yǒu is lovely too», and a whole quote, «Say «不，» and…» → «Say «Bù,» and…» (not after «e.g.» and the like; the English's own first word,
     // a gloss's head, stays as written: «mántou: plain steamed buns»))
     try {
-      out = src.replace(EN_RUN, (run, at) => {
+      // (a reading the English already gives right after the word, «同人誌 (dōjinshi)», or in kana, «一等 (いっとう)»: said once, «dōjinshi»)
+      // (a mark the line spaces off, «りんご は いくら です か ？», «ほな 、 また な», goes on the word before it, as the lines in the
+      // notation read: «ringo wa ikura desu ka?», not «ka ?»; final polish, 2026-12-11)
+      // (and a word in kanji with its reading in kana after it, «等 (とう)»: the reading given is the one said, «tō»; a word written with
+      // a wave dash, «〜 て も いい», takes it without a space, «~te mo ii». Final polish, 2026-12-11)
+      const s1 = src.replace(EN_SPACED, '$1').replace(/([〜～]) +(?=[\u3005-\u3007\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff])/g, '$1')
+        .replace(EN_RUN_PAREN, (m0, run, paren, inner) => (!EN_WORDY.test(run) ? m0 : l === 'ja' && /[\u3400-\u4dbf\u4e00-\u9fff]/.test(run) && /^[\u3040-\u30ff]+$/.test(inner.trim()) ? inner.trim() : enSame(enRun(run, l), EN_WORDY.test(inner) && !/[A-Za-z]/.test(inner) ? enRun(inner, l) : inner) ? run : m0))
+        .replace(EN_RUN_SAID, (m0, run, sep, said) => (EN_WORDY.test(run) && enSame(enRun(run, l), EN_WORDY.test(said) ? enRun(said, l) : said) ? run : m0));
+      out = s1.replace(EN_RUN, (run, at) => {
         let r = enRun(run, l);
         if (!EN_WORDY.test(run)) return r;
-        const before = src.slice(0, at);
-        if ((/[«“"‘]\s*$/.test(before) && /[。！？]/.test(run)) || (/[.!?]\s+$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+$/i.test(before))) r = r.replace(/\p{L}/u, c => c.toUpperCase());
-        return (/[)\]\w]/.test(src[at - 1] || ' ') ? ' ' : '') + r + (/[(\[\w]/.test(src[at + run.length] || ' ') ? ' ' : '');
+        const before = s1.slice(0, at);
+        // (a quote all in the language that's said, a phrase or a sentence, starts with a capital, «帰って ください» → «Kaette kudasai»,
+        // as a quote in the notation does; one word named in the English, «を», «帰れ», stays small, «o», «kaere», and so does a list,
+        // «これ / それ», or a quote that starts with «〜» or «…». Final polish, 2026-12-11)
+        const after = s1.slice(at + run.length), qEnd = after.search(/[»”"’]/);
+        const rest = qEnd >= 0 ? after.slice(0, qEnd) : null;
+        const wholeQ = /[«“"‘]\s*$/.test(before) && !/^[…〜～]/.test(run) && (/[。！？，、]/.test(run) || (rest !== null && !/[A-Za-z\/]/.test(rest) && EN_WORDY.test(rest)));
+        // (and a quoted word that starts a sentence of the English, «帰れ» is a rude order → «Kaere» is…)
+        const startQ = /(^|[.!?]\s+)[«“"‘]\s*$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+[«“"‘]\s*$/i.test(before);
+        if (wholeQ || startQ || (/[.!?]\s+$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+$/i.test(before))) r = r.replace(/\p{L}/u, c => c.toUpperCase());
+        // (a run that starts with its punctuation, «不是 A，而是 B», takes no space before it: «bùshì A, érshì B»; final polish)
+        return (/[)\]\w]/.test(s1[at - 1] || ' ') && !/^[,.!?;:…)]/.test(r) ? ' ' : '') + r + (/[(\[\w]/.test(s1[at + run.length] || ' ') ? ' ' : '');
       });
     } catch (e) { out = src; }
     if (enMemo.size > 3000) enMemo.clear();
@@ -813,7 +907,7 @@ const CJK = (() => {
     let kana = '', close = false;
     for (const t of toks) {
       if (t.segs) { const segs = jaSegs(t, lo); kana += ha ? haToken(t, segs, close, nota) : segs.map(g => g.k || g.s).join(''); }
-      else if (t.kind === 'latin') { const k = toHira(toKana(t.s.replace(/[^a-zA-Z'\-āīūēōâîûêô]/g, ''), { final: true })); kana += ha ? haRun(k, false, true) : k; }
+      else if (t.kind === 'latin') { const k = toHira(toKana(t.s.replace(/[^a-zA-Z'\-āīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ]/g, ''), { final: true })); kana += ha ? haRun(k, false, true) : k; }
       close = t.kind === 'punct' && /[」』）)】〉》”’"]$/.test(t.s);
     }
     kana = toHira(kana);
@@ -999,8 +1093,8 @@ const CJK = (() => {
       }
       if (l === 'ja' && isKana(c) && c !== '・') { U.push(sp ? { k: toHira(c), raw: c, sp: true } : { k: toHira(c), raw: c }); i++; continue; }
       if (l === 'zh' && /[A-Za-zÀ-ɏ̀-ͯ:]/.test(c)) { let j = i; while (j < s.length && /[A-Za-zÀ-ɏ̀-ͯ:'1-5]/.test(s[j])) j++; pinyinUnits(s.slice(i, j), U); i = j; continue; }
-      if (l === 'ja' && /[A-Za-zāīūēōâîûêô'-]/.test(c)) {
-        let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêô'-]/.test(s[j])) j++;
+      if (l === 'ja' && /[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'-]/.test(c)) {
+        let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'-]/.test(s[j])) j++;
         const xt = /[td][iu]/i.test(s.slice(i, j));      // (xt: its ち / ぢ / つ / づ may be a «ti» / «di» / «tu» / «du» for ティ / ディ / トゥ / ドゥ: kanaAt)
         for (const ch of toKana(s.slice(i, j), { final: true })) U.push(/[a-z']/i.test(ch) ? { bad: true, raw: ch } : xt && /[ちぢつづっチヂツヅッ]/.test(ch) ? { k: toHira(ch), raw: ch, xt: true } : { k: toHira(ch), raw: ch });
         i = j; continue;
@@ -1531,7 +1625,23 @@ const CJK = (() => {
   const text = (T, l, fb) => { l = l || lang(); const v = pickT(T, l, fb); return isCJK(l) && typeof v === 'string' ? plain(v, { lang: l }) : v; };
   const tag = (l, m) => (isCJK(l || lang()) ? LANGTAG[l || lang()][m || mode(l)] : (l || lang()));
 
-  return { isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
+  // A word called out, the way each language writes it: «¡Salta!», «Pula!», «Spring!»; in characters «跳！», «押して！» (a
+  // full-width ！, no capital); in pinyin / rōmaji «Tiào!», «Oshite!» (a capital, as a sentence). For every language: it's
+  // here because every module loads after this one. 2026-12-10 (the final polish pass: 18 modules had a copy of their own,
+  // most with an ASCII «!» after characters)
+  function exclaim(w, l) {
+    const s = String(w == null ? '' : w).trim(), L = l || lang();
+    if (!s) return s;
+    if (/[\u3005\u3007\u3041-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]$/.test(s)) return s + '！';
+    return (L === 'es' && s[0] !== '¡' ? '¡' : '') + s.replace(/^(¡?)(\p{Ll})/u, (m, o, c) => o + c.toUpperCase()) + '!';
+  }
+  // «who: what», the way the language writes it: after a name in characters a full-width «：» and no space («陈爷爷：大家好！»,
+  // «ローザ：…»), else «: » («Abuela: …», «Chén yéye: …»). 2026-12-10 (the final polish pass: a phone banner, a result line)
+  function said(who, what = '') {
+    const a = String(who == null ? '' : who);
+    return a + (/[\u3005\u3007\u3041-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]$/.test(a) ? '：' : ': ') + String(what == null ? '' : what);
+  }
+  return { exclaim, said, isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag,

@@ -532,7 +532,7 @@
   { c: '节', r: 'jié', en: 'festival; section', parts: ['艹', '卩'], hint: 'first the joints of bamboo: sections, festivals', words: ['[节日|jié rì]', '[中秋节|zhōng qiū jié]'], learn: [{ w: '[节|jié]', en: '(for lessons)' }] },
   { c: '居', r: 'jū', en: 'live, reside', parts: ['尸', '古'], words: ['[邻居|lín jū]', '[居民|jū mín]', '[居然|jū rán]'] },
   { c: '掉', r: 'diào', en: 'fall; drop', parts: ['扌', '卓'], hint: 'a hand (扌): drop it', words: ['[掉|diào]', '[吃掉|chī diào]', '[删掉|shān diào]'] },
-  { c: '合', r: 'hé', en: 'close; join; fit', parts: ['人', '一', '口'], hint: 'a lid (人 一) on a pot (口): close', words: ['[合唱|hé chàng]', '[适合|shì hé]'], learn: [{ w: '[合影|hé yǐng]', en: 'group photo' }] },
+  { c: '合', r: 'hé', en: 'close; join; fit', parts: ['人', '一', '口'], hint: 'a lid (人 + 一) on a pot (口): close', words: ['[合唱|hé chàng]', '[适合|shì hé]'], learn: [{ w: '[合影|hé yǐng]', en: 'group photo' }] },
   { c: '剧', r: 'jù', en: 'drama, play', parts: ['居', '刂'], hint: '居 (jū) gives the sound', words: ['[剧院|jù yuàn]', '[剧场|jù chǎng]'] },
   { c: '架', r: 'jià', en: 'frame; shelf', parts: ['加', '木'], hint: 'wood (木); 加 (jiā) gives the sound', words: ['[书架|shū jià]', '[打架|dǎ jià]', '[吵架|chǎo jià]'] },
   { c: '习', r: 'xí', en: 'practice', hint: 'first a young bird practicing its wings', words: ['[练习|liàn xí]', '[习惯|xí guàn]'], learn: [{ w: '[学习|xué xí]', en: 'study, learn' }] },

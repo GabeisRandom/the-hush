@@ -41,7 +41,7 @@ const INTERIORS = (() => {
   const mix = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
   const shuffle = (a, R) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const langNow = () => (typeof UI !== 'undefined' && UI.lang) || 'es';
-  const exclaim = w => (langNow() === 'es' ? '¡' : '') + cap(w) + (cjkI(langNow()) && CJK.mode(langNow()) === 'chars' ? '！' : '!');
+  const exclaim = w => CJK.exclaim(w, langNow());       // (a word called out: «¡Salta!», «跳！», one helper for every module)
 
   // ============================================================ the words: furniture is a vocabulary chance
   const NEW_WORDS = [

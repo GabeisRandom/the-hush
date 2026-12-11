@@ -210,7 +210,7 @@ const NEWYEAR = (() => {
   function paper(chars, w, h, vert) {
     const tex = ZHF.canvasTex(vert ? 96 : 384, vert ? 384 : 96, c => {
       const W = vert ? 96 : 384, Hh = vert ? 384 : 96; c.fillStyle = '#d6332a'; c.fillRect(0, 0, W, Hh); c.strokeStyle = '#e8c35a'; c.lineWidth = 6; c.strokeRect(6, 6, W - 12, Hh - 12);
-      if (vert) ZHF.vtext(c, chars, 48, 20, 364, 66, '#1d1418'); else { c.font = `700 62px ${ZHF.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1d1418'; [...chars].forEach((ch, i, a) => c.fillText(ch, 48 + i * (288 / Math.max(1, a.length - 1)), 50)); }
+      if (vert) ZHF.vtext(c, chars, 48, 20, 364, 66, '#1d1418'); else { c.font = `700 62px ${ZHF.FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1d1418'; c.__art = 1; [...chars].forEach((ch, i, a) => c.fillText(ch, 48 + i * (288 / Math.max(1, a.length - 1)), 50)); }
     });
     return ZHF.plane(w, h, tex);
   }
@@ -489,7 +489,11 @@ body.ny-hud .bubble, body.ny-hud #thought, body.ny-hud .prompt, body.ny-hud #obj
     Input.typing = false; if (G) G.state.teaching = false; HUD.cur = null;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
-  function hudCue(o) { const Q = HUD.q; Q.ic.textContent = o.icon || '龙'; Q.t.innerHTML = o.title || ''; Q.sub.innerHTML = o.sub || ''; Q.bar.style.width = Math.round((o.bar || 0) * 100) + '%'; }
+  // (the English in a cue reads the way the mode shows it, UI.romanEnglish; the lines drawn with H() keep theirs. Final polish)
+  function hudCue(o) {
+    const Q = HUD.q; Q.ic.textContent = o.icon || '龙'; Q.t.innerHTML = o.title || ''; Q.sub.innerHTML = o.sub || ''; Q.bar.style.width = Math.round((o.bar || 0) * 100) + '%';
+    try { UI.romanEnglish(Q.t); UI.romanEnglish(Q.sub); } catch (e) { /* (as written) */ }
+  }
   const hudFb = (html, ok) => { HUD.q.fb.className = 'fb ' + (ok === undefined ? '' : ok ? 'ok' : 'no'); HUD.q.fb.innerHTML = html || ''; };
   const GRN = ['S', 'A', 'B', 'C', 'D'];
   // ask for one call until it's said (or shown and moved on): → its grade ('S'…'D'), or 'quit'
@@ -727,7 +731,7 @@ body.ny-hud .bubble, body.ny-hud #thought, body.ny-hud .prompt, body.ny-hud #obj
   function riddles() {
     const st = S();
     return ZHF.drill(RIDDLES.map((R, i) => ({ kind: `Lantern ${i + 1} of 5 · guess the riddle`, tiles: [`<div style="display:flex;gap:12px;align-items:center;max-width:470px"><div style="flex:0 0 auto;width:54px;height:62px;border-radius:50%;background:#d6332a;border:3px solid #2b2235;box-shadow:inset 0 0 0 3px #e8c35a;display:grid;place-items:center;color:#ffd23f;font:900 26px ${ZHF.FONT}">谜</div><div style="font:700 21px/1.7 ${ZHF.SANS};text-align:left">${H(R.q)}</div></div>`],
-      gl: esc(R.en), answer: R.a, alts: R.alts, placeholder: 'the answer…', miss: 'Not that one! It’s one of: ' + R.pick.map(s => H(s, { ruby: 'always' })).join(' · '), after: esc(R.aEn),
+      gl: esc(R.en), answer: R.a, alts: R.alts, placeholder: 'the answer…', miss: 'Not that one! It’s one of: ' + R.pick.map(s => H(s, { ruby: 'always' })).join(' · '), after: esc(CJK.mode('zh') === 'roman' ? String(R.aEn).replace(/^([^:]+):/, (m, c) => `${c} (${ZHF.R(R.a)}):`) : R.aEn),
       say: i === 0 ? ['[第一|dì yī] [个|gè] [灯谜|dēng mí] ！ [猜|cāi] [一|yī] [个|gè] [字|zì] 。', 'The first riddle! Guess a character.'] : i === 3 ? ['[这|zhè] [个|gè] [猜|cāi] [一|yī] [个|gè] [东西|dōng xi] 。', 'This one is a thing.'] : null,
       then: () => { st.rid[i] = true; } })), { title: 'Lantern riddles · 猜灯谜', sub: 'Longlong’s five lanterns', who: WHO });
   }

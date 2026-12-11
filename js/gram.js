@@ -41,7 +41,9 @@ const GRAM = (() => {
   const sameS = (a, b, l) => { try { return CJK.same(a, b, l); } catch (e) { return a === b; } };
   const mimoName = () => { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; };
   // English from the data, escaped, with {mimo} filled in
-  const EN = s => E(str(s).replace(/\{mimo\}/g, mimoName()));
+  // (in pinyin / rōmaji mode, a word written plainly in the English is read the way the mode shows it: «呢 after a word» → «ne after
+  // a word», CJK.enText. The final polish pass, 2026-12-11)
+  const EN = s => { const t = str(s).replace(/\{mimo\}/g, mimoName()); try { return E(CJK.enText(t, LANG())); } catch (e) { return E(t); } };
   // {mimo} as a speaker's tag, in the language (CJK.md: the default name is 米莫 / ミモ)
   const mimoTag = l => (mimoName() === 'Mimo' ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : mimoName());
   const met = () => { const g = G(); return !!(g && g.state && g.state.school && g.state.school.met); };

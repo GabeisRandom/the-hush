@@ -359,7 +359,7 @@
     '[不|bù] [着急|zháo jí] 。 [准备|zhǔn bèi] [好|hǎo] [了|le] [再|zài] [来|lái] 。', 'あわてない で 。 [準備|じゅんび] が できたら 、 また [来|き]て ね 。') };
 
   // ---- 1. A blanket for the new baby (a delivery between neighbors) · «¡Felicidades!»
-  HQ.phrase({ id: 'ph.hq.congrats', en: 'Congratulations!', es: '¡Felicidades!', pt: 'Parabéns!', de: 'Herzlichen Glückwunsch!', zh: '[恭喜|gōng xǐ] ！', ja: 'おめでとう ございます ！', note: 'For a new baby, a wedding, a new job. es also «¡Felicitaciones!», de short «Glückwunsch!», zh «恭喜恭喜！», ja to a friend «おめでとう！».' });
+  HQ.phrase({ id: 'ph.hq.congrats', en: 'Congratulations!', es: '¡Felicidades!', pt: 'Parabéns!', de: 'Herzlichen Glückwunsch!', zh: '[恭喜|gōng xǐ] ！', ja: 'おめでとう ございます ！', note: 'For a new baby, a wedding, a new job. es also «¡Felicitaciones!», de short «Glückwunsch!», zh «[恭喜|gōng xǐ] [恭喜|gōng xǐ] ！», ja to a friend «おめでとう！».' });
   HQ.keep({ id: 'k.hqBlanket', en: 'Gloria’s baby blanket', es: 'mantita', pt: 'mantinha', de: 'Babydecke', zh: '[小|xiǎo] [毯子|tǎn zi]', ja: '[赤|あか]ちゃん の [毛布|もうふ]', g: { es: 'f', pt: 'f', de: 'f' }, icon: 'gift' });
   const Q1 = HQ.quest({ id: 'hq.baby', home: 'molinar-house-10', homes: { gloria: 'molinar-house-10', raquel: 'molinar-house-01' }, done: 2, coins: 7, phrase: 'ph.hq.congrats',
     title: () => 'A blanket for the new baby', who: () => `${n('gloria')}, the weaver in Molinar`,
@@ -456,7 +456,7 @@
     mark: { teodoro: st => (st === 0 ? '!' : st === 2 ? '◆' : null), alma: st => (st === 1 ? '◆' : null) } });
 
   // ---- 3. Pipo won't sit (a pet) · «¡Siéntate!»
-  HQ.phrase({ id: 'ph.hq.sit', en: 'Sit!', es: '¡Siéntate!', pt: 'Senta!', de: 'Sitz!', zh: '[坐|zuò] ！', ja: 'おすわり ！', note: 'To a dog. To a person: es «Siéntate» (polite «Siéntese»), pt «Senta aí», de «Setz dich», zh «坐吧», ja «座って».' });
+  HQ.phrase({ id: 'ph.hq.sit', en: 'Sit!', es: '¡Siéntate!', pt: 'Senta!', de: 'Sitz!', zh: '[坐|zuò] ！', ja: 'おすわり ！', note: 'To a dog. To a person: es «Siéntate» (polite «Siéntese»), pt «Senta aí», de «Setz dich», zh «[坐|zuò] [吧|ba]», ja «[座|すわ]って».' });
   HQ.keep({ id: 'k.hqWhistle', en: 'Fermín’s old shepherd’s whistle', es: 'silbato de pastor', pt: 'apito de pastor', de: 'Hirtenpfeife', zh: '[牧羊|mù yáng] [哨子|shào zi]', ja: '[羊飼|ひつじか]い の [笛|ふえ]', g: { es: 'm', pt: 'm', de: 'f' }, icon: 'music' });
   const Q3 = HQ.quest({ id: 'hq.sit', home: 'molinar-house-08', done: 3, coins: 6, phrase: 'ph.hq.sit', keep: 'k.hqWhistle',
     title: () => 'Pipo won’t sit', who: () => `${n('fermin')}, the shepherd in Molinar`,
@@ -500,7 +500,7 @@
     },
     mark: { fermin: st => (st === 0 ? '!' : st === 2 ? '◆' : null), pipo: st => (st === 1 ? '◆' : null) } });
   // ---- 4. Soup for Eusebio (a favor, upstairs) · «¡Que te mejores!»
-  HQ.phrase({ id: 'ph.hq.better', en: 'Get well soon!', es: '¡Que te mejores!', pt: 'Melhoras!', de: 'Gute Besserung!', zh: '[早日|zǎo rì] [康复|kāng fù] ！', ja: 'お[大事|だいじ] に ！', note: 'To someone who is ill. Polite: es «¡Que se mejore!», zh «祝您早日康复！», ja «お大事になさってください».' });
+  HQ.phrase({ id: 'ph.hq.better', en: 'Get well soon!', es: '¡Que te mejores!', pt: 'Melhoras!', de: 'Gute Besserung!', zh: '[早日|zǎo rì] [康复|kāng fù] ！', ja: 'お[大事|だいじ] に ！', note: 'To someone who is ill. Polite: es «¡Que se mejore!», zh «[祝|zhù] [您|nín] [早日|zǎo rì] [康复|kāng fù] ！», ja «お[大事|だいじ] に なさって ください».' });
   HQ.keep({ id: 'k.hqSoup', en: 'a bowl of Socorro’s soup', es: 'tazón de sopa', pt: 'tigela de sopa', de: 'Schüssel Suppe', zh: '[一|yī] [碗|wǎn] [汤|tāng]', ja: 'スープ の お[椀|わん]', g: { es: 'm', pt: 'f', de: 'f' }, icon: 'soup' });
   const Q4 = HQ.quest({ id: 'hq.mejor', home: 'molinar-house-13', done: 3, coins: 7, phrase: 'ph.hq.better',
     title: () => 'Soup for Eusebio', who: () => `${n('socorro')}, a cook in Molinar`,
@@ -541,7 +541,7 @@
     mark: { socorro: st => (st === 0 ? '!' : st === 2 ? '◆' : null), eusebio: st => (st === 1 ? '◆' : null) } });
 
   // ---- 5. Bread for Doña Pura (an errand to the bakery) · «Un pan, por favor»
-  HQ.phrase({ id: 'ph.hq.bread', en: 'A loaf of bread, please.', es: 'Un pan, por favor.', pt: 'Um pão, por favor.', de: 'Ein Brot, bitte.', zh: '[请|qǐng] [给|gěi] [我|wǒ] [一个|yī gè] [面包|miàn bāo] 。', ja: 'パン を [一|ひと]つ ください 。', note: 'Swap in what you want: es «Dos panes, por favor», pt «Dois pães, por favor», de «Zwei Brötchen, bitte», zh «请给我两个面包», ja «…を二つください».' });
+  HQ.phrase({ id: 'ph.hq.bread', en: 'A loaf of bread, please.', es: 'Un pan, por favor.', pt: 'Um pão, por favor.', de: 'Ein Brot, bitte.', zh: '[请|qǐng] [给|gěi] [我|wǒ] [一个|yī gè] [面包|miàn bāo] 。', ja: 'パン を [一|ひと]つ ください 。', note: 'Swap in what you want: es «Dos panes, por favor», pt «Dois pães, por favor», de «Zwei Brötchen, bitte», zh «[请|qǐng] [给|gěi] [我|wǒ] [两个|liǎng gè] [面包|miàn bāo]», ja «… を [二|ふた]つ ください».' });
   HQ.keep({ id: 'k.hqLoaf', en: 'a warm loaf for Doña Pura', es: 'pan calentito', pt: 'pão quentinho', de: 'warmes Brot', zh: '[热|rè] [面包|miàn bāo]', ja: '[焼|や]きたて の パン', g: { es: 'm', pt: 'm', de: 'n' }, icon: 'bread' });
   HQ.keep({ id: 'k.hqScarf', en: 'a scarf Pura knitted', es: 'bufanda tejida', pt: 'cachecol de tricô', de: 'gestrickter Schal', zh: '[手织|shǒu zhī] [围巾|wéi jīn]', ja: '[手編|てあ]み の マフラー', g: { es: 'f', pt: 'm', de: 'm' }, icon: 'gift' });
   const ENC = () => INTERIORS.displayName('woman', 'Encarna');
@@ -583,7 +583,7 @@
     mark: { pura: st => (st === 0 ? '!' : st === 2 ? '◆' : null), baker: st => (st === 1 ? '◆' : null) } });
 
   // ---- 6. Packing for the trip (find three things, then say goodbye) · his list, then «¡Buen viaje!»
-  HQ.phrase({ id: 'ph.hq.trip', en: 'Have a good trip!', es: '¡Buen viaje!', pt: 'Boa viagem!', de: 'Gute Reise!', zh: '[一路|yī lù] [顺风|shùn fēng] ！', ja: '[気|き] を つけて ！', note: 'ja: «気をつけて！» (take care) is what you say to someone setting off; «いってらっしゃい！» when they leave home. zh also «一路平安！».' });
+  HQ.phrase({ id: 'ph.hq.trip', en: 'Have a good trip!', es: '¡Buen viaje!', pt: 'Boa viagem!', de: 'Gute Reise!', zh: '[一路|yī lù] [顺风|shùn fēng] ！', ja: '[気|き] を つけて ！', note: 'ja: «[気|き] を つけて ！» (take care) is what you say to someone setting off; «いってらっしゃい！» when they leave home. zh also «[一路|yī lù] [平安|píng ān] ！».' });
   HQ.keep({ id: 'k.hqCompass', en: 'Ulises’s old compass', es: 'brújula vieja', pt: 'bússola velha', de: 'alter Kompass', zh: '[旧|jiù] [指南针|zhǐ nán zhēn]', ja: '[古|ふる]い コンパス', g: { es: 'f', pt: 'f', de: 'm' }, icon: 'star' });
   const PACK = ['w.hat', 'w.apple', 'w.book'];
   const packed = () => (hqS()['hq.trip:found'] = hqS()['hq.trip:found'] || []);

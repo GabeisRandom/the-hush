@@ -37,6 +37,9 @@ const DANCE = (() => {
   const FONT = '"Yu Gothic UI", "Yu Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", sans-serif';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (src, o = {}) => (typeof CJK !== 'undefined' ? CJK.html(src, Object.assign({ lang: 'ja' }, o)) : esc(src));
+  // (English with a Japanese word in it, «These are 擬態語 (gitaigo)»: in rōmaji mode read the way the mode shows it, CJK.enText;
+  // only in a Japanese game. The final polish pass, 2026-12-11)
+  const enJ = s => { const t = String(s == null ? '' : s); try { return typeof CJK !== 'undefined' && L() === 'ja' ? CJK.enText(t, 'ja') : t; } catch (e) { return t; } };
   const JP = src => (typeof CJK !== 'undefined' ? CJK.plain(src, { lang: 'ja' }) : src);
   const canon = s => { try { return CJK.canonLoose(String(s), 'ja'); } catch (e) { return String(s).toLowerCase(); } };      // (loose: a は either way)
   const same = (a, b) => { const x = canon(a); return !!x && x === canon(b); };
@@ -397,7 +400,7 @@ const DANCE = (() => {
   function openPanel(title, sub, talk) {
     const P = panelEl();
     P.el.classList.toggle('talk', !!talk); P.el.classList.remove('en-on');
-    const subHTML = Array.isArray(sub) ? `<span class="dn-tr">${esc(sub[0] || '')}${sub[1] ? ' · ' : ''}</span>${esc(sub[1] || '')}` : esc(sub || '');
+    const subHTML = Array.isArray(sub) ? `<span class="dn-tr">${esc(enJ(sub[0] || ''))}${sub[1] ? ' · ' : ''}</span>${esc(enJ(sub[1] || ''))}` : esc(enJ(sub || ''));
     P.song.innerHTML = `${title ? J(title) : ''}${subHTML ? `<small>${subHTML}</small>` : ''}`;
     P.body.innerHTML = ''; P.side.innerHTML = ''; P.notes.innerHTML = ''; P.recs.innerHTML = ''; P.judge.textContent = ''; P.combo.textContent = ''; P.pads.innerHTML = '';
     P.footL.textContent = 'Esc: stop'; P.footR.textContent = '';
@@ -562,7 +565,7 @@ const DANCE = (() => {
       const f = ch.facts[i];
       RUN = { kind: 'facts', i, quit: false };
       const fx = mixJ(f.ja, f.en, 'dance.fact.' + ch.n + '.' + i);          // (the fact by the weave; its English with EN)
-      P.body.innerHTML = `<div class="dn-q">${J('まめちしき')} ${i + 1} / ${ch.facts.length}</div><div class="dn-big${fx.full ? '' : ' mx'}">${fx.html}</div><div class="dn-en dn-tr">${esc(f.en)}</div>`
+      P.body.innerHTML = `<div class="dn-q">${J('まめちしき')} ${i + 1} / ${ch.facts.length}</div><div class="dn-big${fx.full ? '' : ' mx'}">${fx.html}</div><div class="dn-en dn-tr">${esc(enJ(f.en))}</div>`
         + `<button class="dn-btn" data-a="ok">${i + 1 < ch.facts.length ? 'Next ▸' : 'Quiz! ▸'} (Enter)</button>`;
       if (cmode() === 'chars') try { CJK.seen(f.ja, { lang: 'ja' }); } catch (e) { /* (fine) */ }
       Sound.play('page');
@@ -768,7 +771,7 @@ const DANCE = (() => {
     await ssay('su.quiz');
     r = await quizRound(ch); if (r.quit) return stop();
     closePanel(); RUN = null;
-    UI.toast(`Quiz: ${r.right} / ${r.of} right${r.right === r.of ? '. ぜんぶ せいかい!' : ''}`);
+    UI.toast(`Quiz: ${r.right} / ${r.of} right${r.right === r.of ? '. ぜんぶ せいかい！' : ''}`);
     if (n === 1) {
       await ssay('su.machine'); await ssay('su.how');
       await ssay('su.mitete');
@@ -889,7 +892,7 @@ const DANCE = (() => {
     const x = pickOf(seen), P = openPanel(x.ch.title, [x.ch.titleEn, ''], true);
     RUN = { kind: 'facts', quit: false };
     const fx = mixJ(x.f.ja, x.f.en, 'dance.fact.' + x.k);
-    P.body.innerHTML = `<div class="dn-q">${J('まめちしき')}</div><div class="dn-big${fx.full ? '' : ' mx'}">${fx.html}</div><div class="dn-en dn-tr">${esc(x.f.en)}</div><button class="dn-btn" data-a="ok">OK ▸ (Enter)</button>`;
+    P.body.innerHTML = `<div class="dn-q">${J('まめちしき')}</div><div class="dn-big${fx.full ? '' : ' mx'}">${fx.html}</div><div class="dn-en dn-tr">${esc(enJ(x.f.en))}</div><button class="dn-btn" data-a="ok">OK ▸ (Enter)</button>`;
     await waitOk(P); closePanel(); RUN = null;
   }
   // the pads themselves: free play (every song you've unlocked), alone

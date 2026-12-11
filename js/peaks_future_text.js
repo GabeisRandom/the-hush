@@ -80,7 +80,7 @@ const PKFTXT = (() => {
     'rafa.frozen': L('… the *door* … *snow* …', '… la *puerta* … *nieve* …', '… a *porta* … *neve* …', '… die *Tür* … *Schnee* …', '… *[门|mén]* … *[雪|xuě]* …', '… *[戸|と]* … *[雪|ゆき]* …'),
     'clara.frozen': L('… so *cold* … my *coat* …', '… qué *frío* … mi *abrigo* …', '… que *frio* … meu *casaco* …', '… so *kalt* … mein *Mantel* …', '… [好|hǎo] *[冷|lěng]* … [我|wǒ] [的|de] *[大衣|dà yī]* …', '… *[寒|さむ]い* … *コート* …'),
     'nando.frozen': L('… what *time* … the *mail* …', '… qué *hora* … el *correo* …', '… que *horas* … o *correio* …', '… wie *spät* … die *Post* …', '… [几|jǐ] *[点|diǎn]* … *[邮件|yóu jiàn]* …', '… *[何時|なんじ]* … *[郵便|ゆうびん]* …'),
-    'pili.frozen': L('… *{cat}* … *where* …', '… *Copo* … ¿*dónde* …', '… *Floco* … *onde* …', '… *Flocke* … *wo* …', '… *[绒绒|Róng rong]* … *[哪里|nǎ lǐ]* …', '… *モチ* … *どこ* …'),
+    'pili.frozen': L('… *{cat}* … *where* …', '… *Copo* … ¿*dónde* …?', '… *Floco* … *onde* …', '… *Flocke* … *wo* …', '… *[绒绒|Róng rong]* … *[哪里|nǎ lǐ]* …', '… *モチ* … *どこ* …'),
     'ines.frozen': L('… too *heavy* … *help* …', '… muy *pesada* … *ayuda* …', '… muito *pesada* … *ajuda* …', '… zu *schwer* … *Hilfe* …', '… [太|tài] *[重|zhòng]* … *[帮忙|bāng máng]* …', '… *[重|おも]い* … *[手伝|てつだ]い* …'),
     'teo.frozen': L('… the *nose* … the *snowman* …', '… la *nariz* … el *muñeco* …', '… o *nariz* … o *boneco* …', '… die *Nase* … der *Schneemann* …', '… *[鼻子|bí zi]* … *[雪人|xuě rén]* …', '… *[鼻|はな]* … *[雪|ゆき]だるま* …'),
     'tobias.frozen': L('… the *tower* … the *clock* …', '… la *torre* … el *reloj* …', '… a *torre* … o *relógio* …', '… der *Turm* … die *Uhr* …', '… *[钟楼|zhōng lóu]* … *[钟|zhōng]* …', '… *[塔|とう]* … *[時計|とけい]* …'),

@@ -44,8 +44,7 @@ const MILL = (() => {
   const S = () => G.state.mill || (G.state.mill = {});
   const cellPos = (R, c, r) => ({ x: R.x - 6 + c * CELL, z: R.z - 5 + r * CELL });
   // Mimo's «¡Empuja!» (zh / ja: the word as LEX.form gives it in the mode, with a full-width ！ after characters: 推！ / 押して！)
-  const ex = w => (UI.lang === 'zh' || UI.lang === 'ja' ? w + (/[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]$/i.test(w) ? '!' : '！')
-    : (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!');
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   let inside = false, cur = -1, quick = {};
   const rooms = [];

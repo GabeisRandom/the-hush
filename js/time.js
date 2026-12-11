@@ -111,6 +111,31 @@ const TIME = (() => {
   function world() { if (!G) return 'now'; const L = legacy(); return L ? L.world : live.world; }
   function regionNow() { const L = legacy(); return L ? L.region : live.world !== 'now' ? live.region : null; }
   const dressNow = () => { const w = world(), R = REGIONS[regionNow()]; return w !== 'now' && R ? R.dress[w] || null : null; };
+  // A goal out of this world's reach: you're in one region's Past or Future and the goal is in another region (the Mirror
+  // Lake's first step, right after Molinar's echoes, while you still stand in Molinar's past). The way there is the crack
+  // back to today first: the nearest open one of this region that links this world and today, as a goal { x, z, hint }.
+  // null when the goal is reachable (or you're in today). The compass, the map, Ask Mimo (QUESTS.target) and the bot go
+  // there. 2026-12-10 (the final polish pass: the compass pointed at the lake, and the edge said «let's stay»)
+  function reach(p, st) {
+    try {
+      const w = world(); if (!G || !p || w === 'now') return null;
+      // (only out in a region's other world, TIME's own dressing: a room of its own, a dungeon like the frogs' grotto or Alba's
+      // Past, keeps its own goals, wherever it sits on the map)
+      const room = G.indoorMod && G.indoorMod(); if (room && typeof TIME !== 'undefined' && room !== TIME) return null;
+      const R = REGIONS[regionNow()]; if (!R) return null;
+      // out of this world's reach: a goal outside the region, or a step that isn't one of this region's own worlds' (chapter 4's
+      // CH4.steps carry ch4: the region, and find their own way between its worlds): the next region's first step, the finale's,
+      // a side quest's. 2026-12-11: the bot stood in Port Brisa's Future at the pier where Quino's ship is today, and nothing was there
+      const own = !st || st.ch4 === R.id, outside = typeof R.inside === 'function' && !R.inside(p.x, p.z);
+      if (own && !outside) return null;
+      const Y = G.sim.you; let best = null, bd = Infinity;
+      for (const c of Object.values(CRACKS)) {
+        if (c.region !== R.id || !c.worlds.includes(w) || !c.worlds.includes('now') || !crackOpen(c)) continue;
+        const d = Math.hypot(c.x - Y.x, c.z - Y.z); if (d < bd) { bd = d; best = c; }
+      }
+      return best ? { x: best.x, z: best.z, home: true, hint: '{mimo} looks at the time crack: today is through there, and the way on.' } : null;
+    } catch (e) { return null; }
+  }
 
   // ------------------------------------------------------------ cracks
   // def: { region, x, z, worlds: ['now', 'past'] (a link) or all three (you pick), gate(state) (its own test, on top of the
@@ -179,7 +204,7 @@ const TIME = (() => {
 
   return {
     WORLDS, RULES, STEPS, REGIONS, CRACKS, EFFECTS, SPOTS, API,
-    world, regionNow, regionAt, rules, step, wName, flag, grade, state, seen, region, crack, effect, spot, refresh,
+    world, regionNow, regionAt, rules, step, wName, flag, grade, state, seen, region, crack, effect, spot, refresh, reach,
     realm: () => rules().realm,
     open: id => regionOpen(id),
     // (the rest is added below: go, the room, the look, the clock…)
@@ -473,13 +498,18 @@ body.in-battle #time-cap, body.on-title #time-cap { display: none; }`;
   // ------------------------------------------------------------ the room (main.js ROOMS): another world of a region with no
   // room module of its own. It keeps you inside the region's reach (its edge), like the memory's edge in past.js.
   const EDGE = { past: 'The memory ends here… Let’s stay where it happened.', future: 'Past here, tomorrow’s fog is too thick to see. Let’s turn back.' };
+  const EDGE_AWAY = 'This world ends here. The way on is back through the time crack, to today.';
   function update(dt, t) {
     const g = G(); if (!g || live.world === 'now') return;
     const R = T.REGIONS[live.region], d = R && R.dress[live.world]; if (!R || !d) return;
     const Y = g.sim.you;
     if (!busy && !g.sim.lock) {
       if (R.inside(Y.x, Y.z)) lastOk = { x: Y.x, z: Y.z };
-      else if (lastOk) { Y.x = lastOk.x; Y.z = lastOk.z; if ((edgeT -= dt) <= 0) { edgeT = 7; STORY.think(d.edge || EDGE[live.world], 4); } }
+      else if (lastOk) {
+        Y.x = lastOk.x; Y.z = lastOk.z;
+        // (the goal is in another region: the way on is the crack back to today, not «let's stay»)
+        if ((edgeT -= dt) <= 0) { edgeT = 7; let away = false; try { away = !!(typeof QUESTS !== 'undefined' && QUESTS.target && (QUESTS.target() || {}).home); } catch (e) { away = false; } STORY.think(away ? EDGE_AWAY : (d.edge || EDGE[live.world]), 4); }
+      }
     }
     if (d.update) { try { d.update(A, dt, t); } catch (e) { console.error('[time] update', e); d.update = null; } }
     if (T.people) T.people.animate(R, live.world, dt, t);

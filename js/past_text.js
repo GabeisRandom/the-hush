@@ -369,7 +369,7 @@ const PTXT = (() => {
   });
   Object.assign(MARKS, {
     'pa.elio.stage': { es: [['papa', 'potato — he meant «papá», dad']], pt: [['pão', 'bread — he meant «pai», dad']], de: [['Glucken', 'broody hens — he meant «Glocken», bells']],
-      zh: [['[打架|dǎ jià]', 'fighting — he meant 大家 dàjiā, everyone']], ja: [['[新鮮|しんせん]', 'fresh — he meant 親切 しんせつ, kind']] },
+      zh: [['[打架|dǎ jià]', 'fighting — he meant 大家 dàjiā, everyone']], ja: [['[新鮮|しんせん]', 'fresh — he meant 親切 (しんせつ), kind']] },
     'pa.noa.retell': { es: [['estaba nervioso', 'was nervous'], ['se rieron', 'laughed'], ['se fue', 'left']], pt: [['estava nervoso', 'was nervous'], ['riu', 'laughed'], ['foi embora', 'left']],
       de: [['war nervös', 'was nervous'], ['gelacht', 'laughed'], ['weggelaufen', 'ran away']], zh: [['[紧张|jǐn zhāng]', 'nervous'], ['[笑|xiào] [了|le]', 'laughed'], ['[没|méi] [说完|shuō wán]', 'didn’t finish'], ['[跑|pǎo] [了|le]', 'ran off']],
       ja: [['[緊張|きんちょう] して いました', 'was nervous'], ['[笑|わら]いました', 'laughed'], ['[走|はし]って [行|い]きました', 'ran off']] },

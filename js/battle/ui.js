@@ -607,7 +607,10 @@
     const cj = !o.html && CJ() && hasCJ(text) ? CJ() : null;
     if (cj) cj.seen(text);
     const body = o.html ? text : cj ? cj.html(text, { lang: cj.lang() }) : esc(text);
-    const el = mk('bt-bubble ' + (o.cls || ''), U.e.layer, body + (o.en ? `<div class="en${o.enAlways ? ' always' : ''}">${mix(esc(o.en))}</div>` : ''));
+    // (its English with a word written plainly in it, «(打架, dǎjià: to fight)»: in pinyin / rōmaji mode read as the mode shows it,
+    // CJK.enText, which loads the dictionary first and says a reading the English already gives once; final polish, 2026-12-11)
+    const enR = s => { const C = CJ(); try { return C && C.mode(C.lang()) !== 'chars' ? C.enText(String(s), C.lang()) : s; } catch (e) { return s; } };
+    const el = mk('bt-bubble ' + (o.cls || ''), U.e.layer, body + (o.en ? `<div class="en${o.enAlways ? ' always' : ''}">${mix(esc(enR(o.en)))}</div>` : ''));
     U.bubbles.push({ el, actor, until: t + (o.dur || 2.2), side: o.side || (actor.kind === 'mimo' ? 'right' : actor.kind === 'foe' ? 'left' : 'center') });
     sync(U.t);
     return el;

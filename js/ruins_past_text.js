@@ -260,7 +260,7 @@ const RUPTXT = (() => {
       zh: { ex: [['[已经|yǐ jīng] … [了|le]', 'already …'], ['[早就|zǎo jiù] … [了|le]', 'long since …'], ['… [的|de] [时候|shí hou]', 'when …']],
         note: 'Chinese has no special tense for it: say the moment ([我们|wǒ men] [到|dào] [的|de] [时候|shí hou]) and put [已经|yǐ jīng] (already) or [早就|zǎo jiù] (long before) before the verb, with [了|le]: [我们|wǒ men] [到|dào] [的|de] [时候|shí hou] ， [河水|hé shuǐ] [已经|yǐ jīng] [退|tuì] [了|le] 。' },
       ja: { ex: [['もう 〜 て いた', 'had already …'], ['〜 た とき', 'when …'], ['[引|ひ]いて いました', 'had gone down']],
-        note: 'For what had already happened by then: もう , the te-form, and いた / いました : [着|つ]いた とき 、 [川|かわ] は もう [引|ひ]いて いました 。' } },
+        note: 'For what had already happened by then: もう, the te-form, and いた / いました: [着|つ]いた とき 、 [川|かわ] は もう [引|ひ]いて いました 。' } },
     said: { tag: 'What someone said: pass it on',
       es: { ex: [['Dijo que…', 'she said that…'], ['«Vi una luz» → dijo que había visto…', '“I saw” → she said she had seen'], ['«Tengo frío» → dijo que tenía frío', '“I am cold” → she said she was cold']],
         note: 'To pass on what someone said, step the time back: the preterite becomes the pluperfect («vi» → «había visto»), the present becomes the imperfect («tengo» → «tenía»). And the person changes: «me habló» → «le había hablado».' },
@@ -269,9 +269,9 @@ const RUPTXT = (() => {
       de: { ex: [['Sie hat gesagt, dass …', 'she said that …'], ['„Ich habe … gesehen“ → …, dass sie … gesehen hatte', '“I saw” → that she had seen'], ['(B2: sie habe … gesehen)', 'the Konjunktiv I']],
         note: 'Pass it on with «dass» and the verb last: «Sie hat gesagt, dass sie ein Licht gesehen hatte.» In the news and in books you’ll also meet the Konjunktiv I: «Sie sagte, sie habe ein Licht gesehen.» That’s B2: a bonus.' },
       zh: { ex: [['[她|tā] [说|shuō] …', 'she said…'], ['[听说|tīng shuō] …', 'I heard that…'], ['[他|tā] [写|xiě] [道|dào] …', 'he wrote…']],
-        note: 'Chinese doesn’t step the time back: [她|tā] [说|shuō] [她|tā] [看见|kàn jiàn] [了|le] [光|guāng] (she said she saw a light). Just change the person: [我|wǒ] → [她|tā] . [听说|tīng shuō] … is "I’ve heard that…".' },
+        note: 'Chinese doesn’t step the time back: [她|tā] [说|shuō] [她|tā] [看见|kàn jiàn] [了|le] [光|guāng] (she said she saw a light). Just change the person: [我|wǒ] → [她|tā]. [听说|tīng shuō] … is "I’ve heard that…".' },
       ja: { ex: [['〜 と [言|い]って いました', 'said that…'], ['〜 そう です', 'I hear that…'], ['〜 と [書|か]いて いました', 'had written that…']],
-        note: 'To pass it on: the plain form, then と [言|い]って いました : [光|ひかり] を [見|み]た と [言|い]って いました . 〜 そう です is "I hear that…". The time stays as she said it.' } },
+        note: 'To pass it on: the plain form, then と [言|い]って いました: [光|ひかり] を [見|み]た と [言|い]って いました. 〜 そう です is "I hear that…". The time stays as she said it.' } },
   };
   // ------------------------------------------------------------ the tasks (RUINT.grade): want (S; an A with an accent missing or none
   // of `more`), alt (right, a little off: A), tense (it happened, but before: B), shift (what someone said, not stepped back: B), aux

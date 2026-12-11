@@ -30,7 +30,7 @@ const PORTFORT = (() => {
   const OUTSIDE = { x: PORT.SPOT.fortGate.x + 1.6, z: PORT.SPOT.fortGate.z, yaw: Math.PI / 2 };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const S = () => G.state.fort || (G.state.fort = {});
-  const ex = w => (UI.lang === 'es' ? '¡' : '') + w.charAt(0).toUpperCase() + w.slice(1) + '!';
+  const ex = w => CJK.exclaim(w);       // (a word called out: «¡Salta!», «跳！», one helper for every module)
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const verbs = () => ['v.push', 'v.jump', 'v.hit', 'v.throw', 'v.eat', 'v.swim', 'v.sing', 'v.climb', 'v.blow', 'v.call'].filter(id => LEX.item(id));
   const has = id => !!LEX.item(id);
@@ -436,8 +436,10 @@ const PORTFORT = (() => {
     Sound.play('screech');
     await tween(0.7, k => { if (b) b.rotation.z = Math.sin(k * Math.PI * 6) * 0.08; });
     G.w3d.fx.puff(R.x - 2.6, Y0 + 1.8, R.z - 1.6, 14, 0.35, '#c9d3dc');
-    const CN = { es: 'el Gran Cangrejo', pt: 'o Caranguejão', de: 'die Riesenkrabbe', zh: '大螃蟹', ja: '大ガニ', en: 'the Great Crab' };
-    const crab = { id: 'giantcrab', name: CN[lang()] || CN.en, x: R.x - 2.6, y: Y0 + 1.6, z: R.z - 1.6, top: 2.6 };
+    // (zh / ja: in the notation, so the speaker's name reads as the mode shows it: «Dà pángxiè», «Ōgani»; final polish)
+    const CN = { es: 'el Gran Cangrejo', pt: 'o Caranguejão', de: 'die Riesenkrabbe', zh: '[大|dà] [螃蟹|páng xiè]', ja: '[大|おお]ガニ', en: 'the Great Crab' };
+    const cnOf = l => { const n = CN[l] || CN.en; try { return (l === 'zh' || l === 'ja') && typeof CJK !== 'undefined' ? CJK.plain(n, { lang: l }) : n; } catch (e) { return n; } };
+    const crab = { id: 'giantcrab', name: cnOf(lang()), x: R.x - 2.6, y: Y0 + 1.6, z: R.z - 1.6, top: 2.6 };
     await sayT(crab, FL['k.wake'], { demo: WAKE_MARK });      // (heard whole, its weak spot in it: «por delante… de hierro»)
     await STORY.you('From the front it’s made of iron… then hit it from behind, {mimo}! And if the {w.gull:pl} make it turn round…');
     G.cam.override = null; G.sim.lock = 0;

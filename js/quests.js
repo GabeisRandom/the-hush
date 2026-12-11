@@ -188,7 +188,14 @@ const QUESTS = (() => {
     if (ms) h += `<span class="qmain"><b>★ MAIN</b> ${UI.weave(fill(ms.text, ms))}</span>`;
     return [h, side ? 'side' : 'main'];
   }
-  function target() { const q = tracked(), st = q && current(q); return st && st.target ? st.target() : null; }
+  // (goal: the step's own spot; target: where to go now, which is the crack back to today when the goal is out of the reach of
+  // the world you're in, TIME.reach)
+  function goal() { const q = tracked(), st = q && current(q); return st && st.target ? st.target() : null; }
+  // (a town of its own by train, Vespera or Meridiana (js/ves, js/ch5: rooms with a wayHome): a goal on none of its pads is back home,
+  // so the way there is the town's train home, from another pad the way to its station; final polish, 2026-12-11)
+  const townWay = p => { try { const rm = p && G && G.indoorMod && G.indoorMod(); return (rm && typeof rm.wayHome === 'function' && rm.wayHome(p)) || null; } catch (e) { return null; } };
+  const reach = (p, st) => { const w = townWay(p); if (w) return w; try { return (p && typeof TIME !== 'undefined' && TIME.reach && TIME.reach(p, st)) || p; } catch (e) { return p; } };
+  function target() { const q = tracked(), st = q && current(q); return reach(goal(), st); }
   // Compass and mini-map markers: the tracked goal first, then the main quest's (when a side quest is tracked). Other side
   // quests don't put pins on the map: they wait in the quest log.
   // More pins from other modules, after the quests' own (QUESTS.pins: functions → a mark { x, z, kind, tracked } or null): the
@@ -196,12 +203,12 @@ const QUESTS = (() => {
   const pins = [];
   function marks() {
     const t = tracked(), m = mainQ(), out = [];
-    const add = (q, isT) => { const st = q && current(q), p = st && st.target && st.target(); if (p && isFinite(p.x) && isFinite(p.z)) out.push({ x: p.x, z: p.z, kind: q.kind === 'main' ? 'main' : 'side', tracked: isT }); };
+    const add = (q, isT) => { const st = q && current(q), p = reach(st && st.target && st.target(), st); if (p && isFinite(p.x) && isFinite(p.z)) out.push({ x: p.x, z: p.z, kind: q.kind === 'main' ? 'main' : 'side', tracked: isT }); };
     add(t, true); if (m && m !== t) add(m, false);
-    for (const f of pins) { let k = null; try { k = f(); } catch (e) { k = null; } if (k && isFinite(k.x) && isFinite(k.z)) out.push(k); }
+    for (const f of pins) { let k = null; try { k = f(); } catch (e) { k = null; } if (k && isFinite(k.x) && isFinite(k.z) && !townWay(k)) out.push(k); }
     return out;
   }
-  function hint() { const q = tracked(), st = q && current(q); return st ? st.hint || '' : ''; }
+  function hint() { const q = tracked(), st = q && current(q); if (!st) return ''; const g = goal(), t = reach(g, st); return t && t !== g && t.hint ? t.hint : st.hint || ''; }
   function word() { const q = tracked(), st = q && current(q); return st ? st.word || null : null; }
   // the main quest's current step, when it's "Report to <who>" (the people's Talk runs the report scene then)
   function reportDue(who) { const m = mainQ(), st = m && current(m); return st && st.report === who ? st : null; }
@@ -403,7 +410,7 @@ body.on-title #qtip, body.on-title #qstamp, body.in-battle #qtip, body.in-battle
 .qdone-row { font-size: 13px; font-weight: 600; opacity: .6; padding: 3px 2px; }`;
     (document.head || document.documentElement).appendChild(st);
   }
-  return { init(game) { G = game; quiet = true; }, LIST, tracked, track, objective, target, marks, pins, hint, word, tick, html, current, reportDue,
+  return { init(game) { G = game; quiet = true; }, LIST, tracked, track, objective, target, goal, reach, marks, pins, hint, word, tick, html, current, reportDue,
     _: { stamps, showTip, hideTip, get stampQ() { return stampQ; }, mainQ } };
 })();
 

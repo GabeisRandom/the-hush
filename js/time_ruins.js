@@ -99,7 +99,9 @@ const RUINT = (() => {
   const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/[぀-ヿ一-鿿][぀-ヿ一-鿿…]*/g, m => { try { return lower1(CJK.plain(m, { lang: l })); } catch (e) { return m; } }) : s);
   // (an English note with its examples in CJK.md's notation, «[我|wǒ] [不|bù] [觉得|jué de]…»: each example in the reading mode, its
   // words spaced in roman)
-  const brRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/(?:[぀-ヿ一-鿿〜…]+\s*)*\[[^\]]+\](?:[^[\]A-Za-z«»()"]*\[[^\]]+\])*[぀-ヿ一-鿿。、，]*/g, m => { try { return CJK.plain(m.trim(), { lang: l }) + (/\s$/.test(m) ? ' ' : ''); } catch (e) { return m; } }) : s);
+  // (only spaces and the language's own marks join a run: an English «:», «.» or «→» ends it, «with 了: 我们到的时候…», never
+  // «了:我们»; final polish, DESIGN 21.39)
+  const brRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/(?:[぀-ヿ一-鿿〜…]+\s*)*\[[^\]]+\](?:[\s぀-ヿ一-鿿〜…0-9０-９、。，！？：；「」『』]*\[[^\]]+\])*(?:\s*[。、，！？：；」』])*[぀-ヿ一-鿿。、，]*/g, m => { try { return CJK.plain(m.trim(), { lang: l }) + (/\s$/.test(m) ? ' ' : ''); } catch (e) { return m; } }) : s);
   const think = (s, d) => STORY.think(cjRun(fillEn(s)), d);
   const you = s => STORY.you(fillEn(s));
   function frame2(p, side = 1, dist = 4.4) {

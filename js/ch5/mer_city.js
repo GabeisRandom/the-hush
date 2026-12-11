@@ -268,6 +268,18 @@ const MER = (() => {
   const areaAt = () => (inside && cur ? { id: 'mer-' + cur, name: T.stop(cur) + ' · ' + plainT(X().pick(X().NAMES.city, lang())), color: (X().STOPS[cur] || {}).color || '#d9734a' } : null);
   // ------------------------------------------------------------ the quest's target (mer_scenes.js steps point here, in pad coordinates)
   function target() { return null; }
+  // the way home (QUESTS.target, so the mini-map's pin and Ask Mimo): a goal on none of the pads is back in the valley (a quest of Alba's,
+  // Vespera's: theirs answer with Alba's spots while you're here), so the way there is the train at the station (MTRAIN.AT); from home,
+  // the front door; from another district, the tram stop (final polish, 2026-12-11)
+  const onPads = p => Object.values(PADS).some(q => Math.abs(p.x - q.x) <= q.w / 2 + 4 && Math.abs(p.z - q.z) <= q.d / 2 + 4);
+  function wayHome(p) {
+    if (!inside || !cur || !p || !isFinite(p.x) || !isFinite(p.z) || onPads(p)) return null;
+    const b = BUILT[cur], p0 = PADS[cur]; if (!b || !p0 || !b.spots) return null;
+    const A = typeof MTRAIN !== 'undefined' && MTRAIN && MTRAIN.AT;
+    if (cur === 'centro' && A) return { x: p0.x + A.x, z: p0.z + A.z, home: true, hint: '{mimo} hops onto the platform. The train to Alba leaves from here!' };
+    if (cur === 'casa' && b.spots.door) return { x: p0.x + b.spots.door.x, z: p0.z + b.spots.door.z, home: true, hint: '{mimo} waits by the front door. The station is down the street!' };
+    const s0 = b.spots.stop; return s0 ? { x: p0.x + s0.x, z: p0.z + s0.z, home: true, hint: '{mimo} hops onto the tram platform. The train leaves from the station!' } : null;
+  }
   // the song: the pad's (mer_music.js), unless a scene holds another (MER.songOverride)
   const hasSong = n => typeof Sound !== 'undefined' && Sound.songs && Sound.songs.includes(n);
   function song() { if (!inside) return null; if (api.songOverride && hasSong(api.songOverride)) return api.songOverride; const p = P(), n = p && (typeof p.song === 'function' ? p.song() : p.song); return n && hasSong(n) ? n : null; }
@@ -331,7 +343,7 @@ const MER = (() => {
   async function padTests() {
     const out = { pass: 0, fail: 0, fails: [] }, ok = (c, m) => { if (c) out.pass++; else { out.fail++; out.fails.push(m); } };
     const step = async s => { if (typeof window !== 'undefined' && window.__g && window.__g.go) await window.__g.go(s); };
-    const keep = JSON.parse(JSON.stringify(S())), back = cur, Y = G.sim.you, M = G.sim.mimo;
+    const keep = JSON.parse(JSON.stringify(S())), back = cur, Y = G.sim.you, M = G.sim.mimo, pos0 = { x: Y.x, y: Y.y, z: Y.z, yaw: Y.yaw, mx: M.x, mz: M.z };
     for (const id of Object.keys(PADS)) {
       const p = PADS[id];
       ok(go(id, null, { quiet: true }) && inside && cur === id, `${id}: go in`);
@@ -347,7 +359,12 @@ const MER = (() => {
       ok(inside && cur === id && Math.hypot(Y.x - (p.x + at.x), Y.z - (p.z + at.z)) < 0.6, `${id}: a reload didn't bring you back to your spot`);
     }
     const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, keep);
-    if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true }); else leave();
+    if (back) go(back, st.at && st.at.pad === back ? { x: st.at.x, z: st.at.z, yaw: st.at.yaw } : null, { quiet: true });
+    else {
+      // (outside before: back where you stood, so a test never leaves you at Alba's platform, where a new game's prologue greets you
+      // and waits; final polish, 2026-12-11)
+      leave(); Object.assign(Y, { x: pos0.x, y: pos0.y, z: pos0.z, yaw: pos0.yaw }); M.x = pos0.mx; M.z = pos0.mz; G.sim.snap();
+    }
     return out;
   }
   const INITS = [];
@@ -358,7 +375,7 @@ const MER = (() => {
   }
   const api = {
     Y0, PADS, BUILT, PEOPLE, pad, go, leave, built, person, place, show, faceTo, say, fam, you, think, lock, wait, shot, card, talk, chip, items, tick, tram, toW,
-    interactables, update, target, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS, songOverride: null, S: () => S(), save, plainT, lang,
+    interactables, update, target, wayHome, song, areaAt, ownMap, mapMarks, mapDots, MARKS, INITS, songOverride: null, S: () => S(), save, plainT, lang,
     get inside() { return inside; }, get cur() { return cur; }, get busy() { return busy; }, set busy(v) { busy = !!v; },
     // (saved while inside: you're on Alba's platform in the save; the city's own spot is in state.ch5.at, and a load takes you back there)
     get OUTSIDE() { return { x: 2.2, z: 62.2, yaw: Math.PI }; },

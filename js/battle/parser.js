@@ -1266,8 +1266,8 @@
       }
       if (isHan(ch)) { U.push({ han: true, ch, k: '', raw: ch }); i++; continue; }
       if (isKana(ch)) { U.push({ han: false, ch, k: C.toHira(ch), kata: /[ァ-ヾ]/.test(ch), raw: ch }); i++; continue; }
-      if (/[A-Za-zāīūēōâîûêô'\-]/.test(ch)) {
-        let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêô'\-]/.test(s[j])) j++;
+      if (/[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'\-]/.test(ch)) {
+        let j = i; while (j < s.length && /[A-Za-zāīūēōâîûêôĀĪŪĒŌÂÎÛÊÔ'\-]/.test(s[j])) j++;
         for (const c of C.toKana(s.slice(i, j), { final: true })) U.push(/[a-z]/i.test(c) ? { han: false, ch: c, k: '', bad: true, roman: true, raw: c } : { han: false, ch: c, k: C.toHira(c), roman: true, raw: c });
         i = j; continue;
       }

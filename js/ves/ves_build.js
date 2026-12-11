@@ -132,6 +132,8 @@ const VESB = (() => {
       if (o.draw) o.draw(c, w, h);
       c.strokeStyle = o.edge || INK; c.lineWidth = Math.max(4, Math.min(w, h) * 0.05); c.strokeRect(c.lineWidth / 2, c.lineWidth / 2, w - c.lineWidth, h - c.lineWidth);
       c.fillStyle = o.fg || INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+      // (o.art: a calligraphy, the teahouse's 茶 scroll, drawn as written in every mode, c.__art; the boards' own words read in the mode)
+      if (o.art) c.__art = 1;
       const font = s => `${o.weight || 800} ${s}px ${o.font || '"Microsoft YaHei", "Yu Gothic UI", "Segoe UI", sans-serif'}`;
       if (o.vert) {
         const ch = Array.from(String(text)).filter(x => x.trim()), n = Math.max(1, ch.length);
@@ -142,6 +144,7 @@ const VESB = (() => {
         c.font = font(fs); while (fs > 10 && Math.max(...lines.map(l => c.measureText(l).width)) > w * 0.9) { fs -= 2; c.font = font(fs); }
         lines.forEach((l, i) => c.fillText(l, w / 2, h * ty + (i - (lines.length - 1) / 2) * fs * 1.15));
       }
+      c.__art = 0;
     });
     tex.anisotropy = 4;
     return (SIGNTEX[k] = tex);
@@ -2552,7 +2555,7 @@ const VESB = (() => {
     for (let i = 0; i < 8; i++) Bt.box(6.4 + (i % 4) * 1.3, 0.05, 0.15 + Math.floor(i / 4) * 1.0, 0.56, 0.09, 0.56, CUSH[i % 4], { ink: 0.01 });
     K.grounds.push((x, z) => (x >= 5.2 && x <= 11.6 && z >= BW && z <= -1.2 ? 0.35 : x >= 4.7 && x <= 11.6 && z >= BW && z <= -0.7 ? 0.175 : null));
     // the east wall's alcove: a hanging scroll (茶), a low stand with a vase of flowers
-    K.board('scroll', 11.9, 1.75, 3.4, -PI / 2, 0.62, 1.4, { text: '茶', vert: true, bg: '#efe6cf', fg: INK, edge: '#5a4a3a', px: 256 });
+    K.board('scroll', 11.9, 1.75, 3.4, -PI / 2, 0.62, 1.4, { text: '茶', vert: true, art: true, bg: '#efe6cf', fg: INK, edge: '#5a4a3a', px: 256 });
     Bt.box(11.94, 1.75, 3.4, 0.03, 1.5, 0.7, '#5a4a3a', { ink: 0 });
     Bt.box(11.6, 0.3, 3.4, 0.6, 0.6, 1.4, '#5a3b24', { ink: 0.02 }).cyl(11.6, 0.75, 3.4, 0.09, 0.3, '#5a6e7a', { ink: 0.008 });
     for (const [dz, c] of [[-0.06, '#f2a6b8'], [0.07, '#ffffff'], [0.0, '#e0602e']]) Bt.bar(11.6, 0.9, 3.4, 11.62, 1.2, 3.4 + dz * 3, 0.012, '#5f7d4a', { ink: 0 }).ball(11.62, 1.22, 3.4 + dz * 3, 0.05, 0.04, 0.05, c, { ink: 0 });

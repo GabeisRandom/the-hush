@@ -5,7 +5,7 @@
 // asleep in the old egg basket, signs you can read now, the conductor (a formal talk), the announcement (listening: which side do the
 // doors open?), the coast, the city at noon, the little station of the opening. From Barrio del Faro's station the train goes back
 // (beat 'alba', short), any time.
-//   MTRAIN.ride()  Alba → Meridiana · MTRAIN.back()  Meridiana → Alba · MTRAIN.PROVIDER (Alba's station: STORY.extra)
+//   MTRAIN.AT (the train's E spot on the centro pad: MER.wayHome) · MTRAIN.ride()  Alba → Meridiana · MTRAIN.back()  Meridiana → Alba · MTRAIN.PROVIDER (Alba's station: STORY.extra)
 const MTRAIN = (() => {
   if (typeof MER === 'undefined' || !MER || typeof INTERLUDE === 'undefined' || !INTERLUDE.addBeat) return null;
   let G = null, clerk = null, noaP = null, busy = false;
@@ -190,7 +190,9 @@ const MTRAIN = (() => {
     if (typeof STORY !== 'undefined') { STORY.extra = STORY.extra || []; if (!STORY.extra.includes(PROVIDER)) STORY.extra.push(PROVIDER); }
   }
   MER.INITS.push(init);
-  // the station in Meridiana: the way back (its ticket office: the scenes add the Talk; this is the train)
-  MER.items('centro', () => (MER.S().arrived ? [{ x: 1, z: -24.6, r: 1.8, label: 'Take the train to Alba', run: () => back() }] : []));
-  return { ride, back, ticketTalk, PROVIDER, get clerk() { return clerk; }, get noa() { return noaP; }, _: { extras, announce } };
+  // the station in Meridiana: the way back (its ticket office: the scenes add the Talk; this is the train). AT: where, in the centro
+  // pad's coordinates (MER.wayHome points there when your goal is back in the valley)
+  const AT = { x: 1, z: -24.6 };
+  MER.items('centro', () => (MER.S().arrived ? [{ x: AT.x, z: AT.z, r: 1.8, label: 'Take the train to Alba', run: () => back() }] : []));
+  return { ride, back, ticketTalk, PROVIDER, AT, get clerk() { return clerk; }, get noa() { return noaP; }, _: { extras, announce } };
 })();
