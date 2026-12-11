@@ -269,7 +269,8 @@ const UI = (() => {
       const known = (o.verbs || []).filter(id => LEX.item(id) && LEX.taught(id)), cj = isC();
       const wordHTML = (id, ruby) => (cj ? CJK.html(LEX.src(id), { lang, ruby }) : esc(LEX.form(id)));       // (zh / ja: with its reading)
       const chips = known.length ? `${esc(o.name)} knows: ` + known.map(id => `<span class="vchip" title="${esc((LEX.item(id) || {}).en || '')}">${wordHTML(id)}</span>`).join('') : '';
-      hintEl.innerHTML = (o.hint ? esc(o.hint) + (chips ? '<br>' : '') : '') + chips;
+      // (the hint too: a gloss with a word in it, «___ = hěn (very; an adjective needs no 是)», «had (了)», reads «… needs no shì»; batch 5)
+      hintEl.innerHTML = (o.hint ? esc(cj ? CJK.enText(String(o.hint), lang) : o.hint) + (chips ? '<br>' : '') : '') + chips;
       input.value = ''; box.classList.remove('hidden'); Input.typing = true;
       input.placeholder = o.placeholder || 'tell Mimo what to do…';
       setTimeout(() => input.focus(), 30);

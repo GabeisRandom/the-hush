@@ -497,6 +497,7 @@ const CJK = (() => {
     let n = 0; segs.forEach(g => { const k = g.k || g.s; if (n) bounds.add(n); for (const b of splitAt(k)) bounds.add(n + b); n += k.length; });
     return romaji(kana, { bounds });
   }
+  const Q_OPEN = /^[“「『«]$/, Q_CLOSE = /^[”」』»]$/;
   const NOCAP_JA = new Set(['って', 'と', 'に', 'が', 'を', 'の', 'も', 'は', 'へ', 'から', 'まで', 'より', 'ので', 'のに', 'とか']);
   function romanUnits(toks, l, o) {
     const U = [], sentences = o.cap !== false;          // (sentences start with a capital, in pinyin and rōmaji alike)
@@ -517,9 +518,18 @@ const CJK = (() => {
         // duìzhǔn», not «sǎoyisǎo· duìzhǔn»; final polish, 2026-12-11)
         if (t.s === '·' && t.sp) { openP = false; closeP = false; }
       }
-      else if (t.kind === 'latin') { text = t.s; closeP = /^[,.!?;:)\]…]+$/.test(t.s); openP = /^[(\["“¿¡]+$/.test(t.s); }
+      // (« » in a line of the language are its quotes too, as “ ” are: «de: «Jīntiān…!»», not «de: « jīntiān… ! »»; batch 5)
+      else if (t.kind === 'latin') { text = t.s; closeP = /^[,.!?;:)\]…»]+$/.test(t.s); openP = /^[(\["“«¿¡]+$/.test(t.s); }
       else text = t.segs ? romanWord(t, l) : t.s;
       if (!text) continue;
+      // (a quoted sentence starts with a capital, as a sentence does: «Shì wǒ qǐng tā de: "Jīntiān wǎnshang, nǐ yě shuō ba!"»; a word
+      // or a phrase quoted stays small, «tā xiǎng shuō "dàjiā hǎo"», «"arigatō" to itta»; batch 5)
+      if (sentences && openP && Q_OPEN.test(t.s)) {
+        let k = i + 1, depth = 0;
+        for (; k < toks.length; k++) { const x = toks[k]; if (x.kind !== 'punct' && x.kind !== 'latin') continue; if (Q_OPEN.test(x.s)) depth++; else if (Q_CLOSE.test(x.s) && depth-- === 0) break; }
+        const pv = toks[k - 1];
+        if (k < toks.length && k > i + 1 && pv && (pv.kind === 'punct' || pv.kind === 'latin') && /[。！？!?.]$/.test(pv.s)) capNext = true;
+      }
       // (a mark that reads as a space, ・ between two names or words, «ねこまち・カフェ»: the word after it takes its one space, not two)
       if (t.kind === 'punct' && !text.trim()) { prevOpen = false; continue; }
       if (l === 'ja' && t.segs) {        // (names: Rosa-san, Mori-sensei)
@@ -529,6 +539,9 @@ const CJK = (() => {
         name = JA_NAMES.has(t.s) || (!HONORIFIC.has(t.s) && !NOCAP_JA.has(t.s) && !!nx && !!nx.segs && nx.sp && HONORIFIC.has(nx.s));
         if (name) text = text.replace(LETTER, c => c.toUpperCase());
       }
+      // (zh: the plural 们 goes on its word, as pinyin writes it, where a line spaces it off: [孩子|hái zi] [们|men] «háizimen», like
+      // [孩子们|hái zi men], not «háizi men»; batch 4)
+      if (l === 'zh' && t.s === '们' && t.segs && U.length && toks[i - 1] && toks[i - 1].segs) { const last = U[U.length - 1]; last.t += text; last.cost = last.t.length; prevOpen = false; continue; }
       // (R3) a line that starts with a particle («って言った», «と言って») carries on from before: no capital (not «Tte itta»)
       if (capNext && l === 'ja' && t.segs && NOCAP_JA.has(t.s)) { capNext = false; }
       else if (capNext && !closeP && !openP && LETTER.test(text)) { text = text.replace(LETTER, c => c.toUpperCase()); capNext = false; }

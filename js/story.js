@@ -171,7 +171,13 @@ const STORY = (() => {
   // A line for show(): whole in the language when the weave says so (o.whole: a song, sung in the language), else mixed.
   // t: the line in the language (zh / ja: the notation), en: its English (slots allowed). o: { key (which lines go whole first:
   // always the same ones), whole, mixT / mixEn (a richer pair to mix from), force }
+  // (an English with a word of the language written plainly in it, «Elio wanted to fight everyone… (打架, dǎjià: to fight)»: as the
+  // mode shows it, «(dǎjià: to fight)» in pinyin, before it's mixed; CJK.enText. The coach's and the stations' bubbles showed it as
+  // written. Batch 5)
+  const CJ_EN = /[\u3040-\u30ff\u3400-\u9fff]|\[[^\]|]+\|/;
+  const enMode = x => { try { return isCJ() && x && CJ_EN.test(x) ? CJK.enText(String(x), UI.lang) : x; } catch (e) { return x; } };
   function mixLine(t, en, o = {}) {
+    if (isCJ()) { en = enMode(en); if (o.mixEn) o = Object.assign({}, o, { mixEn: enMode(o.mixEn) }); }
     const W = LEX.weave(), enPlain = UI.weavePlain(en || '', { english: true });
     if (t && (o.whole || !en || UI.fullLine(o.key || en || t, W))) return { text: t, len: UI.plainLen(t), en: enPlain, under: false, say: UI.sayText(t) };
     const parts = mixParts(o.mixT || t, o.mixEn || en, o);
