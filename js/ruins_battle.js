@@ -349,7 +349,7 @@
   }
   function beginHook() {
     const G = F() && F().G; if (!G) return;
-    G.wormTipped = G.digTipped = false;
+    G.wormTipped = G.digTipped = false; G.wormRound = null;
     for (const f of G.foes || []) if (f.species === 'worm') { f.under = false; f.underS = 0; f.wormStun = false; f.dugOut = false; }
   }
   function install() {
@@ -366,6 +366,11 @@
       const K = F(), G = K.G, ST = K.ST;
       const worms = (G.foes || []).filter(isWorm);
       if (!worms.length) return list;
+      // (once a round, final polish: a module that wraps this hook after it, gram_moves.js, makes B.start wrap it again below, so it
+      // sits in the chain twice; twice, a dug-out worm stayed up in the first pass and dove in the second, and one that rose to
+      // bite dove again, before you ever got a hit in)
+      if (G.wormRound === G.turn) return list;
+      G.wormRound = G.turn;
       let out = list.slice(), dove = 0, rose = 0;
       for (const f of worms) {
         if (f.dugOut) { f.dugOut = false; continue; }                 // (dug out this round: it stays up and bites back, still stunned: your next hit lands ×2)

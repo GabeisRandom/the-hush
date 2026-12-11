@@ -556,12 +556,12 @@
       // (a clause that shares the first one's helper, «… und den Blauen schlagen», is said back that way: no second «wird»; a
       // Perfekt with the other helper gets its own, «… und ist auf den Blauen gesprungen»)
       if (o.shared && !first && (realm === 'future' || o.auxNeed === o.aux)) return `${core} ${realm === 'future' ? o.lemma : o.part}`.replace(/\s+/g, ' ').trim();
-      if (o.shared && !first && realm === 'past') return `${o.aux === 'sein' ? 'ist' : 'hat'} ${core} ${o.part}`.replace(/\s+/g, ' ');
+      if (o.shared && !first && realm === 'past') return `${o.aux === 'sein' ? 'ist' : 'hat'} ${core} ${o.part}`.replace(/\s+/g, ' ').trim();
       if (realm === 'past') {
-        if (c.tb.tense === 'pret' && o.auxWord) return `${o.aux === 'sein' ? 'ist' : 'hat'}${er} ${core} ${o.part}`.replace(/\s+/g, ' ');
-        return `${o.pret}${er} ${core}${o.sep ? ' ' + o.sep : ''}`.replace(/\s+/g, ' ');
+        if (c.tb.tense === 'pret' && o.auxWord) return `${o.aux === 'sein' ? 'ist' : 'hat'}${er} ${core} ${o.part}`.replace(/\s+/g, ' ').trim();
+        return `${o.pret}${er} ${core}${o.sep ? ' ' + o.sep : ''}`.replace(/\s+/g, ' ').trim();      // (.trim(), final polish: a move with no one to name, «Mimo grub!», not «Mimo grub !»)
       }
-      if (realm === 'future') return `wird${er} ${core} ${o.lemma}`.replace(/\s+/g, ' ');
+      if (realm === 'future') return `wird${er} ${core} ${o.lemma}`.replace(/\s+/g, ' ').trim();
       return words.join(' ');
     }
     const v = realm ? romRight(o, realm, l) : words[0], rest = words.slice(1).join(' ');
@@ -1398,7 +1398,7 @@
   function learnOnce(k) { if (k && T.learn(k)) T.learnedBanner(k); }
   T.beginHooks.push(() => {
     const x = X(), G = x.G;
-    G.tbQueue = []; G.tbMem = 0; G.tbTips = {}; G.tbLesson = null; G.tbIntroDone = false;
+    G.tbQueue = []; G.tbMem = 0; G.tbTips = {}; G.tbLesson = null; G.tbIntroDone = false; G.tbRung = null;
     for (const f of G.foes) { f.tbPlan = null; f.tbPredict = null; f.tbTrap = null; f.tbSlept = 0; f.tbHigh = null; }
   });
   // the first turn of a realm fight: the frame, the tip, and (until it's been done once) Mimo shows the form
@@ -1407,9 +1407,8 @@
     if (!realm || G.practice || G.turn !== 1) return;
     const stage = realm === 'past' ? 'pret' : 'fut';
     try { G.frames.push({ text: TB.frame(stage), pat: realm }); x.renderFrames(); } catch (e) { /* (no frames here) */ }
-    const f = x.targetable().find(k => !k.shy) || null, m = f ? modelFor(f, x.knows('v.jump') ? 'jump' : 'hit', stage) : TB.example(stage)[0];
     // the rung says the realm's own sentence (not the present's «¡Salta sobre el rojo!»)
-    x.UI.rung(`${realm === 'past' ? 'The Past · tell it as a memory' : 'The Future · say what will happen'}: <b>«${x.UI.esc(H.plain(m))}»</b>`);
+    const m = realmRungDraw(realm);
     if (!T.learned(TB.LESSONS[stage]) && !G.tbIntroDone) {
       G.tbIntroDone = true;
       x.ST.shot('party');
@@ -1418,7 +1417,29 @@
     }
     tip(stage);
   }
-  T.turnHooks.push(fireQueue, realmIntro, glimpseTurn);
+  // The realm's rung: a foe that's up (not one down under the sand), or, every one under and Mimo able to dig, the dig as the realm
+  // says it («米莫挖了！», «¡Mimo cavó!»). Drawn again at a turn when its foe can't be reached any more, unless another rung shows
+  // now. (Final polish, 2026-12-11: it named the first foe once, for the whole fight, as the present's rung did: flow.js rungStale)
+  function realmRungDraw(realm) {
+    const x = X(), G = x.G, stage = realm === 'past' ? 'pret' : 'fut';
+    const all = x.targetable().filter(k => !k.shy), up = all.filter(k => !k.under), worm = all.find(k => k.species === 'worm');
+    let f = up[0] || all[0] || null, dig = false, m = null;
+    if (all.length && !up.length && worm && x.knows('v.dig')) { m = modelFor(worm, 'dig', stage); dig = true; f = null; }
+    if (!m) m = f ? modelFor(f, x.knows('v.jump') ? 'jump' : 'hit', stage) : TB.example(stage)[0];
+    x.UI.rung(`${realm === 'past' ? 'The Past · tell it as a memory' : 'The Future · say what will happen'}: <b>«${x.UI.esc(H.plain(m))}»</b>`);
+    const e = x.UI.U && x.UI.U.e && x.UI.U.e.rung;
+    G.tbRung = { f, dig, own: e ? e.innerHTML : null };
+    return m;
+  }
+  async function realmRung() {
+    const x = X(), G = x.G, realm = realmNow(), R = G.tbRung;
+    if (!realm || G.practice || !R || G.turn <= 1) return;
+    const e = x.UI.U && x.UI.U.e && x.UI.U.e.rung; if (!e || e.innerHTML !== R.own) return;
+    const all = x.targetable().filter(k => !k.shy);
+    const stale = R.dig ? all.some(k => !k.under) : (!R.f || !R.f.alive || R.f.gone || R.f.calmed || R.f.under || (all.some(k => k.under) && all.every(k => k.under)));
+    if (stale) realmRungDraw(realm);
+  }
+  T.turnHooks.push(fireQueue, realmIntro, realmRung, glimpseTurn);
   T.afterHooks.push(async () => {
     const x = X(), G = x.G;
     for (const f of G.foes) {

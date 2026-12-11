@@ -163,6 +163,15 @@ const PKBOSS = (() => {
       if (!ADV_ON || !ctx || !ctx.L || ctx.pkInner) return p0.call(this, text, ctx);
       const a = advice(String(text), ctx.L.code);
       if (!a.advice) return p0.call(this, text, ctx);
+      // (final polish) what tomorrow reads as its own sentence, in the right tense, stays that and isn't advice: «Mimo wird … springen»
+      // ends on an infinitive like advice does, and a trap («Wenn der Rote springt, …», «Si el rojo saltara, … golpearía», «跳んだら、…»)
+      // has the advice's own verb forms in it
+      if (!ctx.tbSkip) {
+        let r1 = null; try { r1 = p0.call(this, text, ctx); } catch (e) { r1 = null; }
+        if (r1 && r1.ok && r1.kind === 'tac' && r1.tac === 'G') return r1;          // (a trap, a prediction: the time's own moves)
+        const cl = r1 && r1.ok && r1.kind === 'command' ? r1.clauses || [] : [];
+        if (cl.length && cl.some(c => c.tb) && !cl.some(c => c.tbWrong)) return r1;
+      }
       const r = p0.call(this, a.text, Object.assign({}, ctx, { tbSkip: true, pkInner: true }));
       if (r && r.ok) { r.raw = text; r.advice = a.frame ? 'frame' : 'bare'; }
       return r;
