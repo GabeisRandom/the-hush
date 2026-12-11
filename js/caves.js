@@ -678,6 +678,17 @@ const CAVES = (() => {
       if (typeof PEAKS !== 'undefined' && PEAKS.roadDist && PEAKS.roadDist(x, z) < PEAKS.ROAD_W + 0.9) continue;      // (the Frost Pass leaves east: peaks.js)
       out.push({ x, z, r: 0.9 });
     }
+    // no slits: a gap between two of these narrower than you (0.84 across) is no way through, but you could creep through it, the
+    // solids pushing you out one at a time. Each is filled. (Final polish, 2026-12-11: where the road's east wall meets the camp's
+    // ring, at the hill's foot north of the camp (87.6, −248.6), a gap of 0.71 let you into the camp from the open hillside, round
+    // the mist on the road; the playthrough bots planned through it and stuck there)
+    const n0 = out.length;
+    for (let i = 0; i < n0; i++) for (let j = i + 1; j < n0; j++) {
+      const a = out[i], b = out[j], d = Math.hypot(b.x - a.x, b.z - a.z), gap = d - a.r - b.r;
+      if (gap <= 0 || gap >= 0.84) continue;
+      const k = (a.r + gap / 2) / d;
+      out.push({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, r: gap / 2 + 0.25 });
+    }
     return out;
   }
   Object.assign(C, { build, makePersonDef: personKits, POSES, grayOf, Kit, GEO });

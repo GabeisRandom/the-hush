@@ -262,6 +262,9 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         if (V !== view || !pre || !pre.words || !pre.words.length) return;
         const ws = pre.words, mark = new Map(ws.map(w => [w.id, w.en]));
         const wordHTML = w => (w.src && isC() ? CJK.html(w.src, { lang: L(), cap: false }) : E(w.t));
+        // (a word Mimo calls back, the way a word called out is written everywhere, CJK.exclaim: «切符！», «Kippu!», «¡Pan!»; final
+        // polish: it was the word and an ASCII «!» in every language and mode)
+        const exHTML = w => (w.src && isC() ? CJK.html(w.src, { lang: L() }) + (CJK.mode(L()) === 'chars' ? '！' : '!') : E(CJK.exclaim(w.t, L())));
         if (!T().fast) { const ty = add('tk-m them typing', '•••'); await wait(700); ty.remove(); }
         if (V !== view) return;
         const sent = pre.line && pre.line.t ? (mixOn() ? MIX.tlHTML(pre.line.t, mark) : textHTML(pre.line.t)) : '';
@@ -273,7 +276,7 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         await wait(500);
         if (V !== view) return;
         const nm = E(nmMimo());
-        const echo = add('tk-mimo tk-echo', `<canvas width="68" height="68"></canvas><div><b class="nm">${nm}</b><div class="tk-fix">${ws.map((w, k) => `<button type="button" data-k="${k}" title="Hear it">${wordHTML(w)}!</button>`).join(' ')}</div><small>${nm} says the new ${ws.length > 1 ? 'words' : 'word'} back. Try ${ws.length > 1 ? 'them' : 'it'} in your answer!</small></div>`);
+        const echo = add('tk-mimo tk-echo', `<canvas width="68" height="68"></canvas><div><b class="nm">${nm}</b><div class="tk-fix">${ws.map((w, k) => `<button type="button" data-k="${k}" title="Hear it">${exHTML(w)}</button>`).join(' ')}</div><small>${nm} says the new ${ws.length > 1 ? 'words' : 'word'} back. Try ${ws.length > 1 ? 'them' : 'it'} in your answer!</small></div>`);
         mimoFace(echo.querySelector('canvas'));
         echo.querySelectorAll('button[data-k]').forEach(b => { b.onclick = () => { const w = ws[+b.dataset.k]; sayOrNote(w.src || w.t); }; });
         try { Sound.play('babble'); } catch (e) { /* */ }

@@ -1558,7 +1558,7 @@ const STORY = (() => {
   }
   async function spotCheck(id) {
     const sim = G.sim, M = sim.mimo, it = LEX.item(id), word = LEX.form(id), right = it.en;
-    M.perk = 1; M.tiltT = 99; sim.mimoSay(word + '?', 99); Sound.play('chirp');
+    M.perk = 1; M.tiltT = 99; sim.mimoSay(CJK.asked(word), 99); Sound.play('chirp');
     lock(true);
     await wait(0.5);
     const pick = await UI.choose(`Quick check! ${G.state.mimoName} keeps hearing «${word}». What does it mean?`,

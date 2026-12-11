@@ -511,7 +511,15 @@
       if (o.accent) c.fixes.push(o.accentWord ? 'accentWord' : 'accent'); if (o.typo) c.fixes.push('spelling'); if (o.pronAccent) c.fixes.push('accent');
       if (o.pronCase) H.err(c.errors, 'case');
       if (o.pron && c.auto) {
-        const f = ref && ref.alive && !ref.gone ? ref : null;
+        let f = ref && ref.alive && !ref.gone ? ref : null;
+        // (no «if …» before it to point back to: the one foe it can only mean, the only one in the fight, or the only one of its
+        // gender. Final polish, 2026-12-11: the Gray Moray's own coach line, «¡Cuando salga, Mimo la golpeará!», was a C,
+        // «missing the target», from the level that asks you to say who)
+        if (!f) {
+          const up = (ctx.foes || []).filter(x => x && x.alive && !x.gone && !x.shy);
+          const same = up.filter(x => H.gender(x) === o.pron || (l === 'de' && o.pron === 'm' && H.gender(x) === 'n'));
+          f = up.length === 1 ? up[0] : same.length === 1 ? same[0] : null;
+        }
         if (f) { c.target = f; c.auto = false; c.desc = Object.assign({ adjs: [], preps: [] }, c.desc || {}, { described: true }); if (o.pron && H.gender(f) !== o.pron && !(l === 'de' && o.pron === 'm' && H.gender(f) === 'n')) H.err(c.errors, 'gender'); }
         c.tbPron = f ? H.gender(f) : o.pron;
       }

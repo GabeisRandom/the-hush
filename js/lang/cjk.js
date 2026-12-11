@@ -1635,13 +1635,20 @@ const CJK = (() => {
     if (/[\u3005\u3007\u3041-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]$/.test(s)) return s + '！';
     return (L === 'es' && s[0] !== '¡' ? '¡' : '') + s.replace(/^(¡?)(\p{Ll})/u, (m, o, c) => o + c.toUpperCase()) + '!';
   }
+  // a word asked back, the same way: «鐘？», «¿Campana?», «Kane?» (final polish, 2026-12-11: Mimo's «heard it again» check said «鐘?»)
+  function asked(w, l) {
+    const s = String(w == null ? '' : w).trim(), L = l || lang();
+    if (!s) return s;
+    if (/[\u3005\u3007\u3041-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]$/.test(s)) return s + '？';
+    return (L === 'es' && s[0] !== '¿' ? '¿' : '') + s.replace(/^(¿?)(\p{Ll})/u, (m, o, c) => o + c.toUpperCase()) + '?';
+  }
   // «who: what», the way the language writes it: after a name in characters a full-width «：» and no space («陈爷爷：大家好！»,
   // «ローザ：…»), else «: » («Abuela: …», «Chén yéye: …»). 2026-12-10 (the final polish pass: a phone banner, a result line)
   function said(who, what = '') {
     const a = String(who == null ? '' : who);
     return a + (/[\u3005\u3007\u3041-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]$/.test(a) ? '：' : ': ') + String(what == null ? '' : what);
   }
-  return { exclaim, said, isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
+  return { exclaim, asked, said, isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag,
