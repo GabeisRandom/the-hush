@@ -28,7 +28,7 @@ const ALBA_FUT_BOSS = (() => {
   const down = (letter, n) => 'SABCD'[Math.max(0, Math.min(4, 'SABCD'.indexOf(letter || 'B') + n))];
   const MASKS = 3, ORDER = ['plan', 'pred', 'trap'];
   const TASK = { plan: ['f.hit', 'f.jump', 'f.push'], pred: ['b.pred'], trap: ['l.trap1', 'l.trap2'], promise: ['g.promise'] };
-  const HA = { es: 'JA', pt: 'HA', de: 'HA', zh: '哈哈', ja: 'ハハ' };
+  const HA = { es: 'JA', pt: 'HA', de: 'HA', zh: '[哈哈|hā hā]', ja: 'ハハ' };     // (as the mode shows it: «haha» in rōmaji, «hā hā» in pinyin)
   let FX = null, worryTex = null;
 
   // ------------------------------------------------------------ the figure: a bank of gray seats, a big laughing mask, three small ones
@@ -237,7 +237,7 @@ const ALBA_FUT_BOSS = (() => {
     const { G: BG, A: AC, ST } = K, f = FX.f;
     if (BG.hearts <= 1 && !o.foreseen) { bossSay(K, 'laugh', 1.6, 'foe'); laughSfx(2); await K.wait(1.2); return; }
     const high = o.high !== undefined && o.high !== null ? o.high : Math.random() < 0.5, tgt = Math.random() < 0.5 ? AC.mimo : AC.you, l = lang();
-    const dw = BG.L && BG.L.dodgeWords ? BG.L.dodgeWords(BG.tier) : null, ha = HA[l] || 'HA', where = (dw && (high ? dw.high : dw.low)) || (high ? '↑' : '↓');
+    const dw = BG.L && BG.L.dodgeWords ? BG.L.dodgeWords(BG.tier) : null, ha = plain(HA[l] || 'HA', l), where = (dw && (high ? dw.high : dw.low)) || (high ? '↑' : '↓');
     ST.shot('action', f, tgt, { yaw: 0.04, up: 0.7 });
     if (f.h && f.h.L) f.h.L.laugh = 1; laughSfx(3);
     const [lt, len] = line('laugh');

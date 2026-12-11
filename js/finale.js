@@ -163,7 +163,10 @@ const FIN = (() => {
     return STORY.demoLine(p, T2, marks || []);
   }
   const lower1 = s => String(s).charAt(0).toLowerCase() + String(s).slice(1);
-  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/[぀-ヿ一-鿿][぀-ヿ一-鿿…]*/g, m => { try { return lower1(CJK.plain(m, { lang: l })); } catch (e) { return m; } }) : s);
+  // (read by the engine, CJK.enText, as every English line with the language in it is: words apart and marks in their place, «Yàoshi
+  // Mǐmò tiào, jiù huì dǎ hóngsè de»; this ran each bare run through CJK.plain alone, and a sentence came out as one word,
+  // «yàoshi Mǐmòtiào,jiùhuìdǎhóngsède», «moshimimogatondara». Final polish batch 4)
+  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.enText ? (() => { try { return CJK.enText(String(s), l); } catch (e) { return String(s); } })() : s);
   const think = (s, d) => STORY.think(cjRun(String(s).replace(/\{mimo\}/g, mimoName())), d);
   const you = s => STORY.you(String(s).replace(/\{mimo\}/g, mimoName()));
   // an echo (CH4's words: read live, so a region's change of wording follows)
@@ -262,10 +265,13 @@ const FIN = (() => {
     const modelRaw = fillMimo((T.model || {})[lg] || '', lg), model = plainT(modelRaw, lg);
     const ladder = `① «${frame}»${chips ? '  ② ___ = ' + chips : ''}  ③ ? = the whole line (it costs two letters)`;
     const per = v => (v && typeof v === 'object' ? v[lg] || v._ || v.es || '' : v || '');      // (rung, title: a language's own, or the English one)
-    const rung = per(T.rung);              // (zh / ja rungs carry both scripts themselves: «了 (le): what happened»)
+    // (zh / ja rungs carry both scripts themselves, «了 (le): what happened», «〜つもり (tsumori): a plan»: read as the English with the
+    // language in it is, so pinyin / rōmaji mode says the form once, «le: what happened», «~tsumori: a plan»; batch 4)
+    const enT = s => (isCl(lg) && typeof CJK !== 'undefined' && CJK.enText ? CJK.enText(String(s || ''), lg) : s);
+    const rung = enT(per(T.rung));
     let misses = 0;
     for (;;) {
-      const r = await UI.command({ name: mimoName(), icon: o.icon || 'star', title: o.title || per(T.title), verbs: [], model: modelRaw, modelEn: (T.model || {}).en || '', placeholder: `«${frame}»`, hint: ladder + (rung ? ` · ${rung}` : '') });
+      const r = await UI.command({ name: mimoName(), icon: o.icon || 'star', title: enT(o.title || per(T.title)), verbs: [], model: modelRaw, modelEn: (T.model || {}).en || '', placeholder: `«${frame}»`, hint: ladder + (rung ? ` · ${rung}` : '') });
       if (!r || r.cancelled) { think('He’s waiting for your whisper. The frame and the chips are on the box, and ? shows the whole line.', 5); await wait(0.4); continue; }
       const h = document.getElementById('command-hint'), peeked = !!(h && /^Try/.test(h.textContent || ''));
       const g = grade(T, r.text, lg);

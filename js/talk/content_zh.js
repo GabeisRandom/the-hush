@@ -708,10 +708,10 @@
 (() => {
   if (typeof TALK === 'undefined') return;
   const chats = {
-    rosa: { title: '[罗莎|Luó shā] [奶奶|nǎi nai]', members: ['rosa'], face: 'rosa', sub: { zh: '在线', en: 'online' } },
+    rosa: { title: '[罗莎|Luó shā] [奶奶|nǎi nai]', members: ['rosa'], face: 'rosa', sub: { zh: '[在线|zài xiàn]', en: 'online' } },
     alba: { title: '[阿尔巴|Ā ěr bā] [邻居|lín jū] [群|qún] 🔔', members: ['rosa', 'baker', 'bruno', 'kid'], avatar: { emoji: '🔔', bg: '#ffd9a8' }, group: true },
     family: { title: '[相亲相爱|xiāng qīn xiāng ài] [一家人|yī jiā rén] ❤', members: ['chen', 'dad', 'mom', 'mei'], avatar: { emoji: '🏮', bg: '#ffd0c4' }, group: true },
-    mei: { title: '[梅园|Méi yuán] [餐馆|cān guǎn]', members: ['mei'], face: 'mei', sub: { zh: '梅奶奶 · 扫码付款', en: 'Grandma Mei · pay by scanning' } },
+    mei: { title: '[梅园|Méi yuán] [餐馆|cān guǎn]', members: ['mei'], face: 'mei', sub: { zh: '[梅|Méi] [奶奶|nǎi nai] · [扫码|sǎo mǎ] [付款|fù kuǎn]', en: 'Grandma Mei · pay by scanning' } },
   };
   const members = {
     rosa: { name: '[罗莎|Luó shā] [奶奶|nǎi nai]', en: 'Grandma Rosa', color: '#a3417a', face: 'rosa' },

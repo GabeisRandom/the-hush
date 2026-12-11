@@ -20,6 +20,9 @@ const TALKUI = (() => {
   const LANGNAME = { es: 'Spanish', pt: 'Portuguese', de: 'German', zh: 'Chinese', ja: 'Japanese' };
   // a line in the language as HTML: ruby in zh / ja (CJK.html, which also counts the characters as read)
   const textHTML = t => (isC() ? CJK.html(t, { lang: L() }) : E(t));
+  // (English with words of the language in it, a note «polite «です・ます» to officials», a tip: as the mode shows it, «desu masu» in
+  // rōmaji mode; batch 4)
+  const EN = s => { try { return isC() && CJK.enText ? CJK.enText(String(s == null ? '' : s), L()) : s; } catch (e) { return s; } };
   const plain = t => (isC() ? CJK.plain(t, { lang: L() }) : String(t || ''));
   function speak(t) {
     try {
@@ -307,7 +310,7 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         if (V !== view) return;
         const nm = E(nmMimo());
         const body = (m.diff ? `<div class="tk-fix">${m.diff}</div>` : m.model ? `<div class="tk-fix">${textHTML(m.model.t)}</div>` : '')
-          + (m.tips && m.tips.length ? `<ul class="tk-tips">${m.tips.map(t => `<li>${E(t)}</li>`).join('')}</ul>` : '');
+          + (m.tips && m.tips.length ? `<ul class="tk-tips">${m.tips.map(t => `<li>${E(EN(t))}</li>`).join('')}</ul>` : '');
         const el = add('tk-mimo', `<canvas width="68" height="68"></canvas><div><b class="nm">${nm}</b>${body}</div>`);
         mimoFace(el.querySelector('canvas'));
         await wait(200);
@@ -317,7 +320,7 @@ body.talk-open #objective, body.talk-open #compass, body.talk-open #minimap, bod
         if (x) add('tk-sys', 'They didn’t follow. Here’s one way to say it (you can say it your way too):');
         D.input.focus();
       },
-      sys(text) { add('tk-sys', E(text)); },
+      sys(text) { add('tk-sys', E(EN(text))); },
       input(task) {
         if (V !== view) return Promise.resolve(null);
         rungs = task.rungs || []; helpN = task.help || 0; curTask = task;

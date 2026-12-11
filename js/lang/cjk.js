@@ -606,11 +606,14 @@ const CJK = (() => {
   const EN_RUN = /[\u3001-\u3003\u3005-\u3007\u3008-\u3011\u301c\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f\uff5e]+/g;
   const EN_WORDY = /[\u3005-\u3007\u3040-\u30fa\u30fc-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   const enMemo = new Map();
-  const EN_RUN_PAREN = new RegExp(`(${EN_RUN.source})(\\s*\\(([^()]+)\\))`, 'g');
+  // (a run with its ellipses, «要是…，就会…», «…的时候», for a reading given beside it: said once too; batch 4)
+  const EN_RUN_X = EN_RUN.source.replace('[', '[\\u2026');
+  const EN_RUN_PAREN = new RegExp(`(${EN_RUN_X})(\\s*\\(([^()]+)\\))`, 'g');
   // (a word and its reading side by side in the English, «打架, dǎjià: to fight», «he meant 大家 dàjiā», «親切 しんせつ»: in pinyin /
   // rōmaji mode the reading is said once, «dǎjià: to fight»; final polish, 2026-12-11)
-  const EN_RUN_SAID = new RegExp(`(${EN_RUN.source})(,?[ \\u00a0]+)(${EN_RUN.source}|[A-Za-z\\u00c0-\\u024f\\u1e00-\\u1eff\\u0300-\\u036f'’]+)`, 'g');
-  const enSame = (a, b) => { const n = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s'’-]/g, ''); return !!n(a) && n(a) === n(b); };
+  const EN_RUN_SAID = new RegExp(`(${EN_RUN_X})(,?[ \\u00a0]+)(${EN_RUN_X}|[A-Za-z\\u00c0-\\u024f\\u1e00-\\u1eff\\u0300-\\u036f'’]+)`, 'g');
+  // (a wave dash or an ellipsis on one side only is the same word, «〜つもり (tsumori)» → «~tsumori», «〜ました, mashita» → «~mashita»; batch 4)
+  const enSame = (a, b) => { const n = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s'’~〜～…,，、.。-]/g, ''); return !!n(a) && n(a) === n(b); };
   const notaOf = (s, r) => (r && r !== s && [...s].some(isHan) ? `[${s}|${r}]` : s);
   const ZH_LIGHT = new Set([...'的了吗呢吧啊么着过们得地子']), TONED = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
   // (zh: a character standing alone that the pack only knows from a word with a light tone, 服 from 衣服 «fu»: its toned reading)
@@ -758,11 +761,24 @@ const CJK = (() => {
       // (and a word in kanji with its reading in kana after it, «等 (とう)»: the reading given is the one said, «tō»; a word written with
       // a wave dash, «〜 て も いい», takes it without a space, «~te mo ii». Final polish, 2026-12-11)
       const s1 = src.replace(EN_SPACED, '$1').replace(/([〜～]) +(?=[\u3005-\u3007\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff])/g, '$1')
-        .replace(EN_RUN_PAREN, (m0, run, paren, inner) => (!EN_WORDY.test(run) ? m0 : l === 'ja' && /[\u3400-\u4dbf\u4e00-\u9fff]/.test(run) && /^[\u3040-\u30ff]+$/.test(inner.trim()) ? inner.trim() : enSame(enRun(run, l), EN_WORDY.test(inner) && !/[A-Za-z]/.test(inner) ? enRun(inner, l) : inner) ? run : m0))
-        .replace(EN_RUN_SAID, (m0, run, sep, said) => (EN_WORDY.test(run) && enSame(enRun(run, l), EN_WORDY.test(said) ? enRun(said, l) : said) ? run : m0));
+        .replace(EN_RUN_PAREN, (m0, run, paren, inner) => {
+          if (!EN_WORDY.test(run)) return m0;
+          if (l === 'ja' && /[\u3400-\u4dbf\u4e00-\u9fff]/.test(run) && /^[\u3040-\u30ff]+$/.test(inner.trim())) return inner.trim();
+          const lat = /[A-Za-z]/.test(inner);
+          if (!enSame(enRun(run, l), EN_WORDY.test(inner) && !lat ? enRun(inner, l) : inner)) return m0;
+          // (ja: the reading the English gives is the one said, its words as it divides them, «〜てくれませんか (te kuremasen ka)» →
+          // «~te kuremasen ka»: the reader's own guess divides a grammar piece worse, «kuremasenka», «ta i»; batch 4)
+          return l === 'ja' && lat ? (/^[〜～]/.test(run) && !/^[~〜～-]/.test(inner.trim()) ? '~' : '') + inner.trim() : run;
+        })
+        .replace(EN_RUN_SAID, (m0, run, sep, said) => {
+          if (!(EN_WORDY.test(run) && enSame(enRun(run, l), EN_WORDY.test(said) ? enRun(said, l) : said))) return m0;
+          return l === 'ja' && !EN_WORDY.test(said) && /[A-Za-z]/.test(said) ? (/^[〜～]/.test(run) && !/^[~〜～-]/.test(said) ? '~' : '') + said : run;
+        });
       out = s1.replace(EN_RUN, (run, at) => {
         let r = enRun(run, l);
-        if (!EN_WORDY.test(run)) return r;
+        // (a comma before an ellipsis keeps its space, «もし…たら、…でしょう» → «moshi…tara, …deshō», not «tara,…deshō»; batch 4)
+        const gap = /[,;:]$/.test(r) && s1[at + run.length] === '…' ? ' ' : '';
+        if (!EN_WORDY.test(run)) return r + gap;
         const before = s1.slice(0, at);
         // (a quote all in the language that's said, a phrase or a sentence, starts with a capital, «帰って ください» → «Kaette kudasai»,
         // as a quote in the notation does; one word named in the English, «を», «帰れ», stays small, «o», «kaere», and so does a list,
@@ -774,7 +790,7 @@ const CJK = (() => {
         const startQ = /(^|[.!?]\s+)[«“"‘]\s*$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+[«“"‘]\s*$/i.test(before);
         if (wholeQ || startQ || (/[.!?]\s+$/.test(before) && !/\b(e\.g|i\.e|etc|vs|cf|Mr|Mrs|Ms|Dr|St)\.\s+$/i.test(before))) r = r.replace(/\p{L}/u, c => c.toUpperCase());
         // (a run that starts with its punctuation, «不是 A，而是 B», takes no space before it: «bùshì A, érshì B»; final polish)
-        return (/[)\]\w]/.test(s1[at - 1] || ' ') && !/^[,.!?;:…)]/.test(r) ? ' ' : '') + r + (/[(\[\w]/.test(s1[at + run.length] || ' ') ? ' ' : '');
+        return (/[)\]\w]/.test(s1[at - 1] || ' ') && !/^[,.!?;:…)]/.test(r) ? ' ' : '') + r + (/[(\[\w]/.test(s1[at + run.length] || ' ') ? ' ' : gap);
       });
     } catch (e) { out = src; }
     if (enMemo.size > 3000) enMemo.clear();

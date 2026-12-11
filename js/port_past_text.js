@@ -699,7 +699,7 @@ const PTPTXT = (() => {
     W('begin', 'to begin', 'empezar', 'começar', 'anfangen', '[开始|kāi shǐ]', '[始|はじ]まる'),
     W('search', 'to look for', 'buscar', 'procurar', 'suchen', '[找|zhǎo]', '[探|さが]す'),
     W('fall', 'to fall', 'caer', 'cair', 'fallen', '[掉|diào]', '[落|お]ちる'),
-    W('while', 'while', 'mientras', 'enquanto', 'während', '[的时候|de shí hou]', '[間|あいだ]'),
+    W('while', 'while', 'mientras', 'enquanto', 'während', '[的|de] [时候|shí hou]', '[間|あいだ]'),
     W('suddenly', 'suddenly', 'de repente', 'de repente', 'plötzlich', '[突然|tū rán]', '[突然|とつぜん]'),
     W('when', 'when', 'cuando', 'quando', 'als', '[那时|nà shí]', 'とき'),
     W('justthen', 'just then', 'en ese momento', 'naquele momento', 'in dem Moment', '[就在这时|jiù zài zhè shí]', 'ちょうど その とき'),

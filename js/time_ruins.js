@@ -96,12 +96,18 @@ const RUINT = (() => {
   function hushed(p, T) { if (!p || !T) return Promise.resolve(); const l = lang(); return STORY.sayHushed ? STORY.sayHushed(p, fillMimo(T[l] || '', l), fillEn(enOf(T, l), l)) : say(p, T); }
   // (bare 汉字 / かな in an English tip, «已经», «たら», follow the reading mode: romanized for a player who reads roman)
   const lower1 = s => String(s).charAt(0).toLowerCase() + String(s).slice(1);
-  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/[぀-ヿ一-鿿][぀-ヿ一-鿿…]*/g, m => { try { return lower1(CJK.plain(m, { lang: l })); } catch (e) { return m; } }) : s);
+  // (read by the engine, CJK.enText, as every English line with the language in it is: words apart and marks in their place, «Yàoshi
+  // Mǐmò tiào, jiù huì dǎ hóngsè de»; this ran each bare run through CJK.plain alone, and a sentence came out as one word,
+  // «yàoshi Mǐmòtiào,jiùhuìdǎhóngsède», «moshimimogatondara». Final polish batch 4)
+  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.enText ? (() => { try { return CJK.enText(String(s), l); } catch (e) { return String(s); } })() : s);
   // (an English note with its examples in CJK.md's notation, «[我|wǒ] [不|bù] [觉得|jué de]…»: each example in the reading mode, its
   // words spaced in roman)
   // (only spaces and the language's own marks join a run: an English «:», «.» or «→» ends it, «with 了: 我们到的时候…», never
   // «了:我们»; final polish, DESIGN 21.39)
-  const brRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/(?:[぀-ヿ一-鿿〜…]+\s*)*\[[^\]]+\](?:[\s぀-ヿ一-鿿〜…0-9０-９、。，！？：；「」『』]*\[[^\]]+\])*(?:\s*[。、，！？：；」』])*[぀-ヿ一-鿿。、，]*/g, m => { try { return CJK.plain(m.trim(), { lang: l }) + (/\s$/.test(m) ? ' ' : ''); } catch (e) { return m; } }) : s);
+  // (and the words after its last reading, spaced, with its last mark: «[引|ひ]いて いました 。» → «hiite imashita.», not «hiite imashita 。»; batch 4)
+  // (one word named in the English stays small, «put yǐjīng (already) before the verb», as CJK.enText has it; a phrase or a sentence
+  // starts with a capital, «(Wǒmen dào de shíhou)»; batch 4)
+  const brRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/(?:[぀-ヿ一-鿿〜…]+\s*)*\[[^\]]+\](?:[\s぀-ヿ一-鿿〜…0-9０-９、。，！？：；「」『』]*\[[^\]]+\])*(?:\s*[぀-ヿ一-鿿〜…。、，！？：；」』])*/g, m => { try { return CJK.plain(m.trim(), { lang: l, cap: /\s/.test(m.trim().replace(/\[[^\]]*\]/g, 'X')) || /[。！？，、]/.test(m) }) + (/\s$/.test(m) ? ' ' : ''); } catch (e) { return m; } }) : s);
   const think = (s, d) => STORY.think(cjRun(fillEn(s)), d);
   const you = s => STORY.you(fillEn(s));
   function frame2(p, side = 1, dist = 4.4) {

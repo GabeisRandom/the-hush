@@ -214,7 +214,7 @@ FBTXT.add('zh', {
     'alba.past': '了 (le): what happened', 'molinar.past': '了 (le), about yourself', 'lake.past': '过 (guo): an experience', 'quarry.past': '以前 (yǐ qián): how it used to be',
     'gardens.past': '那时候 (nà shí hou): how things were', 'peaks.past': '…的时候，正在… (…de shí hou, zhèng zài…): what was going on, not 了', 'port.past': '正在…的时候 (zhèng zài…de shí hou): a scene, cut off',
     'ruins.past': '已经…了 (yǐ jīng…le): what someone said had happened', 'marsh.past': 'the whole past, in one story',
-    'alba.future': '要 (yào) / 会 (huì): a plan', 'molinar.future': '我会 / 我要 (wǒ huì / wǒ yào): what you’ll do', 'lake.future': '如果…，就… (rú guǒ…jiù…): if…, then…',
+    'alba.future': '要 (yào) / 会 (huì): a plan', 'molinar.future': '我会 (wǒ huì) / 我要 (wǒ yào): what you’ll do', 'lake.future': '如果…，就… (rú guǒ…jiù…): if…, then…',
     'quarry.future': '可能 (kě néng): a guess', 'gardens.future': '可以…吗 (kě yǐ…ma), 想 (xiǎng): asking nicely', 'peaks.future': '要是…的话 (yào shi…de huà): advice',
     'port.future': '希望 (xī wàng): a wish', 'ruins.future': '等…了，就… (děng…le, jiù…): once…, then…', 'marsh.future': '要是…，就会… (yào shi…jiù huì…): a what-if',
     'mask.rosita': '没 (méi): what didn’t happen', 'mask.nacho': '是因为… (shì yīn wèi…): the reason', 'mask.felix': '要是…，就会… (yào shi…jiù huì…): would have',

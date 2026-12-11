@@ -738,15 +738,32 @@ const MHBOSS = (() => {
     try { Sound.play('chime'); } catch (e) { /* */ }
     await x.wait(0.35);
   }
+  // the what-if rung, for a foe that's up; drawn again at a turn when that one is gone, unless another rung shows now (as timebattle.js's
+  // realmRung does for its own. Final polish batch 4: the ja Stone Chapel's «…kabutomushi o utsu deshō» stayed after the beetle had gone,
+  // and said as it was, it was refused with the trap's «say which one, after if»)
+  function ifRungDraw() {
+    const x = _.flow, G = x.G, L = G.L, plain = s => (_.tac.h.plain ? _.tac.h.plain(s) : s), f = x.targetable().find(k => !k.shy) || null;
+    const main = ['hit', 'push', 'jump'].find(v => x.knows('v.' + v)) || 'hit', iv = main !== 'jump' && x.knows('v.jump') ? 'jump' : ['push', 'hit', 'blow'].find(v => v !== main && x.knows('v.' + v)) || 'jump';
+    const m = ifModel(L, main, f, iv, f ? x.descOpts(x.uniqueDesc(f) || [f.color]) : {});
+    // (a whole sentence, so a capital to start in pinyin / rōmaji, «Moshi Mimo ga tondara…», «Yàoshi Mǐmò tiào…», as the realm's rung has)
+    x.UI.rung(`The Gray Marsh tomorrow · imagine it (a what-if lands ×2; plans work too): <b>«${x.UI.esc(plain(m).replace(/^\p{Ll}/u, c => c.toUpperCase()))}»</b>`);
+    const e = x.UI.U && x.UI.U.e && x.UI.U.e.rung;
+    G.mhIfRung = { f, own: e ? e.innerHTML : null };
+    return m;
+  }
+  async function ifRungTurn() {
+    if (!ifWorld()) return;
+    const x = _.flow, G = x.G, R = G.mhIfRung; if (!R || G.turn <= 1) return;
+    const e = x.UI.U && x.UI.U.e && x.UI.U.e.rung; if (!e || e.innerHTML !== R.own) return;
+    if (!R.f || !R.f.alive || R.f.gone || R.f.calmed || R.f.shy) ifRungDraw();
+  }
   // the first turn: the rung box, a frame and the tip say the what-if (after timebattle.js's own, which they replace)
   async function ifIntro() {
     if (!ifWorld()) return;
     const x = _.flow, G = x.G; if (G.turn !== 1 || G.mhIfIntro) return;
     G.mhIfIntro = true;
-    const L = G.L, lg = L.code, plain = s => (_.tac.h.plain ? _.tac.h.plain(s) : s), f = x.targetable().find(k => !k.shy) || null;
-    const main = ['hit', 'push', 'jump'].find(v => x.knows('v.' + v)) || 'hit', iv = main !== 'jump' && x.knows('v.jump') ? 'jump' : ['push', 'hit', 'blow'].find(v => v !== main && x.knows('v.' + v)) || 'jump';
-    const m = ifModel(L, main, f, iv, f ? x.descOpts(x.uniqueDesc(f) || [f.color]) : {});
-    x.UI.rung(`The Gray Marsh tomorrow · imagine it (a what-if lands ×2; plans work too): <b>«${x.UI.esc(plain(m))}»</b>`);
+    const L = G.L, lg = L.code;
+    const m = ifRungDraw();
     try { G.frames.unshift({ text: String((IF_TIPS[lg] || IF_TIPS.es).frame).replace(/\{mimo\}/g, lg === 'zh' || lg === 'ja' ? (G.name === 'Mimo' ? (lg === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : G.name) : G.name), pat: 'whatif', uses: 3 }); x.renderFrames(); } catch (e) { /* (no frames here) */ }
     x.UI.tip(x.UI.esc(ifTip('intro', lg)).replace(/«([^»]+)»/g, (m0, w0) => `<b class="tl">«${w0}»</b>`));
     if (!G.mhIfDemo) { G.mhIfDemo = true; x.say(x.A.mimo, m, { cls: 'mimo', en: 'If I jumped, I’d hit it!', dur: 3.4, demo: true }); await x.wait(1.6); }
@@ -765,7 +782,15 @@ const MHBOSS = (() => {
         const lg = ctx.L.code; let w = null;
         try { w = ifAct(String(text), lg); } catch (e) { w = null; }
         if (w && w.mood === 'X') return { ok: false, raw: text, reason: 'mh:condsi' };
-        if (w) { let r = null; try { r = ifOutcome(this, P0, ctx, w, lg, text); } catch (e) { console.error('[mhboss] what-if', e); } if (r) return r; }
+        if (w) {
+          let r = null; try { r = ifOutcome(this, P0, ctx, w, lg, text); } catch (e) { console.error('[mhboss] what-if', e); } if (r) return r;
+          // (a what-if whose «would» half names no one here, «…kabutomushi o utsu deshō» with the beetle gone: told why, as that command
+          // alone would be, «There isn't one like that here», not the trap's «say which one, after if». Final polish batch 4)
+          if (w.mood === 'S' && w.main === 'S') {
+            let r0 = null; try { const t0 = (IF_CMD[lg] || (s => s))(String(w.rest || '')).trim(); r0 = t0 ? P0.call(this, t0, Object.assign({}, ctx, { tbSkip: true })) : null; } catch (e) { r0 = null; }
+            if (r0 && !r0.ok && r0.reason) return Object.assign({}, r0, { raw: text });
+          }
+        }
       }
       return P0.call(this, text, ctx);
     };
@@ -783,7 +808,7 @@ const MHBOSS = (() => {
       x.UI.hint(ifTip('condsi', x.G.L.code), true);          // (UI.hint escapes it itself)
       return true;
     });
-    _.tac.turnHooks.push(ifIntro);
+    _.tac.turnHooks.push(ifIntro, ifRungTurn);
   }
   try { hookIf(); } catch (e) { console.error('[mhboss] what-if hooks', e); }
   try { hook(); } catch (e) { console.error('[mhboss] hooks', e); }

@@ -31,8 +31,9 @@ const MERW3C = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // the bird's name (yours to give, at noon); {bird} in the English lines
   const birdDefault = () => ((X().QV[lang()] || {}).birdDefault || X().QV.es.birdDefault || 'Eco');
-  // (zh's default is written in the notation, [啾啾|Jiū jiū]: it shows in the reading mode's script; a name you typed shows as typed)
-  const nice = s => { try { if (typeof CJK !== 'undefined' && CJK.isCJK(lang()) && /\[[^\]]*\|/.test(s)) return CJK.plain(s); } catch (e) { /* */ } return s; };
+  // (zh's default is written in the notation, [啾啾|Jiū jiū]: it shows in the reading mode's script; a name you typed shows as typed;
+  // ja's default, エコ, is read in rōmaji mode too, «Eko»; batch 4)
+  const nice = s => { try { if (typeof CJK !== 'undefined' && CJK.isCJK(lang()) && (/\[[^\]]*\|/.test(s) || s === (X().QV[lang()] || {}).birdDefault)) return CJK.plain(s); } catch (e) { /* */ } return s; };
   const birdName = () => nice((G && WB(G.state).bird) || birdDefault());
   const enB = k => String(X().en(k, lang()) || k).replace(/\{bird\}/g, birdName()).replace(/\{mimo\}/g, (G && G.state.mimoName) || 'Mimo');
   const thinkB = (k, d) => STORY.think(enB(k), d);

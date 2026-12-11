@@ -28,7 +28,7 @@
   { c: '蓝', r: 'lán', en: 'blue', parts: ['艹', '监'], hint: 'a plant (艹): indigo, the plant for blue dye', words: ['[蓝色|lán sè]', '[蓝|lán]', '[蓝冰|lán bīng]'] },
   { c: '书', r: 'shū', en: 'book', words: ['[书|shū]', '[图书馆|tú shū guǎn]'], learn: [{ w: '[书包|shū bāo]', en: 'schoolbag' }] },
   { c: '杯', r: 'bēi', en: 'cup, glass', parts: ['木', '不'], hint: 'wood (木): cups were once made of wood', words: ['[杯子|bēi zi]', '[奖杯|jiǎng bēi]'], learn: [{ w: '[杯|bēi]', en: 'a cup of, a glass of' }] },
-  { c: '的', r: 'de', en: 'of, ’s', parts: ['白', '勺'], words: ['[的时候|de shí hou]', '[别的|bié de]'], learn: [{ w: '[的|de]', en: '’s, of (links words)' }, { w: '[好的|hǎo de]', en: 'OK, all right' }] },
+  { c: '的', r: 'de', en: 'of, ’s', parts: ['白', '勺'], words: ['[的|de] [时候|shí hou]', '[别的|bié de]'], learn: [{ w: '[的|de]', en: '’s, of (links words)' }, { w: '[好的|hǎo de]', en: 'OK, all right' }] },
   { c: '边', r: 'biān', en: 'side, edge', parts: ['辶', '力'], hint: 'walking (辶) along the edge', words: ['[右边|yòu biān]', '[边|biān]'], learn: [{ w: '[南边|nán biān]', en: 'the south side' }, { w: '[里边|lǐ bian]', en: 'inside' }] },
   { c: '左', r: 'zuǒ', en: 'left', words: ['[左边|zuǒ biān]', '[左侧|zuǒ cè]'], learn: [{ w: '[左|zuǒ]', en: 'left' }] },
   { c: '家', r: 'jiā', en: 'home, family', parts: ['宀', '豕'], hint: 'a pig (豕) under a roof (宀): a home', words: ['[大家|dà jiā]', '[家|jiā]'], learn: [{ w: '[回家|huí jiā]', en: 'go home' }, { w: '[家人|jiā rén]', en: 'family members' }] },

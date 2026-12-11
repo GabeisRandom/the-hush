@@ -96,7 +96,10 @@ const PORTT = (() => {
   function hushed(p, T) { if (!p || !T) return Promise.resolve(); const l = lang(); return STORY.sayHushed ? STORY.sayHushed(p, fillMimo(T[l] || '', l), fillEn(enOf(T, l), l)) : say(p, T); }
   // (bare 汉字 / かな in an English tip, «正在», «希望», follow the reading mode: romanized for a player who reads roman)
   const lower1 = s => String(s).charAt(0).toLowerCase() + String(s).slice(1);
-  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.plain ? String(s).replace(/[぀-ヿ一-鿿][぀-ヿ一-鿿…]*/g, m => { try { return lower1(CJK.plain(m, { lang: l })); } catch (e) { return m; } }) : s);
+  // (read by the engine, CJK.enText, as every English line with the language in it is: words apart and marks in their place, «Yàoshi
+  // Mǐmò tiào, jiù huì dǎ hóngsè de»; this ran each bare run through CJK.plain alone, and a sentence came out as one word,
+  // «yàoshi Mǐmòtiào,jiùhuìdǎhóngsède», «moshimimogatondara». Final polish batch 4)
+  const cjRun = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' && CJK.enText ? (() => { try { return CJK.enText(String(s), l); } catch (e) { return String(s); } })() : s);
   const think = (s, d) => STORY.think(cjRun(fillEn(s)), d);
   const you = s => STORY.you(fillEn(s));
   function frame2(p, side = 1, dist = 4.4) {

@@ -34,9 +34,12 @@
         return part;
       }
       if (stack.length && stack[stack.length - 1]) return part;
-      return part.replace(RUN, (m, at, s) => {
+      return part.replace(RUN, (m0, at, s) => {
+        // (a word in the English's own curly quotes, «doesn’t know “と”»: the closing ” is the English's, not the run's, and the
+        // word is quoted already: «“to”», not «“«to"»»; batch 4)
+        const cq = s[at - 1] === '\u201c' && /\u201d$/.test(m0) && !/\u201c/.test(m0), m = cq ? m0.slice(0, -1) : m0;
         const h = C.html(m, { lang: l, ruby: o.ruby, cap: /[！？。]$/.test(m) });
-        return q && s[at - 1] !== '«' && s[at + m.length] !== '»' ? `«${h}»` : h;
+        return cq ? h + '\u201d' : q && s[at - 1] !== '«' && s[at + m0.length] !== '»' ? `«${h}»` : h;
       });
     }).join('');
   }

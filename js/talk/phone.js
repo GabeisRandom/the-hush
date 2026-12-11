@@ -723,8 +723,10 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
 
   // ============================================================ the screens: the chat list, a chat, moments (信鸽's 朋友圈)
   // (plainTitle: the app's own name, a logo rather than a line, so no ruby over it)
-  function header(title, sub, av, plainTitle) {
-    D.ttl.innerHTML = plainTitle ? E(title || '') : txt(title || ''); D.sub.textContent = sub || '';
+  // (the line under it as the mode shows it too, the skin's «[消息|xiāo xi]», Rosa's «[在线|zài xiàn]», «オンライン»: it was set as
+  // plain text, notation and all; subPlain: a group's member list, names already plain; final polish batch 4)
+  function header(title, sub, av, plainTitle, subPlain) {
+    D.ttl.innerHTML = plainTitle ? E(title || '') : txt(title || ''); D.sub.innerHTML = subPlain ? E(sub || '') : txt(sub || '');
     D.av.innerHTML = av.html; D.av.style.background = av.bg || '#ffe3b0'; D.av.style.color = '#2b2235'; paint(D.av);
   }
   function tabs(on) {
@@ -824,7 +826,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     S.cur = id; S.view = 'chat'; c.unread = 0;
     D.lst.classList.add('hidden'); D.bd.classList.remove('hidden'); D.inp.classList.remove('hidden'); D.bk.classList.remove('hidden'); D.tabs.classList.add('hidden');
     const sub = d.group ? (d.members || []).map(nmP).join(', ') : (d.sub ? (d.sub[L()] || d.sub.en || '') : '');
-    header(d.title || id, sub, avatarHTML(id));
+    header(d.title || id, sub, avatarHTML(id), false, !!d.group);
     taskOff(); D.input.placeholder = skin().msg;
     render(id); chip();
     c.msgs.forEach(m => { if (m.gift && m.gift.count > 1 && !m.gift.done) grabOthers(id, m); });      // (the others grab while you watch)
