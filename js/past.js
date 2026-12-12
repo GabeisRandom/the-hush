@@ -186,8 +186,12 @@ const PAST = (() => {
     k.add(KG.cyl, P.x, 4.3, P.z, 0.12, 8.6, 0.12, '#8a5f3e', { ink: 0.012 }).add(KG.half, P.x, top + 0.42, P.z, 0.32, -0.46, 0.32, '#e8b83e', { ink: 0.014 }).add(KG.ball6, P.x, top + 0.48, P.z, 0.1, 0.1, 0.1, '#e8b83e', { ink: 0.008 });
     // poles round the plaza (where they fit), the bunting from the mast down to each, and a lantern on each pole
     const poles = [];
+    // (and never so near the Past's own props, built after the dressing, that the gap between is narrower than you: a pole 0.64 from
+    // young Rosa's handcart pinched the way round it, where you go to push it, and a bot wedged there. A pole that can't keep that
+    // gap tries a little round the plaza. Batch 5)
+    const PROPS = [{ x: SP.cart.x, z: SP.cart.z, r: 0.7 }], roomy = (x, z) => PROPS.every(c => Math.hypot(x - c.x, z - c.z) >= c.r + 0.18 + 0.9);
     for (const deg of [21, 59, 105, 150, 201, 239, 290, 330]) {
-      for (const r of [11.2, 10.4, 12.0]) { const x = P.x + Math.cos(deg * Math.PI / 180) * r, z = P.z + Math.sin(deg * Math.PI / 180) * r; if (clear(x, z)) { poles.push({ x, z }); break; } }
+      pick: for (const dd of [0, -6, 6]) for (const r of [11.2, 10.4, 12.0]) { const x = P.x + Math.cos((deg + dd) * Math.PI / 180) * r, z = P.z + Math.sin((deg + dd) * Math.PI / 180) * r; if (clear(x, z) && roomy(x, z)) { poles.push({ x, z }); break pick; } }
     }
     const COLS = ['#e2453a', '#ffd84a', '#3f7fc9', '#5fae4f', '#ff8fb1', '#fdf8ee'];
     poles.forEach((p, j) => {
