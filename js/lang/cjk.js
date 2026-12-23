@@ -497,6 +497,16 @@ const CJK = (() => {
     let n = 0; segs.forEach(g => { const k = g.k || g.s; if (n) bounds.add(n); for (const b of splitAt(k)) bounds.add(n + b); n += k.length; });
     return romaji(kana, { bounds });
   }
+  // HEAR (js/hear.js: click a word, hear it): what a voice says for one word on its own. zh: its characters; ja: its kana
+  // where it has kanji with a reading (a kanji read out of context can come out wrong: 今日 きょう, never こんにち), katakana as it
+  // is, and a particle as it's said (は → わ). Every unit of a word shares one { say } (ws), so a click finds the whole word.
+  const PART_SAY = { wa: 'わ', e: 'え', o: 'を' };
+  function sayOf(t, l) {
+    if (!t || !t.segs) return '';
+    if (l !== 'ja') return t.s;
+    if (t.part) return PART_SAY[t.part] || t.s;
+    try { return jaSegs(t).map(g => (g.han ? g.k || g.s : g.s)).join('') || t.s; } catch (e) { return t.s; }
+  }
   const Q_OPEN = /^[“「『«]$/, Q_CLOSE = /^[”」』»]$/;
   const NOCAP_JA = new Set(['って', 'と', 'に', 'が', 'を', 'の', 'も', 'は', 'へ', 'から', 'まで', 'より', 'ので', 'のに', 'とか']);
   function romanUnits(toks, l, o) {
@@ -512,7 +522,9 @@ const CJK = (() => {
         // at the end of a line it stays on the word before it)
         if (t.s === '～' || t.s === '〜') {
           const pv = toks[i - 1], nx = toks[i + 1], word = x => !!x && (x.kind === 'han' || x.kind === 'latin');
-          if (word(pv) && word(nx)) { openP = false; closeP = false; } else if (nx && nx.kind !== 'punct') { openP = true; closeP = !!pv && /^[・　]$/.test(pv.s); }      // (・ is already a space)
+          // (after a ・ the ～ takes the space itself: a mark that reads as a space prints none of its own, see below; it had none at all,
+          // «~mae ni~ato de»; 2026-12-23)
+          if (word(pv) && word(nx)) { openP = false; closeP = false; } else if (nx && nx.kind !== 'punct') { openP = true; closeP = false; }
         }
         // (a · between items with a space on each side in the line keeps them, «[扫一扫|sǎo yi sǎo] · [对准|duì zhǔn]…» → «sǎoyisǎo ·
         // duìzhǔn», not «sǎoyisǎo· duìzhǔn»; final polish, 2026-12-11)
@@ -534,18 +546,18 @@ const CJK = (() => {
       if (t.kind === 'punct' && !text.trim()) { prevOpen = false; continue; }
       if (l === 'ja' && t.segs) {        // (names: Rosa-san, Mori-sensei)
         const last = U[U.length - 1], nx = toks[i + 1];
-        if (HONORIFIC.has(t.s) && t.sp && last && last.name) { last.t += '-' + text; last.cost = last.t.length; continue; }
+        if (HONORIFIC.has(t.s) && t.sp && last && last.name) { last.t += '-' + text; last.cost = last.t.length; if (last.ws) last.ws.say += sayOf(t, l); continue; }
         // (a particle is never a name: «ゼミ の 先生» is «zemi no sensei», not «Zemi No-sensei»)
         name = JA_NAMES.has(t.s) || (!HONORIFIC.has(t.s) && !NOCAP_JA.has(t.s) && !!nx && !!nx.segs && nx.sp && HONORIFIC.has(nx.s));
         if (name) text = text.replace(LETTER, c => c.toUpperCase());
       }
       // (zh: the plural 们 goes on its word, as pinyin writes it, where a line spaces it off: [孩子|hái zi] [们|men] «háizimen», like
       // [孩子们|hái zi men], not «háizi men»; batch 4)
-      if (l === 'zh' && t.s === '们' && t.segs && U.length && toks[i - 1] && toks[i - 1].segs) { const last = U[U.length - 1]; last.t += text; last.cost = last.t.length; prevOpen = false; continue; }
+      if (l === 'zh' && t.s === '们' && t.segs && U.length && toks[i - 1] && toks[i - 1].segs) { const last = U[U.length - 1]; last.t += text; last.cost = last.t.length; if (last.ws) last.ws.say += t.s; prevOpen = false; continue; }
       // (R3) a line that starts with a particle («って言った», «と言って») carries on from before: no capital (not «Tte itta»)
       if (capNext && l === 'ja' && t.segs && NOCAP_JA.has(t.s)) { capNext = false; }
       else if (capNext && !closeP && !openP && LETTER.test(text)) { text = text.replace(LETTER, c => c.toUpperCase()); capNext = false; }
-      U.push({ t: text, rt: '', ch: [], w: t.w || null, cjk: false, sp: U.length > 0 && !closeP && !prevOpen, cost: text.length, name });
+      U.push({ t: text, rt: '', ch: [], w: t.w || null, cjk: false, sp: U.length > 0 && !closeP && !prevOpen, cost: text.length, name, ws: t.segs ? { say: sayOf(t, l) } : null });
       prevOpen = openP;
       if (sentences && /[.!?]["”]?$/.test(text)) capNext = true;
     }
@@ -554,17 +566,21 @@ const CJK = (() => {
   function charUnits(toks, l, o) {
     const U = [], ruby = o.ruby === undefined ? true : o.ruby;
     const furi = k => ([...k].every(c => c === 'ー' || known(c, l)) ? k : romaji(k, { bounds: splitAt(k) }));      // (furigana in kana once you know those kana)
+    let ws = null;
     const push = (t, reading, ch, w) => {
       const need = ruby === 'always' || (ruby && !ch.every(c => known(c, l))), fade = !!ruby && !need && ch.some(c => fading(c, l));
-      U.push({ t, rt: reading && (need || fade) ? reading : '', fade, ch, w: w || null, cjk: true, sp: false, cost: 2 * [...t].length });
+      U.push({ t, rt: reading && (need || fade) ? reading : '', fade, ch, w: w || null, cjk: true, sp: false, cost: 2 * [...t].length, ws });
     };
-    let prevLatin = false;
+    let prevLatin = false, prevTok = null;
     for (const t of toks) {
       const w = t.w || null;
-      if (t.kind === 'latin') { U.push({ t: t.s, rt: '', ch: [], w, cjk: false, sp: prevLatin && !!t.sp, cost: t.s.length }); prevLatin = true; continue; }
+      if (t.kind === 'latin') { U.push({ t: t.s, rt: '', ch: [], w, cjk: false, sp: prevLatin && !!t.sp, cost: t.s.length }); prevLatin = true; prevTok = t; continue; }
       prevLatin = false;
-      if (t.kind === 'punct') { U.push({ t: t.s, rt: '', ch: [], w, cjk: true, sp: false, cost: 1 }); continue; }
+      if (t.kind === 'punct') { U.push({ t: t.s, rt: '', ch: [], w, cjk: true, sp: false, cost: 1 }); prevTok = t; continue; }
       if (!t.segs) continue;
+      // (a spaced-off 们 is said with its word, as pinyin mode writes it: 孩子们, not 们 on its own)
+      if (l === 'zh' && t.s === '们' && ws && prevTok && prevTok.segs) ws.say += t.s; else ws = { say: sayOf(t, l) };
+      prevTok = t;
       if (l === 'zh') { for (const c of zhChars(t)) push(c.s, c.r ? pyJoin(c.r.split(' ')) : '', [...c.s].filter(isHan), w); continue; }
       const segs = jaSegs(t), wa = !!WA_WORDS[segs.map(g => g.k || g.s).join('')];      // (こんにちは: its は reads wa)
       segs.forEach((g, gi) => {
@@ -600,7 +616,43 @@ const CJK = (() => {
       out += body;
     }
     if (wOpen) out += '</span>';
-    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}${o.cls ? ' ' + o.cls : ''}" lang="${LANGTAG[l][m]}">${out}</span>`;
+    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}${o.cls ? ' ' + o.cls : ''}" lang="${LANGTAG[l][m]}" data-k="${keep(src)}">${out}</span>`;
+  }
+  // (HEAR: the last 800 lines html() drew, by number; the same line keeps its number)
+  const KEPT = new Map(), KEPT_K = new Map();
+  let keptN = 0;
+  function keep(src) {
+    src = String(src == null ? '' : src);
+    let k = KEPT_K.get(src);
+    if (k !== undefined) { KEPT.delete(k); KEPT.set(k, src); return k; }
+    k = ++keptN; KEPT.set(k, src); KEPT_K.set(src, k);
+    if (KEPT.size > 800) { const [k0, s0] = KEPT.entries().next().value; KEPT.delete(k0); KEPT_K.delete(s0); }
+    return k;
+  }
+  const kept = k => KEPT.get(+k);
+  // The word at a visible offset of a line as html() drew it (o: { lang, mode }; ruby text doesn't count, the spaces between
+  // words do). → { say, from, to, id } or null: say what a voice reads (sayOf; a woven word, a slot's, whole), from / to the
+  // visible offsets it covers, id the woven word's LEX id.
+  function wordAt(src, o, at) {
+    const { l, U } = units(src, Object.assign({}, o, { register: false, expose: false }));
+    const start = [];
+    let pos = 0, hit = -1;
+    for (let i = 0; i < U.length; i++) {
+      if (U[i].sp) pos++;
+      start[i] = pos;
+      if (hit < 0 && at >= pos && at < pos + U[i].t.length) hit = i;
+      pos += U[i].t.length;
+    }
+    if (hit < 0) return null;
+    const u = U[hit], same = u.w ? (x => x.w === u.w) : u.ws ? (x => x.ws === u.ws) : null;
+    if (!same) return null;
+    let a = hit, b = hit;
+    while (a > 0 && same(U[a - 1])) a--;
+    while (b < U.length - 1 && same(U[b + 1])) b++;
+    const said = [];
+    for (let i = a; i <= b; i++) if (U[i].ws && said[said.length - 1] !== U[i].ws) said.push(U[i].ws);
+    const say = said.map(x => x.say).join('');
+    return say ? { say, from: start[a], to: start[b] + U[b].t.length, l, id: u.w ? u.w.id : null } : null;
   }
   function plain(src, o = {}) {
     if (plainish(src)) return String(src == null ? '' : src);
@@ -1680,7 +1732,7 @@ const CJK = (() => {
   return { exclaim, asked, said, isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
-    candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag,
+    candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf,
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {
       const K = { Enter: 'Enter', Tab: 'Tab', Esc: 'Escape', Backspace: 'Backspace', Down: 'ArrowDown', Up: 'ArrowUp' };

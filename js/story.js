@@ -189,7 +189,9 @@ const STORY = (() => {
   // o: mixLine's (key, whole, force). (zh / ja: CJK fills {mimo} itself, 米莫 / ミモ)
   function mixHTML(t, en, o = {}) {
     const m = mixLine(t, en, o);
-    return { html: m.parts ? UI.partsHTML(m.parts) : UI.words(isCJ() ? String(m.text) : String(m.text).replace(/\{mimo\}/g, UI.mimoName || 'Mimo')), en: m.en, full: !m.parts, say: m.say };
+    // (a line whole in es / pt / de is tagged with its language: a click on any word says it, js/hear.js)
+    const html = m.parts ? UI.partsHTML(m.parts) : isCJ() ? UI.words(String(m.text)) : `<span lang="${UI.lang}">${UI.words(String(m.text).replace(/\{mimo\}/g, UI.mimoName || 'Mimo'))}</span>`;
+    return { html, en: m.en, full: !m.parts, say: m.say };
   }
 
   // ------------------------------------------------------------ lines that wait for you (E)
@@ -579,29 +581,41 @@ const STORY = (() => {
     // (tell the player, plainly, that Mimo can always show the way)
     G.sim.mimo.happy = 1; G.sim.mimoSay('!', 1.2); Sound.play('chirp');
     await you('And if I ever get lost… you’ll show me the way, won’t you, {mimo}?');
+    G.sim.mimoGo(null, null);                 // (hatch() kept {mimo} in front of you; from here it follows you)
     lock(false); busy = false;
     G.state.flags.hatched = true;           // (quests.js shows its tip next: the tracker, the quest log's key, and Q)
     G.save();
   }
   async function hatch() {
     const { sim, cast, w3d, cam } = G, Y = sim.you, egg = cast.egg;
-    cam.override = { pos: V(Y.x + 0.6, Y.ry + 1.5, Y.z - 3.4), look: V(Y.x, Y.ry + 0.75, Y.z - 0.4) };
+    // (the egg goes down in front of you, a little to your right, and {mimo} stays there, facing you, until the opening ends:
+    // it used to hop straight to its follow spot behind you, so you met it over your shoulder; the user, 2026-12-23)
+    const fx = Math.sin(Y.yaw), fz = Math.cos(Y.yaw), rx = -fz, rz = fx;
+    const at = (ahead, right, up) => V(Y.x + fx * ahead + rx * right, Y.ry + up, Y.z + fz * ahead + rz * right);
+    cam.override = { pos: at(3.4, 0.6, 1.5), look: at(0.4, 0, 0.75) };
     think('…It’s moving!', 2);
     for (let k = 0; k < 3; k++) {
       Sound.play('crack');
       await tween(0.45, t => { egg.wob.rotation.z = Math.sin(t * Math.PI * 6) * 0.25 * (1 - t); egg.glow.material.opacity = 0.3 + k * 0.2; });
       await wait(0.5);
     }
-    // set the egg down on the platform
-    const floor = V(Y.x, Y.ry, Y.z - 0.75);
+    // set the egg down on the platform, in front of you; the camera swings round your right side to behind your shoulder to
+    // watch it hatch (round, not straight through you)
+    const floor = at(1.15, 0.7, 0);
     w3d.scene.add(egg.root); egg.root.position.copy(floor); egg.root.scale.setScalar(0.9);
     cast.hero.holding = null;
+    const orbit = { pos: cam.override.pos.clone(), look: cam.override.look.clone(), dur: 0.001 }, look0 = orbit.look.clone();
+    const lookEnd = V(floor.x * 0.8 + Y.x * 0.2, Y.ry + 0.45, floor.z * 0.8 + Y.z * 0.2);
+    const a0 = Math.atan2(0.6, 3.4), r0 = Math.hypot(0.6, 3.4), a1 = Math.atan2(1.25, -1.7), r1 = Math.hypot(1.25, -1.7);
+    cam.override = orbit;
+    tween(1.1, k => { const e = k * k * (3 - 2 * k), a = lerp(a0, a1, e), r = lerp(r0, r1, e); orbit.pos.copy(at(Math.cos(a) * r, Math.sin(a) * r, lerp(1.5, 1.8, e))); orbit.look.lerpVectors(look0, lookEnd, e); });
     await wait(0.6);
     Sound.play('hatch');
     w3d.fx.sparkle(floor.x, floor.y + 0.4, floor.z, 22);
     await tween(0.5, t => { egg.upper.position.set(t * 0.5, 0.27 + Math.sin(t * Math.PI) * 0.8 + t * 0.2, 0); egg.upper.rotation.z = -t * 2.4; egg.glow.material.opacity = 1 - t * 0.4; });
-    const M = sim.mimo;
-    M.hidden = false; M.x = floor.x; M.z = floor.z; M.y = M.ry = floor.y; M.yaw = 0; M.look = { x: Y.x, z: Y.z };
+    const M = sim.mimo, spot = { x: floor.x, z: floor.z };
+    M.hidden = false; M.x = floor.x; M.z = floor.z; M.y = M.ry = floor.y; M.yaw = Math.atan2(Y.x - floor.x, Y.z - floor.z); M.hop = null;
+    sim.mimoGo(spot, { x: Y.x, z: Y.z });             // (stay put in front of you, looking at you)
     cast.mimo.root.visible = true; cast.mimoShadow.visible = true;
     await tween(0.45, t => cast.mimo.root.scale.setScalar(0.85 * easeOutBack(t, 2.4)));
     await tween(0.6, t => { egg.upper.position.y = lerp(1.27, -0.2, t); egg.root.scale.setScalar(0.9 * (1 - t)); egg.glow.material.opacity = 0.6 * (1 - t); });
@@ -619,7 +633,8 @@ const STORY = (() => {
     await you('{mimo}. Hi, {mimo}. I guess we’ll go and find Noa together, then.');
     // the first word: the train Noa wrote about, puffing away down the line
     await you('{mimo} keeps staring at the train. Noa’s letter had a word for it…');
-    await teachWord('w.train', { look: { x: w3d.train.x, z: WORLD.L.rails }, first: true });
+    await teachWord('w.train', { spot, look: { x: w3d.train.x, z: WORLD.L.rails }, first: true });
+    sim.mimoGo(spot, { x: Y.x, z: Y.z });             // (back to facing you for the rest of the opening; prologue() lets it go)
   }
 
   // ------------------------------------------------------------ the Hush rolls in (as you enter the forest)

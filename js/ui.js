@@ -179,7 +179,9 @@ const UI = (() => {
       el.className = 'bubble on' + (L.who === 'you' ? ' you' : '') + (L.hushed ? ' hushed' : '');
       // (a speaker's name in CJK.md's notation, «[寂静|jì jìng]» for the Hush, shows as the mode's plain text, never raw; the bot)
       const who = isC() && /\[[^\]|]+\|[^\]]+\]/.test(L.name || '') ? CJK.plain(L.name, { lang }) : L.name;
-      el.innerHTML = `<div class="who">${esc(who)}${tools}</div><div class="line">${body}</div>${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
+      // (a line said whole in es / pt / de is tagged with its language, so a click on any word in it says that word: js/hear.js)
+      const tl = !L.parts && (L.text || L.html) && !isC() && /^(es|pt|de)$/.test(lang) ? ` lang="${lang}"` : '';
+      el.innerHTML = `<div class="who">${esc(who)}${tools}</div><div class="line"${tl}>${body}</div>${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
       if (L.full && L.text) words(L.text);          // count the words as seen once the line is out
     }
     el.classList.add('on');
@@ -360,7 +362,7 @@ const UI = (() => {
   function waitKey() {
     return new Promise(resolve => {
       const k = e => { if (['KeyE', 'Enter', 'Space', 'Escape'].includes(e.code)) { e.preventDefault(); off(); } };
-      const c = e => { if (e && e.target && e.target.closest && e.target.closest('#card button[data-act]')) return; off(); };
+      const c = e => { if (e && e.target && e.target.closest && e.target.closest('#card button[data-act]')) return; if (e && typeof HEAR !== 'undefined' && HEAR.wordy(e.target)) return; off(); };   // (a word: you hear it, js/hear.js)
       const off = () => { removeEventListener('keydown', k, true); removeEventListener('pointerdown', c, true); setTimeout(resolve, 10); };
       setTimeout(() => { addEventListener('keydown', k, true); addEventListener('pointerdown', c, true); }, 250);
     });
@@ -403,7 +405,7 @@ const UI = (() => {
   }
   addEventListener('resize', () => fitCard());
   // (zh / ja: a new word shows with its reading over it, whatever you know)
-  const reveal = id => card(`<canvas width="140" height="140"></canvas><div class="big">${isC() ? CJK.html(LEX.src(id), { lang, ruby: 'always' }) : esc(LEX.form(id))}</div><div class="sub">A new word! Remember it… <b>E</b></div>`,
+  const reveal = id => card(`<canvas width="140" height="140"></canvas><div class="big"${isC() ? '' : ` lang="${lang}"`}>${isC() ? CJK.html(LEX.src(id), { lang, ruby: 'always' }) : esc(LEX.form(id))}</div><div class="sub">A new word! Remember it… <b>E</b></div>`,
     { kind: 'reveal', icon: (LEX.item(id) || {}).icon, say: isC() ? LEX.src(id) : LEX.form(id) });
   function page(key, id) {
     // (DESIGN.md 16: like a demonstration, Noa's page is in her language with its word highlighted and glossed small, the picture

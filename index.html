@@ -52,7 +52,11 @@
   .bubble .who { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #8a4f80; display: flex; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
   .bubble .tools { display: flex; gap: 4px; }
   .bubble .tools button { font-size: 11px; font-weight: 800; border: 1.5px solid var(--ink); border-radius: 8px; background: transparent; padding: 1px 6px; }
-  .w { color: #d6453a; font-weight: 800; border-bottom: 2px dotted #d6453a; position: relative; cursor: help; }
+  .w { color: #d6453a; font-weight: 800; border-bottom: 2px dotted #d6453a; position: relative; cursor: pointer; }
+  /* click a word, hear it (js/hear.js): the word lights up; words you can click show a pointer */
+  ::highlight(hear) { background-color: #ffe27a; color: #2b2235; }
+  .vchip, .cjk[data-k], [lang|="es"], [lang|="pt"], [lang|="de"] { cursor: pointer; }
+  button .cjk[data-k], button .w { cursor: inherit; }
   .w:hover::after { content: attr(data-en); position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 13px "Segoe UI", sans-serif; padding: 3px 8px; border-radius: 8px; white-space: nowrap; z-index: 3; }
   .bubble .en { font-size: 14px; font-style: italic; opacity: .7; margin-top: 4px; }
   .bubble .more { text-align: right; font-size: 12px; font-weight: 800; opacity: .55; animation: bob .8s ease-in-out infinite; }
@@ -300,7 +304,7 @@
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
   #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.11.6", "built": "2026-12-12T00:46:05Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.23.1", "built": "2026-12-23T10:56:00Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -818,6 +822,8 @@
      the paths, and the road fight the main path can't skip, where three look-alikes teach «la de la izquierda / del medio / de la derecha» -->
 <script src="js/hud.js"></script>
 <script src="js/voices.js"></script>
+<!-- click a word, hear it (2026-12-23): any word of a line in the language, or a highlighted word, said by that voice -->
+<script src="js/hear.js"></script>
 <script src="js/lake_frogs.js"></script>
 <!-- the final battle (FB1, DESIGN.md 21.11): the Hush wearing Elio at the top of the Old Tower, the vines, the trials inside the Hush, its core and
      the duo finisher, and the suite «Toda voz cuenta» (after the battle files, FIN and OLDTOWER; before main.js) -->
