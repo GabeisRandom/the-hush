@@ -548,6 +548,7 @@ const MARSH = (() => {
     Candil: { zh: '[灯村|Dēng cūn]', ja: 'カンディル' },
   };
   if (typeof CJK !== 'undefined' && CJK.addNames) CJK.addNames(['ルセロ', 'タデオ', 'ラミロ', 'ロロ', 'マティ', 'ネベス', 'マリソル', 'カンディル']);
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.addMap(NAME_CJ);        // (the names' English and how they're built: js/names.js)
   // (zh / ja: the dictionary that reads what you type learns these words)
   if (typeof CJK !== 'undefined' && CJK.addSource) {
     const all = [LIGHT.zh, LIGHT.ja, ...LIGHT.alt.zh, ...LIGHT.alt.ja];

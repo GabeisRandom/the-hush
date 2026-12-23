@@ -47,6 +47,7 @@ const KEYS = (() => {
     phone: ['KeyC'],          // (the phone's chats: js/talk/phone.js)
     cards: ['KeyF'],          // (flashcards from Mimo's words: js/flashcards.js)
     help: ['KeyH'],           // (every key, in a card: js/hud.js; the help bar says «H all keys»)
+    map: ['KeyN'],            // (the full map: js/worldmap.js; M is the music's)
     speak: ['F4'],            // (in an answer box, with Settings → Speak your answers on: js/speak.js. It types nothing; F1 / F2 are cards.js's and phonk.js's)
   };
   const LABEL = {
@@ -58,6 +59,7 @@ const KEYS = (() => {
     phone: 'Open the phone (your chats)',
     cards: 'Flashcards (Mimo’s words)',
     help: 'Show all the keys',
+    map: 'Open the map',
     speak: 'Speak an answer (in a box, with speaking on)',
   };
   const copy = o => JSON.parse(JSON.stringify(o));

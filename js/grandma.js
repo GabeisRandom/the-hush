@@ -560,6 +560,11 @@ const GRANDMA = (() => {
     prep: { x: 4.3, z: -0.55 }, prepMimo: { x: 4.3, z: 0.4 }, gmPrep: { x: 4.3, z: -1.5 }, secret: { x: 5.6, z: -HD + 0.75 }, door: { x: 5.6, z: -HD },
   };
   const TABLES = [{ x: -4.7, z: 1.6 }, { x: SPOT.table.x, z: SPOT.table.z }, { x: 3.6, z: 2.6 }];
+  // four stools round each table, a quarter turn apart (s 0: east-southeast, 1: south-southwest, 2: west-northwest, 3: north-northeast)
+  const STOOL_R = 1.18;
+  const stoolAt = (t, s) => { const a = s * HALF + 0.4; return { x: t.x + Math.cos(a) * STOOL_R, z: t.z + Math.sin(a) * STOOL_R }; };
+  // the regulars' stools: [preset, table, stool] (the two friends face each other across the west table; the one alone is at the east one)
+  const REGULARS = [['gm_c1', 0, 2], ['gm_c2', 0, 0], ['gm_c3', 2, 0]];
   function floorTex() {
     return canvasTex(512, 512, c => {
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
@@ -688,7 +693,7 @@ const GRANDMA = (() => {
     TABLES.forEach((t, i) => {
       k.cyl(t.x, 0.36, t.z, 0.1, 0.72, WOOD).cyl(t.x, 0.03, t.z, 0.36, 0.06, WOOD).cyl(t.x, 0.75, t.z, 0.82, 0.06, '#b3241e').cyl(t.x, 0.69, t.z, 0.84, 0.1, '#9a1e18', { ink: 0.01 });
       k.cyl(t.x, 0.8, t.z, 0.36, 0.03, '#d9e4e8', { ink: 0.006 });
-      for (let s = 0; s < 4; s++) { const a = s * HALF + 0.4, sx = t.x + Math.cos(a) * 1.18, sz = t.z + Math.sin(a) * 1.18; k.cyl(sx, 0.4, sz, 0.24, 0.08, '#c8322a').cyl(sx, 0.2, sz, 0.06, 0.4, WOOD); }
+      for (let s = 0; s < 4; s++) { const p = stoolAt(t, s); k.cyl(p.x, 0.4, p.z, 0.24, 0.08, '#c8322a').cyl(p.x, 0.2, p.z, 0.06, 0.4, WOOD); }
       if (i !== 1) for (let s = 0; s < 2; s++) { const a = s * Math.PI + 0.2, bx = t.x + Math.cos(a) * 0.5, bz = t.z + Math.sin(a) * 0.5; k.cyl(bx, 0.84, bz, 0.13, 0.08, '#f4efe4').cyl(bx, 0.88, bz, 0.11, 0.01, i ? '#e8a85a' : '#e9c27a', { ink: 0 }); k.box(bx + 0.18, 0.84, bz, 0.02, 0.012, 0.32, '#8a5a2e', { ink: 0 }); }
       solids.push({ x: t.x, z: t.z, r: 0.95 });
     });
@@ -712,11 +717,38 @@ const GRANDMA = (() => {
     for (const [x, z, s] of [[-6.0, 1.6, 1.15], [1.0, 0.8, 1.15], [4.6, 1.6, 1.15], [-6.4, -1.8, 0.85], [2.4, -1.8, 0.85]]) lantern(k, x, 3.35, z, s, glows, WH - 3.35 - 0.36 * s);
     k.box(0, 0.016, HD - 0.55, 1.8, 0.02, 0.8, '#7a1f1a', { ink: 0 });
     solids.push({ x: SPOT.gm.x, z: SPOT.gm.z, r: 0.5 });
+    for (const [, ti, s] of REGULARS) { const p = stoolAt(TABLES[ti], s); solids.push({ x: p.x, z: p.z, r: 0.42 }); }      // (the regulars on their stools)
+    // the way out, in the south wall behind the mat: a red lacquered double door with lattice windows and gold ring pulls, a
+    // lantern each side (as out on the street), the dado run on either side. It folds away while the camera is behind that
+    // wall, looking in (animateRoom), like a house's front door (interiors.js).
+    const exit = new THREE.Group(); exit.name = 'grandma-exit'; g.add(exit);
+    const dk = Kit(), exitGlows = [], ez = HD - 0.03, dw = 0.74, LAT = '#4a2a20';       // (dw: each leaf's width)
+    const dadoW = HW - dw - 0.18, dadoX = (HW + dw + 0.18) / 2;
+    for (const s of [-1, 1]) dk.box(s * dadoX, 0.5, ez, dadoW, 1.0, 0.05, RED2, { ink: 0 }).box(s * dadoX, 1.02, ez - 0.03, dadoW, 0.05, 0.05, GOLD, { ink: 0 });
+    for (const s of [-1, 1]) dk.box(s * (dw + 0.09), 1.36, ez - 0.05, 0.18, 2.72, 0.12, LACQ);                     // the posts
+    dk.box(0, 2.79, ez - 0.06, 2 * dw + 0.5, 0.2, 0.15, LACQ).box(0, 2.69, ez - 0.14, 2 * dw + 0.36, 0.035, 0.02, GOLD, { ink: 0 });     // the lintel
+    dk.box(0, 0.02, ez - 0.14, 2 * dw + 0.3, 0.04, 0.3, '#5a3a22');                                              // the sill
+    for (const s of [-1, 1]) {
+      const x = s * dw / 2, pw = dw - 0.22, ph = 1.04, py = 1.86;
+      dk.box(x, 1.36, ez - 0.06, dw - 0.03, 2.6, 0.05, RED2, { ink: 0.008 });                                     // the leaf
+      dk.box(x, 0.66, ez - 0.09, dw - 0.24, 0.8, 0.02, '#8a1c18', { ink: 0.004 });                               // its lower panel, with gold studs
+      for (let i = 0; i < 2; i++) for (let j = -1; j <= 1; j++) dk.ball(x + j * 0.15, 0.46 + i * 0.4, ez - 0.105, 0.022, 0.022, 0.012, GOLD, { ink: 0 });
+      dk.box(x, py, ez - 0.088, pw, ph, 0.012, '#f3dfb0', { ink: 0 });                                         // paper behind the lattice (the street's light)
+      for (const yy of [py - ph / 2, py + ph / 2]) dk.box(x, yy, ez - 0.1, pw + 0.05, 0.05, 0.025, LAT, { ink: 0 });
+      for (const xx of [x - pw / 2, x + pw / 2]) dk.box(xx, py, ez - 0.1, 0.05, ph + 0.05, 0.025, LAT, { ink: 0 });
+      for (let j = 1; j < 3; j++) dk.box(x - pw / 2 + j * pw / 3, py, ez - 0.1, 0.025, ph, 0.02, LAT, { ink: 0 });
+      for (let i = 1; i < 4; i++) dk.box(x, py - ph / 2 + i * ph / 4, ez - 0.1, pw, 0.025, 0.02, LAT, { ink: 0 });
+      dk.ball(s * 0.1, 1.33, ez - 0.1, 0.035, 0.035, 0.02, GOLD, { ink: 0.004 });                                // the ring pulls
+      dk.add(GEO.torus, GOLD, s * 0.1, 1.24, ez - 0.11, 0.075, 0.075, 0.075, 0, 0, 0, { ink: 0 });
+      dk.box(s * (dw + 0.5), 2.5, ez - 0.18, 0.05, 0.05, 0.36, INK, { ink: 0 }); lantern(dk, s * (dw + 0.5), 2.06, ez - 0.36, 0.8, exitGlows, 0.1);
+    }
+    bakeInto(exit, dk);
+    exitGlows.forEach(q => { const sp = glowSprite(q.c, q.s); sp.position.set(q.x, q.y, q.z); exit.add(sp); });
     const baked = bakeInto(g, k);
     const sprites = glows.map(q => { const s = glowSprite(q.c, q.s); s.position.set(q.x, q.y, q.z); g.add(s); return s; });
     WORLD.addSolids(solids.map(s => Object.assign({}, s, { x: X0 + s.x, z: Z0 + s.z, grandma: true })));
     WORLD.addPlatforms([{ box: [X0 - HW, X0 + HW, Z0 - HD, Z0 + HD], top: Y0, grandma: true }]);
-    ROOM = { g, baked, sprites, painting, roller, pmesh, ladle, door, doorGlow, steam: [], dish: null, actors: [] };
+    ROOM = { g, baked, sprites, painting, roller, pmesh, ladle, door, doorGlow, exit, steam: [], dish: null, actors: [] };
     ROOM.gm = makeGrandma(g, 'cook'); ROOM.gm.st = { x: X0 + SPOT.gm.x, z: Z0 + SPOT.gm.z, y: Y0, yaw: 0, baseYaw: 0, talk: 0, talking: false, top: 1.95 };
     ROOM.gm.v.root.position.set(SPOT.gm.x, 0, SPOT.gm.z);
     makeRegulars(g);
@@ -750,21 +782,30 @@ const GRANDMA = (() => {
     parent.add(v.root);
     return { v, held, st: null, waved: false, pose: null, poseT: 0 };
   }
-  // the regulars: two friends at the west table, someone alone at the east one, eating (their arms bob, chopsticks up)
+  // the regulars: two friends at the west table, someone alone at the east one, each on a stool facing the table, eating
+  // (their arms bob, chopsticks up). ACTORS villagers have no legs: the dress drapes over the stool (its hem below the seat),
+  // the knees poke out in front and the shins come down to shoes on the floor, under the table's edge.
+  const SIT_Y = 0.2, SEAT_Y = 0.44;
   function makeRegulars(g) {
     const P = ACTORS.PRESETS;
     if (!P.gm_c1) Object.assign(P, {
       gm_c1: { dress: '#3f6fb5', apron: null, skin: '#e6b48c', hair: '#4a2f27', hat: 'cap', glasses: false, bun: false, eyes: 'open', h: 0.95 },
       gm_c2: { dress: '#5a9a5a', apron: null, skin: '#f0c8a0', hair: '#c9c4bb', hat: null, glasses: true, bun: true, eyes: 'happy', h: 0.92 },
       gm_c3: { dress: '#d9a03a', apron: null, skin: '#c98e62', hair: '#2e2420', hat: null, glasses: false, bun: false, eyes: 'open', h: 1.0 } });
-    const T = TABLES;
-    [['gm_c1', T[0].x - 0.95, T[0].z, HALF], ['gm_c2', T[0].x + 0.95, T[0].z, -HALF], ['gm_c3', T[2].x, T[2].z + 0.98, Math.PI]].forEach(([key, x, z, yaw], i) => {
-      const v = ACTORS.villager(key); v.root.position.set(x, -0.3, z); v.root.rotation.y = yaw;
+    REGULARS.forEach(([key, ti, s], i) => {
+      const t = TABLES[ti], at = stoolAt(t, s), x = at.x, z = at.z, yaw = Math.atan2(t.x - x, t.z - z);
+      const v = ACTORS.villager(key), h = P[key].h || 1; v.root.position.set(x, SIT_Y, z); v.root.rotation.y = yaw;
+      const knee = (SEAT_Y - SIT_Y) / h + 0.02, floor = (0.07 - SIT_Y) / h;        // (in the figure's own scale: root is scaled by h)
+      for (const sd of [-1, 1]) {
+        v.root.add(TK.part(TK.G.sphere, P[key].dress, [sd * 0.13, knee, 0.34], [0.11, 0.09, 0.15], { ink: 0.008 }));
+        v.root.add(TK.part(TK.G.cyl, '#3a4466', [sd * 0.13, (knee + floor) / 2, 0.44], [0.065, knee - floor, 0.065], { ink: 0.008 }));
+        v.root.add(TK.part(TK.G.sphere, '#5b3a22', [sd * 0.13, floor, 0.49], [0.09, 0.06, 0.13], { ink: 0.006 }));
+      }
       const sticks = new THREE.Group(); sticks.position.set(0, -0.3, 0.06); v.arms[0].add(sticks);
       sticks.add(TK.part(TK.G.cyl, '#8a5a2e', [0.02, 0.12, 0.06], [0.01, 0.3, 0.01], { rot: [0.6, 0, 0], ink: 0 }));
       sticks.add(TK.part(TK.G.cyl, '#8a5a2e', [-0.02, 0.12, 0.06], [0.01, 0.3, 0.01], { rot: [0.5, 0, 0], ink: 0 }));
       v.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      g.add(v.root); ROOM.actors.push({ v, x, z, yaw, ph: i * 2.1 });
+      g.add(v.root); ROOM.actors.push({ v, x, z, y: SIT_Y, yaw, ph: i * 2.1 });
     });
   }
   // a dish on your table (the one you ordered): a plate, a bowl, a steamer, a cup… built from little parts
@@ -832,8 +873,10 @@ const GRANDMA = (() => {
       else if (d > 3.2 && !st.talking) a.rotation.set(-0.9 + Math.sin(t * 6) * 0.25, Math.sin(t * 3) * 0.3, 0.25);        // stirring
       else a.rotation.set(-0.7 + Math.sin(t * 1.3) * 0.06, 0, 0.2);
     }
+    // (the way out folds away while the camera is behind the south wall, looking in)
+    if (R.exit) R.exit.visible = !G.w3d.camera || G.w3d.camera.position.z - Z0 < HD;
     for (const c of R.actors) {
-      ACTORS.animateVillager(c.v, { x: c.x, y: -0.3, z: c.z, yaw: c.yaw, talk: 0, wave: false, walking: false }, dt, t);
+      ACTORS.animateVillager(c.v, { x: c.x, y: c.y, z: c.z, yaw: c.yaw, talk: 0, wave: false, walking: false }, dt, t);
       const k = Math.max(0, Math.sin(t * 1.7 + c.ph)); c.v.arms[0].rotation.set(-1.1 - k * 0.5, 0, 0.3);
     }
     R.sprites.forEach((s, i) => { s.material.opacity = 0.36 + 0.08 * Math.sin(t * 5.1 + i * 2.1) + 0.04 * Math.sin(t * 13 + i); });

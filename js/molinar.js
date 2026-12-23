@@ -2013,9 +2013,12 @@ const MOLINAR = (() => {
         c.restore();
       }
       const cj = (l === 'zh' || l === 'ja') && typeof CJK !== 'undefined', name = cj ? CJK.plain(GATE_NAME[l], { lang: l }) : 'MOLINAR';
-      let px = 72; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`;
+      // (zh / ja: its English small under it, «Molinar · Mill Town»: names.js; the playtest, 2026-12-23)
+      const sub = cj && typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.sub('Molinar', l) : '';
+      let px = sub ? 60 : 72; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`;
       while (cj && px > 30 && c.measureText(name).width > W - 200) { px -= 2; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`; }
-      c.fillStyle = '#5b3a22'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, W / 2, H / 2 + 5);
+      c.fillStyle = '#5b3a22'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, W / 2, sub ? H / 2 - 12 : H / 2 + 5);
+      if (sub) { c.font = '700 24px Bahnschrift, "Segoe UI", sans-serif'; c.fillStyle = '#8a5f3e'; c.fillText(sub, W / 2, H / 2 + 36); }
     };
     const GATE_NAME = { zh: '[磨坊镇|Mò fáng zhèn]', ja: 'モリナール' };
     const signTex = TK.canvasTex(512, 160, (c, W, H) => paintGate(c, W, H, 'es'));

@@ -68,7 +68,47 @@
   .bubble.hushed .line { letter-spacing: .05em; font-style: italic; } .bubble.hushed .who { color: #7d7a86; }
   #thought { position: fixed; z-index: 6; transform: translate(-50%, -100%); max-width: 360px; font-size: 15px; font-style: italic; color: #4a4560; background: rgba(255,255,255,.88);
     padding: 7px 13px; border-radius: 16px; border: 2px dashed rgba(43,34,53,.25); opacity: 0; transition: opacity .3s; pointer-events: none; margin-top: -10px; }
-  #thought.on { opacity: 1; }
+  #thought.on { opacity: 1; pointer-events: auto; }      /* (hover a word in a thought for its meaning, click it to hear it; 2026-12-23) */
+  .bubble .tl { font-size: 17px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(43,34,53,.2); }      /* (a line's whole sentence in the language, under it while its 🔊 says it) */
+  /* names in two scripts (js/names.js, 2026-12-23): a name in a line of the language and a nameplate show how the name is built on
+     hover; the nameplate has the English after the name; the name card, the first time you meet a name */
+  .nm { position: relative; border-bottom: 1.5px dotted rgba(43,34,53,.45); cursor: help; }
+  .nmp { position: relative; cursor: help; }
+  .nm:hover::after, .nmp:hover::after { position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); width: max-content; max-width: 320px; background: var(--ink); color: var(--paper);
+    font: 600 13px/1.3 "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; text-align: left; padding: 4px 9px; border-radius: 8px; white-space: normal; z-index: 3; }
+  .nm:hover::after { content: attr(data-en); } .nmp:hover::after { content: attr(data-nm); left: 0; transform: none; }
+  .bubble .who-n { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; }
+  .bubble .nm-en { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #6d6680; }
+  #namecard { position: fixed; z-index: 12; left: 14px; top: 132px; width: min(330px, calc(100vw - 28px)); box-sizing: border-box; padding: 10px 14px 11px; background: var(--paper); border: 3px solid var(--ink);
+    border-radius: 16px; box-shadow: 0 4px 0 rgba(43,34,53,.2); opacity: 0; transform: translateX(-14px); transition: opacity .3s, transform .3s; pointer-events: none; }
+  #namecard.on { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+  #namecard .nc-tag { font: 800 11px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a4f80; }
+  #namecard .nc-top { display: flex; align-items: center; gap: 8px; margin: 3px 0 2px; flex-wrap: wrap; }
+  #namecard .nc-name { font: 800 26px/1.5 "Segoe UI", sans-serif; } #namecard .nc-eq { font-weight: 800; opacity: .45; }
+  #namecard .nc-en { font: 800 20px Bahnschrift, "Segoe UI", sans-serif; color: var(--teal); }
+  #namecard .nc-say { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
+  #namecard .nc-say:hover { background: #fff3c4; }
+  #namecard .nc-parts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px 6px; margin: 6px 0 5px; }
+  #namecard .nc-p { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 8px; border: 2px solid rgba(43,34,53,.22); border-radius: 10px; background: #fff; max-width: 150px; text-align: center; }
+  #namecard .nc-p b { font-size: 20px; line-height: 1.25; } #namecard .nc-p i { font-size: 12px; font-style: normal; opacity: .75; }
+  #namecard .nc-p u { text-decoration: none; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--teal); }
+  #namecard .nc-plus, #namecard .nc-dot { align-self: center; font-weight: 800; opacity: .4; }
+  #namecard .nc-note { font-size: 13px; line-height: 1.35; opacity: .85; }
+  body.in-battle #namecard, body.on-title #namecard { display: none; }
+  /* the reading help (js/lang/cjk.js, js/hear.js): the peek tag; the IME's practice list (pick by reading), its shake */
+  #cjk-peek { position: fixed; z-index: 70; display: none; pointer-events: none; background: #2b2235; color: #fffaf0; border-radius: 9px; padding: 4px 10px 5px; font: 600 13px "Segoe UI", system-ui, sans-serif; box-shadow: 0 3px 0 rgba(0,0,0,.25); white-space: nowrap; }
+  #cjk-peek b { font-size: 17px; margin-right: 8px; color: #ffd27a; font-weight: 700; }
+  #cjk-peek span { font-size: 15px; }
+  #cjk-peek i { margin-left: 8px; opacity: .78; font-style: normal; }
+  #cjk-ime.nudge { animation: imenudge .32s ease-out; }
+  @keyframes imenudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #cjk-ime .ime-c.q b { font-size: 25px; }
+  #cjk-ime .ime-c.no { opacity: .6; cursor: default; }
+  #cjk-ime .ime-c.no b { text-decoration: line-through; }
+  #cjk-ime .ime-head small.hint { opacity: 1; color: #b8322a; font-weight: 700; }
+  #chapter .cj { margin-top: 2px; font: 800 30px "Segoe UI", sans-serif; } #chapter .cj span { font-size: 18px; font-weight: 700; }
+  .sign-card .sg-list .sg-row.sg-name .sg-en { display: block; visibility: visible; font-style: normal; }      /* (a name on a sign: its English shown, signs.js) */
+  .sign-card .sg-how { display: block; margin-top: 1px; font: 600 13px "Segoe UI", sans-serif; opacity: .8; }
   @keyframes bob { 50% { transform: translateY(-3px); } }
   .prompt { position: fixed; z-index: 6; transform: translate(-50%, -100%); font-size: 14px; font-weight: 700; background: var(--ink); color: var(--paper); padding: 4px 10px 4px 5px;
     border-radius: 99px; opacity: 0; transition: opacity .15s; pointer-events: none; animation: bob 1s ease-in-out infinite; }
@@ -287,6 +327,50 @@
   @media (max-width: 700px) { #help { display: none; } }
   body.in-battle #objective, body.in-battle #counters, body.in-battle #help, body.in-battle .bubble, body.in-battle #thought, body.in-battle .prompt, body.in-battle #hushfx, body.in-battle #compass { display: none !important; }
   body.in-battle #gl { filter: none !important; }
+  /* the full map (js/worldmap.js): N, or a click on the corner map; unexplored land is blank paper */
+  #minimap.on .mm-card { pointer-events: auto; cursor: pointer; }
+  #minimap.on .mm-card:hover { box-shadow: 0 4px 0 rgba(43,34,53,.24), 0 7px 16px rgba(20,12,36,.18), 0 0 0 3px rgba(255,210,63,.55); }
+  #wmap { position: fixed; inset: 0; z-index: 12; display: none; background: rgba(24,16,36,.55); user-select: none; }
+  #wmap.on { display: block; animation: wmin .18s ease-out; }
+  @keyframes wmin { from { opacity: 0; } to { opacity: 1; } }
+  #wmap .wm-card { position: absolute; inset: 18px 22px; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px;
+    box-shadow: 0 6px 0 rgba(43,34,53,.3), 0 14px 34px rgba(20,12,36,.4); }
+  #wmap .wm-head { display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 16px; background: #f6ead0; border-bottom: 3px solid var(--ink); }
+  #wmap .wm-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap; overflow: hidden; }
+  #wmap .wm-title > b { font: 900 21px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .05em; }
+  #wmap .wm-here { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 800; font-size: 17px; }
+  #wmap .wm-here small { margin-left: 8px; font: italic 700 12px "Segoe UI", sans-serif; opacity: .7; }
+  #wmap .wm-btns { display: flex; gap: 6px; }
+  #wmap .wm-btns button { min-width: 36px; padding: 3px 11px; font: 800 15px "Segoe UI", sans-serif; background: #fff; border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,34,53,.28); }
+  #wmap .wm-btns button:hover { background: #fff3c4; }
+  #wmap .wm-btns button:active { transform: translateY(2px); box-shadow: none; }
+  #wmap .wm-btns kbd { margin-left: 2px; padding: 0 4px; font: 700 10px "Segoe UI", sans-serif; background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; vertical-align: 2px; }
+  #wmap .wm-view { position: relative; flex: 1; overflow: hidden; background: rgb(236,225,199); cursor: grab; touch-action: none; }
+  #wmap .wm-view.grab { cursor: grabbing; }
+  #wmap .wm-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #wmap .wm-labs { position: absolute; inset: 0; pointer-events: none; }
+  #wmap .wm-lab { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; line-height: 1.12; color: var(--ink);
+    text-shadow: 0 0 2px #fffaf0, 0 0 3px #fffaf0, 0 0 6px #fffaf0, 0 0 9px rgba(255,250,240,.8); }
+  #wmap .wm-lab b { display: block; font: 900 16px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .02em; }
+  #wmap .wm-lab.t2 b { font-size: 12.5px; font-weight: 800; }
+  #wmap .wm-lab small { display: block; margin-top: 1px; font: italic 700 11px "Segoe UI", sans-serif; opacity: .8; }
+  #wmap .wm-lab.t2 small { font-size: 10px; }
+  #wmap .wm-lab rt { font: 700 9px "Segoe UI", sans-serif; }
+  #wmap .wm-you { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  #wmap .wm-you i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 2.5px solid #ff6b6b; border-radius: 50%; box-sizing: border-box; animation: wmpulse 1.3s ease-out infinite; }
+  @keyframes wmpulse { from { transform: scale(1); opacity: .95; } to { transform: scale(2.8); opacity: 0; } }
+  #wmap .wm-north { position: absolute; right: 12px; top: 12px; width: 30px; height: 30px; display: grid; place-items: center; font: 900 14px Bahnschrift, "Segoe UI", sans-serif; color: var(--red);
+    background: var(--paper); border: 2.5px solid var(--ink); border-radius: 50%; box-shadow: 0 2px 0 rgba(43,34,53,.25); pointer-events: none; }
+  #wmap .wm-north::before { content: ""; position: absolute; top: -9px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-bottom: 6px solid var(--ink); border-top: 0; }
+  #wmap .wm-note { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 5px 14px; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 13px; pointer-events: none; }
+  #wmap .wm-note:empty { display: none; }
+  #wmap .wm-foot { display: flex; align-items: center; gap: 16px; padding: 6px 14px; background: #f6ead0; border-top: 3px solid var(--ink); font-size: 12px; font-weight: 700; }
+  #wmap .wm-keys { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+  #wmap .wm-legend { white-space: nowrap; } #wmap .wm-legend i { margin: 0 3px 0 9px; font-style: normal; font-size: 14px; -webkit-text-stroke: .6px var(--ink); }
+  #wmap .wm-legend .lg-you { color: #ff6b6b; } #wmap .wm-legend .lg-mimo { color: #2fd0c2; } #wmap .wm-legend .lg-main { color: #ffd23f; } #wmap .wm-legend .lg-side { color: #3fd0bd; }
+  #wmap .wm-pct { white-space: nowrap; font-weight: 800; }
+  @media (max-width: 760px) { #wmap .wm-card { inset: 8px; } #wmap .wm-legend, #wmap .wm-keys { display: none; } }
+  body.wmap-open #minimap, body.wmap-open #compass, body.wmap-open #objective, body.wmap-open #counters, body.wmap-open #help, body.wmap-open .bubble, body.wmap-open #thought, body.wmap-open .prompt { visibility: hidden; }
 </style>
 <style id="boot-css">
   /* the boot screen (P6d): a bar while the scripts load; it fades out when the title is ready */
@@ -304,7 +388,7 @@
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
   #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.23.1", "built": "2026-12-23T10:56:00Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.23.2", "built": "2026-12-23T13:00:28Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -403,6 +487,7 @@
 <script src="js/dict/zh.js"></script>
 <script src="js/dict/ja.js"></script>
 <script src="js/lang/lines.js"></script>
+<script src="js/names.js"></script><!-- (names in two scripts: the nameplates' English, how a name is built, the name cards; 2026-12-23) -->
 <script src="js/icons.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/town.js"></script>
@@ -462,6 +547,7 @@
 <script src="js/interiors_remanso.js"></script>
 <script src="js/title.js"></script>
 <script src="js/minimap.js"></script>
+<script src="js/worldmap.js"></script>
 <script src="js/minigames.js"></script>
 <script src="js/phonk.js"></script>
 <script src="js/adolf.js"></script>
@@ -824,6 +910,7 @@
 <script src="js/voices.js"></script>
 <!-- click a word, hear it (2026-12-23): any word of a line in the language, or a highlighted word, said by that voice -->
 <script src="js/hear.js"></script>
+<script src="js/feel.js"></script>
 <script src="js/lake_frogs.js"></script>
 <!-- the final battle (FB1, DESIGN.md 21.11): the Hush wearing Elio at the top of the Old Tower, the vines, the trials inside the Hush, its core and
      the duo finisher, and the suite «Toda voz cuenta» (after the battle files, FIN and OLDTOWER; before main.js) -->

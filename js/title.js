@@ -16,9 +16,9 @@ const TITLE = (() => {
     { k: 'pt', name: 'Português', sub: 'Portuguese, as it’s spoken in Brazil', col: '#2f9e5b' },
     { k: 'de', name: 'Deutsch', sub: 'German', col: '#e6a92e' },
     { k: 'zh', script: 'roman', name: '中文 · Pinyin', sub: 'Chinese (Mandarin) in pinyin: letters with tone marks', col: '#c43b3b', tag: 'zh-Hans' },
-    { k: 'zh', script: 'chars', name: '中文 · 汉字', sub: 'Chinese in characters, with pinyin over them until you know them', col: '#8f2430', tag: 'zh-Hans' },
+    { k: 'zh', script: 'chars', name: '中文 · 汉字', sub: 'Chinese in characters, with pinyin over them the first few times you read them', col: '#8f2430', tag: 'zh-Hans' },
     { k: 'ja', script: 'roman', name: '日本語 · Rōmaji', sub: 'Japanese in rōmaji (Latin letters)', col: '#3f6fb5', tag: 'ja' },
-    { k: 'ja', script: 'chars', name: '日本語 · かな・漢字', sub: 'Japanese in kana & kanji, with readings over them until you know them', col: '#2c4a85', tag: 'ja' },
+    { k: 'ja', script: 'chars', name: '日本語 · かな・漢字', sub: 'Japanese in kana & kanji, with readings over them the first few times you read them', col: '#2c4a85', tag: 'ja' },
   ];
   const LNAME = { es: 'Español', pt: 'Português', de: 'Deutsch', zh: '中文', ja: '日本語' };
   const SCRIPT = { zh: { roman: 'Pinyin', chars: '汉字' }, ja: { roman: 'Rōmaji', chars: 'かな・漢字' } };

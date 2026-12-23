@@ -21,11 +21,12 @@ const VOICES = (() => {
   const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const LANGS = ['es', 'pt', 'de', 'zh', 'ja'];
   const NAME = { es: 'Spanish', pt: 'Portuguese', de: 'German', zh: 'Chinese', ja: 'Japanese' };
-  const REGION = { es: ['es-mx', 'es-us', 'es-419', 'es-'], pt: ['pt-br', 'pt-'], de: ['de-de', 'de-at', 'de-ch', 'de-'], zh: ['zh-cn', 'cmn', 'zh-tw', 'zh-'], ja: ['ja-jp', 'ja-'] };
+  const REGION = { es: ['es-mx', 'es-us', 'es-419', 'es-'], pt: ['pt-br', 'pt-'], de: ['de-de', 'de-at', 'de-ch', 'de-'], zh: ['zh-cn', 'cmn', 'zh-tw', 'zh-'], ja: ['ja-jp', 'ja-'],
+    en: ['en-us', 'en-gb', 'en-'] };      // (en: the English of a mixed line, said as it's written: speakRuns)
   const NOT = { zh: /(^|[-_])(hk|yue|mo)([-_]|$)/i };                    // (never Cantonese)
   // this computer's own voices, best first (Windows' newer voices before the older ones; anything else after these)
   const LOCAL = { es: ['sabina', 'dalia', 'elvira', 'helena', 'laura', 'raul', 'pablo'], pt: ['maria', 'francisca', 'daniel', 'helia'], de: ['katja', 'hedda', 'stefan'],
-    zh: ['huihui', 'xiaoxiao', 'yaoyao', 'kangkang'], ja: ['haruka', 'nanami', 'ayumi', 'sayaka', 'ichiro'] };
+    zh: ['huihui', 'xiaoxiao', 'yaoyao', 'kangkang'], ja: ['haruka', 'nanami', 'ayumi', 'sayaka', 'ichiro'], en: ['aria', 'jenny', 'zira', 'david', 'mark', 'hazel', 'george'] };
   const TEST = { es: '¡Hola! ¿Vamos al lago? Hace un día muy bonito.', pt: 'Olá! Vamos ao lago? Está um dia muito bonito.',
     de: 'Hallo! Gehen wir zum See? Heute ist so ein schöner Tag.', zh: '你好！我们去湖边吧？今天天气真好。', ja: 'こんにちは！湖へ行きましょうか。今日はいい天気ですね。' };
   const langOf = l => { const s = String(l || '').toLowerCase(); return s.startsWith('zh') || s.startsWith('cmn') ? 'zh' : s.slice(0, 2); };
@@ -123,8 +124,36 @@ const VOICES = (() => {
     const l = langOf(lang), v = o.voice || best(l); if (!v) return false;
     const t = String(text).replace(/[{}]/g, '').trim(); if (!t) return true;
     try { s.cancel(); } catch (e) { /* */ }
-    gen++;
+    gen++; chain++;
     return !!utter(t, v, l, o, true);
+  }
+  // a mixed line said as it's written (ui.js speakParts; playtest 2026-12-23: «whenever you put a mixed sentence to read out loud,
+  // it reads the entire sentence in your target language»): runs [{ text, lang }] one after another, each in its own language's
+  // voice, English ('en') included. Cancels whatever was being said; anything said after it cancels the rest. False when none of
+  // the runs in the language (not English) has a voice. A run whose end never comes (a voice that drops its events) moves on
+  // after a generous guess at its length.
+  let chain = 0;
+  function speakRuns(runs, o = {}) {
+    const s = syn(); if (!s) return false;
+    const rs = (runs || []).map(r => ({ text: String(r.text || '').replace(/[{}]/g, '').trim(), l: langOf(r.lang) })).filter(r => r.text);
+    const vs = rs.map(r => best(r.l));
+    if (!rs.some((r, i) => r.l !== 'en' && vs[i])) return false;
+    try { s.cancel(); } catch (e) { /* */ }
+    gen++;
+    const my = ++chain; let i = 0;
+    const next = () => {
+      if (my !== chain) return;
+      while (i < rs.length && !vs[i]) i++;
+      if (i >= rs.length) { if (o.onEnd) try { o.onEnd(); } catch (e) { /* */ } return; }
+      const r = rs[i], v = vs[i], k = ++i;
+      let moved = false;
+      const go = () => { if (moved || my !== chain) return; moved = true; next(); };
+      const guess = 1800 + r.text.length * (/[぀-ヿ㐀-鿿]/.test(r.text) ? 260 : 95);
+      setTimeout(() => { if (i === k) go(); }, guess);
+      if (!utter(r.text, v, r.l, { onEnd: go }, true)) go();
+    };
+    next();
+    return true;
   }
   const test = (l, voice) => speak(TEST[langOf(l)] || TEST.es, l, voice ? { voice } : {});
 
@@ -188,7 +217,7 @@ const VOICES = (() => {
   }
 
   return {
-    list, best, speak, order, tune, failed, online, test, ready, pref, setPref, setRate, kindOf, TEST,
+    list, best, speak, speakRuns, order, tune, failed, online, test, ready, pref, setPref, setRate, kindOf, TEST,
     get rate() { return saved.rate || 1; },
     _: { score, langOf, short, settingsHTML, get voices() { return voices.slice(); } },
   };

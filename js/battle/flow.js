@@ -42,6 +42,8 @@
   const COLOR_EN = { red: 'red', blue: 'blue', green: 'green', yellow: 'yellow', white: 'white' };
   const KIND_EN = { hushling: 'hushling', hushbig: 'big one', moth: 'moth', beetle: 'beetle', armadillo: 'armadillo', frog: 'frog', dummy: 'dummy', kernel: 'kernel', popcorn: 'popcorn', colonel: 'colonel', bat: 'bat', bee: 'bee', snowball: 'snowball', crab: 'crab', worm: 'worm' };
   const POS_EN = { left: 'on the left', middle: 'in the middle', right: 'on the right' };
+  // a label's English, small under its word (labelHTML): L.labels' keys
+  const TAG_EN = { floating: 'flying', down: 'knocked down', back: 'on its back', dizzy: 'dizzy', capeShut: 'cape shut', capeOpen: 'cape open', shy: 'shy' };
   // [masculine, feminine]: «está dormido» for a hushling, «está dormida» for a moth
   const STATE_LBL = { es: { asleep: ['está dormido', 'está dormida'], angry: ['está enojado', 'está enojada'] }, pt: { asleep: ['tá dormindo', 'tá dormindo'], angry: ['tá bravo', 'tá brava'] }, de: { asleep: ['schläft', 'schläft'], angry: ['wütend', 'wütend'] } };
   const WEAK_NEXT = { tail: 'head', head: 'shell', shell: 'tail' };
@@ -451,6 +453,26 @@
     const now = _.cj ? _.cj.used(typed, src) : [];
     if (now.length) UI.toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`, G.t, 2.6);
   }
+  // A right answer is said out loud, once (playtest 2026-12-23: "after I'm asked about a word and type it, make it read out"):
+  // the game's voice, as js/ui.js UI.speak does it (CJK.say for zh / ja, Sound.say for es / pt / de; the game's UI is out of reach
+  // here, under the battle's own). zh / ja go by the notation, so what was typed in pinyin or rōmaji is still read in the
+  // language. Not in the autopilot's fights (unless auto.voice); no voice on the PC, no sound.
+  function sayOut(src) {
+    if (!src || (G.auto && !G.auto.voice)) return;
+    try {
+      if (G.L.cjk) { if (typeof CJK !== 'undefined' && CJK.say) CJK.say(String(src), G.lang); }
+      else if (typeof Sound !== 'undefined' && Sound.say) Sound.say(String(src).replace(/\{mimo\}/g, G.name || 'Mimo').replace(/[«»„“”"]/g, ''), G.lang);
+    } catch (e) { /* (no voice on this PC) */ }
+  }
+  // what a command says out loud: what you typed when it was right as it stood (zh / ja: typed in characters), else the sentence said right
+  function commandSay(text, r) {
+    const partial = !!(r.untaught && r.untaught.length);     // (Mimo's own sentence leaves out the words it doesn't know yet: not that half)
+    if (!G.L.cjk) return r.recast && r.canon && !partial ? r.canon : text;
+    const C = typeof CJK !== 'undefined' ? CJK : null, inChars = !!C && C.mode(G.lang) === 'chars' && /[\u3040-\u30ff\u3400-\u9fff]/.test(text) && !/[A-Za-z]/.test(text);
+    if (inChars && !r.recast) return text;
+    if (partial) return '';
+    return r.canon && /\[[^\]|]+\|/.test(r.canon) ? r.canon : inChars ? text : '';
+  }
   function submit(text) {
     const p = G.pending;
     if (!p || G.confirmOpen) return;
@@ -461,7 +483,7 @@
     G.stats.outputs++;
     G.log.push(`[${p.kind}] ${text}`);
     if (p.kind === 'echo') {
-      if (sameWords(text, p.answer)) { say(A.you, text, { cls: 'you', dur: 1.4 }); if (hasLEX() && p.id && LEX.item(p.id)) LEX.expose(p.id); if (G.L.cjk) cjUsed(text, p.answer); finishPrompt(p, text); }
+      if (sameWords(text, p.answer)) { say(A.you, text, { cls: 'you', dur: 1.4 }); if (hasLEX() && p.id && LEX.item(p.id)) LEX.expose(p.id); if (G.L.cjk) cjUsed(text, p.answer); sayOut(p.answer); finishPrompt(p, text); }
       else { UI.hint(`Almost! Type exactly: ${p.answer}`, true); UI.nudge(); noteMistake({ kind: 'echo', typed: text, right: p.answer }); }
       return;
     }
@@ -470,6 +492,7 @@
       if (teachCheck(p, text)) {
         emit('teach-ok');
         if (G.L.cjk) cjUsed(text, p.expect);
+        sayOut(G.L.cjk ? p.expect : text);
         lexAttempt(p.id, { ok: true, hints: p.hints, ms, mode: 'teach' });
         G.stats.words.add(p.id);
         finishPrompt(p, text);
@@ -487,7 +510,7 @@
     }
     // picky bees: a sentence about what one likes («¡Te gustan las rosas!») is said to the bees, not to Mimo (the Bloom Gardens)
     const lk = beeLike(text);
-    if (lk) { lk.ms = ms; finishPrompt(p, lk); return; }
+    if (lk) { lk.ms = ms; sayOut(commandSay(text, { recast: false })); finishPrompt(p, lk); return; }
     const r = P.parse(text, ctx());
     if (!r.ok) { explainFail(r); UI.nudge(); return; }
     // eating: there has to be one in the bag, and room for the hearts it gives back (it isn't used up otherwise)
@@ -496,6 +519,7 @@
     judge(r);
     r.ms = ms;
     if (G.L.cjk && r.kind === 'command') cjUsed(text, r.canon);
+    if (r.kind === 'command' || r.kind === 'talk' || r.kind === 'tac') sayOut(commandSay(text, r));
     finishPrompt(p, r);
   }
   const eatBlock = r => (!G.bag[r.clauses[0].food.id] ? 'noFood' : G.hearts >= G.maxHearts && !(_.items && _.items.fightFx && _.items.fightFx(r.clauses[0].food.id)) ? 'full' : null);     // (full: a food with a fight effect still goes down, js/pantry.js)
@@ -622,6 +646,7 @@
     if (r.kind === 'talk' || r.kind === 'tac') { r.grade = gradeOf(r); return r; }     // ('tac': a battle skill's whole turn, battle/tactics.js)
     if (r.kind === 'like') return r;          // (a picky bee: graded by beeLike)
     if (r.kind !== 'command') return r;
+    patsUntaught(r);                          // (a slip in a way of saying who that hasn't been taught yet doesn't count: below)
     for (const c of r.clauses) {
       // eating has no target: it's graded on the food's article, case and spelling alone
       if (c.verb === 'eat') { Object.assign(c, { precision: 1, said: 1, need: 0, gap: 0, weakHit: false, armored: false, crit: false, sneak: false, suggest: null }); continue; }
@@ -737,7 +762,7 @@
       const what = !have ? '<span class="warn"> · there’s none in the bag</span>' : G.hearts >= G.maxHearts && !fx ? '<span class="warn"> · your hearts are full</span>'
         : `<span class="bonus">${G.hearts < G.maxHearts ? `+${Math.min(f.heal, G.maxHearts - G.hearts)} ♥` : ''}${fx ? `${G.hearts < G.maxHearts ? ' · ' : ''}${UI.esc(fx)}` : ''}</span>`;
       let html = `<b>${UI.esc(G.name)} understood:</b> eat → the ${UI.esc(f.en)}${what} ${gradePill(r.grade)}`;
-      if (r.untaught.length) html += ` <span class="warn">· new word: “${UI.esc(r.untaught[0].raw)}”</span>`;
+      if (r.untaught.length) html += newWordNote(r);
       UI.preview(html);
       return;
     }
@@ -774,9 +799,12 @@
     { const im = r.mhIf && r.clauses.find(c => c.tacSub && /IMAGINE/.test(c.tacSub)); if (im) html += ` <span class="bonus">💭 ${UI.esc(im.tacSub)}${r.clauses.length > 1 ? ' each' : ''}</span>`; }
     if (r.repeat) html += ' <span class="warn">· same as last turn: they’ll block it!</span>';
     if (r.echo) html += ` <span class="warn">· you just said that: the bat will echo it right back at you!</span>`;
-    if (r.untaught.length) html += ` <span class="warn">· new word: “${UI.esc(r.untaught[0].raw)}”</span>`;
+    if (r.untaught.length) html += newWordNote(r);
     UI.preview(html);
   }
+  // a word Mimo hasn't learned yet, said in a command: it learns it from you (recordWords), so the note is news, not a warning
+  // (playtest 2026-12-23: the orange «new word: …» read as "Mimo doesn't know this word yet")
+  const newWordNote = r => { const u = r.untaught[0], it = hasLEX() && LEX.item(u.id); return ` <span class="dim">· ${UI.esc(G.name)} learns “${UI.esc(u.raw)}”${it && it.en ? ` (${UI.esc(it.en)})` : ''} from you</span>`; };
   function earTwitch() { const c = ST.S.cast && ST.S.cast.mimo; if (!c) return; const i = Math.random() < 0.5 ? 0 : 1; c.ears[i].v -= 2.5 + Math.random() * 2; }
   // the grade as it stands while you type: «S ×1.25», «B ×0.85 Spelling slip»
   const gradePill = g => (g ? `<span class="pw g${g.letter}">${g.letter} ×${g.mult}</span>${g.letter !== 'S' ? ` <span class="dim">${UI.esc(g.reason)}</span>` : g.tip ? ` <span class="dim">${UI.esc(g.tip)}</span>` : ''}` : '');     // (an S's accent tip, P6a)
@@ -927,21 +955,38 @@
     // (It used to be a bare «?», which looked like Mimo had forgotten the word: playtest 5. zh / ja keep the whole word.)
     const quiz = id => G.tier >= 3 && !L.cjk && knownWell(id) && glowId !== id;
     const peek = w => `<span class="rv" title="You know this one: say it from memory">${esc(String(w).charAt(0))}…</span>`;
-    const chip = (html, id, cls = '') => `<span class="bt-chip ${cls} ${glowId === id ? 'glow' : ''}">${html}</span>`;
-    // the name with its article, so you see the gender you need for agreement: «la polilla», «der Käfer»
-    const the = L.cjk ? ['', theWord(f.species)] : theWord(f.species).split(' ');
-    const parts = [chip(`<i>${esc(the.slice(0, -1).join(' '))}</i> ${esc(the[the.length - 1])}`, 'n.' + f.species, 'name')];
-    const cid = 'a.' + f.color, sw = `<span class="sw" style="background:${UI.COL[f.color]}"></span>`;
-    if (L.adjs[f.color]) parts.push(chip(quiz(cid) ? sw + peek(adjShow(f.color, g)) : sw + esc(adjShow(f.color, g)), cid, quiz(cid) ? 'quiz' : ''));   // (not the colonel: no color word)
+    // (playtest 2026-12-23: "whats a xiaomomo? whats a luse? whats a xiao?") each word's English under it, small: a word Mimo can
+    // learn until you know it well, and at least your first 2 fights with it (it stays all fight once shown), a label word
+    // («在飞», «flying») the first 3 fights it shows (LEX x.tagen.<key>)
+    const enW = (id, en) => {
+      if (!hasLEX() || !LEX.item(id)) return enL(id, en);
+      if (!en) return '';
+      const s = LEX.st('x.tagen.' + id), shown = !!G.tagEn && G.tagEn.has(id);
+      if (!shown && knownWell(id) && (s.n || 0) >= 2) return '';
+      if (G.tagEn && !shown) { G.tagEn.add(id); s.n = (s.n || 0) + 1; }
+      return `<span class="ce">${esc(en)}</span>`;
+    };
+    const enL = (key, en) => {
+      if (!en) return '';
+      const s = hasLEX() ? LEX.st('x.tagen.' + key) : { n: 0 };
+      if (G.tagEn && !G.tagEn.has(key)) { G.tagEn.add(key); s.n = (s.n || 0) + 1; }
+      return (s.n || 0) <= 3 ? `<span class="ce">${esc(en)}</span>` : '';
+    };
+    const chip = (html, id, cls = '', en = '') => `<span class="bt-chip ${cls} ${glowId === id ? 'glow' : ''}">${html}${en}</span>`;
+    // the name with its article, so you see the gender you need for agreement: «la polilla», «der Käfer»; under it, the kind in English
+    const the = L.cjk ? ['', theWord(f.species)] : theWord(f.species).split(' '), nid = 'n.' + f.species;
+    const parts = [chip(`<i>${esc(the.slice(0, -1).join(' '))}</i> ${esc(the[the.length - 1])}`, nid, 'name', enW(nid, (L.species[f.species] && L.species[f.species].en) || KIND_EN[f.species]))];
+    const cid = 'a.' + f.color, sw = `<span class="sw" style="background:${UI.COL[f.color]}"></span>`, adjEn = k => (L.adjs[k] && L.adjs[k].en) || '';
+    if (L.adjs[f.color]) parts.push(chip(quiz(cid) ? sw + peek(adjShow(f.color, g)) : sw + esc(adjShow(f.color, g)), cid, quiz(cid) ? 'quiz' : '', quiz(cid) ? '' : enW(cid, adjEn(f.color))));   // (not the colonel: no color word)
     const zid = 'a.' + f.size;
-    parts.push(chip(quiz(zid) ? peek(adjShow(f.size, g)) : esc(adjShow(f.size, g)), zid, quiz(zid) ? 'quiz' : ''));
-    for (const s of ['asleep', 'angry']) if (f.states.has(s)) parts.push(chip(esc((L.stateLbl || STATE_LBL[G.lang])[s][g === 'f' ? 1 : 0]), 'a.' + s, 'state'));
-    if (f.floating) parts.push(chip(esc(L.labels.floating), 'float', 'state'));
-    else if (f.down) parts.push(chip(esc(L.labels.down), 'down', 'state down'));
-    else if (f.flipped) parts.push(chip(esc(L.labels.back), 'back', 'state back'));   // an armadillo on its back: «boca arriba»
-    else if (f.dizzy > 0 && L.labels.dizzy) parts.push(chip(esc(L.labels.dizzy), 'dizzy', 'state back'));   // the giant armadillo, dizzy: «mareado» (push it now!)
-    if (f.species === 'colonel') parts.push(chip(esc(f.capeOpen ? L.labels.capeOpen : L.labels.capeShut), 'cape', 'state' + (f.capeOpen ? ' back' : '')));   // «capa cerrada» / «capa abierta»
-    if (f.shy) parts.push(chip(esc((g === 'f' && L.labelsF && L.labelsF.shy) || L.labels.shy), 'shy', 'state'));
+    parts.push(chip(quiz(zid) ? peek(adjShow(f.size, g)) : esc(adjShow(f.size, g)), zid, quiz(zid) ? 'quiz' : '', quiz(zid) ? '' : enW(zid, adjEn(f.size))));
+    for (const s of ['asleep', 'angry']) if (f.states.has(s)) parts.push(chip(esc((L.stateLbl || STATE_LBL[G.lang])[s][g === 'f' ? 1 : 0]), 'a.' + s, 'state', enW('a.' + s, adjEn(s) || s)));
+    if (f.floating) parts.push(chip(esc(L.labels.floating), 'float', 'state', enL('floating', TAG_EN.floating)));
+    else if (f.down) parts.push(chip(esc(L.labels.down), 'down', 'state down', enL('down', TAG_EN.down)));
+    else if (f.flipped) parts.push(chip(esc(L.labels.back), 'back', 'state back', enL('back', TAG_EN.back)));   // an armadillo on its back: «boca arriba»
+    else if (f.dizzy > 0 && L.labels.dizzy) parts.push(chip(esc(L.labels.dizzy), 'dizzy', 'state back', enL('dizzy', TAG_EN.dizzy)));   // the giant armadillo, dizzy: «mareado» (push it now!)
+    if (f.species === 'colonel') { const k = f.capeOpen ? 'capeOpen' : 'capeShut'; parts.push(chip(esc(L.labels[k]), 'cape', 'state' + (f.capeOpen ? ' back' : ''), enL(k, TAG_EN[k]))); }   // «capa cerrada» / «capa abierta»
+    if (f.shy) parts.push(chip(esc((g === 'f' && L.labelsF && L.labelsF.shy) || L.labels.shy), 'shy', 'state', enL('shy', TAG_EN.shy)));
     const hp = f.shy ? '' : f.maxHp > 12
       ? `<div class="bt-hpbar"><i style="width:${Math.round((100 * f.hp) / f.maxHp)}%"></i><span>${f.hp}</span></div>`
       : `<div class="bt-hp">${'<i></i>'.repeat(Math.max(0, f.hp))}${'<i class="gone"></i>'.repeat(Math.max(0, f.maxHp - f.hp))}</div>`;
@@ -954,7 +999,8 @@
     if (!pk) { UI.tagRemove(id); return; }
     const pid = 'p.' + pk, glowId = G.glow && G.glow.foe === f && !G.glow.part ? G.glow.id : null;
     const w = G.tier >= 3 && !G.L.cjk && knownWell(pid) && glowId !== pid ? UI.esc(String(showWord(pid)).charAt(0)) + '…' : UI.esc(showWord(pid));     // (a review: «i…», never a bare «?»)
-    UI.tag(id, () => new THREE.Vector3(f.hx, 0, f.hz + (f.radius || 0.4) + 0.5), pk === 'left' ? '◀ ' + w : pk === 'right' ? w + ' ▶' : '● ' + w, 'pos' + (glowId === pid ? ' glow' : ''));
+    const en = knownWell(pid) ? '' : `<span class="ce">${pk}</span>`;     // (its English under it until you know it well, like the labels)
+    UI.tag(id, () => new THREE.Vector3(f.hx, 0, f.hz + (f.radius || 0.4) + 0.5), (pk === 'left' ? '◀ ' + w : pk === 'right' ? w + ' ▶' : '● ' + w) + en, 'pos' + (glowId === pid ? ' glow' : ''));
   }
   function refreshLabels() {
     for (const f of G.foes) {
@@ -2060,6 +2106,7 @@
       // still there, unless another rung shows now. Final polish, 2026-12-11: the example the game showed, typed, got «which one?»)
       if (!G.tutorial && (G.rungFoe || G.rungDig) && UI.U && UI.U.e && UI.U.e.rung && UI.U.e.rung.innerHTML === G.rungOwn && rungStale()) rungPill();
       await maybeFood();                      // hurt, with food in the bag: the Coach teaches «come» (once)
+      await catchUpPats();                    // (saying who with an action, if it hasn't been taught yet: PAT)
       if (_.tac && _.tac.turn) await _.tac.turn();     // (a foe tells you what it's about to do: battle/tactics.js)
       if (allDone()) return 'win';            // (moves planned in the Future land at the start of your turn: battle/timebattle.js)
       const r = await askOrFlee('command');
@@ -2182,6 +2229,93 @@
     UI.toast(`${UI.esc(G.name)} learned «${UI.esc(w)}»${other ? ` (it also knows «${UI.esc(showWord(id))}»)` : ''}`, G.t);
     await wait(1.1);
   }
+  // ------------------------------------------------------------ saying who: the little grammar each action takes
+  // (playtest 2026-12-23: «跳小默默» got a B, «Better: 跳到小默默身上», and "that grammar isn't taught to the player".) Saying who
+  // takes a pattern of its own with each action: jump «跳到 … 身上» · «… に跳んで» · «Salta sobre el …» · «Pula no …» · «Spring
+  // auf den …»; hit «打 …» · «… を打って» · «Golpea al …» · «Bate no …» · «Schlag den …». It's taught right after the action
+  // (lessonVerbs), else on the first turn it could be used (catchUpPats): a card with an example on the creature in front of you,
+  // every word glossed, then you copy it (and Mimo learns the creature's name with it). A frame shows it too, but doesn't explain
+  // it, so an older save still gets the card. Until then a slip in it isn't counted (patsUntaught): a «Better» never shows it first.
+  // Kept per language in LEX: x.pat.<verb>.
+  const PAT = {
+    errs: { jump: { zh: ['link'], ja: ['ni'], es: ['prep'], pt: ['prep'], de: ['prep', 'case'] }, hit: { ja: ['wo'], es: ['prep'], pt: ['prep'], de: ['case'] } },     // (de 'case': «der» on the tag, «den» for the one you act on)
+    fixes: { jump: { ja: ['niDrop'] }, hit: { ja: ['woDrop'] } },
+    // marks: the pattern's little words as they stand in the example, and their gloss (the action and the creature's name are
+    // glossed too); mean: what it says, in English with the words in the language in «»
+    es: {
+      jump: { marks: [['sobre', 'onto'], ['el', 'the'], ['la', 'the']], mean: 'Say who after «sobre» (onto), with «el» or «la» (the). Just «¡Salta!» (jump!) and {name} picks one.' },
+      hit: { marks: [['al', 'a + el'], ['a', 'before who'], ['la', 'the']], mean: 'Who you hit takes «a» (before who), and «a» + «el» makes «al». Just «¡Golpea!» (hit!) and {name} picks one.' },
+    },
+    pt: {
+      jump: { marks: [['no', 'em + o: on the'], ['na', 'em + a: on the']], mean: 'Say who after «em» (on), joined to «o» or «a» (the): «no», «na». Just «Pula!» (jump!) and {name} picks one.' },
+      hit: { marks: [['no', 'em + o: on the'], ['na', 'em + a: on the']], mean: 'Say who after «em» (on), joined to «o» or «a» (the): «no», «na». Just «Bate!» (hit!) and {name} picks one.' },
+    },
+    de: {
+      jump: { marks: [['auf', 'onto'], ['den', 'the'], ['die', 'the'], ['das', 'the']], mean: 'Say who after «auf» (onto), with «den» for a der-word («die» and «das» stay as they are). Just «Spring!» (jump!) and {name} picks one.' },
+      hit: { marks: [['den', 'the'], ['die', 'the'], ['das', 'the']], mean: 'Say who right after «Schlag» (hit), with «den» for a der-word («die» and «das» stay as they are). Just «Schlag!» (hit!) and {name} picks one.' },
+    },
+    zh: {
+      jump: { marks: [['[到|dào]', 'to'], ['[身上|shēn shang]', 'on its body']], mean: 'Say who between «[跳|tiào] [到|dào]» (jump onto) and «[身上|shēn shang]» (on its body). Shorter: «[跳|tiào] [上|shàng] …» (jump up on …). Just «[跳|tiào] ！» (jump!) and {name} picks one.' },
+      hit: { marks: [], mean: 'Say who right after «[打|dǎ]» (hit). Just «[打|dǎ] ！» (hit!) and {name} picks one.' },
+    },
+    ja: {
+      jump: { marks: [['に', 'onto']], mean: 'Say who first, then «に» (onto), then the action. Just «[跳|と]んで ！» (jump!) and {name} picks one.' },
+      hit: { marks: [['を', 'marks who']], mean: 'Say who first, then «を» (it marks who you act on), then the action. Just «[打|う]って ！» (hit!) and {name} picks one.' },
+    },
+  };
+  const patTaught = v => !hasLEX() || !!LEX.st('x.pat.' + v).t;
+  const markPat = v => { if (!hasLEX()) return; const s = LEX.st('x.pat.' + v); if (!s.t) s.t = Date.now(); };
+  function patsUntaught(r) {
+    if (!r || !r.clauses) return;
+    let cut = false;
+    for (const c of r.clauses) {
+      const v = c.baseVerb || c.verb, E = PAT.errs[v];
+      if (!E || patTaught(v)) continue;
+      const ek = E[G.lang] || [], fk = (PAT.fixes[v] && PAT.fixes[v][G.lang]) || [], n = c.errors.length + c.fixes.length;
+      c.errors = c.errors.filter(e => !ek.includes(e.kind));
+      for (const k of fk) { const i = c.fixes.indexOf(k); if (i < 0) continue; c.fixes.splice(i, 1); const j = c.fixes.indexOf('style'); if (j >= 0) c.fixes.splice(j, 1); }     // (ja: a dropped に / を is a style note: both go)
+      if (c.errors.length + c.fixes.length !== n) cut = true;
+    }
+    if (!cut) return;
+    r.errors = r.clauses.flatMap(c => c.errors); r.fixes = r.clauses.flatMap(c => c.fixes);
+    r.recast = r.errors.length > 0 || r.fixes.length > 0 || r.clauses.some(c => c.ambiguous && !c.ambiguous.untaught);
+  }
+  // the creature to show it on: one you could name (not shy, not a boss)
+  const patFoe = () => targetable().find(f => !f.shy && !f.noAuto && !f.isBoss && f.species !== 'hushbig' && G.L.species[f.species] && G.L.species[f.species].en) || null;
+  // English with «words» in the language picked out (zh / ja through CJK)
+  const meanH = s => String(s).replace(/\{name\}/g, UI.esc(G.name)).replace(/«([^»]+)»/g, (m, w) => `<b class="tl">«${G.L.cjk && UI.cj.has(w) ? UI.cj.html(w, { cap: false }) : UI.esc(w)}»</b>`);
+  function cardBox(html, who) {
+    UI.coach(html, '', '', true, who);
+    const tok = {}; G.coachTok = tok;
+    return new Promise(res => {
+      G.coachNext = () => { if (G.coachTok !== tok) return; G.coachNext = null; G.coachTok = null; UI.coachHide(); res(); };
+      if (G.auto && G.auto.dialog) wait(0.35).then(() => { if (G.coachTok === tok && G.coachNext) G.coachNext(); });
+    });
+  }
+  async function teachPat(v, f) {
+    const T = PAT[G.lang] && PAT[G.lang][v];
+    if (!T || patTaught(v) || !knows('v.' + v)) return;
+    f = f || patFoe(); if (!f) return;
+    const L = G.L, S = L.species[f.species], nid = 'n.' + f.species, FL = window.FOE_LINES;
+    const ex = P.sayAction(L, v, f, { noun: true }), exEn = `${v === 'jump' ? 'Jump onto' : 'Hit'} the ${S.en}!`;
+    const marks = [[L.verbs[v].show, VERB_EN[v]], [S.w, S.en]].concat(T.marks).map(([w, gl]) => ({ w, gl }));
+    const exH = FL && FL.markHTML ? FL.markHTML(ex, marks) : L.cjk ? UI.cj.html(ex) : UI.esc(ex);
+    const tip0 = UI.U && UI.U.e && UI.U.e.tip && !UI.U.e.tip.hidden ? UI.U.e.tip.innerHTML : '';
+    UI.tip(null);
+    ST.shot('wide');
+    emit('teach-ok');
+    await cardBox(`<div class="fl-demo">${exH}</div><div class="fl-mean">${meanH(T.mean)}</div>`, `New · Saying who: ${VERB_EN[v]}`);
+    await askOrFlee('echo', { answer: ex, id: nid, hint: `Copy it: “${exEn}”` });
+    markPat(v);
+    if (!knows(nid)) { lexAttempt(nid, { ok: true, ms: 4000, mode: 'teach' }); if (knows(nid)) learnPop(nid); }
+    if (!G.frames.some(x => x.pat === v + '+target')) addFrame({ text: ex, pat: v + '+target' });     // (unless a frame shows it already)
+    if (tip0 && UI.U.e.tip.hidden) UI.tip(tip0);
+  }
+  // the first turn an action you know could say who, and its pattern hasn't been taught (an older save, a fight met first)
+  async function catchUpPats() {
+    if (!hasLEX() || G.plug) return;
+    for (const v of ['jump', 'hit']) if (knows('v.' + v) && !patTaught(v) && patFoe()) await teachPat(v);
+  }
   async function teachWord(id, o) {
     if (o.demo) { ST.shot('coach'); await coachWhile(o.intro, () => coachDemo(o.demo)); }
     else if (o.intro) await coachSay(o.intro, { look: o.look });
@@ -2206,6 +2340,7 @@
     ST.shot('wide');
     await foesEnter();
     await coachSay('foeIn');
+    await teachPat('jump');                  // (saying who: «跳到小默默身上», taught with the action; see PAT)
     UI.tip(`Type the action and press <kbd>Enter</kbd>. When ${UI.esc(G.name)} lands its hit, press <kbd>Space</kbd> right on the impact: PERFECT = +1 damage.`);
     let taughtHit = knows('v.hit');
     G.winLine = 'winVerbs';
@@ -2218,6 +2353,7 @@
         UI.tip(null);
         await teachWord('v.hit', { demo: 'hit', intro: 'newHit', echoKey: 'echoHit' });
         await coachSay('twoWords');
+        await teachPat('hit');
         UI.tip('Foes catch on: the exact same command twice in a row gets blocked. Mix your words up.');
       },
     });
@@ -2567,6 +2703,7 @@
     G.tier = clamp(Math.round(opts.tier || (hasLEX() ? LEX.tier() : 1)), 1, 3);
     G.pace = hasLEX() ? LEX.pace() : 1;
     G.auto = opts.auto || null;
+    G.tagEn = new Set();                        // (the labels' English shown this fight: labelHTML)
     // practice (no stakes; the focus picks the dummies and how precise a command must be) and the boss
     G.practice = !!opts.practice;
     G.focus = G.practice ? (['verbs', 'colors', 'positions', 'mixed'].includes(opts.focus) || /^tac:[A-Z][a-z]?$/.test(opts.focus || '') ? opts.focus : 'mixed') : null;   // ('tac:A' …: a battle skill's lesson, battle/tactics.js; 'tac:Gp' …: the time battles, battle/timebattle.js)

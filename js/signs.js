@@ -98,14 +98,20 @@ const SIGNS = (() => {
     const ok = cjkOn() ? CJK.say(text, lang()) : Sound.say(text, lang());       // (zh / ja: in characters, with a zh-CN / ja-JP voice)
     if (!ok && typeof UI !== 'undefined' && UI.toast) UI.toast('No voice for this language is installed on this PC');
   }
+  // zh / ja: a line that's a place's or a person's name shows its English and how the name is built without asking (names.js; the
+  // playtest, 2026-12-23: «signs don't show an English translation, like for towns… the names have some type of meaning… just give
+  // that at least»). The rest of a sign keeps its English on request.
+  const nameOf = L => (cjkOn() && typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.find(String(L.text).replace(/[←→↑↓]/g, ' ').trim(), lang()) : null);
   function lineHTML(L, i) {
-    const t = String(L.text), hush = new Set(L.hush || []), cj = cjkOn() && CJK.hasCJK(t);
+    const t = String(L.text), hush = new Set(L.hush || []), cj = cjkOn() && CJK.hasCJK(t), nm = nameOf(L);
     if (cj) CJK.seen(t, { lang: lang() });            // (reading a sign counts for its characters)
     const word = cj ? CJK.html(t, { lang: lang() }) : hush.size ? t.split('').map((ch, k) => (hush.has(k) && ch !== ' ' ? `<span class="sg-hush">${esc(ch)}</span>` : esc(ch))).join('') : esc(t);
     const lk = L.look || {}, style = `--face:${lk.face || PAPER};--edge:${lk.edge || '#8a5f3e'};--ink2:${lk.ink || INK}`;
-    return `<div class="sg-row"><div class="sg-top"><div class="sg-board${(cj ? CJK.len(t, { lang: lang() }) : t.length) > 20 ? ' sm' : ''}" style="${style}">${word}</div>`
+    const how = nm ? String(NAMEBOOK.tip(t, lang()) || '').replace(/^[^·]*·\s*/, '') : '';
+    if (nm) NAMEBOOK.met([nm.en]);                   // (the card says it all: no name card on top of it)
+    return `<div class="sg-row${nm ? ' sg-name' : ''}"><div class="sg-top"><div class="sg-board${(cj ? CJK.len(t, { lang: lang() }) : t.length) > 20 ? ' sm' : ''}" style="${style}">${word}</div>`
       + (sayOf(L) ? `<button class="sg-say" data-i="${i}" title="Hear it">🔊</button>` : '<span class="sg-nosay"></span>') + '</div>'
-      + `<div class="sg-en">${esc(L.en || '')}</div></div>`;        // (always three cells: a long board lines them up in a grid)
+      + `<div class="sg-en">${esc(L.en || (nm ? NAMEBOOK.en(t, lang()) : ''))}${how ? `<span class="sg-how">${esc(how)}</span>` : ''}</div></div>`;        // (always three cells: a long board lines them up in a grid)
   }
   // E (or Enter, Space, Esc, a click) closes it; the 🔊 buttons, or Q, read it out; EN, or T, shows the English. The keys are
   // caught before the game sees them, so the E that closes the card can't open it again.
@@ -139,7 +145,7 @@ const SIGNS = (() => {
     el.innerHTML = (card.tag ? `<div class="tag">${esc(card.tag)}</div>` : '') + `<div class="sg-list">${lines.map(lineHTML).join('')}</div>`
       + (note ? `<div class="note">${note}</div>` : '')
       + `<div class="sub"><b>${esc(keyName('interact') || 'E')}</b> to close · 🔊 or <b>${esc(keyName('look') || 'Q')}</b> to hear it`
-      + (lines.some(L => L.en) ? ` · <button type="button" class="sg-enb" title="The English (T)">EN</button>` : '') + '</div>';
+      + (lines.some(L => L.en && !nameOf(L)) ? ` · <button type="button" class="sg-enb" title="The English (T)">EN</button>` : '') + '</div>';
     // (a long board: smaller rows in a grid, so it fits; with long lines too, a wider card, and the lines wrap)
     const lenOf = t => (cjkOn() && CJK.hasCJK(String(t)) ? CJK.len(String(t), { lang: lang() }) : String(t).length);
     const compact = lines.length > 4, wide = compact && lines.some(L => lenOf(L.text) > 24);

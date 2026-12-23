@@ -1,7 +1,7 @@
 'use strict';
 // The little map in the top-right corner. The user asked to "add a mini-map, take inspiration from lantern delve's
 // mini-map as a reference point. although I don't think we should have fast travel": so it's a guide, not a
-// teleporter, and clicking it does nothing.
+// teleporter. Clicking it opens the full map (worldmap.js), a guide too.
 //
 // Like Lantern Delve's (web/js/game/minimap.js there): a paper card with a thick ink outline and a soft shadow, the
 // area's name on a colored tab ("The Quiet Forest", "Alba", "The Windmill Hills"…), and in it a close-up of the land
@@ -23,8 +23,9 @@
 //   MINIMAP.visible        get/set, a switch for scripts. The card shows only while this is on AND the saved setting
 //                          KEYS.opts.minimap (core.js, Settings) isn't false; when it's hidden the chips go back up
 //   MINIMAP.rebuild()      draws the land again (after a region opens or the map changes)
-//   MINIMAP.areaAt(x, z)   the area's { id, name, color } at a spot
+//   MINIMAP.areaAt(x, z, today)   the area's { id, name, color } at a spot (today: today's, whatever room or world you're in)
 //   MINIMAP.stats()        build and frame timings, for tests
+//   MINIMAP.land · art · placeMarks(dpr)   for the full map (worldmap.js): the land's picture, the markers' drawings, the places
 // Reads WORLD (world.js, with its water helpers), and KEYS, TOWN, MOLINAR, LAKE, QUESTS, MILL, INTERIORS, CORN and
 // ACTORS when they're loaded. From the game: sim (you, Mimo, npcs), cam (yaw, override), state, journalOpen, indoors(),
 // town / molinar / lake (people, landmarks, objects) and foeMarks() → [{ x, z, alert }].
@@ -153,12 +154,14 @@ const MINIMAP = (() => {
   }
 
   // ---------------------------------------------------------------- which area you're in (the name on the tab)
-  function areaAt(x, z) {
+  function areaAt(x, z, today) {     // (today: today's area, whatever room or world you're in; the full map's names, worldmap.js)
     const L = WORLD.L;
-    { const rm = ownRoom(); if (rm && rm.areaAt) { const a = rm.areaAt(x, z); if (a) return a; } }     // (a room with a map of its own: Meridiana, js/ch5/mer_city.js)
-    if (typeof PAST !== 'undefined' && PAST.areaAt) { const a = PAST.areaAt(x, z); if (a) return a; }     // (the Past: Alba and the Old Quarter, long ago)
-    if (typeof FUTURE !== 'undefined' && FUTURE.areaAt) { const a = FUTURE.areaAt(x, z); if (a) return a; }     // (the Future: Alba tomorrow)
-    if (typeof TIME !== 'undefined' && TIME.areaAt) { const a = TIME.areaAt(x, z); if (a) return a; }     // (another region's Past or Future, time.js)
+    if (!today) {
+      { const rm = ownRoom(); if (rm && rm.areaAt) { const a = rm.areaAt(x, z); if (a) return a; } }     // (a room with a map of its own: Meridiana, js/ch5/mer_city.js)
+      if (typeof PAST !== 'undefined' && PAST.areaAt) { const a = PAST.areaAt(x, z); if (a) return a; }     // (the Past: Alba and the Old Quarter, long ago)
+      if (typeof FUTURE !== 'undefined' && FUTURE.areaAt) { const a = FUTURE.areaAt(x, z); if (a) return a; }     // (the Future: Alba tomorrow)
+      if (typeof TIME !== 'undefined' && TIME.areaAt) { const a = TIME.areaAt(x, z); if (a) return a; }     // (another region's Past or Future, time.js)
+    }
     const fm = L.farm;        // the corn maze's field (first: its north edge runs close to Alba's south gate)
     if (fm && x > fm.x0 && x < fm.x1 && z < fm.z0 && z > fm.z1) return AREAS.maze;
     if (typeof MARSH !== 'undefined' && MARSH.areaAt) { const a = MARSH.areaAt(x, z); if (a) return a; }     // (past the old north road's gate: the Gray Marsh, Candil, the Drowned Chapel, the Old Tower)
@@ -820,6 +823,21 @@ body.on-title #minimap, body.in-battle #minimap { display: none !important; }
     }
     return (doors = out);
   }
+  // The places the card marks that stay put, all of them (the full map, worldmap.js, shows the ones where you've been): the
+  // doors, the modules' places (the same list draw() goes through), READ's, the time cracks. → [{ x, z, img, door }]
+  const PLACES = () => [typeof SCHOOL !== 'undefined' && SCHOOL, typeof GRANDMA !== 'undefined' && GRANDMA, typeof ANIME !== 'undefined' && ANIME,
+    typeof MUERTOS !== 'undefined' && MUERTOS, typeof LUCHA !== 'undefined' && LUCHA, typeof MATSURI !== 'undefined' && MATSURI, typeof SHOGI !== 'undefined' && SHOGI,
+    typeof CARNAVAL !== 'undefined' && CARNAVAL, typeof LISTENER !== 'undefined' && LISTENER, typeof FAMILIA !== 'undefined' && FAMILIA,
+    typeof WEIHNACHT !== 'undefined' && WEIHNACHT, typeof DOENER !== 'undefined' && DOENER, typeof ACADEMY !== 'undefined' && ACADEMY, typeof TOWNHALL !== 'undefined' && TOWNHALL];
+  function placeMarks(dpr) {
+    const out = [], ok = m => m && m.img && isFinite(m.x) && isFinite(m.z);
+    try { for (const d of doorsNow()) out.push({ x: d.x, z: d.z, img: doorSprite(dpr, !!d.locked), door: true }); } catch (e) { warnOnce('placeMarks doors', e); }
+    for (const M of PLACES()) { if (M && M.mapMark) { try { const m = M.mapMark(dpr); if (ok(m)) out.push(m); } catch (e) { warnOnce('placeMarks mark', e); } } }
+    for (const M of [typeof READ !== 'undefined' && READ, typeof TIME !== 'undefined' && TIME]) {
+      if (M && M.mapMarks) { try { for (const m of M.mapMarks(dpr) || []) if (ok(m)) out.push(m); } catch (e) { warnOnce('placeMarks marks', e); } }
+    }
+    return out;
+  }
 
   // a room with a map of its own (Meridiana, js/ch5/mer_city.js: each district's picture): room.ownMap() → { cv, X0, Z0, K, bg } or
   // null; room.mapMarks(dpr) → [{ x, z, img }]; room.mapDots() → [{ x, z, kind: 'folk' | 'story' | 'foe', alert }]
@@ -1097,6 +1115,10 @@ body.on-title #minimap, body.in-battle #minimap { display: none !important; }
     set visible(v) { visible = !!v; if (G && root && !visible) { setBody(false); setCard(false); } },
     get canvas() { return cv; },
     get landCanvas() { return land ? land.cv : null; },
+    // (for the full map, worldmap.js: the land's picture and where it sits, the markers' drawings, the places)
+    get land() { return land ? { cv: land.cv, X0: land.X0, Z0: land.Z0, K, W: land.W, H: land.H } : null; },
+    art: { youBadge, pin, doorSprite, dotOf },
+    placeMarks,
     resetStats() { timing.n = 0; timing.i = 0; timing.max = 0; },
   };
 })();

@@ -456,7 +456,8 @@ const LINES = {
 function line(key, lang, tier) {
   const L = LINES[key]; if (!L) return { text: key, en: '', weave: '' };
   // zh/ja never borrow the Spanish (CJK.md): with no line in the language, text is '' and callers weave the English
-  const arr = L[lang] || (lang === 'zh' || lang === 'ja' ? [] : L.es), en = L.en || [];
+  // (en_zh / en_ja: a line's English for that language alone, when it names something as written there: Bruno's two names)
+  const arr = L[lang] || (lang === 'zh' || lang === 'ja' ? [] : L.es), en = L['en_' + lang] || L.en || [];
   const i = Math.max(0, Math.min(arr.length, Math.max(1, tier)) - 1);
   return { text: arr[i] || '', en: en[Math.min(en.length - 1, i)] || '', weave: en[en.length - 1] || '' };
 }

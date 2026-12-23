@@ -12,8 +12,10 @@
 //   addSource(x) feeds the dictionary (strings, arrays, objects with zh / ja fields) · candidates(raw) (the IME's list)
 //   seen(src) · used(typed, expected) · known(ch) · learn(chars) (the script school) · mastery(ch) · stats() · THRESH
 //   validate(src) → [problems] · validateAll() · attachIME(input) · font(l) · say(src) · pick(T, l, fb) · text(T, l, fb)
-// The character gimmick (chars mode): a character's reading shows as ruby until it's known. Known = read in THRESH lines
-// and typed or picked right THRESH times (Han: 6 lines and 3 times; kana: 4 and 2), or learned at the script school.
+// The character gimmick (chars mode): a character's reading shows as ruby over it the first SHOW lines you read it in (the
+// reading help 'fade', the default since 2026-12-23; 'known': until it's known; 'hover': never), and a peek brings it back.
+// Known = read in THRESH lines and typed or picked right THRESH times (Han: 6 lines and 3 times; kana: 4 and 2), or learned
+// at the script school. help() · setHelp(h) · bare(ch) · peek(chars) · peekAt(src, o, at) (HEAR's hover).
 
 const CJK = (() => {
   const isCJK = l => l === 'zh' || l === 'ja';
@@ -32,6 +34,21 @@ const CJK = (() => {
   }
   const bind = game => { G = game; };
   const onChange = fn => { listeners.push(fn); };
+  // The reading help (character mode; Settings · Writing; saved as state.readHelp). The playtest, 2026-12-23: «i feel like
+  // im learning the pronunciation and just typing it rather than learning the characters and reading them».
+  //   'fade' (the default): a character's reading shows over it the first SHOW times you read it, then it's bare. Rest the
+  //     pointer on a bare word to peek (js/hear.js): its readings come back over it for the next PEEK_LINES lines it's in.
+  //     The IME makes you read too: practice(), below.
+  //   'known': the first way. Readings until a character is known; the IME shows readings and meanings, Space takes the first.
+  //   'hover': no readings over characters at all; rest the pointer on a word to peek.
+  const HELPS = ['fade', 'known', 'hover'];
+  let testHelp = null;
+  function help() { const h = (G && G.state && G.state.readHelp) || testHelp; return HELPS.includes(h) ? h : 'fade'; }
+  function setHelp(h) {
+    if (!HELPS.includes(h)) return;
+    if (G && G.state) { G.state.readHelp = h; testHelp = null; } else testHelp = h;
+    for (const f of listeners) { try { f(mode()); } catch (e) { console.error('[cjk]', e); } }
+  }
 
   // ---------------------------------------------------------------- characters
   const isHan = c => /[㐀-䶿一-鿿豈-﫿々-〇]/.test(c);
@@ -557,7 +574,7 @@ const CJK = (() => {
       // (R3) a line that starts with a particle («って言った», «と言って») carries on from before: no capital (not «Tte itta»)
       if (capNext && l === 'ja' && t.segs && NOCAP_JA.has(t.s)) { capNext = false; }
       else if (capNext && !closeP && !openP && LETTER.test(text)) { text = text.replace(LETTER, c => c.toUpperCase()); capNext = false; }
-      U.push({ t: text, rt: '', ch: [], w: t.w || null, cjk: false, sp: U.length > 0 && !closeP && !prevOpen, cost: text.length, name, ws: t.segs ? { say: sayOf(t, l) } : null });
+      U.push({ t: text, rt: '', ch: [], w: t.w || null, cjk: false, sp: U.length > 0 && !closeP && !prevOpen, cost: text.length, name, ws: t.segs ? { say: sayOf(t, l), s: t.s } : null });
       prevOpen = openP;
       if (sentences && /[.!?]["”]?$/.test(text)) capNext = true;
     }
@@ -565,10 +582,10 @@ const CJK = (() => {
   }
   function charUnits(toks, l, o) {
     const U = [], ruby = o.ruby === undefined ? true : o.ruby;
-    const furi = k => ([...k].every(c => c === 'ー' || known(c, l)) ? k : romaji(k, { bounds: splitAt(k) }));      // (furigana in kana once you know those kana)
+    const furi = k => ([...k].every(c => c === 'ー' || bare(c, l)) ? k : romaji(k, { bounds: splitAt(k) }));      // (furigana in kana once you read those kana bare)
     let ws = null;
     const push = (t, reading, ch, w) => {
-      const need = ruby === 'always' || (ruby && !ch.every(c => known(c, l))), fade = !!ruby && !need && ch.some(c => fading(c, l));
+      const need = ruby === 'always' || (ruby && !ch.every(c => bare(c, l))), fade = !!ruby && !need && ch.some(c => fading(c, l));
       U.push({ t, rt: reading && (need || fade) ? reading : '', fade, ch, w: w || null, cjk: true, sp: false, cost: 2 * [...t].length, ws });
     };
     let prevLatin = false, prevTok = null;
@@ -579,7 +596,7 @@ const CJK = (() => {
       if (t.kind === 'punct') { U.push({ t: t.s, rt: '', ch: [], w, cjk: true, sp: false, cost: 1 }); prevTok = t; continue; }
       if (!t.segs) continue;
       // (a spaced-off 们 is said with its word, as pinyin mode writes it: 孩子们, not 们 on its own)
-      if (l === 'zh' && t.s === '们' && ws && prevTok && prevTok.segs) ws.say += t.s; else ws = { say: sayOf(t, l) };
+      if (l === 'zh' && t.s === '们' && ws && prevTok && prevTok.segs) ws.say += t.s; else ws = { say: sayOf(t, l), s: t.s };
       prevTok = t;
       if (l === 'zh') { for (const c of zhChars(t)) push(c.s, c.r ? pyJoin(c.r.split(' ')) : '', [...c.s].filter(isHan), w); continue; }
       const segs = jaSegs(t), wa = !!WA_WORDS[segs.map(g => g.k || g.s).join('')];      // (こんにちは: its は reads wa)
@@ -600,15 +617,22 @@ const CJK = (() => {
   }
   // HTML for the mode: <ruby> over characters you don't know yet (o.ruby 'always': over all of them, false: none), the
   // woven words of slots in <span class="w">, the whole in <span class="cjk …" lang="zh-Hans" …>. o.n reveals that much.
+  // (a person's or a place's name in it, 布鲁诺, 磨坊镇: <span class="nm"> with how the name is built as its hover, js/names.js;
+  // o.names: false for none. The playtest, 2026-12-23: «Bruno's name shows in Chinese but he calls himself Bruno»)
   function html(src, o = {}) {
     if (plainish(src)) return escH(String(src == null ? '' : src).slice(0, o.n === undefined ? undefined : Math.max(0, o.n)));
     const { l, m, U } = units(src, o);
-    let out = '', left = o.n === undefined ? Infinity : o.n, wOpen = null, rubies = 0;
+    let out = '', left = o.n === undefined ? Infinity : o.n, wOpen = null, nOpen = null, rubies = 0;
+    const nmOn = o.names !== false && typeof NAMEBOOK !== 'undefined' && !!NAMEBOOK.tipOf;
     for (const u of U) {
       if (left <= 0) break;
       if (u.w !== wOpen && wOpen) { out += '</span>'; wOpen = null; }
+      let nw = null;
+      if (nmOn && !u.w && u.ws) { if (u.ws.nm === undefined) u.ws.nm = NAMEBOOK.tipOf(u.ws.s, l) || ''; if (u.ws.nm) nw = u.ws; }
+      if (nOpen && nw !== nOpen) { out += '</span>'; nOpen = null; }
       if (u.sp) { out += ' '; if (--left <= 0) break; }
       if (u.w && u.w !== wOpen) { out += `<span class="w" data-en="${escH(u.w.en)}">`; wOpen = u.w; }
+      if (nw && nw !== nOpen) { out += `<span class="nm" data-en="${escH(nw.nm)}">`; nOpen = nw; }
       const vis = u.cjk ? u.t : u.t.slice(0, Math.max(0, left));
       left -= u.cost;
       let body = escH(vis);
@@ -616,6 +640,7 @@ const CJK = (() => {
       out += body;
     }
     if (wOpen) out += '</span>';
+    if (nOpen) out += '</span>';
     return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}${o.cls ? ' ' + o.cls : ''}" lang="${LANGTAG[l][m]}" data-k="${keep(src)}">${out}</span>`;
   }
   // (HEAR: the last 800 lines html() drew, by number; the same line keeps its number)
@@ -653,6 +678,30 @@ const CJK = (() => {
     for (let i = a; i <= b; i++) if (U[i].ws && said[said.length - 1] !== U[i].ws) said.push(U[i].ws);
     const say = said.map(x => x.say).join('');
     return say ? { say, from: start[a], to: start[b] + U[b].t.length, l, id: u.w ? u.w.id : null } : null;
+  }
+  // HEAR's peek: the word at a visible offset of a line in character mode, when some of its characters show bare (the
+  // reading help). → { s (its characters), r (how it reads: pinyin; kana and rōmaji), en (what it means, when the game
+  // knows), ch (its characters, for peek()), from, to, l } or null
+  function peekAt(src, o, at) {
+    const w = wordAt(src, o, at);
+    if (!w || (o.mode || mode(w.l)) !== 'chars') return null;
+    const { l, U } = units(src, Object.assign({}, o, { mode: 'chars', ruby: 'always', register: false, expose: false }));
+    let pos = 0, s = '', en = '';
+    const ch = [], rts = [];
+    for (const u of U) {
+      if (u.sp) pos++;
+      const a = pos;
+      pos += u.t.length;
+      if (pos <= w.from || a >= w.to || !u.cjk) continue;
+      s += u.t; ch.push(...u.ch);
+      if (u.rt) rts.push(u.rt);
+      if (!en && u.w && u.w.en) en = u.w.en;
+    }
+    if (!ch.length || !ch.some(c => bare(c, l))) return null;
+    ensure();
+    const r = l === 'zh' ? pyJoin(rts.join(' ').split(/\s+/).filter(Boolean))
+      : ([...s].some(isHan) ? toHira(w.say) + ' · ' : '') + romaji(toHira(w.say));
+    return { s, r, en: en || D[l].en.get(s) || '', ch, from: w.from, to: w.to, l };
   }
   function plain(src, o = {}) {
     if (plainish(src)) return String(src == null ? '' : src);
@@ -1322,18 +1371,38 @@ const CJK = (() => {
   // Per language, per character: { r: lines it was read in, u: times typed or picked right, k: known, l: learned at the
   // script school }. Saved with LEX (toJSON / fromJSON). A reading fades out the moment its character becomes known.
   const THRESH = { han: { read: 6, used: 3 }, kana: { read: 4, used: 2 } };
+  const SHOW = { han: 3, kana: 3 }, PEEK_LINES = 2;          // (the reading help 'fade': lines a reading shows in; lines a peek brings it back for)
   let MS = { zh: {}, ja: {} };
   const fadeAt = new Map();
   const tracked = (c, l) => (l === 'zh' ? isHan(c) : isHan(c) || (isKana(c) && c !== 'ー'));
   const rec = (l, c) => { const T = MS[l] || (MS[l] = {}); return T[c] || (T[c] = { r: 0, u: 0 }); };
   function known(c, l) { const s = (MS[l || lang()] || {})[c]; return !!(s && (s.k || s.l)); }
   function fading(c, l) { const t = fadeAt.get(l + c); return !!t && Date.now() - t < 6000; }
+  // its reading doesn't show over it any more (character mode, the reading help): known, or read SHOW times ('fade'), or
+  // always ('hover'). A peek brings it back for a few lines (s.sh: lines left; s.pk: peeks so far).
+  function bare(c, l) {
+    l = l || lang();
+    const s = (MS[l] || {})[c], h = help();
+    if (s && s.sh > 0) return false;
+    if (s && (s.k || s.l)) return true;
+    if (h === 'hover') return true;
+    return h === 'fade' && !!s && s.r >= (isHan(c) ? SHOW.han : SHOW.kana);
+  }
+  // you rested the pointer on bare characters to see how they read (HEAR): their readings come back for the next lines
+  function peek(list, l) {
+    l = l || lang();
+    const out = [];
+    for (const c of listOf(list)) if (tracked(c, l) && bare(c, l)) { const s = rec(l, c); s.sh = PEEK_LINES; s.pk = (s.pk || 0) + 1; out.push(c); }
+    return out;
+  }
   function promote(l, c, s) {
     const T = isHan(c) ? THRESH.han : THRESH.kana;
     if (s.k || s.r < T.read || s.u < T.used) return false;
-    s.k = 1; fadeAt.set(l + c, Date.now());
+    s.k = 1;
     return true;
   }
+  // (a reading that was showing and isn't any more fades out over a few seconds instead of vanishing)
+  const faded = (l, c, was) => { if (!was && bare(c, l)) fadeAt.set(l + c, Date.now()); };
   const listOf = x => [...String(Array.isArray(x) ? x.join('') : x == null ? '' : x)];
   // A line was read (character mode only): each character shown in it counts once. Returns those that just became known.
   function seen(src, o = {}) {
@@ -1341,7 +1410,7 @@ const CJK = (() => {
     if (!isCJK(l) || src == null || (mode(l) !== 'chars' && !o.force)) return [];
     const set = new Set(), now = [];
     for (const u of units(src, { lang: l, mode: 'chars', ruby: false }).U) u.ch.forEach(c => { if (tracked(c, l)) set.add(c); });
-    for (const c of set) { const s = rec(l, c); s.r++; if (promote(l, c, s)) now.push(c); }
+    for (const c of set) { const s = rec(l, c), was = bare(c, l); s.r++; if (s.sh > 0) s.sh--; if (promote(l, c, s)) now.push(c); faded(l, c, was); }
     return now;
   }
   // An answer was right: credit the characters typed or picked (only those in the expected word or its reading, when
@@ -1360,14 +1429,14 @@ const CJK = (() => {
       set = new Set([...set].filter(c => ok.has(c)));
     }
     const now = [];
-    for (const c of set) { const s = rec(l, c); s.u++; if (promote(l, c, s)) now.push(c); }
+    for (const c of set) { const s = rec(l, c), was = bare(c, l); s.u++; if (promote(l, c, s)) now.push(c); faded(l, c, was); }
     return now;
   }
   // the script school: learn characters on purpose (known from then on), or take them back
   function learn(list, l) {
     l = l || lang();
     const out = [];
-    for (const c of listOf(list)) if (tracked(c, l)) { const s = rec(l, c); if (!s.l) { s.l = 1; out.push(c); fadeAt.set(l + c, Date.now()); } }
+    for (const c of listOf(list)) if (tracked(c, l)) { const s = rec(l, c); if (!s.l) { const was = bare(c, l); s.l = 1; out.push(c); faded(l, c, was); } }
     return out;
   }
   function forget(list, l) { l = l || lang(); for (const c of listOf(list)) { const s = (MS[l] || {})[c]; if (s) { s.k = 0; s.l = 0; } } }
@@ -1476,23 +1545,23 @@ const CJK = (() => {
   function candidates(raw, l) {
     l = l || lang(); ensure();
     const out = [], have = new Set();
-    const add = (s, rest = '') => { const k = s + '|' + rest; if (!s || have.has(k)) return; have.add(k); out.push({ s, r: readingOf(s, l), en: D[l].en.get(s) || '', rest }); };
+    const add = (s, rest = '', ex = false) => { const k = s + '|' + rest; if (!s || have.has(k)) return; have.add(k); out.push({ s, r: readingOf(s, l), en: D[l].en.get(s) || '', rest, ex }); };
     if (l === 'zh') {
       const key = toneless(raw);
       if (!key) return out;
       const exact = byFreq(D.zh.keys.get(key), 'zh');
-      if (!exact.length) add(convert(key, 'zh'));
-      exact.forEach(s => add(s));
+      if (!exact.length) add(convert(key, 'zh'), '', true);
+      exact.forEach(s => add(s, '', true));
       if (key.length >= 2) { const more = []; for (const [k, set] of D.zh.keys) if (k.length > key.length && k.startsWith(key)) more.push(...set); byFreq(more, 'zh').slice(0, 6).forEach(s => add(s)); }
       for (let k = key.length - 1; k >= 1 && out.length < 27; k--) byFreq(D.zh.keys.get(key.slice(0, k)), 'zh').slice(0, 4).forEach(s => add(s, restAfter(raw, k)));
       return out.slice(0, 27);
     }
     const kana = toKana(raw, { final: true });
     if (!kana) return out;
-    byFreq(D.ja.keys.get(canonKana(kana)), 'ja').forEach(s => add(s));
-    if (/[td][iu]/i.test(raw)) byFreq(D.ja.keys.get('\u0001' + canonKana(kana)), 'ja').forEach(s => add(s));      // (a ティ word typed «ti»: extK)
+    byFreq(D.ja.keys.get(canonKana(kana)), 'ja').forEach(s => add(s, '', true));
+    if (/[td][iu]/i.test(raw)) byFreq(D.ja.keys.get('\u0001' + canonKana(kana)), 'ja').forEach(s => add(s, '', true));      // (a ティ word typed «ti»: extK)
     const sent = convert(kana, 'ja');
-    if (sent && sent !== kana) add(sent);
+    if (sent && sent !== kana) add(sent, '', true);
     add(kana); add(toKata(kana));
     for (let k = kana.length - 1; k >= 1 && out.length < 27; k--) {
       const rest = rawRest(raw, kana.slice(0, k));
@@ -1539,16 +1608,17 @@ const CJK = (() => {
         case '-': if (l === 'ja') { eat(); c.raw += '-'; c.open = false; update(); return; } break;
         case 'Backspace': eat(); c.raw = c.raw.slice(0, -1); c.open = false; c.sel = 0; if (c.raw) update(); else cancel(); return;
         case 'Escape': eat(); if (c.open) { c.open = false; update(true); } else cancel(); return;
-        case 'Enter': eat(); if (l === 'zh' ? list.length : c.open) pick(c.sel); else finish(); return;
-        case ' ': eat(); if (l === 'zh') { if (list.length) pick(c.sel); else finish(); } else move(c.open ? 1 : 0); return;
+        case 'Enter': eat(); if (l === 'zh' ? list.length : c.open) { if (c.sel < 0) nudge(); else pick(c.sel); } else finish(); return;
+        case ' ': eat(); if (l === 'zh') { if (!list.length) finish(); else if (c.sel < 0) nudge(); else pick(c.sel); } else move(c.open ? 1 : 0); return;
         case 'Tab': eat(); move(e.shiftKey ? -1 : 1); return;
         case 'ArrowDown': case 'ArrowRight': eat(); move(1); return;
         case 'ArrowUp': case 'ArrowLeft': eat(); move(-1); return;
         case 'PageDown': eat(); move(9); return;
         case 'PageUp': eat(); move(-9); return;
       }
-      if (/^[1-9]$/.test(k) && (l === 'zh' || c.open) && list.length) { eat(); pick(Math.floor(c.sel / 9) * 9 + (+k) - 1); return; }
+      if (/^[1-9]$/.test(k) && (l === 'zh' || c.open) && list.length) { eat(); pick(Math.max(0, Math.floor(c.sel / 9) * 9) + (+k) - 1); return; }
       if (!FW[l][k] && !/^[0-9]$/.test(k)) { eat(); return; }          // (other keys do nothing while composing)
+      if (l === 'zh' && list.length && c.sel < 0) { eat(); nudge(); return; }      // (a practice list: pick first)
       if (l === 'zh' && list.length) pick(c.sel); else finish();       // (punctuation and digits: commit first, then type them)
     }
     if (FW[l][k]) { eat(); insert(el, FW[l][k]); }
@@ -1556,7 +1626,7 @@ const CJK = (() => {
   function begin(el) {
     const a = el.selectionStart == null ? el.value.length : el.selectionStart, b = el.selectionEnd == null ? a : el.selectionEnd;
     if (b > a) el.value = el.value.slice(0, a) + el.value.slice(b);
-    IME.c = { el, start: a, len: 0, raw: '', list: [], sel: 0, open: false };
+    IME.c = { el, start: a, len: 0, raw: '', list: [], sel: 0, open: false, pq: 0, miss: null, salt: Math.random().toString(36).slice(2, 8) };
   }
   const fire = el => { IME.self = true; try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { IME.self = false; } };
   function put(c, text) {
@@ -1575,7 +1645,7 @@ const CJK = (() => {
   function update(keep) {
     const c = IME.c, l = lang();
     if (!c) return;
-    if (!keep) c.list = candidates(c.raw, l);
+    if (!keep) { c.list = candidates(c.raw, l); c.miss = null; c.nudged = false; practice(c, l); }
     const sel = c.list[c.sel];
     put(c, l === 'zh' ? c.raw : c.open && sel ? sel.s + toKana(sel.rest || '') : toKana(c.raw));
     drawBox();
@@ -1583,18 +1653,72 @@ const CJK = (() => {
   function move(d) {
     const c = IME.c, n = c ? (c.list || []).length : 0;
     if (!n) return;
-    if (lang() === 'ja' && !c.open) { c.open = true; c.sel = 0; } else c.sel = ((c.sel + d) % n + n) % n;
+    if (lang() === 'ja' && !c.open) { c.open = true; c.sel = c.pq ? -1 : 0; }
+    else c.sel = c.sel < 0 ? (d > 0 ? 0 : n - 1) : ((c.sel + d) % n + n) % n;
     update(true);
   }
   function pick(i) {
     const c = IME.c, x = c && (c.list || [])[i];
     if (!x) return;
+    if (x.dis) {            // (a look-alike: it says what it is instead of going in)
+      x.no = true; c.miss = x; c.sel = -1;
+      try { if (typeof Sound !== 'undefined' && Sound.play) Sound.play('wrong'); } catch (e) { /* (no sound) */ }
+      update(true); return;
+    }
     put(c, x.s);
     if (x.rest) { Object.assign(c, { start: c.start + x.s.length, len: 0, raw: x.rest, open: false, sel: 0 }); update(); } else end();
   }
   function finish() { const c = IME.c; if (!c) return; if (lang() === 'ja' && !c.open) put(c, toKana(c.raw, { final: true })); end(); }
   function cancel() { const c = IME.c; if (c) put(c, ''); end(); }
   function end() { IME.c = null; if (IME.box) IME.box.style.display = 'none'; }
+  // Space / Enter with nothing picked yet (a practice list): the box shakes and says so
+  function nudge() {
+    const c = IME.c;
+    if (!c) return;
+    c.nudged = true; drawBox();
+    const b = IME.box;
+    if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
+  }
+  // The reading help ('fade', 'hover'): picking the characters is reading them. When the letters read as a word you've met
+  // whose characters you don't know yet, the words read that way (up to 4, the ones you've met first; a real word or two
+  // that looks alike when there are fewer than 3) come first, in an order of their own and bare: nothing is highlighted, so
+  // Space and Enter wait for your pick, and a hover shows how one reads. A look-alike picked says what it is instead of going
+  // in. A word you know: the list as it always was (Space takes the first). A word you've never met: readings and meanings.
+  const metC = (ch, l) => { const m = (MS[l] || {})[ch]; return !!m && (m.r > 0 || m.u > 0 || !!m.k || !!m.l); };
+  const hanOf = (s, l) => [...s].filter(ch => tracked(ch, l) && isHan(ch));
+  const metW = (s, l) => { const cs = hanOf(s, l); return cs.length > 0 && cs.every(ch => metC(ch, l)); };
+  const knownW = (s, l) => { const cs = hanOf(s, l); return cs.length > 0 && cs.every(ch => known(ch, l)); };
+  function seeded(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+  function lookAlikes(x, l, n, skip) {
+    const want = [...x.s], key = keyOf(l, D[l].words.has(x.s) ? D[l].words.get(x.s).r : x.r), out = [];
+    for (const [w, e] of D[l].words) {
+      const ws = [...w];
+      if (ws.length !== want.length || skip.has(w) || !ws.every(ch => isHan(ch) || (l === 'ja' && isKana(ch))) || !ws.some(ch => isHan(ch))) continue;
+      if (keyOf(l, e.r) === key) continue;
+      const same = ws.reduce((a, ch, i) => a + (ch === want[i] ? 1 : 0), 0);
+      if (want.length > 1 && !same) continue;
+      out.push({ w, score: same * 4 + (metW(w, l) ? 3 : 0) + Math.min(2, e.n / 10) });
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out.slice(0, n).map(o => ({ s: o.w, r: readingOf(o.w, l), en: D[l].en.get(o.w) || '', rest: '', ex: false, dis: true }));
+  }
+  function practice(c, l) {
+    c.pq = 0;
+    const list = c.list || [];
+    if (help() === 'known' || !list.length) return;
+    const ex = list.filter(x => x.ex && !x.rest && hanOf(x.s, l).length);
+    const target = ex.find(x => metW(x.s, l));
+    if (!target) return;
+    if (knownW(target.s, l)) { if (target !== list[0]) c.list = [target].concat(list.filter(x => x !== target)); return; }     // (a word you know: first, Space takes it)
+    let group = ex.filter(x => metW(x.s, l)).concat(ex.filter(x => !metW(x.s, l))).slice(0, 4);
+    if (group.length < 3) group = group.concat(lookAlikes(target, l, 3 - group.length, new Set(list.map(x => x.s))));
+    if (group.length < 2) return;
+    const rnd = seeded(l + c.raw + (c.salt || ''));          // (its own order each time you type a word, steady while you do)
+    for (let i = group.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [group[i], group[j]] = [group[j], group[i]]; }
+    c.list = group.concat(list.filter(x => !group.includes(x)));
+    c.pq = group.length;
+    c.sel = l === 'zh' || c.open ? -1 : 0;
+  }
   // the candidate box, just above the text box (below it when there's no room)
   function drawBox() {
     const c = IME.c, l = lang();
@@ -1606,12 +1730,18 @@ const CJK = (() => {
       b.addEventListener('mousedown', e => e.preventDefault());
       document.body.appendChild(b);
     }
-    const list = c.list || [], showList = l === 'zh' || c.open, page = Math.floor(c.sel / 9) * 9, tag = LANGTAG[l].chars;
-    const tip = l === 'zh' ? (list.length ? 'Space / Enter: the highlighted one · 1–9: pick · Tab: next · Esc: undo' : 'No characters for that yet · Enter keeps the letters')
+    const list = c.list || [], showList = l === 'zh' || c.open, page = Math.max(0, Math.floor(c.sel / 9) * 9), tag = LANGTAG[l].chars;
+    const quiz = showList && c.pq > 0 && c.sel < 0, helpOn = help() !== 'known';
+    const tip = c.miss ? `✗ ${c.miss.s} is ${c.miss.r}${c.miss.en ? ' (' + c.miss.en + ')' : ''}. Pick again`
+      : quiz ? 'Which one is it? Read them: 1–9 or a click picks · Tab: next · Esc: undo'
+      : l === 'zh' ? (list.length ? 'Space / Enter: the highlighted one · 1–9: pick · Tab: next · Esc: undo' : 'No characters for that yet · Enter keeps the letters')
       : showList ? '1–9 or click: pick · Space / Tab: next · Enter: use it · Esc: back to kana' : 'Space: kanji & katakana · Enter: keep the kana';
-    b.innerHTML = `<div class="ime-head"><b lang="${tag}">${escH(l === 'zh' ? c.raw : toKana(c.raw))}</b><small>${tip}</small></div>`
-      + (showList && list.length ? '<div class="ime-list">' + list.slice(page, page + 9).map((x, k) => `<span class="ime-c${page + k === c.sel ? ' on' : ''}" data-i="${page + k}">`
-        + `<kbd>${k + 1}</kbd><b lang="${tag}">${escH(x.s)}${x.rest ? '<i>…</i>' : ''}</b><small>${escH(x.r)}${x.en ? ' · ' + escH(x.en) : ''}</small></span>`).join('')
+    // (the reading help: a word you've met shows bare, a practice word always, a look-alike you picked with its reading)
+    const gloss = (x, i) => (x.no || (!helpOn || (i >= c.pq && !metW(x.s, l))) ? `<small>${escH(x.r)}${x.en ? ' · ' + escH(x.en) : ''}</small>` : '');
+    b.innerHTML = `<div class="ime-head"><b lang="${tag}">${escH(l === 'zh' ? c.raw : toKana(c.raw))}</b><small${c.miss || (quiz && c.nudged) ? ' class="hint"' : ''}>${escH(tip)}</small></div>`
+      + (showList && list.length ? '<div class="ime-list">' + list.slice(page, page + 9).map((x, k) => `<span class="ime-c${page + k === c.sel ? ' on' : ''}${page + k < c.pq ? ' q' : ''}${x.no ? ' no' : ''}" data-i="${page + k}"`
+        + `${helpOn && !x.no ? ` title="${escH(x.r + (x.en ? ' · ' + x.en : ''))}"` : ''}>`
+        + `<kbd>${k + 1}</kbd><b lang="${tag}">${escH(x.s)}${x.rest ? '<i>…</i>' : ''}</b>${gloss(x, page + k)}</span>`).join('')
         + (list.length > 9 ? `<span class="ime-more">${page / 9 + 1}/${Math.ceil(list.length / 9)}</span>` : '') + '</div>' : '');
     b.style.display = 'block';
     const r = c.el.getBoundingClientRect(), h = b.offsetHeight, w = b.offsetWidth;
@@ -1733,6 +1863,7 @@ const CJK = (() => {
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf,
+    help, setHelp, HELPS, SHOW, bare, peek, peekAt,
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {
       const K = { Enter: 'Enter', Tab: 'Tab', Esc: 'Escape', Backspace: 'Backspace', Down: 'ArrowDown', Up: 'ArrowUp' };

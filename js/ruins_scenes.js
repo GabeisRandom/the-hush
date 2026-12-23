@@ -242,6 +242,7 @@
   const NAMES = { quino: ['Quino', '[基诺|Jī nuò]', 'キノ'], fermin: ['Fermín', '[费尔明|Fèi ěr míng]', 'フェルミン'], elvira: ['Elvira', '[埃尔维拉|Āi ěr wéi lā]', 'エルビラ'],
     dario: ['Darío', '[达里奥|Dá lǐ ào]', 'ダリオ'], nadia: ['Nadia', '[娜迪娅|Nà dí yà]', 'ナディア'], salome: ['Salomé', '[萨洛梅|Sà luò méi]', 'サロメ'], gaspar: ['Gaspar', '[加斯帕尔|Jiā sī pà ěr]', 'ガスパル'],
     tula: ['Tula', '[图拉|Tú lā]', 'トゥラ'], worm: ['the Great Worm', '[大沙虫|dà shā chóng]', '[大|おお]ミミズ'] };
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.add(Object.values(NAMES));      // (the names' English and how they're built: js/names.js)
   const WORM_NAME = { es: 'el Gran Gusano', pt: 'a Minhocona', de: 'der Riesenwurm', en: 'the Great Worm' };
   function nameOf(id) {
     const N = NAMES[id], l = (typeof UI !== 'undefined' && UI.lang) || 'es'; if (!N) return id;
@@ -598,10 +599,14 @@
     }
 
     // ---------------------------------------------------------------- the people (gardens.js's makers)
+    // (each one stands in its place from the start: the canyon is drawn from 170 off but update only moves people within 90,
+    // and a person never moved stays at the world's origin, by the Quiet Forest's path, where the whole camp stood in a heap)
+    const lie = p => { p.root.rotation.x = -Math.PI / 2; p.root.position.set(HAMMOCK.x - HAMMOCK.len / 2 + 0.25, Hh(HAMMOCK.x, HAMMOCK.z) + HAMMOCK.y + 0.12, HAMMOCK.z); p.root.rotation.y = -Math.PI / 2; };
     const mk = (id, at, look, o = {}) => {
       const def = { id, name: C.nameOf ? C.nameOf(id) : id, x: at.x, z: at.z, yaw: at.yaw || 0, look, pose: o.pose || 'idle', hushPose: 'hushed' };
       const p = GARDENS.makePerson(def, group, { hushed: !!o.hushed, gray: !!o.hushed, pose: o.hushed ? 'hushed' : o.pose || 'idle' });
       p.y = o.y !== undefined ? o.y : Hh(at.x, at.z); people.push(p);
+      p.root.position.set(p.x, p.y, p.z); p.root.rotation.y = p.yaw;
       return p;
     };
     mk('quino', SPOT.captain, LOOKS.quino, { y: PIER.y });
@@ -609,7 +614,7 @@
     fe.shovel = (() => { const g = new THREE.Group(), k = Kit(); k.add(GG.cyl6, 0, 0.1, 0.38, 0.03, 1.3, 0.03, WOOD, { rx: 0.5, ink: 0.006 }).box(0, -0.45, 0.72, 0.24, 0.32, 0.04, '#a9b4c2', { rx: 0.5, ink: 0.006 }); k.build(g); g.position.set(0, 0.9, 0); fe.root.add(g); return g; })();
     mk('elvira', SPOT.elvira, LOOKS.elvira, { pose: 'think' });
     const da = mk('dario', SPOT.dario, LOOKS.dario, { hushed: true });
-    da.lying = true; da.root.rotation.order = 'YXZ';
+    da.lying = true; da.root.rotation.order = 'YXZ'; lie(da);
     mk('nadia', SPOT.nadia, LOOKS.nadia, { hushed: true });
     const sa = mk('salome', SPOT.salome, LOOKS.salome, { hushed: true });
     sa.glasses = (() => { const g = new THREE.Group(), k = Kit(); for (const s of [-1, 1]) k.add(GG.cyl, s * 0.09, 0, 0, 0.075, 0.015, 0.075, '#2b2235', { rx: Math.PI / 2, ink: 0 }); k.box(0, 0.01, 0, 0.06, 0.015, 0.015, '#2b2235', { ink: 0 }); k.build(g, { hull: false }); g.position.set(0, 0.25, 0.235); g.visible = false; sa.head.add(g); return g; })();
@@ -628,7 +633,7 @@
         p.root.visible = true;
         GARDENS.animatePerson(p, dt, t, p.lying ? null : you);
         if (p.shovel) { p.shovelK = Math.max(0, (p.shovelK || 0) - dt * 2.2); p.shovel.rotation.x = -1.0 * Math.sin((1 - p.shovelK) * Math.PI) * (p.shovelK > 0 ? 1 : 0); }
-        if (p.lying) { p.root.rotation.x = -Math.PI / 2; p.root.position.set(HAMMOCK.x - HAMMOCK.len / 2 + 0.25, Hh(HAMMOCK.x, HAMMOCK.z) + HAMMOCK.y + 0.12, HAMMOCK.z); p.root.rotation.y = -Math.PI / 2; p.body.rotation.z = Math.sin(t * 0.8) * 0.03; }
+        if (p.lying) { lie(p); p.body.rotation.z = Math.sin(t * 0.8) * 0.03; }
         else p.root.rotation.x = 0;
       }
       // the mounds twinkle when they can be dug; the unread panels glow a little

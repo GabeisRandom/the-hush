@@ -1022,7 +1022,10 @@ const SCHOOL = (() => {
   const waitAnswer = () => new Promise(r => { RUN.wake = v => { RUN.wake = null; r(v); }; });
 
   // ------------------------------------------------------------ question kinds (each resolves { ok } or { quit })
-  // pick one: prompt HTML, options [{ html, value }], the right value. Number keys pick.
+  // pick one: prompt HTML, options [{ html, value, say }], the right value. Number keys pick. What you pick is said out loud: the
+  // option's own word (op.say: a character, a kana), else the question's (o.say: the character or line whose meaning you picked);
+  // a right pick rings (Sound 'correct'). (Playtest 2026-12-23: «with teacher lin, when i click an option, make the word be read
+  // out loud. also make a correct sound effect after i get something right.»)
   async function choice(prompt, options, right, o = {}) {
     const P = PANEL;
     P.body.innerHTML = `${prompt}<div class="sc-opts">${options.map((op, i) => `<button class="sc-opt${o.big ? ' big' : ''}" data-i="${i}"><kbd>${i + 1}</kbd>${op.html}</button>`).join('')}</div><div class="sc-note"></div>`;
@@ -1036,7 +1039,8 @@ const SCHOOL = (() => {
       const ok = options[i].value === right, ri = options.findIndex(op => op.value === right);
       btns[i].classList.add(ok ? 'right' : 'wrong'); if (!ok && btns[ri]) btns[ri].classList.add('right');
       btns.forEach((b, k) => { if (k !== i && k !== ri) b.classList.add('dim'); });
-      Sound.play(ok ? 'review' : 'wrong'); cheer(ok);
+      Sound.play(ok ? 'correct' : 'wrong'); cheer(ok);
+      const sp = options[i].say || o.say; if (sp) setTimeout(() => say(sp), ok ? 260 : 160);
       if (o.note) P.body.querySelector('.sc-note').innerHTML = o.note;
       if (o.onAnswer) o.onAnswer(ok);
       await sleep(ok ? (o.note ? 1500 : 750) : (o.note ? 2100 : 1500));
@@ -1071,7 +1075,7 @@ const SCHOOL = (() => {
     const tryPair = async (li, rb) => {
       const ri = +rb.dataset.i, lb = Ls[li];
       if (o.onPair) { try { o.onPair(li, ri === li); } catch (e) { console.error('[school] onPair', e); } }     // (the course's new words: each pairing is an attempt)
-      if (ri === li) { lb.classList.remove('sel'); lb.classList.add('done'); rb.classList.add('done'); Sound.play('review'); left--; if (!left) { cheer(true); await sleep(700); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0, bad }); } }
+      if (ri === li) { lb.classList.remove('sel'); lb.classList.add('done'); rb.classList.add('done'); Sound.play('correct'); left--; if (!left) { cheer(true); await sleep(700); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0, bad }); } }
       else { bad++; Sound.play('wrong'); rb.classList.add('wrong'); lb.classList.add('wrong'); cheer(false); setTimeout(() => { rb.classList.remove('wrong'); lb.classList.remove('wrong', 'sel'); }, 450); }
       sel = null;
     };
@@ -1140,7 +1144,7 @@ const SCHOOL = (() => {
       const han =/[㐀-鿿豈-﫿]/, want = CJK.chars(expected, { lang: l }).replace(/[\s。、！？]/g, '');
       if ((!han.test(v) || v.replace(/[\s。、！？]/g, '') === want) && CJK.canon(v, l) === CJK.canon(expected, l)) {
         CJK.used(v, expected, { lang: l });
-        inp.disabled = true; inp.classList.add('right'); Sound.play('review'); cheer(true);
+        inp.disabled = true; inp.classList.add('right'); Sound.play('correct'); cheer(true); setTimeout(() => say(expected), 260);      // (typed right: it rings, then it's said)
         note.innerHTML = `${rubyHTML(expected, new Set(), { all: true })} = «${esc2(spell)}»`;
         await sleep(1100); if (RUN && RUN.wake) RUN.wake({ ok: bad === 0 && !shown && hints < 2, hints, bad, shown, ms: performance.now() - t0 });
       } else { bad++; Sound.play('wrong'); cheer(false); inp.classList.remove('wrong'); void inp.offsetWidth; inp.classList.add('wrong'); if (bad >= 2 && hints < 3) hint(); inp.select(); }
@@ -1239,7 +1243,7 @@ const SCHOOL = (() => {
     async listen(Ls) {
       panelSay(null, 'Listen, then pick the character.');
       return series(shuffle(itemsOf(Ls)).slice(0, 5), it => {
-        const opts = shuffle([it].concat(others(Ls, it, 3))).map(q => ({ html: hz(q.c, 'ch'), value: q.c }));
+        const opts = shuffle([it].concat(others(Ls, it, 3))).map(q => ({ html: hz(q.c, 'ch'), value: q.c, say: srcOf(q) }));
         setTimeout(() => say(srcOf(it)), 150);
         const p = choice(`<div class="sc-q">Which one is <span class="sc-read">«${esc2(readingOf(it))}»</span>? <button class="sc-say-btn">🔊</button></div>`, opts, it.c);
         const b = PANEL.body.querySelector('.sc-say-btn'); if (b) b.onclick = () => say(srcOf(it));
@@ -1251,14 +1255,14 @@ const SCHOOL = (() => {
       panelSay(null, 'What does it mean?');
       return series(shuffle(itemsOf(Ls)).slice(0, 5), it => {
         const opts = shuffle([it].concat(others(Ls, it, 3, 'en'))).map(q => ({ html: meaningHTML(q), value: q.en }));
-        return choice(`<div class="sc-q">What does it mean?</div>${gridHTML(it.c)}`, opts, it.en);
+        return choice(`<div class="sc-q">What does it mean?</div>${gridHTML(it.c)}`, opts, it.en, { say: srcOf(it) });
       });
     },
     // a kana lesson: see a kana, pick its sound
     async sound(Ls) {
       panelSay(null, 'How is it read?');
       return series(shuffle(itemsOf(Ls)).slice(0, 5), it => {
-        const opts = shuffle([it].concat(others(Ls, it, 3, 'r'))).map(q => ({ html: `<span class="sc-read">${esc2(q.r)}</span>`, value: q.r }));
+        const opts = shuffle([it].concat(others(Ls, it, 3, 'r'))).map(q => ({ html: `<span class="sc-read">${esc2(q.r)}</span>`, value: q.r, say: srcOf(q) }));
         return choice(`<div class="sc-q">How is it read?</div>${gridHTML(it.c)}`, opts, it.r);
       });
     },
@@ -1270,7 +1274,7 @@ const SCHOOL = (() => {
         const wrong = shuffle(all.filter(q => q.en !== w.en)).filter((q, i, a) => a.findIndex(x => x.en === q.en) === i).slice(0, 3);
         const opts = shuffle([w].concat(wrong)).map(q => ({ html: meaningHTML(q), value: q.en }));
         return choice(`<div class="sc-q">What does it mean?</div><div class="sc-sign">${rubyHTML(w.w, new Set(charsOf(Ls)))}</div>`, opts, w.en,
-          { note: `«${esc2(CJK.roman(w.w, { lang: 'ja', cap: false }))}» = ${esc2(w.en)}` });
+          { note: `«${esc2(CJK.roman(w.w, { lang: 'ja', cap: false }))}» = ${esc2(w.en)}`, say: w.w });
       });
     },
     // type the reading (or pick the characters with the IME)
@@ -1299,7 +1303,7 @@ const SCHOOL = (() => {
       return series((Ls.reads || []).slice(0, 4), q => {
         const opts = shuffle([q.en].concat(q.wrong)).map(en => ({ html: `<span>${esc2(en)}</span>`, value: en }));
         return choice(`<div class="sc-tag">${esc2(UI.weavePlain ? UI.weavePlain(q.tag, { english: true }) : q.tag)}</div><div class="sc-sign">${rubyHTML(q.src, hide)}</div>`, opts, q.en,
-          { note: q.note ? esc2(q.note) : '' });
+          { note: q.note ? esc2(q.note) : '', say: q.src });
       });
     },
     // parts → meaning: guess what the parts make
@@ -1310,7 +1314,7 @@ const SCHOOL = (() => {
         const chips = g.parts.map(p => `<span class="sc-chip"><b class="sc-${l}" lang="${TAG(l)}">${esc2(p)}</b>${esc2(PART[p] || '')}</span>`).join('<span style="font-size:22px">+</span>');
         const opts = shuffle([g.en].concat(g.wrong)).map(en => ({ html: `<span>${esc2(en)}</span>`, value: en }));
         return choice(`<div class="sc-q">These parts together make a character. What could it mean?</div><div class="sc-parts" style="justify-content:center">${chips}<span style="font-size:22px">= ?</span></div>`,
-          opts, g.en, { note: `${rubyHTML(g.src, new Set(), { all: true, cls: 'sc-read' })} ${esc2(g.note || '')}` });
+          opts, g.en, { note: `${rubyHTML(g.src, new Set(), { all: true, cls: 'sc-read' })} ${esc2(g.note || '')}`, say: g.src });
       });
     },
     // build characters from their parts
@@ -1331,7 +1335,7 @@ const SCHOOL = (() => {
       panelSay(null, 'Look for the three drops of water on the left: 氵.');
       const water = shuffle(itemsOf(Ls)).slice(0, 3), dry = before(Ls).flatMap(itemsOf).filter(q => !(q.parts || []).includes('氵') && q.c !== '水');
       return series(water, it => {
-        const opts = shuffle([it].concat(shuffle(dry.slice()).slice(0, 3))).map(q => ({ html: hz(q.c, 'ch'), value: q.c }));
+        const opts = shuffle([it].concat(shuffle(dry.slice()).slice(0, 3))).map(q => ({ html: hz(q.c, 'ch'), value: q.c, say: q.r ? srcOf(q) : '' }));
         return choice('<div class="sc-q">Which one has to do with water?</div>', opts, it.c, { note: `${hz(it.c)} ${esc2(it.r)}: ${esc2(it.en)}` });
       });
     },
@@ -1506,7 +1510,7 @@ const SCHOOL = (() => {
         if (!r || r.quit || r.timeout) break;
         const ok = opts[r.i] === it;
         btns[r.i].classList.add(ok ? 'right' : 'wrong'); if (!ok) btns[opts.indexOf(it)].classList.add('right');
-        if (ok) { score++; streak++; Sound.play(streak >= 3 ? 'perfect' : 'review'); } else { streak = 0; Sound.play('wrong'); }
+        if (ok) { score++; streak++; Sound.play(streak >= 3 ? 'perfect' : 'correct'); } else { streak = 0; Sound.play('wrong'); }
         await sleep(ok ? 260 : 900);
       }
       if (RUN.quit) return { quit: true };
@@ -1769,7 +1773,7 @@ const SCHOOL = (() => {
       panelSay(null, 'Listen, then pick the character you hear.');
       return series(shuffle(Ls.items.slice()).slice(0, 4), it => {
         const w = it.w, surf = CJK.chars(w, { lang: l }), rd = l === 'zh' ? it.r : kanaOfSrc(w);
-        const opts = shuffle([it].concat(othersC(Ls, it, 3, q => !surf.includes(q.c)))).map(q => ({ html: hz(q.c, 'ch'), value: q.c }));
+        const opts = shuffle([it].concat(othersC(Ls, it, 3, q => !surf.includes(q.c)))).map(q => ({ html: hz(q.c, 'ch'), value: q.c, say: q.r ? `[${q.c}|${q.r}]` : '' }));
         setTimeout(() => say(w), 150);
         const p = choice(`<div class="sc-q">Which one is in <span class="sc-read">«${esc2(rd)}${l === 'ja' ? ` · ${esc2(CJK.romaji(rd))}` : ''}»</span>? <button class="sc-say-btn" data-say="${esc2(w)}">🔊</button></div>`,
           opts, it.c, { note: `${rubyHTML(w, new Set(), { all: true, cls: 'sc-read' })} ${esc2(glossOf(w) || it.en)}` });
@@ -1782,7 +1786,7 @@ const SCHOOL = (() => {
       panelSay(null, 'What does it mean?');
       return series(shuffle(Ls.items.slice()).slice(0, 4), it => {
         const opts = shuffle([it].concat(othersC(Ls, it, 3, q => !overlap(q.en, it.en)))).map(q => ({ html: `<span>${esc2(q.en)}</span>`, value: q.en }));
-        return choice(`<div class="sc-q">What does it mean?</div>${gridHTML(it.c)}`, opts, it.en, { note: `${hz(it.c)} ${esc2(readShort(it))}: ${esc2(it.en)}` });
+        return choice(`<div class="sc-q">What does it mean?</div>${gridHTML(it.c)}`, opts, it.en, { note: `${hz(it.c)} ${esc2(readShort(it))}: ${esc2(it.en)}`, say: it.w || (it.r ? `[${it.c}|${it.r}]` : '') });
       });
     },
     // build from the parts, then guess from the parts (taking turns)
@@ -1798,7 +1802,7 @@ const SCHOOL = (() => {
         const chips = it.parts.map(p => `<span class="sc-chip"><b class="sc-${L()}" lang="${TAG(L())}">${esc2(p)}</b>${esc2(partName(p, it))}</span>`).join('<span style="font-size:22px">+</span>');
         const opts = shuffle([it].concat(othersC(Ls, it, 2, q => !overlap(q.en, it.en)))).map(q => ({ html: `<span>${esc2(q.en)}</span>`, value: q.en }));
         return choice(`<div class="sc-q">These parts make one of today’s characters. What does it mean?</div><div class="sc-parts" style="justify-content:center">${chips}<span style="font-size:22px">= ?</span></div>`,
-          opts, it.en, { note: `${hz(it.c, 'sc-read')} ${esc2(it.hint || it.en)}` });
+          opts, it.en, { note: `${hz(it.c, 'sc-read')} ${esc2(it.hint || it.en)}`, say: it.w || (it.r ? `[${it.c}|${it.r}]` : '') });
       });
     },
     // the new words: match each to its meaning (every pairing goes to Mimo's memory)
@@ -1850,7 +1854,7 @@ const SCHOOL = (() => {
       panelSay(null, 'Out in the world: what does it say?');
       const hide = new Set(Ls.items.map(it => it.c));
       return series(qs, q => choice(`<div class="sc-tag">${esc2(q.tag)}</div><div class="sc-sign">${rubyHTML(q.src, hide)}</div>`,
-        shuffle([q.en].concat(q.wrong)).map(en => ({ html: `<span>${esc2(en)}</span>`, value: en })), q.en, { note: rubyHTML(q.src, new Set(), { all: true }) }));
+        shuffle([q.en].concat(q.wrong)).map(en => ({ html: `<span>${esc2(en)}</span>`, value: en })), q.en, { note: rubyHTML(q.src, new Set(), { all: true }), say: q.src }));
     },
   });
 

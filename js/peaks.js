@@ -1071,6 +1071,7 @@ const PEAKS = (() => {
     };
     p.set(p.pose, p.frozen);
     root.scale.setScalar(def.kid ? 0.78 : def.look.old ? 0.95 : 1);
+    root.position.set(p.x || 0, p.y, p.z || 0); root.rotation.y = p.yaw;      // (in place from the start: Lía's hut is drawn from far past where update moves people, and an unmoved root stands at the world's origin, in the Quiet Forest)
     return p;
   }
   function animatePerson(p, dt, t, you) {
@@ -1306,6 +1307,7 @@ const PEAKS = (() => {
       const at = home ? SPOT.liaHome : SPOT.liaHut;
       lia.x = at.x; lia.z = at.z; lia.baseYaw = lia.yaw = at.yaw; lia.y = home ? VY : C.roadY(C.roadInfo(at.x, at.z).s);
       if (lia.root.parent !== (home ? near : group)) (home ? near : group).add(lia.root);
+      lia.root.position.set(lia.x, lia.y, lia.z); lia.root.rotation.y = lia.yaw;
     }
     function update(dt, t, you) {
       const Y = you || { x: 0, z: 0, y: 0 };

@@ -513,9 +513,10 @@
   function extra() { const n = S.extra || 0; S.extra = 0; return n; }
 
   // ------------------------------------------------------------ teaching «¡Agáchate!» before it's needed
-  function box(h, who) {
+  // (d: FOE_LINES.cardDemo's sub, mode and tl: the demonstration whole behind the box's small button, or its English on EN)
+  function box(h, who, d) {
     const x = X(), F = x.G;
-    x.UI.coach(h, '', '', true, who);
+    x.UI.coach(h, (d && d.sub) || '', (d && d.mode) || '', true, who, (d && d.tl) || '');
     const tok = {}; F.coachTok = tok;
     return new Promise(res => {
       F.coachNext = () => { if (F.coachTok !== tok) return; F.coachNext = null; F.coachTok = null; x.UI.coachHide(); res(); };
@@ -549,12 +550,12 @@
     try {
       const coach = A.coach && !A.coach.hidden, foe = x.targetable().find(f => f.alive && !f.gone && !f.shy);
       tipBack = tipAside(); x.UI.dodge(null); close();
-      let demo = '';
+      let demo = '', said = null;           // (said: [line, English, marks], for the box: woven at your level, FOE_LINES.cardDemo)
       if (coach) {
         // Bruno says it, whole in the language, and ducks
         x.ST.shot('coach');
         const [t, en] = fill(D.demo);
-        demo = markH(t, D.demoMarks);
+        demo = markH(t, D.demoMarks); said = [t, en, D.demoMarks];
         x.say(A.coach, demo, { cls: 'coach', html: true, en, dur: 3.4 });
         speak(t);
         await x.wait(1.1);
@@ -563,9 +564,10 @@
       } else if (foe) {
         // a foe shouts where it'll hit, and Mimo ducks on its own
         const [t, en] = G.L.shout(1, true, true), dw1 = G.L.dodgeWords(1);
+        const kh = window.FOE_LINES && (FOE_LINES.KEYS[G.lang] || []).find(k => k.w.toLowerCase() === String(dw1.high).toLowerCase()), hi = [[dw1.high, kh ? kh.gl : 'up high']];     // (de: «von oben», from above)
         x.ST.shot('action', foe, A.mimo, { yaw: 0.05, up: 0.2 });
         x.setMood(foe, 'go', 1.4);
-        demo = markH(t, [[dw1.high, 'up high']]);
+        demo = markH(t, hi); said = [t, en, hi];
         x.say(foe, demo, { cls: 'foe shout', html: true, en, dur: 2.6 });
         x.emit('shout', { text: t, foe, demo: true });
         await x.wait(1.0);
@@ -576,7 +578,12 @@
       }
       x.ST.shot('wide');
       x.emit('teach-ok');
-      await box(`${demo ? `<div class="fl-demo">${demo}</div>` : ''}<div class="fl-demo">${html(D.duck.show)} <span class="gl">(duck)</span> · ${html(D.jump.show)} <span class="gl">(jump)</span></div><div class="fl-mean">${meanHTML(meaning())}</div>`, 'New · Dodge out loud');
+      // (playtest 2026-12-23: "its all chinese and all english": the demonstration in the box is woven at your level now, the
+      // English with its words in the language, glossed; the line whole behind the box's small button)
+      let d = null;
+      try { if (said && window.FOE_LINES && FOE_LINES.cardDemo) d = FOE_LINES.cardDemo([[said[0], said[1]]], said[2].map(([w, gl]) => ({ w, gl }))); } catch (e) { d = null; }
+      const demoH = d ? d.html : demo ? `<div class="fl-demo">${demo}</div>` : '';
+      await box(`${demoH}<div class="fl-demo">${html(D.duck.show)} <span class="gl">(duck)</span> · ${html(D.jump.show)} <span class="gl">(jump)</span></div><div class="fl-mean">${meanHTML(meaning())}</div>`, 'New · Dodge out loud', d);
       // copy it, then teach it from memory (the battle's prompts: zh / ja with the IME and «?»)
       const ans = D.duck.show, word = plainOf(ans).replace(/^¡/, '').replace(/\s*[!！]$/, '');
       const r1 = await x.ask('echo', { answer: ans, id: 'v.duck', hint: `A new word: «${word}» = duck. Copy it.` });

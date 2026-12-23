@@ -75,6 +75,55 @@
     });
   }
 
+  // ------------------------------------------------------------ a lesson card's line, woven (playtest 2026-12-23: "its all chinese and
+  // all english. just how i didnt want"): the English, with the marked words in the language where their English stands, each
+  // glossed (the weave's look: UI.partsHTML). A mark's English is its gloss as it reads in the line ('up high'; 'duck!' in «Duck!»;
+  // 'big-ears' of 'big-ears: Mimo'); a mark whose English isn't in the line stays English. Every English word swapped: the line
+  // itself, each mark glossed (never the language's words in English order). null: no weave here (battle-test.html), or no mark
+  // has its English in the line.
+  function woven(tl, en, marks) {
+    if (typeof UI === 'undefined' || !UI.partsHTML || !tl || !en || !marks || !marks.length) return null;
+    const l = lang(), x = X(), name = (x && x.G && x.G.name) || 'Mimo', ms = marks.filter(m => hasKey(tl, m));
+    if (!ms.length) return null;
+    let s = String(en).replace(/\{name\}/g, name);
+    const slots = [], enOf = m => String(m.gl).split(':')[0].replace(/[!?¡¿.]+/g, '').trim();
+    for (const m of ms.slice().sort((a, b) => enOf(b).length - enOf(a).length)) {
+      const e = enOf(m);
+      if (e) s = s.replace(new RegExp(`(^|[^\\p{L}\\d])(${escRe(e)})(?![\\p{L}])`, 'giu'), (all, pre, e0) => { slots.push({ m, up: /^\p{Lu}/u.test(e0) && !/^I\b/.test(e0) }); return `${pre}\u0001${slots.length - 1}\u0002`; });
+    }
+    if (!slots.length) return null;
+    if (!/\p{L}/u.test(s.replace(/\u0001\d+\u0002/g, ''))) return markHTML(tl, ms);
+    const parts = [], bits = s.split(/\u0001(\d+)\u0002/);
+    for (let i = 0; i < bits.length; i++) {
+      if (i % 2 === 0) { if (bits[i]) parts.push({ s: bits[i] }); continue; }
+      // a capital where the sentence starts or the English has one (not after a «…» pause: «First up high… and then down low!»)
+      const { m, up } = slots[+bits[i]], before = bits.slice(0, i).map((b, j) => (j % 2 ? 'W' : b)).join(''), after = bits[i + 1] || '';
+      const start = !before.trim() || /[.!?:]\s*["“«(]?\s*$|["“«(]\s*$/.test(before), cap = start || up, gl = String(m.gl).replace(/[!?]+$/, '');
+      const q = { id: 'x.card', tl: true, en: gl, gl };
+      if (isC()) { q.src = m.w; q.cap = cap; q.s = CJK.plain(m.w, { lang: l, cap }); q.len = CJK.len(m.w, { lang: l, cap }); }
+      else {
+        const w = cap ? m.w.charAt(0).toUpperCase() + m.w.slice(1) : l === 'de' ? m.w : m.w.charAt(0).toLowerCase() + m.w.slice(1);
+        q.s = (l === 'es' && start && /^\s*[!?]/.test(after) ? ({ '!': '¡', '?': '¿' })[after.trim()[0]] : '') + w;      // (es: a whole «¡…!» opens it)
+      }
+      parts.push(q);
+    }
+    return UI.partsHTML(parts);
+  }
+  // a lesson card's demonstration (lines: [[text, English], …], marks: { w, gl }), at your level like the Coach's lines (flow.js
+  // coachSay): a beginner gets each line woven, and the lines whole in the language behind the box's small button; later on, the lines
+  // whole (their marks glossed the first time), and their English on EN. → { html, sub, mode, tl } for the box
+  function cardDemo(lines, marks) {
+    const done = new Set(), whole = lines.map(([t]) => `<div class="fl-demo">${markHTML(t, marks, { done })}</div>`).join('');
+    const W = typeof LEX !== 'undefined' && LEX.weave ? LEX.weave() : 1, x = X(), L = x && x.G && x.G.L;
+    const wv = W < 0.62 ? lines.map(([t, en]) => woven(t, en, marks)) : null;
+    if (wv && wv.every(Boolean)) {
+      const tl = L ? (isC() && CJK.mode(lang()) !== 'chars' ? L.nameRoman || L.name : L.name) : '';
+      return { html: wv.map(h => `<div class="fl-demo fl-woven">${h}</div>`).join(''), sub: whole, mode: 'tl-toggle', tl };
+    }
+    const name = (x && x.G && x.G.name) || 'Mimo';
+    return { html: whole, sub: lines.map(([, en]) => esc(String(en).replace(/\{name\}/g, name))).join('<br>'), mode: '', tl: '' };
+  }
+
   // ------------------------------------------------------------ a foe's line, mixed
   const mixOn = () => { try { return typeof MIX !== 'undefined' && MIX.ok(); } catch (e) { return false; } };
   function mix(tl, en) {
@@ -205,10 +254,11 @@
     const x = X(), name = (x && x.G && x.G.name) || 'Mimo', l = lang();
     return String(s).replace(/\{name\}/g, esc(name)).replace(/«([^»]+)»/g, (m, w) => `<b class="tl">«${isC() && /\[|[ぁ-ヿ㐀-鿿]/.test(w) ? CJK.html(w, { lang: l, cap: false }) : esc(w)}»</b>`);
   }
-  // the box (the Coach's, with the kind's name on its tab): Enter goes on
-  function box(html, who) {
+  // the box (the Coach's, with the kind's name on its tab): Enter goes on. d: cardDemo's sub, mode and tl (the whole lines behind
+  // the box's small button, or the English on EN)
+  function box(html, who, d) {
     const x = X(), F = x.G;
-    x.UI.coach(html, '', '', true, who);
+    x.UI.coach(html, (d && d.sub) || '', (d && d.mode) || '', true, who, (d && d.tl) || '');
     const tok = {}; F.coachTok = tok;
     return new Promise(res => {
       F.coachNext = () => { if (F.coachTok !== tok) return; F.coachNext = null; F.coachTok = null; x.UI.coachHide(); res(); };
@@ -233,8 +283,7 @@
     // (polish round 3) the tip box steps aside for the lesson and comes back after it (unless something else was put there meanwhile)
     const tipEl = x.UI.U && x.UI.U.e ? x.UI.U.e.tip : null, tip0 = tipEl && !tipEl.hidden ? tipEl.innerHTML : '';
     try {
-      const lines = linesOf(kind, F), marks = T.marks, done = new Set();
-      const html = lines.map(([t]) => `<div class="fl-demo">${markHTML(t, marks, { done })}</div>`).join('');
+      const lines = linesOf(kind, F), marks = T.marks, d = cardDemo(lines.map(([t, en]) => [t, en]), marks);
       x.UI.tip(null); x.UI.dodge && x.UI.dodge(null);
       x.ST.shot('action', f, x.A.mimo, { yaw: 0.05, up: f.isBoss ? 0.7 : f.species === 'hushbig' ? 0.5 : 0.2 });
       for (const [t, en, key] of lines) {
@@ -248,7 +297,7 @@
       }
       x.ST.shot('wide');
       x.emit('teach-ok');
-      await box(`${html}<div class="fl-mean">${meanHTML(T.mean)}</div>`, `New · ${T.who}`);
+      await box(`${d.html}<div class="fl-mean">${meanHTML(T.mean)}</div>`, `New · ${T.who}`, d);
       markTaught(kind);
     } catch (e) { console.error('[foe lines] teach', e); }
     teaching = false;
@@ -288,7 +337,7 @@
   // the Great Mill's armadillo (flow.js armaAttack calls this before its shout; P6c): its own shouts taught the first time
   _.armaTeach = async (f, two) => { const F = X().G; if (!live(F) || !f) return; const kind = two ? 'arma2' : 'arma1'; if (!taught(kind)) await teach(kind, f); };
   // the look of the box's demonstration and its meaning
-  { const s = document.createElement('style'); s.textContent = '#battle-ui .bt-coach .fl-demo { font-size: 25px; } #battle-ui .bt-coach .fl-demo + .fl-demo { margin-top: 2px; } #battle-ui .bt-coach .fl-mean { font-size: 17px; font-weight: 700; color: #4a4560; margin-top: 8px; line-height: 1.4; } #battle-ui .bt-coach .fl-mean kbd { font: 800 13px "Segoe UI", sans-serif; border: 1.5px solid #2b2235; border-radius: 5px; padding: 0 4px; background: #fff; } #battle-ui .bt-coach .gl { font-size: .6em; }'; document.head.appendChild(s); }
+  { const s = document.createElement('style'); s.textContent = '#battle-ui .bt-coach .fl-demo { font-size: 25px; } #battle-ui .bt-coach .fl-demo + .fl-demo { margin-top: 2px; } #battle-ui .bt-coach .fl-demo.fl-woven { font-size: 21px; font-weight: 700; line-height: 1.45; } #battle-ui .bt-coach .fl-mean { font-size: 17px; font-weight: 700; color: #4a4560; margin-top: 8px; line-height: 1.4; } #battle-ui .bt-coach .fl-mean kbd { font: 800 13px "Segoe UI", sans-serif; border: 1.5px solid #2b2235; border-radius: 5px; padding: 0 4px; background: #fff; } #battle-ui .bt-coach .gl { font-size: .6em; }'; document.head.appendChild(s); }
 
   // ------------------------------------------------------------ zh / ja: every notation string here (CJK.md)
   function check() {
@@ -300,5 +349,5 @@
     }
     return out;
   }
-  window.FOE_LINES = { mix, KEYS, TEACH, taught, markTaught, teach, markHTML, check };
+  window.FOE_LINES = { mix, KEYS, TEACH, taught, markTaught, teach, markHTML, woven, cardDemo, check };
 })();

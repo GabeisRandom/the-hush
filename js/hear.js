@@ -10,7 +10,12 @@
 //   • Not on buttons, links, text boxes, the IME's list or anything with a click of its own (an onclick), and not while you drag
 //     to select. A card or a letter that closes on a
 //     click stays open when the click was on a word (ui.js waitKey asks HEAR.wordy).
+//   • Peek (zh / ja, character mode): rest the pointer on a word whose characters show bare (CJK's reading help: you've
+//     read them a few times) and a small tag shows how it reads and what it means; its readings come back over it for the
+//     next lines it's in (CJK.peek). The playtest, 2026-12-23: «i feel like im learning the pronunciation and just typing it
+//     rather than learning the characters and reading them».
 //   HEAR.at(x, y, target) → { say, lang, range } or null · HEAR.say(hit) → bool · HEAR.wordy(el) → bool · HEAR.on (false: off)
+//   HEAR.peekAt(x, y, target) → { s, r, en, ch, range, … } or null
 const HEAR = (() => {
   const SKIP = 'button, a, input, textarea, select, label, summary, [contenteditable], [data-nohear], #cjk-ime';
   const LATIN = /^(es|pt|de)(-|$)/i, CJ = /^(zh|ja)(-|$)/i;
@@ -174,7 +179,51 @@ const HEAR = (() => {
     return !!tagged && tagged !== document.documentElement && tagged !== document.body && (LATIN.test(tagged.getAttribute('lang') || '') || CJ.test(tagged.getAttribute('lang') || ''));
   }
 
+  // ------------------------------------------------------------ peek: how bare characters read
+  let peekEl = null, peekShown = null, peekT = 0, lastXY = null;
+  const peeked = new Set();
+  function peekAt(x, y, target) {
+    if (!on || typeof CJK === 'undefined' || !CJK.peekAt || !target || !target.closest || target.closest(SKIP) || owned(target)) return null;
+    const box = target.closest('.cjk-chars[data-k]');
+    if (!box) return null;
+    const l = box.classList.contains('cjk-ja') ? 'ja' : 'zh', src = CJK.kept(box.dataset.k), c = charUnder(x, y);
+    if (src == null || !c || !box.contains(c.node) || inRuby(c.node, box)) return null;
+    const off = offsetIn(box, c.node, c.i), p = off >= 0 ? CJK.peekAt(src, { lang: l, mode: 'chars' }, off) : null;
+    if (!p) return null;
+    return Object.assign(p, { box, key: box.dataset.k + ':' + p.from, range: rangeIn(box, p.from, p.to) });
+  }
+  const escP = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  function peekHide() { if (peekEl) peekEl.style.display = 'none'; peekShown = null; }
+  function peekShow(p) {
+    if (!peekEl) { peekEl = document.createElement('div'); peekEl.id = 'cjk-peek'; document.body.appendChild(peekEl); }
+    peekEl.innerHTML = `<b lang="${p.l === 'zh' ? 'zh-Hans' : 'ja'}">${escP(p.s)}</b><span>${escP(p.r)}</span>${p.en ? `<i>${escP(p.en)}</i>` : ''}`;
+    peekEl.style.display = 'block';
+    const r = (p.range || p.box).getBoundingClientRect(), w = peekEl.offsetWidth, h = peekEl.offsetHeight;
+    peekEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    peekEl.style.top = (r.top - h - 6 >= 4 ? r.top - h - 6 : r.bottom + 6) + 'px';
+    peekShown = { key: p.key, rect: r, box: p.box };
+    if (!peeked.has(p.key)) {          // (each word of a line counts once)
+      peeked.add(p.key); if (peeked.size > 400) peeked.delete(peeked.values().next().value);
+      try { CJK.peek(p.ch, p.l); } catch (e) { /* (fine) */ }
+    }
+  }
+  // (still on the word shown? a few pixels of slack)
+  const onShown = (x, y) => { const r = peekShown && peekShown.rect; return !!r && x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3 && document.contains(peekShown.box); };
+
   if (typeof document !== 'undefined') {
+    // peek: the pointer rests (250 ms) on a word; it goes when the pointer leaves it, a key is pressed or a click lands
+    document.addEventListener('mousemove', e => {
+      lastXY = e;
+      if (peekShown && !onShown(e.clientX, e.clientY)) peekHide();
+      clearTimeout(peekT);
+      peekT = setTimeout(() => {
+        const ev = lastXY;
+        if (!ev || (peekShown && onShown(ev.clientX, ev.clientY))) return;
+        try { const p = peekAt(ev.clientX, ev.clientY, document.elementFromPoint(ev.clientX, ev.clientY) || ev.target); if (p) peekShow(p); } catch (err) { peekHide(); }
+      }, 250);
+    }, { passive: true });
+    addEventListener('keydown', () => { clearTimeout(peekT); peekHide(); }, true);
+    document.addEventListener('mousedown', () => { clearTimeout(peekT); peekHide(); }, true);
     // (the light's colour and the pointer cursors are in index.html's style: ::highlight(hear))
     document.addEventListener('click', e => {
       if (e.button !== 0 || !on) return;
@@ -187,5 +236,5 @@ const HEAR = (() => {
     });
   }
 
-  return { at, say, wordy, light, get on() { return on; }, set on(v) { on = !!v; }, _: { charUnder, offsetIn, rangeIn, wholeSay } };
+  return { at, say, wordy, light, peekAt, get on() { return on; }, set on(v) { on = !!v; }, _: { charUnder, offsetIn, rangeIn, wholeSay, peekShow, peekHide } };
 })();

@@ -5,8 +5,10 @@
 // the old lighthouse, the Bloom Gardens and the greenhouse, the Frost Peaks and the Ice Clock Tower, the script school),
 // the old tower's theme for the cutaways, and a battle theme and a boss theme for each language. M toggles the music.
 //
-// The Hush in the music: Sound.hush (0..1, set every frame by main.js) muffles the music, makes it
-// quieter and farther away, and slows it down (to 0.78x at full hush), smoothly.
+// The Hush in the music: Sound.hush (0..1, set every frame by main.js) muffles the music and makes it
+// quieter and farther away, smoothly. (It used to slow it down too, to 0.78x at full hush: walking in and out of the forest's
+// gray patches, that sounded like the game lagging. Playtest 2026-12-23: «the music gets glitchy and slows down like how a game
+// sounds when its lagging in an emulator». The tempo stays put now.)
 // Battles: Sound.setSong('battle') plays the theme of Sound.lang ('es' | 'pt' | 'de' | 'zh' | 'ja'), or the old
 // funk theme if no language is set; boss fights play 'boss_' + the language (main.js asks for it while BATTLE.boss()
 // is on). 'school' plays its zh or ja version by Sound.lang.
@@ -18,7 +20,7 @@ const Sound = (() => {
   let ac = null, LIVE = null, out, sfx, music, mdim, hushLP, amb, verbIn, echoIn, echoDelay, echoRet, noiseBuf, pulseW, color, pulse8;
   let musicOn = true, birdsLevel = 0, step = 0, next = 0, lastT = 0;
   let song = null, pend = null, want = null, lang = null, swapT = 0, songVol = 0.3;
-  let hush = 0, hushT = 0, hushSent = -1, tk = 1, echoBase = 0.33, verbBase = 0.1;
+  let hush = 0, hushT = 0, hushSent = -1, tk = 1, echoBase = 0.33, verbBase = 0.1, lastTick = 0;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
   // ------------------------------------------------------------ the mixer
@@ -688,7 +690,7 @@ const Sound = (() => {
       if (song && SONGS[song] && !fresh(song)) SEEN[song] = { step, t: ac.currentTime };
       const back = r && SEEN[r] && !fresh(r) && ac.currentTime - SEEN[r].t < RESUME ? SEEN[r].step : 0;
       song = r; step = back - back % 4; next = Math.max(next, ac.currentTime + 0.06);
-      hush = hushT; tk = 1 - 0.22 * hush;     // a new song starts at the right tempo (no glide)
+      hush = hushT; tk = 1;     // (the Hush no longer slows the tempo: see the top)
       const S = SONGS[r] || {};
       verbBase = S.verb !== undefined ? S.verb : 0.1;
       echoBase = (S.echoSteps || 3) * 15 / (S.bpm || 120);
@@ -713,13 +715,13 @@ const Sound = (() => {
     if (!ac) return;
     const now = ac.currentTime, dt = Math.min(0.5, Math.max(0, now - lastT)); lastT = now;
     hush += (hushT - hush) * (1 - Math.exp(-dt / 0.35));
-    const tk0 = tk; tk += (1 - 0.22 * hush - tk) * (1 - Math.exp(-dt / 0.6));
+    const tk0 = tk; tk += (1 - tk) * (1 - Math.exp(-dt / 0.6));      // (back to 1 from an older save's glide; the Hush no longer slows it)
     if (Math.abs(tk - tk0) > 1e-4) echoDelay.delayTime.setTargetAtTime(echoBase / tk, now, 0.3);
     const S = song && SONGS[song];
     if (!S || !musicOn) { next = now + 0.05; return; }
     // (how far ahead notes are handed to the audio clock: a hitch on the main thread shorter than this, a window opening or
     // closing, a room being built, can't make the music drop notes. It was 0.15 s, which any hitch over ~130 ms broke. P6d)
-    const s16 = 60 / (S.bpm * tk) / 4, ahead = document.hidden ? 1.2 : 0.35, sw = swingOf(S);
+    const s16 = 60 / (S.bpm * tk) / 4, ahead = document.hidden ? 1.2 : 0.6, sw = swingOf(S);     // (0.6, was 0.35: a slow laptop's hitches, 2026-12-23)
     // after a stall (a background tab), skip ahead instead of playing every missed note at once
     if (next < now - 0.02) { const lag = Math.ceil((now - next) / s16); for (let k = 0; k < lag; k++) advance(S); next += lag * s16; }
     while (next < now + ahead) { S.play(step, next + (step % 2 ? s16 * sw : 0), s16); next += s16; advance(S); }
@@ -747,11 +749,18 @@ const Sound = (() => {
       noise(t + 0.004, 0.05, 0.03, 'bandpass', 700 + f * 2, 1.6, sfx, 0.012);
     },
     learned() { const t = ac.currentTime; [1047, 1319, 1568, 2093].forEach((f, i) => { tone('sine', f, f, t + i * 0.07, 0.7, 0.07); tone('sine', f * 2, f * 2, t + i * 0.07, 0.2, 0.012); }); },
-    review() { const t = ac.currentTime; [1319, 1760].forEach((f, i) => tone('sine', f, f, t + i * 0.08, 0.4, 0.05)); },
+    // (a right answer all over the game, 45 places: it was two soft sines, easy to miss; now it's the bright «ding-ding», below.
+    // Playtest 2026-12-23: «make a correct sound effect after i get something right»)
+    review() { fx.correct(); },
     chest() { const t = ac.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone('square', f, f, t + i * 0.09, i === 3 ? 0.6 : 0.08, 0.035)); noise(t + 0.3, 0.6, 0.05, 'highpass', 6000); },
     wrong() { const t = ac.currentTime; tone('sine', 330, 300, t, 0.1, 0.06); tone('sine', 290, 260, t + 0.12, 0.14, 0.06); },
     poof() { const t = ac.currentTime; const f = noise(t, 0.22, 0.08, 'bandpass', 600, 1.5); f.frequency.exponentialRampToValueAtTime(2400, t + 0.2); },
     click() { const t = ac.currentTime; tone('triangle', 1400, 1100, t, 0.03, 0.04); },
+    // (playtest 2026-12-23: «you just forgot to give a lot of feedback / output for the input im providing»)
+    // right: a bright two-note «ding-ding» with a little shimmer, for a right answer anywhere (quizzes, lessons, picks)
+    correct() { const t = ac.currentTime; [[1319, 0], [1976, 0.085]].forEach(([f, d]) => { tone('sine', f, f, t + d, 0.32, 0.075); tone('triangle', f * 2, f * 2, t + d, 0.09, 0.012); }); noise(t + 0.08, 0.18, 0.018, 'highpass', 7500); },
+    // pick: a soft wooden tick when you choose one of several options (before it's judged)
+    pick() { const t = ac.currentTime; tone('sine', 900, 700, t, 0.045, 0.06); noise(t, 0.03, 0.03, 'bandpass', 2500, 1.2); },
     page() { const t = ac.currentTime; noise(t, 0.18, 0.07, 'bandpass', 3200, 0.7); noise(t + 0.1, 0.12, 0.05, 'bandpass', 4200, 0.7); },
     crack() { const t = ac.currentTime; noise(t, 0.05, 0.2, 'highpass', 2500, 1); tone('triangle', 900, 500, t, 0.05, 0.05); },
     hatch() { const t = ac.currentTime; noise(t, 0.12, 0.2, 'highpass', 2000); [784, 988, 1175, 1568].forEach((f, i) => tone('sine', f, f, t + 0.1 + i * 0.06, 0.6, 0.06)); },
@@ -2517,7 +2526,7 @@ const Sound = (() => {
   async function render(name, sec = 6, o = {}) {
     const S = SONGS[name], OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!S || !OAC) return null;
     const sr = o.rate || 22050, c = new OAC(2, Math.ceil(sr * (sec + 1.5)), sr), keep = { ac, hush, tk, lastLead, lastLeadT, lastFm, lastFmT }, G = build(c), h = o.hush || 0;
-    ac = c; use(G); hush = h; tk = 1 - 0.22 * h;
+    ac = c; use(G); hush = h; tk = 1;
     G.music.gain.value = volOf(name); G.verbIn.gain.value = (S.verb !== undefined ? S.verb : 0.1) + 0.22 * h; G.echoRet.gain.value = S.echo || 0;
     G.echoDelay.delayTime.value = (S.echoSteps || 3) * 15 / S.bpm / tk; G.hushLP.frequency.value = lerp(18000, 650, h); G.mdim.gain.value = 1 - 0.45 * h;
     G.color.frequency.value = S.tone || sr * 0.45;
@@ -2572,7 +2581,8 @@ const Sound = (() => {
   return {
     start, setSong, addSong,
     get kit() { return KIT; },
-    play(name, ...args) { if (ac && fx[name]) fx[name](...args); },
+    // (a click that comes right after another, one handler's own and the page's every-button click, plays once)
+    play(name, ...args) { if (!ac || !fx[name]) return; if (name === 'click' || name === 'pick') { const n = performance.now(); if (n - lastTick < 70) return; lastTick = n; } fx[name](...args); },
     _testSong: testSong,
     _song: name => SONGS[name],      // (tests: a song's data, e.g. its chords and tune)
     _testAll() { const r = {}; for (const k of Object.keys(SONGS)) { try { r[k] = testSong(k); } catch (e) { r[k] = 'ERROR ' + e.message; } } return r; },

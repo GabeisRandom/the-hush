@@ -1767,9 +1767,16 @@ const LAKE = (() => {
         c.restore();
       }
       const cj = (l === 'zh' || l === 'ja') && typeof CJK !== 'undefined', name = cj ? CJK.plain(BOARD_NAME[l], { lang: l }) : 'REMANSO';
-      let px = 64; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`;
+      // (zh / ja: its English small under it, «Remanso · Still Water Village»: names.js; the playtest, 2026-12-23)
+      const sub = cj && typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.sub('Remanso', l) : '';
+      let px = sub ? 54 : 64; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`;
       while (cj && px > 28 && c.measureText(name).width > W - 210) { px -= 2; c.font = `900 ${px}px "Trebuchet MS", Bahnschrift, "Segoe UI", sans-serif`; }
-      c.fillStyle = '#2f4f5a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, W / 2, H / 2 - 4);
+      c.fillStyle = '#2f4f5a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name, W / 2, sub ? H / 2 - 18 : H / 2 - 4);
+      if (sub) {
+        let sp = 24; c.font = `700 ${sp}px Bahnschrift, "Segoe UI", sans-serif`;
+        while (sp > 14 && c.measureText(sub).width > W - 210) { sp -= 1; c.font = `700 ${sp}px Bahnschrift, "Segoe UI", sans-serif`; }
+        c.fillStyle = '#3f6a78'; c.fillText(sub, W / 2, H / 2 + 24);
+      }
     };
     const BOARD_NAME = { zh: '[静水村|Jìng shuǐ cūn]', ja: 'レマンソ' };
     const signTex = TK.canvasTex(512, 180, (c, W, H) => paintBoard(c, W, H, 'es'));

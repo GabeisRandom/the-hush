@@ -56,6 +56,8 @@ const STORY = (() => {
     ['Omar', '[奥马尔|Ào mǎ ěr]', 'オマール'], ['Mari', '[玛丽|Mǎ lì]', 'マリ'], ['Pía', '[皮娅|Pí yà]', 'ピア'],
     ['Tavo', '[塔沃|Tǎ wò]', 'タボ'],
   ].forEach(([n, zh, ja]) => { SPEAKER_CJ[n] = { zh, ja }; });
+  // (the name system, js/names.js: these are sound-names, the characters / katakana spell how the name sounds)
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.add(Object.entries(SPEAKER_CJ).map(([n, v]) => [n, v.zh, v.ja]));
   if (typeof CJK !== 'undefined' && CJK.addNames) CJK.addNames(['ミモ', 'ノア', 'ロサ', 'ブルーノ', 'マルタ', 'ニコ', 'ウーゴ', 'シロ', 'マルガ', 'マリーナ', 'バルトロ', 'ラロ', 'オーロラ', 'ビセンテ', 'カンデ', 'ピオ', 'パコ', 'ロシオ', 'ルチョ', 'マイテ', 'エフライン', 'ルペ', 'チェペ', 'ギル', 'エレナ', 'フローラ', 'メリッサ', 'トマサ', 'ポロ', 'ローラ', 'ラファ', 'クララ', 'ナンド', 'ピリ', 'イネス', 'テオ', 'トビアス', 'リア', 'ティト', 'ペドロ', 'アンパロ', 'ノラ', 'イケル', 'マテオ', 'レナ', 'ミラ', 'ベラ', 'ソフィア', 'ジョナス', 'ルベン', 'ルーカス', 'オットー', 'マックス', 'レオ', 'アナ', 'ベア', 'エミール', 'リタ', 'パウラ', 'マルコ', 'トマス', 'ニーナ', 'シモン', 'フェリックス', 'ペパ', 'ダニ', 'チェロ', 'ルス', 'トニ', 'カルメン', 'サラ', 'キケ', 'ヌリア', 'ラモン', 'ペペ', 'デリア', 'チェマ', 'テレ', 'カタ', 'ファウスト', 'セリア', 'モンチョ', 'リノ', 'マル', 'キノ', 'ベント', 'ダリア', 'アベル', 'ドラ', 'グレタ', 'ルイ', 'ウェイ', 'ユキ', 'オマール', 'マリ', 'ピア', 'タボ']);
 
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -64,6 +66,18 @@ const STORY = (() => {
   // Report-backs (Bruno after the field) and demonstrations: someone uses a word while doing it, and it's shown in the language
   // with the English under it, before anyone asks you for it (7.9: hear it first). Same shape as lines.js: [simple, richer].
   const LINES16 = {
+    // zh / ja: Bruno gives both his names (the playtest, 2026-12-23: «Bruno's name shows in Chinese but he calls himself Bruno… maybe
+    // make him give both names and say what his Chinese name means»); the name cards show the characters as he says it (names.js)
+    'bruno.names': {
+      zh: ['[我|wǒ] [叫|jiào] [布鲁诺|Bù lǔ nuò] ， [只|zhǐ] [是|shì] [名字|míng zi] [的|de] [读音|dú yīn] 。 [阿尔巴|Ā ěr bā] [也|yě] [一样|yī yàng] 。',
+        '[在|zài] [这里|zhè lǐ] ， [我|wǒ] [的|de] [名字|míng zi] [写|xiě] [成|chéng] [布鲁诺|Bù lǔ nuò] 。 [这|zhè] [三|sān] [个|gè] [字|zì] [只|zhǐ] [是|shì] [读音|dú yīn] ， [没有|méi yǒu] [意思|yì si] 。 [我|wǒ] [的|de] [镇|zhèn] [阿尔巴|Ā ěr bā] [也|yě] [一样|yī yàng] 。'],
+      ja: ['ブルーノ は 、 Bruno の [音|おと] です 。 アルバ も [同|おな]じ です 。',
+        'ここ では 、 [私|わたし] の [名前|なまえ] を カタカナ で 「 ブルーノ 」 と [書|か]きます 。 [音|おと] だけ で 、 [意味|いみ] は ありません 。 [町|まち] の アルバ も [同|おな]じ です 。'],
+      en_zh: ['Here I’m «[布鲁诺|Bù lǔ nuò]»: just the sound of “Bruno”. Alba is «[阿尔巴|Ā ěr bā]».',
+        'Here my name is written «[布鲁诺|Bù lǔ nuò]». The characters are only the sound of “Bruno”: they don’t mean anything. My town too: Alba is «[阿尔巴|Ā ěr bā]».'],
+      en_ja: ['Here I’m «ブルーノ»: just the sound of “Bruno”, in katakana. Alba is «アルバ».',
+        'Here my name is written in katakana: «ブルーノ». It’s only the sound of “Bruno”, with no meaning. My town too: Alba is «アルバ».'],
+      en: ['Here my name is just its sound. Alba too.', 'Here my name is written by its sound: it doesn’t mean anything. My town’s name too.'] },
     'bruno.report': {
       es: ['¡Lo lograste! El campo está libre.', '¡Lo lograste! El campo está libre otra vez, y el color vuelve.'],
       pt: ['Você conseguiu! O campo está livre.', 'Você conseguiu! O campo está livre de novo, e a cor está voltando.'],
@@ -182,7 +196,7 @@ const STORY = (() => {
     if (t && (o.whole || !en || UI.fullLine(o.key || en || t, W))) return { text: t, len: UI.plainLen(t), en: enPlain, under: false, say: UI.sayText(t) };
     const parts = mixParts(o.mixT || t, o.mixEn || en, o);
     noteParts(parts);
-    return { parts, len: UI.partsLen(parts), en: o.mixEn ? UI.weavePlain(o.mixEn, { english: true }) : enPlain, under: false, say: t ? UI.sayText(t) : '' };
+    return { parts, len: UI.partsLen(parts), en: o.mixEn ? UI.weavePlain(o.mixEn, { english: true }) : enPlain, under: false, say: t ? UI.sayText(t) : '', src: t || '' };     // (src: the whole line, shown under it when its 🔊 says it: ui.js sayLine)
   }
   // The same mix for the side characters' own panels, cards and bubbles (DESIGN.md 17.3: teachers, kids, shops, the telenovela),
   // as HTML, once per line said: { html, en (the whole English, for their EN button), full (whole in the language), say }.
@@ -381,7 +395,7 @@ const STORY = (() => {
     return show(Object.assign(o, { who, name: nameOf(who), done: () => { if (npc) npc.talking = false; } }));
   }
   // Your own lines, in English (words Mimo knows show in the language).
-  function you(text) { const parts = UI.weaveParts(text); return show({ who: 'you', name: 'You', parts, len: UI.partsLen(parts) }); }
+  function you(text) { const parts = UI.weaveParts(text); return show({ who: 'you', name: 'You', parts, len: UI.partsLen(parts), en: UI.weavePlain(text, { english: true }) }); }     // (en: your own line's EN, once a word of the language is in it)
   // Mimo can't talk yet: just sounds, and words you've taught it.
   function mimoLine(text) { const parts = UI.weaveParts(text); Sound.play('babble'); return show({ who: 'mimo', name: G.state.mimoName, parts, len: UI.partsLen(parts) }); }
   // A passing thought that floats by on its own (for small things; story lines use you()).
@@ -899,9 +913,12 @@ const STORY = (() => {
     cam.override = { pos: V(Y.x + 2.6, Y.ry + 2.2, Y.z + 3.6), look: V((Y.x + B.x) / 2, Y.ry + 1.1, (Y.z + B.z) / 2) };
     await wait(0.6);
     if (!S.flags.guideMet) {           // (on a retry after losing, he goes straight to the lesson)
+      const nb = isCJ() && typeof NAMEBOOK !== 'undefined';
+      if (nb) NAMEBOOK.met(['Bruno', 'Alba']);           // (he tells you both his names himself, below: no card before that)
       await say('bruno', 'bruno.road1');
       await you('Hi! I’m on my way to visit my pen pal, Noa. Is her {c.village} up this road?');
       await say('bruno', 'bruno.road2');
+      if (nb) { NAMEBOOK.card('Bruno'); NAMEBOOK.card('Alba'); await say('bruno', 'bruno.names'); }
       S.flags.guideMet = true;
     }
     // a Hushling hops out of the grass, and Bruno sees the chance for a lesson
@@ -1624,7 +1641,7 @@ const STORY = (() => {
     clock += dt;
     for (let i = waiters.length - 1; i >= 0; i--) if (clock >= waiters[i].at) { const w = waiters[i]; waiters.splice(i, 1); w.r(); }
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i], k = Math.min(1, (clock - tw.t0) / tw.s); tw.fn(k); if (k >= 1) { tweens.splice(i, 1); tw.r(); } }
-    if (thought && (thought.t -= dt) <= 0) thought = null;
+    if (thought && !UI.thoughtHeld && (thought.t -= dt) <= 0) thought = null;      // (held while you point at it, to read it)
     if (line) {
       const len = line.len;
       const before = Math.floor(line.shown / 2);

@@ -157,7 +157,34 @@ const UI = (() => {
   }
   // EN: a line's whole English, on request, for that line only (DESIGN.md 16, playtest 5: never under a line by default; the
   // next line starts without it again)
-  let showEn = false, enLine = null;
+  let showEn = false, showTl = false, enLine = null;
+  // 🔊 on a line (playtest 2026-12-23: «whenever you put a mixed sentence to read out loud, it reads the entire sentence in your
+  // target language»): what you hear is what you see. A mixed line is said as it's written, its English in an English voice and
+  // its words of the language in the language's own (speakParts); a line still all in English says the whole line in the
+  // language and shows it under the English (with its readings, hover and click like any line: L.src, story.js mixLine); a line
+  // whole in the language is said whole.
+  function speakParts(parts) {
+    const runs = [], add = (text, l) => { const r = runs[runs.length - 1]; if (r && r.lang === l) r.text += text; else runs.push({ text, lang: l }); };
+    for (const p of parts || []) {
+      if (p.src) add(' ' + sayText(p.src) + ' ', lang);
+      else if (p.tl) add(' ' + (isC() && NOTE_RE.test(p.s || '') ? sayText(p.s) : plainText(p.s || '')) + ' ', lang);
+      else add(String(p.s || ''), 'en');
+    }
+    const real = runs.map(r => ({ text: r.text.replace(/\s+/g, ' ').trim(), lang: r.lang })).filter(r => /[\p{L}\p{N}]/u.test(r.text));
+    if (!real.some(r => r.lang !== 'en')) return false;
+    if (typeof VOICES === 'undefined' || !VOICES.speakRuns) return speak(real.filter(r => r.lang !== 'en').map(r => r.text).join(' '));
+    return VOICES.speakRuns(real);
+  }
+  function sayLine(L) {
+    if (!L) return false;
+    if (L.parts && L.parts.some(p => p.tl || p.src)) return speakParts(L.parts);
+    if (L.parts && L.src) { showTl = true; UI._lineKey = ''; }
+    return L.say ? speak(L.say) : false;
+  }
+  // a thought you point at stays while you read it (story.js: its time doesn't run down)
+  let thoughtHeld = false;
+  $('thought').addEventListener('mouseenter', () => { thoughtHeld = true; });
+  $('thought').addEventListener('mouseleave', () => { thoughtHeld = false; });
   $('bubble').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'en') showEn = !showEn;
@@ -169,20 +196,28 @@ const UI = (() => {
   function drawLine(L) {
     const el = $('bubble');
     if (!L) { el.classList.remove('on'); UI._lineKey = ''; return; }
-    if (L !== enLine) { enLine = L; showEn = false; }
-    const key = (L.text || '') + (L.parts ? L.parts.length + L.len : '') + Math.floor(L.shown) + showEn + L.full;
+    if (L !== enLine) { enLine = L; showEn = false; showTl = false; }
+    const key = (L.text || '') + (L.parts ? L.parts.length + L.len : '') + Math.floor(L.shown) + showEn + showTl + L.full;
     if (key !== UI._lineKey) {
       UI._lineKey = key;
-      const tools = L.who === 'you' || L.who === 'mimo' ? '' : `<span class="tools">${L.say ? '<button data-act="say" title="Hear it in the language">🔊</button>' : ''}<button data-act="en" title="Show this line in English">EN</button></span>`;
+      // (your own lines: EN once a word of the language is in them, so a line you think or say is never a riddle; 2026-12-23)
+      const mixed = !!(L.parts && L.parts.some(p => p.tl || p.src));
+      const tools = L.who === 'mimo' ? '' : L.who === 'you' ? (mixed && L.en ? '<span class="tools"><button data-act="en" title="Show this line in English">EN</button></span>' : '')
+        : `<span class="tools">${L.say ? `<button data-act="say" title="${mixed ? 'Hear it as it’s written' : 'Hear it in the language'}">🔊</button>` : ''}<button data-act="en" title="Show this line in English">EN</button></span>`;
       const body = L.parts ? partsHTML(L.parts, Math.floor(L.shown)) : L.full && L.html ? L.html : partial(L.text, Math.floor(L.shown));
       const english = L.full && L.en && showEn && L.en !== plainText(L.text || '') ? `<div class="en">${esc(L.en)}</div>` : '';
+      const whole = L.full && showTl && L.src && !L.text ? `<div class="tl"${isC() ? '' : ` lang="${lang}"`}>${isC() ? CJK.html(L.src, { lang }) : words(String(L.src).replace(/\{mimo\}/g, UI.mimoName || 'Mimo'))}</div>` : '';
       el.className = 'bubble on' + (L.who === 'you' ? ' you' : '') + (L.hushed ? ' hushed' : '');
       // (a speaker's name in CJK.md's notation, «[寂静|jì jìng]» for the Hush, shows as the mode's plain text, never raw; the bot)
       const who = isC() && /\[[^\]|]+\|[^\]]+\]/.test(L.name || '') ? CJK.plain(L.name, { lang }) : L.name;
+      // (zh / ja: the name as written and its English small after it, 布鲁诺 Bruno, with how it's built on hover: js/names.js; the
+      // playtest, 2026-12-23: «Bruno's name shows in Chinese but he calls himself Bruno»)
+      const plateH = isC() && L.who !== 'you' && typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.plate(L.name, lang) : null;
       // (a line said whole in es / pt / de is tagged with its language, so a click on any word in it says that word: js/hear.js)
       const tl = !L.parts && (L.text || L.html) && !isC() && /^(es|pt|de)$/.test(lang) ? ` lang="${lang}"` : '';
-      el.innerHTML = `<div class="who">${esc(who)}${tools}</div><div class="line"${tl}>${body}</div>${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
+      el.innerHTML = `<div class="who">${plateH ? `<span class="who-n">${plateH}</span>` : esc(who)}${tools}</div><div class="line"${tl}>${body}</div>${whole}${english}${L.full ? '<div class="more">E ▸</div>' : ''}`;
       if (L.full && L.text) words(L.text);          // count the words as seen once the line is out
+      if (isC() && typeof NAMEBOOK !== 'undefined') NAMEBOOK.see(L);       // (a name you haven't met yet: its name card)
     }
     el.classList.add('on');
     // zh / ja in character mode: once it's out, the line counts as read for each character in it (its woven words too)
@@ -237,6 +272,7 @@ const UI = (() => {
         if (r.empty) return;
         if (r.ok) {
           if (cj) { const now = CJK.used(input.value, src, { lang }); if (now.length) setTimeout(() => toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`), 900); }
+          setTimeout(() => { try { speak(cj ? src : word); } catch (er) { /* (no voice on this PC) */ } }, 250);     // (typed right: it's said out loud. Playtest 2026-12-23)
           done({ ok: true, hints, ms: performance.now() - t0, tries, typed: input.value, learned: learning }); return;
         }
         tries++;
@@ -443,7 +479,7 @@ const UI = (() => {
   // (any card or panel over the scene: the panels above, a talk, the phone and the full-screen games (flashcards, dominoes, the
   // family album, the festivals), the reader and the radio (#rd), Noa's letters, the journal, a card in the middle, a menu to choose
   // from. quests.js's "✓ TASK COMPLETE" stamp waits for them to close instead of drawing over them; polish round 2, 2026-11-29)
-  const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf|ls)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];     // (ls: the listener's panel, js/listener.js)
+  const CARD_UP = /(^|\s)(talk|phone|fc|dm|fm|cv|mu|wm|zf|ls|wmap)-open(\s|$)/, CARDS = ['rd', 'letter', 'journal', 'card', 'choose'];     // (ls: the listener's panel, js/listener.js; wmap: the full map, js/worldmap.js)
   const cardShown = () => CARDS.some(id => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); });
   const cardUp = () => panelUp() || CARD_UP.test(document.body.className) || cardShown();
   // Toasts wait the same way (polish round 3, 2026-11-30): for everything cardUp() lists (the panels, the radio and the reader (#rd),
@@ -480,7 +516,14 @@ const UI = (() => {
       .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   } catch (e) { /* (no body yet: toasts only wait from the next one on) */ }
   function fade(to, ms = 600) { const el = $('fade'); el.style.transition = `opacity ${ms}ms`; el.style.opacity = to; return sleep(ms + 20); }
-  async function chapter(title, sub) { const el = $('chapter'); el.innerHTML = `<div class="t">${esc(title)}</div><div class="s">${esc(sub || '')}</div>`; el.classList.add('on'); await sleep(2600); el.classList.remove('on'); await sleep(500); }
+  // (zh / ja: a place's name as written there, under its English, and what it means: «磨坊镇 “Mill Town”»; js/names.js)
+  async function chapter(title, sub) {
+    const el = $('chapter'), N = isC() && typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.byEn(title) : null, src = N && N[lang];
+    const m = src ? NAMEBOOK.means(title, lang) : '';
+    el.innerHTML = `<div class="t">${esc(title)}</div>` + (src ? `<div class="cj">${CJK.html(src, { lang, ruby: 'always', names: false })}${m ? ` <span>“${esc(m)}”</span>` : ''}</div>` : '') + `<div class="s">${esc(sub || '')}</div>`;
+    el.classList.add('on'); await sleep(src ? 3200 : 2600); el.classList.remove('on'); await sleep(500);
+    if (src) NAMEBOOK.meet(N, lang);
+  }
   // The goal line at the top left (HTML: it can hold woven words). kind: 'main' | 'side' (quests.js builds the MAIN / SIDE tag,
   // the step and, under a side quest, the main quest's next step; its CSS is there too: DESIGN.md 16)
   let objKey = '';
@@ -618,9 +661,15 @@ const UI = (() => {
     el.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => sayWord(b.dataset.hear));
     el.querySelectorAll('[data-say]').forEach(b => b.onclick = () => { if (b.dataset.say) speak(b.dataset.say); });
     // zh / ja: pinyin / rōmaji or characters (Settings)
+    el.querySelectorAll('[data-readhelp]').forEach(b => b.onclick = () => {
+      CJK.setHelp(b.dataset.readhelp); Sound.play('click'); UI._lineKey = ''; objKey = '';
+      const zh = lang === 'zh', rd = zh ? 'Pinyin' : 'Readings';
+      toast({ fade: `${rd} fade after you’ve read a character a few times. Rest the pointer on a word to peek`, known: `${rd} over each character until you know it`, hover: `No ${rd.toLowerCase()} over characters: rest the pointer on a word to peek` }[b.dataset.readhelp]);
+      journal(true, state);
+    });
     el.querySelectorAll('[data-script]').forEach(b => b.onclick = () => {
       CJK.setMode(b.dataset.script); Sound.play('click'); UI._lineKey = ''; objKey = '';
-      toast(b.dataset.script === 'chars' ? (lang === 'zh' ? 'Characters, with pinyin over them until you know them' : 'Kana & kanji, with readings over them until you know them') : (lang === 'zh' ? 'Pinyin' : 'Rōmaji'));
+      toast(b.dataset.script === 'chars' ? (lang === 'zh' ? 'Characters, with pinyin over them the first few times you read them' : 'Kana & kanji, with readings over them the first few times you read them') : (lang === 'zh' ? 'Pinyin' : 'Rōmaji'));
       journal(true, state);
     });
     el.querySelector('.close').onclick = () => UI.onJournalClose && UI.onJournalClose();
@@ -648,15 +697,25 @@ const UI = (() => {
   }
   function settingsHTML() {
     const groups = [['Moving', ['up', 'down', 'left', 'right', 'run', 'jump']], ['Camera', ['camLeft', 'camRight', 'camUp', 'camDown', 'zoomIn', 'zoomOut']],
-      ['Doing things', ['interact', 'look', 'journal', 'save', 'phone', 'cards', 'help'].filter(a => KEYS.map[a])]];
+      ['Doing things', ['interact', 'look', 'journal', 'map', 'save', 'phone', 'cards', 'help'].filter(a => KEYS.map[a])]];
     let s = `<div class="settings"><p class="note">Click a key, then press the key you want for it (Esc cancels). Dragging with the mouse and the mouse wheel still move the camera too.</p>`;
     if (isC()) {           // zh / ja: shown and typed in pinyin / rōmaji, or in characters (CJK.md)
       const m = CJK.mode(lang), zh = lang === 'zh';
       s += `<h4>Writing</h4><div class="krow"><span>${zh ? 'Chinese' : 'Japanese'} is shown and typed in</span><span class="seg">`
         + `<button data-script="roman" class="${m === 'roman' ? 'on' : ''}">${zh ? 'Pinyin' : 'Rōmaji'}</button>`
         + `<button data-script="chars" class="${m === 'chars' ? 'on' : ''}">${zh ? '<span lang="zh-Hans">汉字</span> Characters' : '<span lang="ja">かな・漢字</span> Kana &amp; kanji'}</button></span></div>`
-        + `<p class="note">${zh ? 'Characters: pinyin shows over each character until you know it (read it in a few lines, type it right a few times). You type pinyin, then pick the characters: Space or Enter takes the first, 1–9 picks.'
-          : 'Kana & kanji: rōmaji shows over the kana you don’t know yet, and readings over the kanji, until you know them. You type rōmaji, which turns into kana; Space lists kanji and katakana, 1–9 picks, Enter keeps it.'}</p>`;
+        + `<p class="note">${zh ? 'Characters: you type pinyin, then pick the characters (1–9 or a click).' : 'Kana & kanji: you type rōmaji, which turns into kana; Space lists kanji and katakana, 1–9 picks, Enter keeps it.'}</p>`;
+      // the reading help (CJK.help: the playtest, 2026-12-23, «learning the pronunciation… rather than learning the characters»)
+      if (m === 'chars' && CJK.help) {
+        const h = CJK.help(), rd = zh ? 'pinyin' : 'readings';
+        s += `<div class="krow"><span>Reading help</span><span class="seg">`
+          + `<button data-readhelp="fade" class="${h === 'fade' ? 'on' : ''}">Fades</button>`
+          + `<button data-readhelp="known" class="${h === 'known' ? 'on' : ''}">Until known</button>`
+          + `<button data-readhelp="hover" class="${h === 'hover' ? 'on' : ''}">Peek only</button></span></div>`
+          + `<p class="note">${h === 'fade' ? `Fades: ${rd} show${zh ? 's' : ''} over a character the first few times you read it, then it’s just the character. Rest the pointer on a word to peek (its ${rd} come${zh ? 's' : ''} back for a few lines). When you type, you pick the characters yourself, by reading them.`
+            : h === 'known' ? `Until known: ${rd} show${zh ? 's' : ''} over each character until you know it (read it in a few lines and type it right a few times), and the list says how each choice reads: Space takes the first.`
+            : `Peek only: no ${rd} over the characters at all. Rest the pointer on a word to see how it reads. When you type, you pick the characters yourself.`}</p>`;
+      }
     }
     for (const [title, acts] of groups) {
       s += `<h4>${title}</h4>`;
@@ -703,6 +762,7 @@ const UI = (() => {
     words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, romanEnglish, reveal, page, letter, toast, panelUp, cardUp, fade, chapter, objective, compass, counters, journal, helpBar,
     weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, enCJ,
     sayText, speak, lineFor, LANGNAME,           // (zh / ja: what to speak, saying it with the right voice, lines that never fall back to Spanish)
+    speakParts, sayLine, get thoughtHeld() { return thoughtHeld; },      // (🔊 on a line: what you hear is what you see; a thought you point at stays)
     onSay: null, onWrong: null, onJournalClose: null, onQuitToTitle: null, onSaveNow: null, _lineKey: '', mimoName: 'Mimo',
     journalTabs: [],          // (more journal pages: js/talk/meter.js, js/read/; see journal())
     journalHead: [],          // (a strip over the journal's tabs: meter.js's play time and level bar)

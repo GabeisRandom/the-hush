@@ -106,6 +106,10 @@ const TOWN = (() => {
     return true;
   }
   const PATHS = [];   // footpaths from houses set back from the street: [[x1, z1], [x2, z2]]
+  // Alba's corner store (townlife.js builds it later: PL.stores.alba), a kiosk on a stone step set back from the north
+  // street just inside the north gate, facing the street: a footpath leads to its counter, and no garden tree grows through it
+  const KIOSK = { x: -1.25, z: -188.6, yaw: -Math.PI / 2 };
+  const kioskAt = (d, side = 0) => [KIOSK.x + Math.sin(KIOSK.yaw) * d + Math.cos(KIOSK.yaw) * side, KIOSK.z + Math.cos(KIOSK.yaw) * d - Math.sin(KIOSK.yaw) * side];
   function nearestStreet(x, z) {
     let best = { d: 1e9 };
     for (const s of STREETS) for (let i = 0; i < s.pts.length - 1; i++) {
@@ -165,6 +169,8 @@ const TOWN = (() => {
     // Teo's grandma lives in the blue house
     const blue = HOUSES.find(h => h.street === 'north') || HOUSES[0];
     if (blue) { blue.wall = '#bcd8ea'; blue.roof = '#c9553f'; blue.blue = true; }
+    // the corner store's footpath: from its step to the north street's curb (back in the grass, you couldn't tell it was there)
+    PATHS.push([kioskAt(2.0), kioskAt(6.25)]);
   }
   const LAYOUT = { center: CEN, radius: RAD, ground: GY, plaza: PLAZA, streets: STREETS, paved: PAVED, dirt: DIRT, paths: PATHS, buildings: FIXED.concat(HOUSES), stalls: STALLS };
 
@@ -534,7 +540,7 @@ const TOWN = (() => {
         // hopscotch chalked on the ground
         const hop = [[0, 1], [0, 2], [-0.5, 3], [0.5, 3], [0, 4], [-0.5, 5], [0.5, 5], [0, 6]];
         hop.forEach(([x, i], j) => k.box(-2.6 + i * 0.62, 0.035, dz + 1.6 + x * 1.2, 0.56, 0.01, 0.56, ['#ffd84a', '#ff8fb1', '#8fd3ec', '#b9a2ff'][j % 4], { b: 'cobble' }));
-        bench(k, out, 3.0, dz + 1.3, Math.PI, '#3e7fb0');
+        bench(k, out, 3.0, dz + 1.3, 0, '#3e7fb0');     // (its back to the school, so you sit facing the street: it faced the wall)
       }
     }
   }
@@ -585,6 +591,11 @@ const TOWN = (() => {
     for (const q of RESERVED) if (q.c ? Math.hypot(x - q.x, z - q.z) < q.r + r : circleHitsObb({ x, z, r }, q)) return false;
     for (const c of o.avoid || []) if (Math.hypot(x - c.x, z - c.z) < (c.r || 0) + r) return false;
     return true;
+  }
+  // a garden tree that would grow through the corner store (townlife.js builds it later) or hang over it: the spot behind the kiosk
+  function offKiosk(x, z, r) {
+    const c = Math.cos(KIOSK.yaw), s = Math.sin(KIOSK.yaw), lx = (x - KIOSK.x) * c - (z - KIOSK.z) * s, lz = (x - KIOSK.x) * s + (z - KIOSK.z) * c;
+    return Math.abs(lx) < 1.65 + r && lz > -1.7 - r && lz < 2.0 + r ? kioskAt(-1.7 - r, lx) : null;
   }
   function tree(k, out, kind, x, z, s, R, colR) { k.frame(x, GY, z, R() * TAU); TREES[kind](k, s, R); if (colR !== 0) out.colliders.push({ x, z, r: colR || (kind === 'big' ? 0.75 * s : kind === 'bush' ? 0.7 * s : 0.42 * s) }); out.trees.push({ x, z, r: kind === 'bush' ? 1.0 : 1.4 }); }
   function bunting(k, x1, y1, z1, x2, y2, z2, sag, R) {
@@ -672,9 +683,11 @@ const TOWN = (() => {
     for (let n = 0, placed = 0; n < 3000 && placed < 22; n++) {
       const a = R() * TAU, r = 10 + Math.sqrt(R()) * 31, x = CEN.x + Math.cos(a) * r, z = CEN.z + Math.sin(a) * r;
       const kind = R() < 0.3 ? 'bush' : pick(['round', 'round', 'cypress', 'birch', 'round', 'apple'], R), s = 0.75 + R() * 0.35;
-      const rr = kind === 'bush' ? 0.9 : 1.6;
-      if (!freeSpot(x, z, rr, { avoid: avoid().map(t => ({ x: t.x, z: t.z, r: (t.r || 1) + 1.2 })), house: kind === 'bush' ? 0.1 : 0.5 })) continue;
-      tree(k, out, kind, x, z, s, R); placed++;
+      const rr = kind === 'bush' ? 0.9 : 1.6, av = { avoid: avoid().map(t => ({ x: t.x, z: t.z, r: (t.r || 1) + 1.2 })), house: kind === 'bush' ? 0.1 : 0.5 };
+      if (!freeSpot(x, z, rr, av)) continue;
+      const back = offKiosk(x, z, rr);      // (one grew through the corner store's counter and hid the keeper: playtest)
+      if (back && !freeSpot(back[0], back[1], rr, av)) continue;
+      tree(k, out, kind, back ? back[0] : x, back ? back[1] : z, s, R); placed++;
     }
     // a few trees just outside town, framing it
     for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + R() * 0.3, r = 45 + R() * 6, x = CEN.x + Math.cos(a) * r, z = CEN.z + Math.sin(a) * r; if (Math.abs(x - LM.gate.x) < 7 && z > -112) continue; if (Math.abs(z - LM.eastGate.z) < 7 && x > 25) continue; if (Math.abs(x - LM.northGate.x) < 6 && z < -185) continue; if (Math.abs(z - LM.westGate.z) < 6 && x < -40) continue; tree(k, out, R() < 0.3 ? 'cypress' : 'round', x, z, 1 + R() * 0.3, R); }
@@ -1433,7 +1446,7 @@ const TOWN = (() => {
     for (const t of [cobble, earth]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; }
     return (TEX = { cobble, earth });
   }
-  function drawGround(k) {
+  function drawGround(k, gy = () => GY) {
     k.frame(0, GY, 0, 0);
     STREETS.forEach((s, si) => {
       // (the earth lanes lie under the cobbles, so a lane's round end doesn't sit on the street like a patch of old path: playtest 4)
@@ -1455,12 +1468,13 @@ const TOWN = (() => {
       else k.add(GEO.disc, c.x, 0.026, c.z, c.r, 1, c.r, '#f4ead8', { b: 'cobble' });
     }
     for (const r of DIRT) k.box(r.x, 0.022, r.z, r.hw * 2, 0.02, r.hd * 2, '#ecd6ae', { b: 'earth' });
-    // footpaths: a strip of earth with stepping stones
+    // footpaths: a strip of earth with stepping stones (on the ground: by the north gate it already rises past the town's flat)
     const R = rng(31);
     for (const [[ax, az], [bx, bz]] of PATHS) {
       const L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
-      k.box((ax + bx) / 2, 0.016, (az + bz) / 2, 1.3, 0.02, L + 0.6, '#f4e6cc', { b: 'earth', ry });
-      for (let t = 0.3; t < L; t += 0.75) k.add(GEO.disc, ax + (bx - ax) * t / L + (R() - 0.5) * 0.2, 0.03, az + (bz - az) * t / L + (R() - 0.5) * 0.2, 0.3 + R() * 0.08, 1, 0.24 + R() * 0.06, '#e8e0d0', { b: 'cobble', ry: R() * 3 });
+      let up = 0; for (let t = 0; t <= 1; t += 0.25) up = Math.max(up, gy(ax + (bx - ax) * t, az + (bz - az) * t) - GY);
+      k.box((ax + bx) / 2, 0.016 + up, (az + bz) / 2, 1.3, 0.02, L + 0.6, '#f4e6cc', { b: 'earth', ry });
+      for (let t = 0.3; t < L; t += 0.75) k.add(GEO.disc, ax + (bx - ax) * t / L + (R() - 0.5) * 0.2, 0.03 + up, az + (bz - az) * t / L + (R() - 0.5) * 0.2, 0.3 + R() * 0.08, 1, 0.24 + R() * 0.06, '#e8e0d0', { b: 'cobble', ry: R() * 3 });
     }
   }
 
@@ -1478,7 +1492,7 @@ const TOWN = (() => {
       col.push({ obox: 1, x: h.x, z: h.z, hw: h.w / 2 + 0.12, hd: h.d / 2 + 0.12, rot: h.rot });
     }
     drawLandmarks(k, out, gy);
-    drawGround(k);
+    drawGround(k, gy);
     // bake the buckets into a handful of meshes
     const tex = textures();
     const meshes = {};

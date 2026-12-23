@@ -27,6 +27,7 @@
     amaia: ['Amaia', '[阿玛娅|Ā mǎ yà]', 'アマイア'], nuno: ['Nuno', '[努诺|Nǔ nuò]', 'ヌノ'], ilse: ['Ilse', '[伊尔莎|Yī ěr shā]', 'イルゼ'],
   };
   if (typeof CJK !== 'undefined' && CJK.addNames) CJK.addNames(['マリノ', 'エロイ', 'イニゴ', 'ガス', 'チェラ', 'アマイア', 'ヌノ', 'イルゼ', 'キノ', 'ミソ']);
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.add(Object.values(NAMES));      // (the names' English and how they're built: js/names.js)
 
   // ---------------------------------------------------------------- lines (T(en, es, pt, de, zh, ja)); the en is the weave's, with slots
   // (port.js's PL has the rest: n.after, n.open, d.hello…; these replace a few of them and add the new scenes')

@@ -76,8 +76,27 @@ function buildWorld3D(renderer) {
     for (let i = 0; i < p.count; i++) tint(i);
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, toon('#ffffff', { vc: 1, rim: 0 }));
-    m.receiveShadow = true;
+    // (in tiles that share the one geometry's buffers, so the camera skips the land behind it and off to the sides: the land
+    // was one mesh of 784,500 triangles, every one of them drawn every frame. The tiles' spheres are measured from their own
+    // vertices: computeBoundingSphere would read the whole shared buffer. Playtest 2026-12-23, «very laggy»)
+    const m = new THREE.Group(), mat = toon('#ffffff', { vc: 1, rim: 0 }), idx = geo.index.array, TT = 64, CW = WORLD.GW - 1, CH = WORLD.GH - 1;
+    for (let tj = 0; tj < CH; tj += TT) for (let ti = 0; ti < CW; ti += TT) {
+      const i1 = Math.min(CW, ti + TT), j1 = Math.min(CH, tj + TT), list = new Uint32Array((i1 - ti) * (j1 - tj) * 6);
+      let n = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (let j = tj; j < j1; j++) for (let i = ti; i < i1; i++) {
+        const q = (j * CW + i) * 6;
+        for (let k = 0; k < 6; k++) {
+          const v = idx[q + k]; list[n++] = v;
+          const x = p.getX(v), y = p.getY(v), z = p.getZ(v);
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      Object.keys(geo.attributes).forEach(a => g.setAttribute(a, geo.attributes[a]));
+      g.setIndex(new THREE.BufferAttribute(list, 1));
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 1);
+      const tm = new THREE.Mesh(g, mat); tm.receiveShadow = true; m.add(tm);
+    }
     // repaint a round patch (used when the Hush lifts)
     m.userData.recolor = (cx, cz, r) => {
       for (let j = Math.max(0, Math.floor(cz - r - L.minZ)); j <= Math.min(WORLD.GH - 1, Math.ceil(cz + r - L.minZ)); j++)
@@ -471,25 +490,31 @@ function buildWorld3D(renderer) {
   // rocks
   W_ROCKS: {
     const geo = new THREE.DodecahedronGeometry(1, 0), mossGeo = new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, Math.PI * 0.32);
-    const im = new THREE.InstancedMesh(geo, toon('#a3a196', { rim: 0.2 }), WORLD.rocks.length);
-    const moss = new THREE.InstancedMesh(mossGeo, toon('#5d8f3e', { rim: 0.1 }), WORLD.rocks.length);
-    const m = new THREE.Matrix4();
-    WORLD.rocks.forEach((r, i) => {
-      const y = WORLD.terrainAt(r.x, r.z) + r.s * 0.2, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(r.seed, r.seed * 7, r.seed * 3));
-      im.setMatrixAt(i, m.compose(new THREE.Vector3(r.x, y, r.z), q, new THREE.Vector3(r.s * 1.15, r.s * 0.75, r.s)));
-      moss.setMatrixAt(i, m.compose(new THREE.Vector3(r.x, y + r.s * 0.12, r.z), new THREE.Quaternion(), r.moss ? new THREE.Vector3(r.s * 1.05, r.s * 0.72, r.s * 0.95) : new THREE.Vector3(0, 0, 0)));
-    });
-    im.castShadow = im.receiveShadow = true; im.frustumCulled = moss.frustumCulled = false;
-    scene.add(im, moss);
+    // (in tiles, like the trees: one mesh each over the whole map, they were drawn, and cast shadows, from anywhere. 2026-12-23)
+    const rq = new THREE.Quaternion(), rq0 = new THREE.Quaternion(), re = new THREE.Euler(), rv = new THREE.Vector3(), rs = new THREE.Vector3();
+    tiled(WORLD.rocks, geo, toon('#a3a196', { rim: 0.2 }), (r, m, c) => {
+      const y = WORLD.terrainAt(r.x, r.z) + r.s * 0.2;
+      m.compose(rv.set(r.x, y, r.z), rq.setFromEuler(re.set(r.seed, r.seed * 7, r.seed * 3)), rs.set(r.s * 1.15, r.s * 0.75, r.s)); c.setRGB(1, 1, 1);
+      return y;
+    }, true);
+    const mossy = WORLD.rocks.filter(r => r.moss);
+    if (mossy.length) tiled(mossy, mossGeo, toon('#5d8f3e', { rim: 0.1 }), (r, m, c) => {
+      const y = WORLD.terrainAt(r.x, r.z) + r.s * 0.2;
+      m.compose(rv.set(r.x, y + r.s * 0.12, r.z), rq0, rs.set(r.s * 1.05, r.s * 0.72, r.s * 0.95)); c.setRGB(1, 1, 1);
+      return y;
+    }, false);
   }
-  // ferns: a fan of leaves
+  // ferns: a fan of leaves (in tiles, like the trees, and with leaves of 20 triangles, not 80: 720 ferns were drawn from anywhere
+  // on the map, 403,200 triangles a frame, in town too. 2026-12-23)
   {
     const leaves = [];
-    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; leaves.push({ geo: G.ico1, m: M4(Math.cos(a) * 0.32, 0.2, Math.sin(a) * 0.32, 0.07, 0.025, 0.42, -a + Math.PI / 2, 0.7, 0), color: i % 2 ? '#3f8a3a' : '#4c9a40' }); }
-    const im = new THREE.InstancedMesh(merge(leaves), swayToon(0.15), WORLD.ferns.length);
-    const m = new THREE.Matrix4();
-    WORLD.ferns.forEach((f, i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, WORLD.terrainAt(f.x, f.z), f.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, f.r, 0)), new THREE.Vector3(f.s, f.s, f.s))));
-    im.frustumCulled = false; scene.add(im);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; leaves.push({ geo: G.ico0, m: M4(Math.cos(a) * 0.32, 0.2, Math.sin(a) * 0.32, 0.07, 0.025, 0.42, -a + Math.PI / 2, 0.7, 0), color: i % 2 ? '#3f8a3a' : '#4c9a40' }); }
+    const fq = new THREE.Quaternion(), fe = new THREE.Euler(), fv = new THREE.Vector3(), fs = new THREE.Vector3();
+    tiled(WORLD.ferns, merge(leaves), swayToon(0.15), (f, m, c) => {
+      const y = WORLD.terrainAt(f.x, f.z);
+      m.compose(fv.set(f.x, y, f.z), fq.setFromEuler(fe.set(0, f.r, 0)), fs.set(f.s, f.s, f.s)); c.setRGB(1, 1, 1);
+      return y;
+    }, false);
   }
   // mushrooms, and the glowing fairy ring
   {
@@ -694,13 +719,21 @@ function buildWorld3D(renderer) {
   const STATION = { es: 'Estación', pt: 'Estação', de: 'Bahnhof', zh: '[车站|chē zhàn]', ja: '[駅|えき]' };
   const TOWN_CJ = { ALBA: { zh: '[阿尔巴|Ā ěr bā]', ja: 'アルバ' }, MOLINAR: { zh: '[磨坊镇|Mò fáng zhèn]', ja: 'モリナール' }, REMANSO: { zh: '[静水村|Jìng shuǐ cūn]', ja: 'レマンソ' } };
   const cjkL = l => typeof CJK !== 'undefined' && CJK.isCJK(l);
-  const townPost = s => l => (cjkL(l) ? s.replace(/[A-Z]+/, w => CJK.plain(TOWN_CJ[w][l], { lang: l })) : s);
+  // (zh / ja: the town's name as written there, and its English small under it, 'Molinar · Mill Town': names.js; the playtest,
+  // 2026-12-23: «signs don't show an English translation, like for towns»)
+  const TOWN_EN = { ALBA: 'Alba', MOLINAR: 'Molinar', REMANSO: 'Remanso' };
+  const townPost = s => l => (cjkL(l) ? [s.replace(/[A-Z]+/, w => CJK.plain(TOWN_CJ[w][l], { lang: l })), typeof NAMEBOOK !== 'undefined' ? NAMEBOOK.sub(TOWN_EN[s.match(/[A-Z]+/)[0]], l) : ''] : s);
   const postPaint = (cv, tex, text) => {
-    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, [main, sub] = Array.isArray(text) ? text : [text, ''];
     c.fillStyle = '#d6ad7a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8a5f3e'; c.lineWidth = 12; c.strokeRect(6, 6, W - 12, H - 12);
-    let px = 108; c.font = `800 ${px}px Bahnschrift, "Segoe UI", sans-serif`;
-    while (px > 20 && c.measureText(text).width > W - 56) { px -= 2; c.font = `800 ${px}px Bahnschrift, "Segoe UI", sans-serif`; }
-    c.fillStyle = '#4a2e1a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, H / 2 + px * 0.06);
+    let px = sub ? 92 : 108; c.font = `800 ${px}px Bahnschrift, "Segoe UI", sans-serif`;
+    while (px > 20 && c.measureText(main).width > W - 56) { px -= 2; c.font = `800 ${px}px Bahnschrift, "Segoe UI", sans-serif`; }
+    c.fillStyle = '#4a2e1a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(main, W / 2, (sub ? H * 0.4 : H / 2) + px * 0.06);
+    if (sub) {
+      let sp = 34; c.font = `700 ${sp}px Bahnschrift, "Segoe UI", sans-serif`;
+      while (sp > 14 && c.measureText(sub).width > W - 60) { sp -= 1; c.font = `700 ${sp}px Bahnschrift, "Segoe UI", sans-serif`; }
+      c.fillStyle = '#6b4a2e'; c.fillText(sub, W / 2, H * 0.79);
+    }
     tex.needsUpdate = true;
   };
   const postFace = text => {        // (text: a string, or l => string for words in the language)
@@ -711,7 +744,7 @@ function buildWorld3D(renderer) {
     else postPaint(cv, tex, text('es'));
     return new THREE.MeshToonMaterial({ map: tex, gradientMap: TK.grad });
   };
-  const toStation = l => (cjkL(l) ? CJK.plain(STATION[l], { lang: l }) : (STATION[l] || STATION.es).toUpperCase()) + ' ↑';
+  const toStation = l => (cjkL(l) ? [CJK.plain(STATION[l], { lang: l }) + ' ↑', 'Station'] : (STATION[l] || STATION.es).toUpperCase() + ' ↑');
   [[-12.6, -38, 0.3, townPost('ALBA ↑'), toStation], [10, -71, -0.4, townPost('ALBA ↑'), toStation], [38, -155.5, -1.45, townPost('MOLINAR →'), townPost('← MOLINAR')], [140, -154.5, -1.6, townPost('MOLINAR →'), townPost('← MOLINAR')],
     [-60, -155.5, 1.45, townPost('← REMANSO'), townPost('REMANSO →')], [-108, -155, 1.6, townPost('← REMANSO'), townPost('REMANSO →')]].forEach(([x, z, rot, front, back], i) => {
     const g = new THREE.Group(); g.position.set(x, WORLD.terrainAt(x, z), z); g.rotation.y = rot; scene.add(g);
@@ -865,6 +898,9 @@ function buildWorld3D(renderer) {
   }
   return {
     scene, camera, fx, update, drawSign, mapTex, time,
+    // (graphics, main.js GFX: the share of grass blades drawn, 0..1, and the sun's shadow map size; 2026-12-23)
+    setGrass(k) { k = Math.max(0.2, Math.min(1, +k || 1)); grass.geometry.instanceCount = Math.round(BLADES * k); grassFar.geometry.instanceCount = Math.round(BLADES_F * k); },
+    setShadowSize(n) { if (sun.shadow.mapSize.x === n) return; sun.shadow.mapSize.set(n, n); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
     get hush() { return hushNow; },
     grassTint: grass.material.uniforms.uTint.value,      // (a THREE.Color the grass's colors are multiplied by: past.js sets it, and puts it back to white)
     // indoors: setInterior({ fog: '#2a1f1a', near: 16, far: 46 }) / setInterior(null)

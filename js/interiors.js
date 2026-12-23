@@ -2210,6 +2210,8 @@ const INTERIORS = (() => {
     ['Michi', '[咪咪|Mī mi]', 'ミー'], ['Pelusa', '[毛球|Máo qiú]', 'モフ'], ['Luna', '[月亮|Yuè liang]', 'ルナ'], ['Bigotes', '[胡子|Hú zi]', 'ヒゲマル'], ['Canela', '[肉桂|Ròu guì]', 'シナモン'],
     ['Tigre', '[老虎|Lǎo hǔ]', 'トラ'], ['Nube', '[云朵|Yún duǒ]', 'ソラ'], ['Copito', '[雪花|Xuě huā]', 'ユキ'], ['Mango', '[芒果|Máng guǒ]', 'マンゴー'], ['Sombra', '[影子|Yǐng zi]', 'カゲ'],
   ].forEach(([es, zh, ja]) => { NAME_CJ[es] = { zh, ja }; });
+  // (the people's names, sound-names, for js/names.js: not the cats', which are words, 月亮 moon, 影子 shadow)
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.addMap(Object.fromEntries(Object.entries(NAME_CJ).filter(([n]) => !NAMES.cat.includes(n))));
   function household(door) {
     const R = rng(hash(door.id + ':who')), r = R();
     let m;

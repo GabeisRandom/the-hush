@@ -165,6 +165,9 @@
 #battle-ui .bt-chip .sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #2b2235; vertical-align: -1px; margin-right: 4px; }
 #battle-ui .bt-chip.quiz { min-width: 30px; text-align: center; }
 #battle-ui .bt-chip .rv { border-bottom: 2px dotted #6b6275; color: #4b4257; }     /* a word you know well, half-hidden: say it from memory (a review) */
+#battle-ui .bt-chip .ce, #battle-ui .bt-tag .ce { display: block; font-size: 11px; font-weight: 700; line-height: 1.1; color: #6b6275; text-align: center; margin-bottom: 1px; }     /* its English under a word, until you know it (flow.js labelHTML) */
+#battle-ui .bt-chip.name .ce { color: #cfc6e0; }
+#battle-ui .bt-chip.glow .ce { color: #2b2235; }
 #battle-ui .bt-hp { display: flex; gap: 3px; }
 #battle-ui .bt-hp i { width: 11px; height: 8px; border-radius: 3px; background: #e2574c; border: 2px solid #2b2235; }
 #battle-ui .bt-hp i.gone { background: rgba(43,34,53,.15); }

@@ -87,7 +87,7 @@ const HUD = (() => {
     css();
     const el = document.getElementById('help'); if (!el) return;
     const mv = ['up', 'left', 'down', 'right'].map(a => { try { return KEYS.name((KEYS.map[a] || ['?'])[0] || '?'); } catch (e) { return '?'; } }).join('');
-    const items = [[mv, 'move'], [K1('interact'), 'talk / use'], [K1('look'), `ask <span id="help-mimo">${E(mimo())}</span> the way`], [K1('journal'), 'journal']].concat(extras());
+    const items = [[mv, 'move'], [K1('interact'), 'talk / use'], [K1('look'), `ask <span id="help-mimo">${E(mimo())}</span> the way`], [K1('journal'), 'journal'], [K1('map'), 'map']].concat(extras());
     const key = JSON.stringify(items) + helpKey();
     if (key === helpKeyNow && !force && document.getElementById('help-mimo')) return;
     helpKeyNow = key;
@@ -100,7 +100,7 @@ const HUD = (() => {
   const groupsOfKeys = () => [
     ['Moving', ['up', 'down', 'left', 'right', 'run', 'jump']],
     ['Camera', ['camLeft', 'camRight', 'camUp', 'camDown', 'zoomIn', 'zoomOut']],
-    ['Doing things', ['interact', 'look', 'journal', 'cards', 'phone', 'save', 'help'].concat(typeof SPEAK !== 'undefined' && SPEAK.on ? ['speak'] : [])],     // (speak: with Settings → Speak your answers on, js/speak.js)
+    ['Doing things', ['interact', 'look', 'journal', 'map', 'cards', 'phone', 'save', 'help'].concat(typeof SPEAK !== 'undefined' && SPEAK.on ? ['speak'] : [])],     // (speak: with Settings → Speak your answers on, js/speak.js)
   ];
   function keysHTML() {
     const kb = a => { try { return (KEYS.map[a] || []).map(c => `<kbd>${E(KEYS.name(c))}</kbd>`).join(' ') || '<kbd>—</kbd>'; } catch (e) { return '<kbd>—</kbd>'; } };

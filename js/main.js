@@ -5,9 +5,55 @@
 (() => {
   const canvas = $('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  // (PCF, not PCF soft: about half the shadow lookups for every pixel of the land, for edges a touch crisper; 2026-12-23)
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const w3d = buildWorld3D(renderer);
+  // ------------------------------------------------------------ graphics (playtest 2026-12-23: «overall the game is very laggy»)
+  // On a laptop's built-in graphics the land, two grass patches and the shadows at 1.5× resolution took 40–60 ms a frame, and
+  // under 20 frames a second the game itself runs slow (a frame steps at most 1/20 s). Settings → Graphics: Auto (the default)
+  // watches the frame rate and steps resolution, grass and shadow detail down while frames are slow (a median over ~26 ms) and
+  // back up when there's room; High / Medium / Low hold one step. Remembered in localStorage (lrpg.gfx). __g.gfx for tests.
+  const GFX = (() => {
+    const KEY = 'lrpg.gfx', DPR = window.devicePixelRatio || 1;
+    // the steps, best first: [resolution (never above the screen's own), share of grass blades, shadow map size]
+    const STEPS = [[1.5, 1, 2048], [1.25, 1, 2048], [1, 0.85, 2048], [0.9, 0.7, 1024], [0.8, 0.55, 1024], [0.7, 0.45, 512]];
+    const FIXED = { high: 0, medium: 2, low: 4 }, MODES = ['auto', 'high', 'medium', 'low'];
+    let mode = 'auto'; try { mode = localStorage.getItem(KEY) || 'auto'; } catch (e) { /* (storage blocked) */ }
+    if (!MODES.includes(mode)) mode = 'auto';
+    let level = mode === 'auto' ? 1 : FIXED[mode], win = [], winT = 0, fast = 0, lastDown = -1e9, upWait = 20000, lastUp = -1e9, t0 = performance.now();
+    function apply() {
+      const [pr, grass, sh] = STEPS[level], want = Math.min(DPR, pr);
+      if (Math.abs(renderer.getPixelRatio() - want) > 0.01) { renderer.setPixelRatio(want); resize(); }
+      if (w3d.setGrass) w3d.setGrass(grass);
+      if (w3d.setShadowSize) w3d.setShadowSize(sh);
+    }
+    // each frame's interval (ms, before the 1/20 s clamp): every 1.5 s of frames, one step down if their median is slow, and one
+    // up after three fast windows in a row (a step up that has to come straight back down waits twice as long next time)
+    function tick(ms) {
+      const now = performance.now();
+      if (mode !== 'auto' || document.hidden || ms > 250 || now - t0 < 6000) { if (ms > 250) { win = []; winT = 0; } return; }
+      win.push(ms); winT += ms;
+      if (winT < 1500) return;
+      const a = win.sort((x, y) => x - y), med = a[a.length >> 1]; win = []; winT = 0;
+      if (med > 26 && level < STEPS.length - 1) { if (now - lastUp < 8000) upWait = Math.min(upWait * 2, 320000); level++; lastDown = now; fast = 0; apply(); }
+      else if (med < 17.5 && level > 1 && now - lastDown > upWait) { if (++fast >= 3) { level--; lastUp = now; fast = 0; apply(); } }
+      else fast = 0;
+    }
+    function set(m) {
+      if (!MODES.includes(m)) return; mode = m; try { localStorage.setItem(KEY, m); } catch (e) { /* (storage blocked) */ }
+      level = m === 'auto' ? 1 : FIXED[m]; upWait = 20000; fast = 0; win = []; winT = 0; t0 = performance.now() - 4000; apply();
+    }
+    const NAMES = { auto: 'Auto', high: 'High', medium: 'Medium', low: 'Low' };
+    function html() {
+      const [pr] = STEPS[level];
+      return `<h4>Graphics</h4><div class="krow"><span>Quality</span><span class="seg">${MODES.map(m => `<button data-gfx="${m}" class="${m === mode ? 'on' : ''}">${NAMES[m]}</button>`).join('')}</span></div>`
+        + `<p class="note">Auto lowers the resolution, the grass and the shadows while the game runs slow, and raises them again when it can. Now: ${Math.round(Math.min(DPR, pr) * 100)}% resolution.</p>`;
+    }
+    function wire(el) { el.querySelectorAll('[data-gfx]').forEach(b => b.onclick = () => { set(b.dataset.gfx); Sound.play('click'); el.querySelectorAll('[data-gfx]').forEach(x => x.classList.toggle('on', x === b)); }); }
+    if (typeof UI !== 'undefined') { UI.settingsParts = UI.settingsParts || []; if (!UI.settingsParts.some(p => p.id === 'gfx')) UI.settingsParts.push({ id: 'gfx', html, wire }); }
+    return { tick, set, apply, get mode() { return mode; }, get level() { return level; }, STEPS };
+  })();
   const sim = new Sim();
   const scene = w3d.scene, camera = w3d.camera;
   if (typeof CULL !== 'undefined' && CULL) CULL.attach(renderer, scene);      // (the world's render skips sub-pixel parts and hairline outlines: cull.js)
@@ -778,6 +824,7 @@
   // zh / ja (CJK.md): the mode lives in state.script; the station sign takes plain text in it (never Spanish, never brackets)
   if (typeof CJK !== 'undefined') { CJK.bind(game); const ds = w3d.drawSign; w3d.drawSign = t => ds(CJK.isCJK(state.lang) ? CJK.text(t === undefined ? SIGN : { [state.lang]: t }, state.lang, 'Last stop') : t); }
   STORY.init(game); QUESTS.init(game);
+  if (typeof NAMEBOOK !== 'undefined') NAMEBOOK.init(game);      // (names in two scripts: the name cards remember who you've met, js/names.js)
   const inMill = () => typeof MILL !== 'undefined' && MILL.inside;
   // Indoors anywhere: the Great Mill, a house (interiors.js), the Corn Society's hall (cornmaze.js). Each
   // has `inside`, `OUTSIDE` (the spot to save while in there), `interactables()` and `update(dt, t)`.
@@ -895,7 +942,7 @@
   game.foeMarks = () => groups.concat(roamers).filter(g => g.root.visible).map(g => ({ x: g.x, z: g.z, alert: g.alert }))
     .concat(boss.visible ? [{ x: boss.position.x, z: boss.position.z, alert: Math.hypot(sim.you.x - boss.position.x, sim.you.z - boss.position.z) < 14 ? 1 : 0 }] : []);
   if (typeof MINIMAP !== 'undefined') { try { MINIMAP.init(game); } catch (e) { console.error('[minimap]', e); } }
-  UI.onSay = () => { const L = STORY.line; if (L && L.say && !UI.speak(L.say)) UI.toast('No voice for this language is installed on this PC'); };
+  UI.onSay = () => { const L = STORY.line; if (L && (L.say || L.parts) && !UI.sayLine(L)) UI.toast('No voice for this language is installed on this PC'); };      // (a mixed line is said as it's written: ui.js sayLine)
   UI.onWrong = () => Sound.play('wrong');
   UI.onJournalClose = () => toggleJournal(false);
   UI.onQuitToTitle = quitToTitle;
@@ -910,7 +957,7 @@
     return null;
   }
   function toggleJournal(open) { game.journalOpen = open; Input.typing = false; UI.journal(open, state); Sound.play('page'); }
-  let song = null, questT = 0, titleOn = false;
+  let song = null, questT = 0, titleOn = false, cntT = 0;
   // Everyone's solid: you bump into the townsfolk instead of walking through them. The ones near you get
   // a small round solid each frame (in WORLD.extra), and the story's villagers' solids follow them around.
   const crowd = [];
@@ -941,6 +988,7 @@
       return;
     }
     if (mode === 'cutaway') { INTERLUDE.update(dt, inp); INTERLUDE.render(); return; }
+    if (typeof WORLDMAP !== 'undefined' && WORLDMAP.frame(dt, game)) return;     // (the full map is open, worldmap.js: the world waits)
     if (inp.save && mode === 'explore' && !titleOn && !state.teaching) saveNow();
     if (inp.journal && state.flags.hatched && !STORY.line && !state.teaching) toggleJournal(!game.journalOpen);
     else if (game.journalOpen && inp.cancel) toggleJournal(false);
@@ -1141,14 +1189,14 @@
     $('prompt').classList.toggle('on', !!pr);
     if (pr) { $('prompt').querySelector('span').textContent = pr.label; UI.place($('prompt'), screen(pr.x, (pr.y !== undefined ? pr.y : WORLD.terrainAt(pr.x, pr.z)) + 2.0, pr.z)); }   // (rooms float high up: their things carry y)
     if (pr) { const kb = $('prompt').querySelector('kbd'), kn = KEYS.name((KEYS.map.interact || ['KeyE'])[0]); if (kb && kb.textContent !== kn) kb.textContent = kn; }     // (the key is your own binding: Settings can move "use" off E; P6c)
-    UI.counters(state.pages.filter(k => STORY.PAGES.some(p => p.key === k)).length, LEX.taughtList().filter(id => id.startsWith('w.')).length);   // (the forest's 5 pages; later ones are in the journal)
+    if ((cntT -= dt) <= 0) { cntT = 0.25; UI.counters(state.pages.filter(k => STORY.PAGES.some(p => p.key === k)).length, LEX.taughtList().filter(id => id.startsWith('w.')).length); }   // (the forest's 5 pages; later ones are in the journal. 4 times a second: two filters over every page and every word you know)
     { const c = state.coins || 0, chip = $('chip-coins'); chip.classList.toggle('hidden', !c && !state.flags.boss); if (chip._c !== c) { chip._c = c; $('count-coins').textContent = c; } }
     if ((state._autosave = (state._autosave || 0) + dt) > 30) { state._autosave = 0; save(); }
   }
   function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', resize); resize(); GFX.apply();
   let last = performance.now(), running = false;
-  function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
+  function loop(now) { GFX.tick(now - last); const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
 
   // ------------------------------------------------------------ start
   addEventListener('keydown', e => {
@@ -1197,6 +1245,13 @@
       if (molinar && molinar.setMillHushed) molinar.setMillHushed(!state.flags.millFree, true);     // (the mill's color and turning sails come back with a save made after its bell)
       state.coins = state.coins || 0; state.bag = state.bag || {};
       w3d.train.gone(); cam.snap(sim.you.yaw, 0.28, 8.5);
+      // (the reading help came in while this save was going, 2026-12-23: say once what changed and where to change it)
+      if ((state.lang === 'zh' || state.lang === 'ja') && state.script === 'chars' && !state.readHelp && !state.readHelpTold) {
+        state.readHelpTold = 1;
+        const rd = state.lang === 'zh' ? 'pinyin' : 'readings';
+        setTimeout(() => { try { UI.toast(`New: the ${rd} over a character fade once you’ve read it a few times`); } catch (e) { /* (fine) */ } }, 2500);
+        setTimeout(() => { try { UI.toast('Rest the pointer on a word to peek · Settings → Writing changes it'); } catch (e) { /* (fine) */ } }, 5600);
+      }
       await UI.fade(0, 700);
       return;
     }
@@ -1213,7 +1268,7 @@
   boot();
 
   window.__g = {
-    sim, w3d, cast, cam, renderer, LEX, STORY, Input, game, get state() { return state; },
+    sim, w3d, cast, cam, renderer, LEX, STORY, Input, game, gfx: GFX, get state() { return state; },
     step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) frame(dt); },
     hold(force, seconds, dt = 1 / 60) { Input.force = force; this.step(Math.round(seconds / dt), dt); Input.force = null; },
     teleport(x, z, yaw) { sim.you.x = x; sim.you.z = z; if (yaw !== undefined) sim.you.yaw = yaw; sim.mimo.x = x + 1.1; sim.mimo.z = z + 1.1; sim.snap(); cam.snap(yaw !== undefined ? yaw : cam.yaw, cam.pitch, cam.dist); },
