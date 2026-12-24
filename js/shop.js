@@ -1747,6 +1747,7 @@ const SHOP = (() => {
     let raw = r.text.trim();
     if (!raw) { r.kind = 'empty'; return r; }
     if (saysHelp(raw) || CJ_IDK[lang].includes(CJK.canon(raw, lang))) { r.kind = 'help'; return r; }
+    if (CJK.mimoCanon) raw = CJK.mimoCanon(raw, lang);      // (the name you gave Mimo there is its name: mimoname.js)
     r.question = /[?？]/.test(raw);
     for (const nm of ctx.names || []) if (nm && String(nm).length > 1) raw = raw.replace(new RegExp(String(nm).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), ' ');
     const W = cjCover(cjLex(lang), raw).pieces.map(p => ({ raw: p.raw, unk: !!p.unk, cands: p.cands || [], e: null, homo: false, toneBad: false }));

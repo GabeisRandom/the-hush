@@ -2523,9 +2523,16 @@
     const art = n.art || A[g] || '', kind = g === 'f' ? 'feminine' : g === 'n' ? 'neuter' : 'masculine';
     return G.lang === 'de' ? `«${UI.esc(art)} ${UI.esc(n.w)}» is a ${art}-word (${kind}).` : `«${UI.esc(art)} ${UI.esc(n.w)}» is ${kind}.`;
   }
+  // the language's why-tips (zh / ja: their examples say Mimo's own name there, mimoname.js, where they say 米莫 / ミモ)
+  const whyT = () => {
+    const W0 = G.L.why || {};
+    if (!G.L.cjk || typeof CJK === 'undefined' || !CJK.mimoFix) return W0;
+    const o = {}; for (const k in W0) o[k] = typeof W0[k] === 'string' ? CJK.mimoFix(W0[k], G.lang, { plain: true }) : W0[k];
+    return o;
+  };
   // Why it was wrong, in plain English with examples in the language.
   function whyOf(m) {
-    const L = G.L, W = L.why || {}, name = UI.esc(G.name), q = s => `«${UI.esc(s)}»`;
+    const L = G.L, W = whyT(), name = UI.esc(G.name), q = s => `«${UI.esc(s)}»`;
     const verb = showWord('v.' + (knownVerbs()[0] || 'jump'));
     switch (m.kind) {
       case 'grammar': {
@@ -2981,7 +2988,7 @@
     emit('feedback', { grade: g });
     tween(A.coach, { point: 1 }, 0.15).then(() => wait(0.5)).then(() => tween(A.coach, { point: 0 }, 0.3));
     if (g === 'S') { tween(A.coach, { cheer: 1 }, 0.2, 'back').then(() => wait(0.6)).then(() => tween(A.coach, { cheer: 0 }, 0.3)); UI.tip(head); return; }
-    const W = G.L.why || {}, cl = r.kind === 'command' ? r.clauses : [];
+    const W = whyT(), cl = r.kind === 'command' ? r.clauses : [];
     const better = r.recast ? r.canon : (cl.find(c => c.suggest) || {}).suggest || null;
     const why = r.recast ? whyOf({ kind: 'grammar', errors: [...new Set((r.errors || []).map(e => e.kind).concat(r.fixes || []))], about: nounsOf(r) }) : [];
     if (cl.some(c => c.ambiguous && !c.ambiguous.untaught) && W.which) why.push(UI.esc(W.which));

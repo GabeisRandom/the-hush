@@ -451,8 +451,10 @@ const DIN = (() => {
   const vocOff = s => {
     let nm = 'Mimo'; try { nm = (_.api && _.api.G && _.api.G.name) || (G && G.state && G.state.mimoName) || 'Mimo'; } catch (e) { /* */ }
     const re = new RegExp(`^\\s*[¡¿]?\\s*(?:${[reEsc(nm), 'mimo', ...VOC_CJ].join('|')})(?:\\s*[,，、:：!！]\\s*|\\s+|(?=[\\u3040-\\u30ff\\u4e00-\\u9fff]))`, 'i');
-    const out = String(s).replace(re, '');
-    return out.trim() ? out : String(s);
+    // (zh / ja: the name you gave it there, mimoname.js, is read as its name: 小光，能不能…)
+    const cv = typeof CJK !== 'undefined' && CJK.mimoCanon ? CJK.mimoCanon(String(s), CJK.lang()) : String(s);
+    const out = cv.replace(re, '');
+    return out !== cv && out.trim() ? out : String(s);
   };
   // a word swapped for its fix in what you typed: the whole word, the first one after the trigger (or the last one): «Empurra o espantador
   // para que ele para!» → «…para que ele pare!» (a plain replace hit the «para» of «para que»)

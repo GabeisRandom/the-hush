@@ -23,7 +23,7 @@ const ALBA_FUT_BOSS = (() => {
   const snd = (k, ...a) => { try { Sound.play(k, ...a); } catch (e) { /* (no audio yet) */ } };
   const playSong = n => { try { if (typeof Sound !== 'undefined' && Sound.songs && Sound.songs.includes(n)) Sound.setSong(n); } catch (e) { /* */ } };
   const mimoName = () => { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; };
-  const fillMimo = (s, l = lang()) => String(s || '').replace(/\{mimo\}/g, isC(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName());
+  const fillMimo = (s, l = lang()) => String(s || '').replace(/\{mimo\}/g, isC(l) ? CJK.mimoSrc(l) : mimoName());
   const fillEn = s => String(s || '').replace(/\{mimo\}/g, mimoName());
   const down = (letter, n) => 'SABCD'[Math.max(0, Math.min(4, 'SABCD'.indexOf(letter || 'B') + n))];
   const MASKS = 3, ORDER = ['plan', 'pred', 'trap'];

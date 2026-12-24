@@ -2752,7 +2752,7 @@
     if (ctx.tacInner) return null;
     const x = X(), G = x.G, L = ctx.L, l = L.code;
     if (!L.cjk && !CT[l]) return null;
-    const parts = L.cjk ? cjParts(text) : latParts(text, l);
+    const parts = L.cjk ? cjParts(CJ().mimoCanon ? CJ().mimoCanon(text, l) : text) : latParts(text, l);      // (zh / ja: Mimo’s own name there is its name here too, mimoname.js)
     if (!parts.length || parts.length > 3) return null;
     const acts = [];
     for (const p of parts) { const a = L.cjk ? cjPart(p, ctx) : latPart(p, ctx); if (!a) return null; if (a.fail) return { ok: false, raw: text, reason: a.fail, word: a.word }; acts.push(a); }

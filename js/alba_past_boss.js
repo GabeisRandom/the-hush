@@ -19,7 +19,7 @@ const APBOSS = (() => {
   const plain = (s, l = lang()) => (isC(l) && typeof CJK !== 'undefined' ? CJK.plain(String(s || ''), { lang: l }) : String(s || ''));
   const snd = (k, ...a) => { try { Sound.play(k, ...a); } catch (e) { /* (no audio yet) */ } };
   const mimoName = () => { const g = G(); return (g && g.state && g.state.mimoName) || 'Mimo'; };
-  const fillMimo = (s, l = lang()) => String(s || '').replace(/\{mimo\}/g, isC(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName());
+  const fillMimo = (s, l = lang()) => String(s || '').replace(/\{mimo\}/g, isC(l) ? CJK.mimoSrc(l) : mimoName());
   const MASKS = 4;
   const ORDER = ['cap', 'stage', 'scared', 'final'];
   let FX = null, maskTex = null;

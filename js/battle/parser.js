@@ -1800,6 +1800,8 @@
     // a sentence in the notation (the autopilot, tests) is read as typed in the current mode: characters, or pinyin / rōmaji
     let t = String(text == null ? '' : text);
     if (/\[[^\]|]+\|[^\]]+\]|\{mimo\}/.test(t)) t = C.plain(t, { lang: L.code, cap: false });
+    // Mimo's own name there (mimoname.js: 小光, ヒカリ, «xiao guang») is calling it too: the sound-name these words know
+    if (C.mimoCanon) t = C.mimoCanon(t, L.code);
     // the player's name for Mimo, typed in letters, is only calling it
     for (const v of ctx.voc || []) if (v && /^[a-z]{2,}$/.test(v)) t = t.replace(new RegExp(`(^|[^a-z])${v}(?=[^a-z]|$)`, 'gi'), '$1 ');
     const cv = X.cover(L, t), ps = [];

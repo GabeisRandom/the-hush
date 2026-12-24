@@ -107,6 +107,52 @@
   #cjk-ime .ime-c.no b { text-decoration: line-through; }
   #cjk-ime .ime-head small.hint { opacity: 1; color: #b8322a; font-weight: 700; }
   #chapter .cj { margin-top: 2px; font: 800 30px "Segoe UI", sans-serif; } #chapter .cj span { font-size: 18px; font-weight: 700; }
+  /* Mimo's name in the language (js/mimoname.js): the moment after the first bell, or Settings → Writing */
+  #mname { position: fixed; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box;
+    background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 0 0 6px #fff, 0 12px 0 5px rgba(43,34,53,.18); padding: 14px 18px 16px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+  #mname.on { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+  #mname.shake { animation: mnshake .35s; }
+  @keyframes mnshake { 20% { transform: translate(calc(-50% - 9px), -50%); } 45% { transform: translate(calc(-50% + 8px), -50%); } 70% { transform: translate(calc(-50% - 5px), -50%); } }
+  #mname .mn-head { display: flex; gap: 12px; align-items: center; }
+  #mname .mn-pic { width: 60px; height: 60px; flex: none; }
+  #mname .mn-pic.hop { animation: mnhop .5s ease-out; }
+  @keyframes mnhop { 30% { transform: translateY(-14px); } 60% { transform: translateY(0); } 78% { transform: translateY(-5px); } }
+  #mname .mn-tag { font: 800 11px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8a4f80; }
+  #mname .mn-title { font: 800 21px Bahnschrift, "Segoe UI", sans-serif; }
+  #mname .mn-intro { font-size: 14px; line-height: 1.45; margin: 8px 0 4px; }
+  #mname .mn-step { font: 800 13px "Segoe UI", sans-serif; margin: 12px 0 6px; }
+  #mname .mn-step b { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; background: var(--ink); color: var(--paper); margin-right: 7px; font-size: 12px; }
+  #mname .mn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  #mname .mn-t { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px 7px; background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; cursor: pointer; font: inherit; color: var(--ink); }
+  #mname .mn-t:hover, #mname .mn-f:hover { background: #fff6dc; }
+  #mname .mn-t.on, #mname .mn-f.on { background: #e3f6f2; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(33,164,147,.3); }
+  #mname .mn-c { font-size: 34px; line-height: 1.15; }
+  #mname .mn-r { font-size: 13px; color: #6b5f78; }
+  #mname .mn-e { font: 700 12px "Segoe UI", sans-serif; color: var(--teal); text-align: center; line-height: 1.2; }
+  #mname .mn-k { position: absolute; top: 3px; right: 6px; font: 800 10px "Segoe UI", sans-serif; font-style: normal; color: #8a4f80; }
+  #mname .mn-forms { display: flex; flex-wrap: wrap; gap: 8px; }
+  #mname .mn-f { flex: 1 1 150px; text-align: left; padding: 7px 10px; background: #fff; border: 2.5px solid var(--ink); border-radius: 12px; cursor: pointer; font: inherit; color: var(--ink); }
+  #mname .mn-f b { font-size: 24px; margin-right: 7px; font-weight: 700; }
+  #mname .mn-f span { font-size: 14px; color: #6b5f78; }
+  #mname .mn-f u { display: block; text-decoration: none; font: 800 14px "Segoe UI", sans-serif; color: var(--teal); }
+  #mname .mn-f small { display: block; font-size: 12px; opacity: .75; }
+  #mname .mn-wait, #mname .mn-dim { margin: 0; font-size: 13px; opacity: .6; }
+  #mname .mn-prev { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 12px 0 2px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 2px dashed rgba(43,34,53,.3); min-height: 30px; }
+  #mname .mn-name { font-size: 34px; font-weight: 700; color: var(--red); }
+  #mname .mn-py { font-size: 16px; color: #6b5f78; }
+  #mname .mn-m { font: 800 15px "Segoe UI", sans-serif; color: var(--teal); }
+  #mname .mn-say { border: 2px solid var(--ink); border-radius: 8px; background: transparent; font-size: 14px; padding: 1px 8px; cursor: pointer; align-self: center; }
+  #mname .mn-row { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; bottom: -16px; margin: 12px -18px -16px; padding: 10px 18px 16px; background: var(--paper); }      /* (the buttons stay in sight when the panel scrolls) */
+  #mname .mn-row button { border: 2.5px solid var(--ink); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 800; padding: 6px 12px; cursor: pointer; }
+  #mname .mn-row .mn-go { background: var(--ink); color: var(--paper); }
+  #mname .mn-row .mn-go:disabled { opacity: .35; cursor: default; }
+  #mname form { display: flex; gap: 8px; margin-top: 8px; }
+  #mname input { flex: 1; min-width: 0; font: 600 22px "Segoe UI", sans-serif; padding: 6px 10px; border: 2.5px solid var(--ink); border-radius: 10px; outline: none; }
+  #mname input:focus { box-shadow: 0 0 0 3px rgba(33,164,147,.35); }
+  #mname form button { border: 2.5px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--paper); font-weight: 800; padding: 6px 14px; }
+  #mname .mn-hint { min-height: 20px; font-size: 14px; margin-top: 6px; color: #6b5f78; }
+  #mname .mn-hint.bad { color: var(--red); }
+  body.in-battle #mname { display: none; }
   .sign-card .sg-list .sg-row.sg-name .sg-en { display: block; visibility: visible; font-style: normal; }      /* (a name on a sign: its English shown, signs.js) */
   .sign-card .sg-how { display: block; margin-top: 1px; font: 600 13px "Segoe UI", sans-serif; opacity: .8; }
   @keyframes bob { 50% { transform: translateY(-3px); } }
@@ -388,7 +434,7 @@
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
   #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.23.2", "built": "2026-12-23T13:00:28Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.23.3", "built": "2026-12-24T04:11:30Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -548,6 +594,7 @@
 <script src="js/title.js"></script>
 <script src="js/minimap.js"></script>
 <script src="js/worldmap.js"></script>
+<script src="js/mimoname.js"></script><!-- (Mimo’s name in the language, after the first bell: DESIGN.md 21.43) -->
 <script src="js/minigames.js"></script>
 <script src="js/phonk.js"></script>
 <script src="js/adolf.js"></script>

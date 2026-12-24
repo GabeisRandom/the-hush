@@ -472,7 +472,54 @@ const CJK = (() => {
     }
     return out;
   }
-  const mimoSrc = l => { const n = (typeof UI !== 'undefined' && UI.mimoName) || 'Mimo'; return n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n; };
+  // Mimo's name in zh / ja (DESIGN.md 21.43, js/mimoname.js). Once you know enough of the language you give Mimo a name in it;
+  // until then it's the sound-name 米莫 / ミモ for the default name, or the name typed at the hatching. UI.mimoCJ mirrors
+  // G.state.mimoCJ: { zh: { src: '[小光|Xiǎo guāng]', m: 'Little Light', p: [[notation, gloss]], forms: ['小光', 'xiao guang'] },
+  // ja: … } ({ keep: 1 }: you kept the sound-name). Every file that writes Mimo's name in a line of the language asks here.
+  const MIMO_SOUND = { zh: '[米莫|Mǐ mò]', ja: 'ミモ' };
+  const mimoOwn = l => { const x = typeof UI !== 'undefined' && UI.mimoCJ && UI.mimoCJ[l]; return x && x.src ? x : null; };
+  // the name to write in a line of l, in the notation
+  const mimoSrc = l => { const c = mimoOwn(l); if (c) return c.src; const n = (typeof UI !== 'undefined' && UI.mimoName) || 'Mimo'; return n === 'Mimo' && MIMO_SOUND[l] ? MIMO_SOUND[l] : n; };
+  // every name Mimo answers to in l, in the notation: its own first (if you gave it one), then the sound-name (an old habit)
+  const mimoNames = l => { const c = mimoOwn(l), a = c ? [c.src] : []; if (MIMO_SOUND[l] && !a.includes(MIMO_SOUND[l])) a.push(MIMO_SOUND[l]); return a; };
+  // a line or a tip written with the sound-name, with Mimo's own name in its place (an example, «米莫打了红色的» → «小光打了红色的»,
+  // a frame); o.plain: s is plain text (an English tip's «…»), so the name goes in as characters. No name of its own: s as it is.
+  function mimoFix(s, l, o) {
+    const c = mimoOwn(l); if (!c || typeof s !== 'string' || !MIMO_SOUND[l]) return s;
+    const ch = surface(c.src, l);
+    if (l === 'zh') return s.split(MIMO_SOUND.zh).join(c.src).split('米莫').join(ch);
+    return s.split('ミモ').join(o && o.plain ? ch : c.src);
+  }
+  // a name the IME offers first for its reading, with what it means if no line has said (Mimo's: «xiaoguang» → 小光 “Little Light”)
+  function addNamed(src, l, en) {
+    if (!isCJK(l) || !src) return;
+    addStr(src, l);
+    const s = surface(src, l), e = D[l].words.get(s);
+    if (e) e.n += 100;
+    if (en && s && !D[l].en.has(s)) D[l].en.set(s, en);
+  }
+  // What you typed, with Mimo's own name in it turned into the sound-name the game's readers look for (米莫 / ミモ, or «mimo»
+  // when it was typed in letters): battle orders, a name at the start of a request… A form in letters matches with or without
+  // its tone marks and the spaces between its syllables (xiao guang: xiǎoguāng, Xiao Guang).
+  const MIMO_V = { a: 'aāáǎà', e: 'eēéěè', i: 'iīíǐì', o: 'oōóǒò', u: 'uūúǔùüǖǘǚǜv' };
+  const mimoRe = f => {
+    const syl = String(f).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[\s\-]+/).filter(Boolean);
+    const body = syl.map(x => [...x].map(ch => (MIMO_V[ch] ? `[${MIMO_V[ch]}]` : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('')).join('[\\s\\-]*');
+    return body ? new RegExp(`(?<![\\p{L}])${body}(?![\\p{L}])`, 'giu') : null;
+  };
+  function mimoCanon(text, l) {
+    let t = String(text == null ? '' : text);
+    const c = mimoOwn(l); if (!c || !MIMO_SOUND[l]) return t;
+    const sound = l === 'zh' ? '米莫' : 'ミモ';
+    for (const f of (c.forms || []).slice().sort((a, b) => b.length - a.length)) {
+      if (!f) continue;
+      if (/^[\p{Script=Latin}\s\-]+$/u.test(f)) { const re = mimoRe(f); if (re) t = t.replace(re, 'mimo'); }
+      // (ja: a name in kanji only where it's a word of its own, not inside 三月 or 月曜日)
+      else if (l === 'ja' && /^[\p{Script=Han}々]+$/u.test(f)) t = t.replace(new RegExp(`(?<![\\p{Script=Han}々])${f}(?![\\p{Script=Han}々])`, 'gu'), sound);
+      else t = t.split(f).join(sound);
+    }
+    return t;
+  }
   // a line's tokens with its slots ({w.key}, {w.key:pl}, {mimo}) filled in; a word slot's tokens carry w: { id, en }
   function expand(src, l, o) {
     const out = [];
@@ -1864,6 +1911,7 @@ const CJK = (() => {
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf,
     help, setHelp, HELPS, SHOW, bare, peek, peekAt,
+    mimoSrc, mimoNames, mimoCanon, mimoFix, addNamed, MIMO_SOUND,          // (Mimo's name in the language: js/mimoname.js)
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {
       const K = { Enter: 'Enter', Tab: 'Tab', Esc: 'Escape', Backspace: 'Backspace', Down: 'ArrowDown', Up: 'ArrowUp' };

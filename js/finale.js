@@ -26,7 +26,7 @@ const FIN = (() => {
   const plainT = (s, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' ? CJK.plain(String(s || ''), { lang: l }) : String(s || ''));
   const tHTML = (t, l = lang()) => (isCl(l) && typeof CJK !== 'undefined' ? CJK.html(String(t || ''), { lang: l }) : esc(t));
   const mimoName = () => (G && G.state && G.state.mimoName) || 'Mimo';
-  const fillMimo = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isCl(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName());
+  const fillMimo = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isCl(l) ? CJK.mimoSrc(l) : mimoName());
   const down = (letter, n) => 'SABCD'[Math.max(0, Math.min(4, 'SABCD'.indexOf(letter) + n))];
   const lock = on => { if (!G) return; G.sim.lock = on ? 1 : 0; if (!on) G.cam.override = null; };
   const shot = (pos, look, dur = 0.9) => { G.cam.override = { pos, look, dur }; };

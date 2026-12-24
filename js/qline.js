@@ -104,7 +104,7 @@ const QLINE = (() => {
   // in pinyin mode, the characters in character mode). ENs: as text (a header, a toast, a menu row)
   const ENs = s => { const t = str(s).replace(/\{mimo\}/g, mimoName()); try { return CJK.enText(t, LANG()); } catch (e) { return t; } };
   const EN = s => E(ENs(s));
-  const mimoTag = l => (mimoName() === 'Mimo' ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : mimoName());
+  const mimoTag = l => plain(CJK.mimoSrc(l), l);      // (the name you gave it there: mimoname.js)
   // English with characters in it (a question, a tip): GRAM's renderer, else as it is
   const mixed = (s, l, o) => { try { if (typeof GRAM !== 'undefined' && GRAM._ && GRAM._.t && GRAM._.t.mixedHTML) return GRAM._.t.mixedHTML(str(s), null, l, o); } catch (e) { /* */ } return EN(s); };
   const save = () => { const g = G(); if (g && g.save) { try { g.save(); } catch (e) { /* (storage blocked) */ } } };

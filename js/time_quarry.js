@@ -54,7 +54,7 @@ const QUART = (() => {
   const casts = () => [typeof QPTXT !== 'undefined' ? QPTXT.CAST : {}, typeof QFTXT !== 'undefined' ? QFTXT.CAST : {}];
   const nameOf = (T, l = lang()) => (!T ? '' : isCl(l) ? plainT(T[l] || T.en) : T[l] || T.en);
   const enName = (T, l) => { if (!T) return ''; if (l === 'es') return T.en; if (isCl(l)) { try { return CJK.roman(T[l], { lang: l }); } catch (e) { return T.en; } } return T[l] || T.en; };
-  const fillMimo = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isCl(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName());
+  const fillMimo = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isCl(l) ? CJK.mimoSrc(l) : mimoName());
   function fillEn(t, l = lang()) {
     let s = String(t || '');
     for (const C of casts()) s = s.replace(/\{([a-z]+)\}/g, (m, k) => (C[k] ? enName(C[k], l) : m));

@@ -1139,7 +1139,7 @@ const GRANDMA = (() => {
   const heardAny = (text, list) => list.some(s => heard(text, s));
   function bare(text) {
     const mn = String((G && G.state && G.state.mimoName) || 'Mimo');
-    let t = String(text).replace(/[，。！？、,.!?;；:：“”"'\s]/g, '');
+    let t = String(typeof CJK !== 'undefined' && CJK.mimoCanon ? CJK.mimoCanon(String(text), 'zh') : text).replace(/[，。！？、,.!?;；:：“”"'\s]/g, '');      // (its name in Chinese too: mimoname.js)
     for (const n of ['米莫', mn]) if (n) t = t.split(n).join('');
     return t.replace(/(吧|啊|呀|哦|啦)$/u, '').replace(/^(mimo|mi mo)/i, '');
   }

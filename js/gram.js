@@ -45,7 +45,7 @@ const GRAM = (() => {
   // a word», CJK.enText. The final polish pass, 2026-12-11)
   const EN = s => { const t = str(s).replace(/\{mimo\}/g, mimoName()); try { return E(CJK.enText(t, LANG())); } catch (e) { return E(t); } };
   // {mimo} as a speaker's tag, in the language (CJK.md: the default name is 米莫 / ミモ)
-  const mimoTag = l => (mimoName() === 'Mimo' ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : mimoName());
+  const mimoTag = l => plain(CJK.mimoSrc(l), l);      // (the name you gave it there: mimoname.js)
   const met = () => { const g = G(); return !!(g && g.state && g.state.school && g.state.school.met); };
   const teacherWho = l => (l === 'ja' ? 'Mori-sensei' : 'Teacher Lin');
 
@@ -204,7 +204,9 @@ const GRAM = (() => {
     if (Array.isArray(item)) return item.length > 0 && item.every(x => has(text, x, l));
     if (typeof item !== 'string' || !item.trim()) return false;
     const srcs = /[0-9０-９]/.test(item) && !/\[/.test(item) ? numForms(item, l) : [item];
-    return numForms(text, l).some(t => srcs.some(s => hasCJ(t, s, l)));
+    // (the name you gave Mimo there, mimoname.js, says 米莫 / ミモ where a line wants that)
+    const tc = typeof CJK !== 'undefined' && CJK.mimoCanon ? CJK.mimoCanon(str(text), l) : str(text);
+    return [...numForms(text, l), ...(tc !== str(text) ? numForms(tc, l) : [])].some(t => srcs.some(s => hasCJ(t, s, l)));
   }
   const keyLen = (s, l) => { try { return CJK.canonLoose(str(s), l).length; } catch (e) { return str(s).length; } };
   // (polish round 5) zh: a mistake's fragment found only by its sound (CJK.contains goes by syllables, so toneless «hui qu» is 会去

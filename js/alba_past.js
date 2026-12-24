@@ -26,7 +26,7 @@ const ALBA_PAST = (() => {
   const snd = (k, ...a) => { try { Sound.play(k, ...a); } catch (e) { /* (no audio yet) */ } };
   const wait = s => STORY.wait(s), tween = (s, fn) => STORY.tween(s, fn);
   const mimoName = () => (G && G.state.mimoName) || 'Mimo';
-  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isC(l) && n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n); };
+  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isC(l) ? CJK.mimoSrc(l) : n); };
   const enOf = (T, l = lang()) => String((T && (T['en_' + l] || T.en)) || '');
   const fillEn = s => String(s || '').replace(/\{mimo\}/g, mimoName());
   const lock = on => { G.sim.lock = on ? 1 : 0; if (!on) G.cam.override = null; };

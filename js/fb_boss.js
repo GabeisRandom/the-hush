@@ -36,7 +36,7 @@ const FBBOSS = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const snd = (k, ...a) => { try { Sound.play(k, ...a); } catch (e) { /* (no audio yet) */ } };
   const mimoName = () => (GAME && GAME.state && GAME.state.mimoName) || 'Mimo';
-  const fillM = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isC(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName());
+  const fillM = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, isC(l) ? CJK.mimoSrc(l) : mimoName());
   const plainT = (s, l = lang()) => (isC(l) && typeof CJK !== 'undefined' ? CJK.plain(String(s || ''), { lang: l }) : String(s || ''));
   const pick = (T, l = lang()) => (T ? T[l] || T.es || T.en || '' : '');
   const line = (key, tab = 'FIGHT', l = lang()) => { const T = X()[tab][key] || {}; return [fillM(pick(T, l), l), fillM(T.en || '', 'en')]; };

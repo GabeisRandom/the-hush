@@ -17,7 +17,7 @@ const FSCN = (() => {
   const name = () => G.state.mimoName || 'Mimo';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // {mimo} in a line: the player's name for it (zh / ja: 米莫 / ミモ while it's still called Mimo)
-  const fillMimo = (t, l = lang()) => { const n = name(); return String(t || '').replace(/\{mimo\}/g, (l === 'zh' || l === 'ja') && n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n); };
+  const fillMimo = (t, l = lang()) => { const n = name(); return String(t || '').replace(/\{mimo\}/g, (l === 'zh' || l === 'ja') ? CJK.mimoSrc(l) : n); };
   const plain = s => FTXT.plain(fillMimo(s));
   const P = id => B().byId[id];
 

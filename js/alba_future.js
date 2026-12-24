@@ -40,7 +40,7 @@ const ALBA_FUT = (() => {
 
   // ------------------------------------------------------------ words in lines: {mimo}, {cat}, {language}
   const LANG_EN = { es: 'Spanish', pt: 'Portuguese', de: 'German', zh: 'Chinese', ja: 'Japanese' };
-  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isCl(l) && n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n); };
+  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isCl(l) ? CJK.mimoSrc(l) : n); };
   const fillEn = (t, l = lang()) => String(t || '').replace(/\{mimo\}/g, mimoName()).replace(/\{cat\}/g, (X.NAMES.cat['en_' + l] || X.NAMES.cat.en)).replace(/\{language\}/g, LANG_EN[l] || 'it')
     .replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
   const nameOf = (id, l = lang()) => { const T = X.NAMES[id]; return T ? plainT(T[l] || T.en) : id; };

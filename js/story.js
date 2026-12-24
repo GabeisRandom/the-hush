@@ -210,8 +210,10 @@ const STORY = (() => {
 
   // ------------------------------------------------------------ lines that wait for you (E)
   // (o.under, English under a line, is gone: ui.js shows a line's English only when you press EN)
+  // (zh / ja: a speaker's name as written in the language; Mimo's is the one you gave it there, or 米莫 / ミモ: CJK.mimoSrc)
+  const speakerCJ = (nm, who) => (who === 'mimo' || nm === (UI.mimoName || 'Mimo')) && CJK.mimoSrc ? CJK.mimoSrc(UI.lang) : SPEAKER_CJ[nm] ? SPEAKER_CJ[nm][UI.lang] : null;
   function show(o) {
-    if (o && o.name && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && SPEAKER_CJ[o.name]) o = Object.assign({}, o, { name: CJK.plain(SPEAKER_CJ[o.name][UI.lang]) });
+    if (o && o.name && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && speakerCJ(o.name, o.who)) o = Object.assign({}, o, { name: CJK.plain(speakerCJ(o.name, o.who)) });
     if (o && o.under) o = Object.assign({}, o, { under: false });
     return new Promise(r => { line = Object.assign({ shown: 0, full: false }, o, { resolve: () => { if (o.done) o.done(); r(); } }); });
   }
@@ -301,7 +303,7 @@ const STORY = (() => {
       for (const h of talkHooks) { try { const o = h(it); if (o && o.length) more = more.concat(o); } catch (e) { console.error('[talk hook]', e); } }
       if (!more.length) return it.run();
       const nm = it.p && it.p.name ? it.p.name : it.who ? nameOf(it.who) : '';
-      const title = nm && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && SPEAKER_CJ[nm] ? CJK.plain(SPEAKER_CJ[nm][UI.lang]) : nm;
+      const title = nm && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && speakerCJ(nm) ? CJK.plain(speakerCJ(nm)) : nm;
       lock(true);
       const pick = await UI.choose(title || 'Talk', [{ label: 'Chat', value: 'chat' }].concat(more.map((o, i) => ({ label: o.label, sub: o.sub, value: i }))));
       lock(false);

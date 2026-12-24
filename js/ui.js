@@ -646,7 +646,7 @@ const UI = (() => {
     } else if (extra.some(t => t.id === tab)) {
       try { html += extra.find(t => t.id === tab).html(state) || ''; } catch (e) { console.error('[journal] ' + tab, e); html += '<p class="empty">This page couldn’t be shown.</p>'; }
     } else if (tab === 'letters') html += LETTERS.map((_, i) => `<div class="mini-letter ${LETTERS[i].erased ? 'torn' : ''}">${letterHTML(i)}</div>`).join('');
-    else if (tab === 'settings') html += settingsHTML();
+    else if (tab === 'settings') html += settingsHTML(state);
     else html += state.pages.length ? state.pages.map(k => { const m = UI.pageMini && UI.pageMini(k); if (m) return m; const L = lineFor(k, 1); return `<div class="mini-page"><b>${L.text ? words(L.text, { expose: false }) : esc(L.en)}</b><span>${esc(L.en)}</span></div>`; }).join('') : '<p class="empty">No pages found yet. Noa pinned them around the forest.</p>';
     el.innerHTML = html + '</div>';
     el.querySelectorAll('canvas[data-icon]').forEach(cv => ICONS.draw(cv, cv.dataset.icon));
@@ -667,6 +667,7 @@ const UI = (() => {
       toast({ fade: `${rd} fade after you’ve read a character a few times. Rest the pointer on a word to peek`, known: `${rd} over each character until you know it`, hover: `No ${rd.toLowerCase()} over characters: rest the pointer on a word to peek` }[b.dataset.readhelp]);
       journal(true, state);
     });
+    el.querySelectorAll('[data-mimoname]').forEach(b => b.onclick = () => { if (typeof MIMONAME !== 'undefined') MIMONAME.open(); });
     el.querySelectorAll('[data-script]').forEach(b => b.onclick = () => {
       CJK.setMode(b.dataset.script); Sound.play('click'); UI._lineKey = ''; objKey = '';
       toast(b.dataset.script === 'chars' ? (lang === 'zh' ? 'Characters, with pinyin over them the first few times you read them' : 'Kana & kanji, with readings over them the first few times you read them') : (lang === 'zh' ? 'Pinyin' : 'Rōmaji'));
@@ -695,7 +696,7 @@ const UI = (() => {
     if (tab === 'settings') for (const P of UI.settingsParts || []) { if (P && P.wire) try { P.wire(el, state); } catch (e) { console.error('[settings] ' + (P.id || ''), e); } }
     el.classList.remove('hidden');
   }
-  function settingsHTML() {
+  function settingsHTML(state) {
     const groups = [['Moving', ['up', 'down', 'left', 'right', 'run', 'jump']], ['Camera', ['camLeft', 'camRight', 'camUp', 'camDown', 'zoomIn', 'zoomOut']],
       ['Doing things', ['interact', 'look', 'journal', 'map', 'save', 'phone', 'cards', 'help'].filter(a => KEYS.map[a])]];
     let s = `<div class="settings"><p class="note">Click a key, then press the key you want for it (Esc cancels). Dragging with the mouse and the mouse wheel still move the camera too.</p>`;
@@ -715,6 +716,14 @@ const UI = (() => {
           + `<p class="note">${h === 'fade' ? `Fades: ${rd} show${zh ? 's' : ''} over a character the first few times you read it, then it’s just the character. Rest the pointer on a word to peek (its ${rd} come${zh ? 's' : ''} back for a few lines). When you type, you pick the characters yourself, by reading them.`
             : h === 'known' ? `Until known: ${rd} show${zh ? 's' : ''} over each character until you know it (read it in a few lines and type it right a few times), and the list says how each choice reads: Space takes the first.`
             : `Peek only: no ${rd} over the characters at all. Rest the pointer on a word to see how it reads. When you type, you pick the characters yourself.`}</p>`;
+      }
+      // Mimo's name in the language (js/mimoname.js: the moment after the first bell, or here, any time)
+      if (typeof MIMONAME !== 'undefined' && state && state.flags && state.flags.hatched) {
+        const own = state.mimoCJ && state.mimoCJ[lang] && state.mimoCJ[lang].src, nm = state.mimoName || 'Mimo';
+        let now = '';
+        try { now = CJK.html(CJK.mimoSrc(lang), { lang, register: false }); } catch (e) { now = esc(nm); }
+        s += `<div class="krow"><span>${esc(nm)}’s name in ${zh ? 'Chinese' : 'Japanese'}: <b class="mn-now">${now}</b></span><span class="seg">`
+          + `<button data-mimoname="1">${own ? 'Change it' : 'Give it a name'}</button></span></div>`;
       }
     }
     for (const [title, acts] of groups) {

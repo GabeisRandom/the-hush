@@ -537,7 +537,7 @@ const MARSH = (() => {
       '[八|bā] [口|kǒu] [钟|zhōng] 。 [我|wǒ] [为|wèi] [你|nǐ] [骄傲|jiāo ào] 。 [我们|wǒ men] [去|qù] [看看|kàn kan] [那|nà] [座|zuò] [塔|tǎ] [里|lǐ] [有|yǒu] [什么|shén me] 。', '[八|やっ]つ の [鐘|かね] 。 [誇|ほこ]り に [思|おも]います よ 。 あの [塔|とう] に [何|なに] が ある か 、 [見|み]に [行|い]きましょう 。',
       'Eight {w.bell:pl}. I’m proud of you. Let’s see what’s in that {w.tower}.'),
     'marsh.b.drill': L1('¿Practicamos movimientos en equipo? Dime: «¡Salten!» y saltamos Mimo y yo. «¡Saltemos!», y vamos todos.', 'Vamos treinar golpes em equipe? Me diz: «Pulem!» e eu e o Mimo pulamos. «Vamos pular!», e vamos todos.', 'Üben wir Teamzüge? Sag: «Springt!», dann springen Mimo und ich. «Springen wir!», dann alle.',
-      '[练|liàn] [练|liàn] [团队|tuán duì] [招式|zhāo shì] [吗|ma] ？ [你|nǐ] [说|shuō] “ [你们|nǐ men] [跳|tiào] ” ， [我|wǒ] [和|hé] [米莫|Mǐ mò] [就|jiù] [跳|tiào] 。 [说|shuō] “ [我们|wǒ men] [一起|yī qǐ] [跳|tiào] [吧|ba] ” ， [大家|dà jiā] [一起|yī qǐ] [跳|tiào] 。', 'チーム の [技|わざ] を [練習|れんしゅう] しましょう か ？ 「 ふたり とも 、 [跳|と]んで 」 なら 、 ミモ と [私|わたし] が [跳|と]びます 。 「 [跳|と]ぼう 」 なら 、 みんな で 。',
+      '[练|liàn] [练|liàn] [团队|tuán duì] [招式|zhāo shì] [吗|ma] ？ [你|nǐ] [说|shuō] “ [你们|nǐ men] [跳|tiào] ” ， [我|wǒ] [和|hé] {mimo} [就|jiù] [跳|tiào] 。 [说|shuō] “ [我们|wǒ men] [一起|yī qǐ] [跳|tiào] [吧|ba] ” ， [大家|dà jiā] [一起|yī qǐ] [跳|tiào] 。', 'チーム の [技|わざ] を [練習|れんしゅう] しましょう か ？ 「 ふたり とも 、 [跳|と]んで 」 なら 、 {mimo} と [私|わたし] が [跳|と]びます 。 「 [跳|と]ぼう 」 なら 、 みんな で 。',
       'Shall we practice team moves? Say «Jump, you two!» and {mimo} and I jump. «Let’s jump!», and we all go.'),
   };
   if (typeof LINES !== 'undefined') for (const [k, v] of Object.entries(Object.assign({}, DEMOS, BRUNO))) if (!LINES[k]) LINES[k] = v;

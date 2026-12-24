@@ -252,16 +252,23 @@
   TB.mergeLang();
   const lx = l => LX[l || (X() && X().G.lang) || 'es'] || LX.es;
   const curLang = () => (X() && X().G.running ? X().G.lang : (typeof LEX !== 'undefined' && LEX.lang) || 'es');
-  TB.example = (stage, l) => { const t = lx(l || curLang()); const s = stage === 'scene' ? 'impf' : stage; return t.ex[s] || LX.es.ex[s] || null; };
-  TB.frame = (stage, l) => { const t = lx(l || curLang()); return (t.frame || {})[stage === 'scene' ? 'impf' : stage] || ''; };
-  TB.tip = (stage, l) => { const t = lx(l || curLang()); return (t.tips || {})[stage === 'scene' ? 'impf' : stage] || ''; };
+  // (zh / ja: the examples, frames and tips say 米莫 / ミモ; Mimo's own name there goes in its place, mimoname.js)
+  const own = (s, l, o) => (typeof CJK !== 'undefined' && CJK.mimoFix ? CJK.mimoFix(s, l, o) : s);
+  TB.example = (stage, l) => { l = l || curLang(); const t = lx(l); const s = stage === 'scene' ? 'impf' : stage, e = t.ex[s] || LX.es.ex[s] || null; return Array.isArray(e) ? [own(e[0], l), e[1]] : e; };
+  TB.frame = (stage, l) => { l = l || curLang(); const t = lx(l); return own((t.frame || {})[stage === 'scene' ? 'impf' : stage] || '', l); };
+  TB.tip = (stage, l) => { l = l || curLang(); const t = lx(l); return own((t.tips || {})[stage === 'scene' ? 'impf' : stage] || '', l, { plain: true }); };
   // a line for the battle's language, with the name in it
-  const line = key => { const t = lx(), l = t[key] || LX.es[key], name = (X() && X().G.name) || 'Mimo'; return l ? [String(l[0]).replace(/\{name\}/g, name), String(l[1]).replace(/\{name\}/g, name)] : [key, key]; };
+  // (zh / ja: its name there, 米莫 / ミモ or the one you gave it, in the line; the English half keeps yours)
+  const line = key => {
+    const t = lx(), l = t[key] || LX.es[key], lg = (X() && X().G.lang) || curLang(), name = (X() && X().G.name) || 'Mimo';
+    const nm = t[key] && (lg === 'zh' || lg === 'ja') && typeof CJK !== 'undefined' ? CJK.mimoSrc(lg) : name;
+    return l ? [own(String(l[0]).replace(/\{name\}/g, nm), lg), own(String(l[1]).replace(/\{name\}/g, name), lg, { plain: true })] : [key, key];
+  };
   const mimoSay = (key, dur = 1.8) => { const x = X(), [t, en] = line(key); x.say(x.A.mimo, t, { cls: 'mimo', en, dur }); };
   const foeSay = (f, key, dur = 1.8) => { const x = X(), [t, en] = line(key); x.say(f, t, { cls: 'foe', en, dur }); };
   // a tip in the corner, the first times only (the language in «» bolded)
   function tip(key, vars = {}, always) {
-    const x = X(), G = x.G, s = (lx().tips || {})[key] || (LX.es.tips || {})[key];
+    const x = X(), G = x.G, s = own((lx().tips || {})[key] || (LX.es.tips || {})[key], G.lang, { plain: true });
     if (!s) return;
     G.tbTips = G.tbTips || {};
     if (G.tbTips[key] && !always) return;
@@ -746,8 +753,8 @@
     }
     return said ? list : null;
   }
-  const cjName = l => { const n = (X() && X().G.name) || 'Mimo'; return n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n; };
-  const cjMimo = (U, l) => cjFind(U, l === 'zh' ? ['[米莫|Mǐ mò]'] : ['ミモ'], l, 0, Math.min(U.length, 3));
+  const cjName = l => CJK.mimoSrc(l);      // (米莫 / ミモ, the name you gave it there, or yours in letters)
+  const cjMimo = (U, l) => cjFind(U, CJK.mimoNames(l), l, 0, Math.min(U.length, 3));
   const tokOf = s => String(s).trim().split(/\s+/).filter(x => !/^[！？。!?]$/.test(x));
 
   // ---------------------------------------------------------------- zh: 了 / 过, 会 / 要 / 将

@@ -930,7 +930,7 @@
     const c = cur; if (!c || !p) return Promise.resolve();
     const st = T.state(c.rid, c.w), n = st.landN || 0, T0 = list[n % list.length]; st.landN = n + 1;
     const l = lang(), en = fillEn(T0.en || ''); meet(T0.en);
-    p.lines = { en, [l]: String(T0[l] || '').replace(/\{mimo\}/g, isCl(l) && mimoName() === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : mimoName()) };
+    p.lines = { en, [l]: String(T0[l] || '').replace(/\{mimo\}/g, isCl(l) ? CJK.mimoSrc(l) : mimoName()) };
     return STORY.sayInline(p);
   }
   if (typeof STORY !== 'undefined' && STORY.talkHooks) STORY.talkHooks.push(it => {

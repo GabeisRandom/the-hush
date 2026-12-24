@@ -938,6 +938,7 @@
   if (typeof LIFE !== 'undefined' && LIFE.init) { try { LIFE.init(game); } catch (e) { console.error('[life]', e); } }
   // the listener (js/listener.js: the neighbor on the plaza's bench who knows who needs help; her panel, her chat, the rumor pin)
   if (typeof LISTENER !== 'undefined' && LISTENER.init) { try { LISTENER.init(game); } catch (e) { console.error('[listener]', e); } }
+  if (typeof MIMONAME !== 'undefined' && MIMONAME.init) { try { MIMONAME.init(game); } catch (e) { console.error('[mimoname]', e); } }     // (Mimo's name in the language, after the first bell)
   // the corner mini-map (minimap.js, like Lantern Delve's): reads the world, the towns, the quests and the foes
   game.foeMarks = () => groups.concat(roamers).filter(g => g.root.visible).map(g => ({ x: g.x, z: g.z, alert: g.alert }))
     .concat(boss.visible ? [{ x: boss.position.x, z: boss.position.z, alert: Math.hypot(sim.you.x - boss.position.x, sim.you.z - boss.position.z) < 14 ? 1 : 0 }] : []);
@@ -1234,6 +1235,7 @@
     const saved = choice.mode === 'continue' ? loadSlot(slot) : null;
     if (choice.mode === 'continue' && saved) {
       state = Object.assign(fresh(), saved.state); applyLang(state.lang); LEX.fromJSON(saved.lex); UI.mimoName = state.mimoName;
+      if (typeof MIMONAME !== 'undefined') MIMONAME.apply();     // (Mimo's name in the language, if you've given it one: js/mimoname.js)
       sim.you.x = saved.you.x; sim.you.z = saved.you.z; sim.you.yaw = saved.you.yaw; sim.mimo.hidden = false; sim.mimo.x = sim.you.x + 1; sim.mimo.z = sim.you.z + 1; sim.snap();
       cast.mimo.root.visible = cast.mimoShadow.visible = true; if (saved.chest) chest.open = true;
       (state.picked || []).forEach(i => w3d.hideShroom(WORLD.shrooms[i]));
@@ -1257,6 +1259,7 @@
     }
     LEX.reset(); state = fresh(); if (choice.lang === 'zh' || choice.lang === 'ja') state.script = choice.script === 'chars' ? 'chars' : 'roman';
     applyLang(choice.lang); UI.mimoName = state.mimoName; placeBruno(); placeRaft();
+    if (typeof MIMONAME !== 'undefined') MIMONAME.apply();
     if (choice.mode === 'skip') {     // tests: start right after the hatching
       state.flags.hatched = true; state.mimoName = 'Mimo'; sim.mimo.hidden = false; sim.mimo.x = 3; sim.mimo.z = 60.5; sim.snap();
       cast.mimo.root.visible = cast.mimoShadow.visible = true; w3d.train.gone(); cam.snap(Math.PI, 0.28, 8.5);

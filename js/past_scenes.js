@@ -120,7 +120,7 @@ const PAST_SC = (() => {
         .map(v => `<b>${A.isC() && typeof CJK !== 'undefined' ? CJK.html(LEX.src(v), { lang: lg }) : esc(LEX.form(v))} → ${A.isC() && typeof CJK !== 'undefined' ? CJK.html(PTXT.pvShow(v, lg), { lang: lg }) : esc(PTXT.pvShow(v, lg))}</b><span>${esc(EN_PAST[v] || '')}</span>`);
       list = rows.join('');
     }
-    await UI.card(`<div class="tag">${esc(plainEn(C.tag))}</div>${ex || list ? `<div class="ex">${ex}${list}</div>` : ''}<div class="note">${esc(plainEn(c.note))}</div><div class="sub">E</div>`, { kind: 'past-card' });
+    await UI.card(`<div class="tag">${esc(plainEn(C.tag))}</div>${ex || list ? `<div class="ex">${ex}${list}</div>` : ''}<div class="note">${esc(plainEn(typeof CJK !== 'undefined' && CJK.mimoFix ? CJK.mimoFix(c.note, lg, { plain: true }) : c.note))}</div><div class="sub">E</div>`, { kind: 'past-card' });
   }
 
   // ------------------------------------------------------------ grading what you type (TASKS: want / alt / other / pres / more)
@@ -175,7 +175,8 @@ const PAST_SC = (() => {
   // (P6a: an accent missing costs nothing, acc stays true with a tip; only another form as typed, «salto» for «saltó», is acc: false)
   const accOf = (text, f, lg) => { if (typeof ACCENTS === 'undefined') return { acc: accented(text, f, lg) }; const j = ACCENTS.judge(text, f, lg); return { acc: !j.keep, why: j.why, tip: j.tip }; };
   function readMemory(text, lg) {
-    const named = has(text, lg === 'zh' ? '[米莫|Mǐ mò]' : lg === 'ja' ? 'ミモ' : 'mimo', lg) || words(text, lg).includes(' ' + fold(mimoName(), lg) + ' ');
+    const tc = (lg === 'zh' || lg === 'ja') && CJK.mimoCanon ? CJK.mimoCanon(text, lg) : text;      // (zh / ja: the name you gave it there too, mimoname.js)
+    const named = has(tc, lg === 'zh' ? '[米莫|Mǐ mò]' : lg === 'ja' ? 'ミモ' : 'mimo', lg) || words(text, lg).includes(' ' + fold(mimoName(), lg) + ' ');
     for (const [id, P0] of Object.entries(PTXT.PV)) {
       for (const f of P0[lg] || []) if (has(text, f, lg)) return Object.assign({ verb: id, tense: 'past', named, form: f }, accOf(text, f, lg));
       if (lg === 'de') for (const f of P0.de2 || []) if (has(text, f, lg)) return Object.assign({ verb: id, tense: 'past', named, form: f, prat: true }, accOf(text, f, lg));
@@ -338,7 +339,7 @@ const PAST_SC = (() => {
   const APPLE_TITLE = ['An {w.apple} landed on the stall’s awning, up high. Tell {mimo} what it did, as a memory.', 'An {w.apple} is floating in the fountain. Tell {mimo} what it did, as a memory.', 'An {w.apple} rolled under the cart. Tell {mimo} what it did, as a memory.'];
   async function appleTask(i) {
     const a = A.SP.apples[i], lg = l(), want = a.verb, past = PTXT.pvShow(want, lg), name = mimoName();
-    const subj = lg === 'pt' ? 'O ' + name : lg === 'zh' ? '[米莫|Mǐ mò]' : lg === 'ja' ? 'ミモ が' : name;
+    const subj = lg === 'pt' ? 'O ' + name : lg === 'zh' ? CJK.mimoSrc(lg) : lg === 'ja' ? CJK.mimoSrc(lg) + ' が' : name;
     const frame = plainT(lg === 'de' ? `${subj} ___` : `${subj} ___`), chip = plainT(past);
     const model = plainT(lg === 'de' ? `${subj} ${past}.` : lg === 'zh' || lg === 'ja' ? `${subj} ${past} 。` : `${subj} ${past}.`);
     let tries = 0;

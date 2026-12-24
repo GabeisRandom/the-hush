@@ -31,6 +31,8 @@
 //   NAMEBOOK.meet(text, l)        the name card, the first time (the save remembers) → true if it showed
 //   NAMEBOOK.see(line)            ui.js: a line's nameplate and the names in it, once it's out
 //   NAMEBOOK.met(ens), card(en)   a scene introduces names itself (Bruno on the road): met without a card / show one now
+//   NAMEBOOK.setMimo()            Mimo's own entry, again: the sound-name 米莫 / ミモ, or the name in the language you gave it
+//                              (js/mimoname.js, CJK.mimoSrc; a game loading, a new name). mimoCard(l): its card, now
 //   NAMEBOOK.init(game)
 
 const NAMEBOOK = (() => {
@@ -252,6 +254,9 @@ const NAMEBOOK = (() => {
   function plate(name, l) {
     l = l || lang();
     if (!cjOn(l) || !name) return null;
+    // (Mimo's lines carry the name you gave it at the hatching: in zh / ja its plate shows its name in the language, 米莫 Mimo, or
+    // the one you gave it there, 小光 Mimo)
+    if (typeof UI !== 'undefined' && name === (UI.mimoName || 'Mimo') && CJK.mimoSrc) name = quiet(() => CJK.plain(CJK.mimoSrc(l), { lang: l })) || name;
     const e = find(name, l); if (!e) return null;
     const shown = HAS_NOTE.test(String(name)) ? CJK.plain(String(name), { lang: l }) : String(name), eng = enFor(e, l), t = tipOfEntry(e, l);
     const same = norm(eng) === norm(shown);         // (a Japanese name in rōmaji mode: «Natsu» is its English already)
@@ -350,7 +355,7 @@ const NAMEBOOK = (() => {
   function inText(src, l) {
     const out = [];
     if (!src || !cjOn(l)) return out;
-    const toks = tokens(String(src).replace(/\{mimo\}/g, l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ')).filter(t => HAS_NOTE.test(t) || /[\u30a0-\u30ff]/.test(t));
+    const toks = tokens(String(src).replace(/\{mimo\}/g, CJK.mimoSrc ? CJK.mimoSrc(l) : l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ')).filter(t => HAS_NOTE.test(t) || /[\u30a0-\u30ff]/.test(t));
     for (let i = 0; i < toks.length; i++) {
       const two = i + 1 < toks.length ? find(toks[i] + ' ' + toks[i + 1], l) : null;
       const e = two || find(toks[i], l);
@@ -358,6 +363,35 @@ const NAMEBOOK = (() => {
       if (two) i++;
     }
     return out;
+  }
+  // ------------------------------------------------------------ Mimo's own name (js/mimoname.js, CJK.mimoSrc)
+  // Its entry, under the name you gave it at the hatching: story.js's sound-name 米莫 / ミモ, or, once you've given it a name in
+  // the language, that one, a meaning-name with its parts (小光 = 小 little + 光 light). It goes first, so its keys win.
+  let MIMO_E = null, mimoWas = null;
+  function setMimo() {
+    const own = (typeof UI !== 'undefined' && UI.mimoCJ) || {}, en = (typeof UI !== 'undefined' && UI.mimoName) || 'Mimo';
+    if (MIMO_E) {
+      const i = LIST.indexOf(MIMO_E); if (i >= 0) LIST.splice(i, 1);
+      if (BY_EN.get(MIMO_E.en) === MIMO_E) { if (mimoWas) BY_EN.set(MIMO_E.en, mimoWas); else BY_EN.delete(MIMO_E.en); }
+      MIMO_E = null; mimoWas = null;
+    }
+    const z = own.zh && own.zh.src ? own.zh : null, j = own.ja && own.ja.src ? own.ja : null;
+    if (z || j) {
+      const o = { mimo: 1 };
+      if (z) { o.z = { m: z.m || '', p: z.p || [] }; if (z.ze) o.ze = z.ze; }
+      if (j) { o.j = { m: j.m || '', p: j.p || [] }; if (j.je) o.je = j.je; }
+      MIMO_E = { en, zh: z ? z.src : null, ja: j ? j.src : null, o };
+      LIST.unshift(MIMO_E);
+      mimoWas = BY_EN.get(en) || null; BY_EN.set(en, MIMO_E);
+    }
+    IDX.zh = IDX.ja = null; SYN.zh.clear(); SYN.ja.clear(); TIPS.zh.clear(); TIPS.ja.clear();
+  }
+  // its name card, now (the naming scene, once you've said it)
+  function mimoCard(l) {
+    l = l || lang();
+    const e = MIMO_E && MIMO_E[l] ? MIMO_E : null; if (!e || !cjOn(l)) return false;
+    setMet(e, l); queue.push({ e, l }); if (!showing) next();
+    return true;
   }
   function init(game) { G = game; }
 
@@ -367,5 +401,5 @@ const NAMEBOOK = (() => {
   const byEn = enName => BY_EN.get(enName) || null;
   // (what a place's name means in l, for a chapter card: '' when it's a sound-name, or means just its English)
   const means = (enName, l) => { const e = BY_EN.get(enName), x = e && opt(e, l || lang()), bare = t => norm(String(t).replace(/^the /i, '')); return x && x.m && bare(x.m) !== bare(enName) ? x.m : ''; };
-  return { add, addMap, find, byEn, means, en, tip, tipOf, plate, sub, meet, met, card, see, inText, init, get list() { return LIST.slice(); }, _build: build };
+  return { add, addMap, find, byEn, means, en, tip, tipOf, plate, sub, meet, met, card, see, inText, setMimo, mimoCard, init, get list() { return LIST.slice(); }, get mimo() { return MIMO_E; }, _build: build };
 })();

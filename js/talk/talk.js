@@ -136,7 +136,8 @@ const TALK = (() => {
   // a compound containing it ([星期|xīng qī] catches 星期六; never a single character: 大 is not 大家)
   function isLemma(w, list, l = L(), loose = false) {
     if (!w || !list || !list.length) return false;
-    const id = w.id || '', lem = lemmaKey(w.lemma || w.t, l), s = isC(l) ? surf(w, l) : nrm(w.t);
+    // (zh / ja: the name you gave Mimo there, mimoname.js, is the word 米莫 / ミモ too)
+    const id = w.id || '', lem = lemmaKey(w.lemma || w.t, l), s = isC(l) ? (CJK.mimoCanon ? CJK.mimoCanon(surf(w, l), l) : surf(w, l)) : nrm(w.t);
     return list.some(x => {
       const k = String(x);
       if (k === id) return true;
@@ -488,7 +489,7 @@ const TALK = (() => {
     if (Array.isArray(x) && x.length && (Array.isArray(x[0]) || (x[0] && typeof x[0] === 'object'))) return x.map(lineOf).filter(Boolean);
     const one = lineOf(x); return one ? [one] : [];
   }
-  const mimoName = (l = L(), en) => { const n = (G && G.state && G.state.mimoName) || 'Mimo'; if (n === 'Mimo' && !en) { if (l === 'zh') return '[米莫|Mǐ mò]'; if (l === 'ja') return 'ミモ'; } return n; };
+  const mimoName = (l = L(), en) => { const n = (G && G.state && G.state.mimoName) || 'Mimo'; if (!en && (l === 'zh' || l === 'ja')) return CJK.mimoSrc(l); return n; };      // (zh / ja: its name there, mimoname.js)
   function factText(k, part, en, l = L()) {
     const f = S().facts[k]; if (!f) return null;
     const q = s => '«' + plainOf(s, l) + '»';

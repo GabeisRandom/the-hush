@@ -110,6 +110,7 @@ const PKBOSS = (() => {
   function advice(text, l) {
     let t = String(text || '').trim(), frame = false, verbs = 0;
     const mimo = Q() ? Q().mimoName() : 'Mimo', vocRe = new RegExp('^\\s*(' + [mimo, 'mimo', '米莫', 'ミモ', 'mi ?mo'].map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*[,，、]?\\s*', 'i');
+    if ((l === 'zh' || l === 'ja') && typeof CJK !== 'undefined' && CJK.mimoCanon) t = CJK.mimoCanon(t, l);      // (its name there: mimoname.js)
     t = t.replace(vocRe, '');
     if (l === 'es' || l === 'pt') {
       const F = l === 'es' ? /^[¡!¿]?\s*(yo que t[uú]|yo en tu lugar|en tu lugar|si yo fuera t[uú])\s*,?\s*/i : /^[!]?\s*(no seu lugar|no teu lugar|se eu fosse voc[eê]|se eu fosse tu)\s*,?\s*(eu\s+)?/i;

@@ -185,7 +185,7 @@ const TIME_ALBA = (() => {
   const shot = (pos, look, dur = 0.9) => { G().cam.override = { pos, look, dur }; };
   const mimoName = () => (G() && G().state.mimoName) || 'Mimo';
   // {mimo} in the language's text: the player's name for it (zh / ja: 米莫 / ミモ in the notation while it's still Mimo)
-  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isCl(l) && n === 'Mimo' ? (l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : n); };
+  const fillMimo = (t, l = lang()) => { const n = mimoName(); return String(t || '').replace(/\{mimo\}/g, isCl(l) ? CJK.mimoSrc(l) : n); };
   // {helper} / {ringer} in the English: the language's own cast (past_text.js); {mimo}: the name
   const fillEn = (t, l = lang()) => (typeof PTXT !== 'undefined' ? PTXT.fill(String(t || ''), l) : String(t || '')).replace(/\{mimo\}/g, mimoName())
     .replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());      // («old Wendelin» starting a sentence)
@@ -299,7 +299,7 @@ const TIME_ALBA = (() => {
     const l = lang(), cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
     const c = cv.getContext('2d'); c.fillStyle = '#6b4a30'; c.fillRect(0, 0, 256, 128);
     for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(40,26,16,${0.12 + Math.random() * 0.12})`; c.fillRect(0, Math.random() * 128, 256, 2 + Math.random() * 3); }
-    const nm = mimoName() === 'Mimo' && isCl(l) ? (l === 'zh' ? '米莫' : 'ミモ') : mimoName();
+    const nm = isCl(l) ? CJK.chars(CJK.mimoSrc(l), { lang: l, register: false, cap: false }) : mimoName();
     c.font = '700 44px Georgia, "Yu Mincho", "Microsoft YaHei", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillStyle = '#3a2618'; c.fillText(`${ATXT.CARVE[l] || 'N'} + ${nm}`, 128, 66); c.fillStyle = 'rgba(255,230,190,0.35)'; c.fillText(`${ATXT.CARVE[l] || 'N'} + ${nm}`, 127, 64);
     c.strokeStyle = '#3a2618'; c.lineWidth = 3; c.beginPath(); c.ellipse(128, 64, 116, 50, 0, 0, Math.PI * 2); c.stroke();
@@ -468,7 +468,7 @@ const TIME_ALBA = (() => {
   }
   async function seedAgain() { const H = pastWho('helper'); if (!H) return; lock(true); try { lookSeed(); await say(H, 'seed.again'); } finally { lock(false); } }
   // today and tomorrow: the tree; Bruno knows who planted it
-  const carving = () => `${ATXT.CARVE[lang()] || 'N'} + ${mimoName() === 'Mimo' && isCl(lang()) ? (lang() === 'zh' ? '米莫' : 'ミモ') : mimoName()}`;
+  const carving = () => `${ATXT.CARVE[lang()] || 'N'} + ${isCl(lang()) ? CJK.chars(CJK.mimoSrc(lang()), { lang: lang(), register: false, cap: false }) : mimoName()}`;
   async function brunoTree() {
     const g = G(), n = g.sim.npc('bruno'); if (!n) return;
     const p = { id: 'bruno', name: 'Bruno', x: n.x, y: n.y, z: n.z };

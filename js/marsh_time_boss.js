@@ -670,7 +670,7 @@ const MHBOSS = (() => {
   // the what-if said right for one foe: «Si {mimo} saltara, golpearía al rojo» (the battle's own clause, its verb turned)
   function ifModel(L, verb, f, ifVerb, d) {
     const lg = L.code, x = _ && _.flow, name = (x && x.G && x.G.name) || 'Mimo';
-    const nm = lg === 'zh' ? (name === 'Mimo' ? '[米莫|Mǐ mò]' : name) : lg === 'ja' ? (name === 'Mimo' ? 'ミモ' : name) : name;
+    const nm = lg === 'zh' || lg === 'ja' ? CJK.mimoSrc(lg) : name;      // (zh / ja: the name you gave it there, or 米莫 / ミモ)
     const V = L.verbs[verb] || L.verbs.hit, IV = L.verbs[ifVerb] || L.verbs.jump || V;
     let s; try { s = f ? _.P.sayClause(L, L.verbs[verb] ? verb : 'hit', f, d || {}) : V.show; } catch (e) { s = V.show; }
     const lem = w => { try { const e = (DICT.find(w) || []).find(z => z.pos === 'v'); return e ? e.id : null; } catch (e) { return null; } };
@@ -729,7 +729,7 @@ const MHBOSS = (() => {
       mhReal: 'Imagine it: もし…たら、…でしょう: «もし…跳んだら、…打つでしょう».', mhMain: 'The もし half is right! The other half says what WOULD happen, with でしょう: «…打つでしょう».',
       condsi: 'That sounds like it already happened. Imagine it: «もし…たら、…でしょう».', slipR: 'もし…たら slip', slipM: 'でしょう slip', frame: 'もし {mimo} が [跳|と]んだら 、 ___ を [打|う]つ でしょう' },
   };
-  const ifName = lg => { const x = _ && _.flow, n = (x && x.G && x.G.name) || 'Mimo'; return lg === 'zh' ? (n === 'Mimo' ? '米莫' : n) : lg === 'ja' ? (n === 'Mimo' ? 'ミモ' : n) : n; };
+  const ifName = lg => { const x = _ && _.flow, n = (x && x.G && x.G.name) || 'Mimo'; return lg === 'zh' || lg === 'ja' ? CJK.chars(CJK.mimoSrc(lg), { lang: lg, register: false, cap: false }) : n; };
   const ifTip = (k, lg) => { const T = IF_TIPS[lg] || IF_TIPS.es, s = String(T[k] || IF_TIPS.es[k] || '').replace(/\{mimo\}/g, ifName(lg)); return Q() && Q().cjRun ? Q().cjRun(s, lg) : s; };
   // a what-if lands: a thought over the one it's imagined on, a chime (the gargoyle's), then the move
   async function imagineRun(c) {
@@ -764,7 +764,7 @@ const MHBOSS = (() => {
     G.mhIfIntro = true;
     const L = G.L, lg = L.code;
     const m = ifRungDraw();
-    try { G.frames.unshift({ text: String((IF_TIPS[lg] || IF_TIPS.es).frame).replace(/\{mimo\}/g, lg === 'zh' || lg === 'ja' ? (G.name === 'Mimo' ? (lg === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ') : G.name) : G.name), pat: 'whatif', uses: 3 }); x.renderFrames(); } catch (e) { /* (no frames here) */ }
+    try { G.frames.unshift({ text: String((IF_TIPS[lg] || IF_TIPS.es).frame).replace(/\{mimo\}/g, lg === 'zh' || lg === 'ja' ? CJK.mimoSrc(lg) : G.name), pat: 'whatif', uses: 3 }); x.renderFrames(); } catch (e) { /* (no frames here) */ }
     x.UI.tip(x.UI.esc(ifTip('intro', lg)).replace(/«([^»]+)»/g, (m0, w0) => `<b class="tl">«${w0}»</b>`));
     if (!G.mhIfDemo) { G.mhIfDemo = true; x.say(x.A.mimo, m, { cls: 'mimo', en: 'If I jumped, I’d hit it!', dur: 3.4, demo: true }); await x.wait(1.6); }
   }

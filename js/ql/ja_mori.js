@@ -73,7 +73,7 @@ QLINE.add({
         { listen: { t: 'ハンサム', en: 'handsome' } },
         { who: 'kid', t: 'できた ！ … ねえ 、 ぼく の [字|じ] と この [子|こ] の [字|じ] 、 どっち が きれい ？', en: 'Done! …Hey, whose writing is neater, mine or this little one’s ({mimo}’s)?' },
         { say: { en: 'Tell Nico whose writing is neater (or that both are).', model: 'ニコ くん の [字|じ] の ほう が きれい だ よ 。',
-          want: ['ニコ', 'ミモ', 'この [子|こ]', 'どっち も', '[両方|りょうほう]', '[二人|ふたり] とも'] } },
+          want: ['ニコ', '{mimo}', 'この [子|こ]', 'どっち も', '[両方|りょうほう]', '[二人|ふたり] とも'] } },
         { who: 'mori', t: 'はい 、 そこ まで 。 … [二人|ふたり] とも 、 よく できました ！ はなまる です 。', en: 'Time’s up. …Both of you, well done! A hanamaru.' },
         { who: 'mori', t: 'テスト は 、 [点|てん] の ため じゃ ありません 。 [自分|じぶん] の ため に ある ん です よ 。', en: 'A test isn’t for the score. It’s there for you.' },
         { who: 'kid', t: 'じゃあ 、 [次|つぎ] の テスト も 、 [一緒|いっしょ] に [受|う]けよう ね ！', en: 'Then let’s take the next test together too!' },

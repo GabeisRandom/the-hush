@@ -68,7 +68,7 @@ const FINCRED = (() => {
   }
   function mimoName() {
     const n = (G && G.state && G.state.mimoName) || 'Mimo', l = lang();
-    return n === 'Mimo' && isCl(l) ? plain(l === 'zh' ? '[米莫|Mǐ mò]' : 'ミモ', l) : n;
+    return isCl(l) ? plain(CJK.mimoSrc(l), l) : n;
   }
   function programHTML() {
     const l = lang(), S0 = FIN.st(), Sl = X().SLIP[l] || X().SLIP.es;
