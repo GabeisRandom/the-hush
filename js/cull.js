@@ -7,21 +7,27 @@
 //   • for an ink hull (toonkit's back-face outline, «outline<width>») more than inkFar away, how thick its line is: under
 //     opts.ink pixels it isn't drawn (up close every outline stays: a thin one still shades its edge);
 //   • for a big mesh (a radius of BIG or more, often a merged one spread over a town or a lake), whether its box is in view: a
-//     long or flat shape's sphere reaches far past it (the romance set's poem trail, the lake's shores).
+//     long or flat shape's sphere reaches far past it (the romance set's poem trail, the lake's shores);
+//   • for something small (a radius under opts.fog: a prop, a lamp, a person) drawn solid in three.js's own fog, whether it's
+//     wholly past the fog's far end (2026-12-27).
 // Left alone: instanced meshes (their sphere isn't theirs), points (their size is in pixels), anything whose shader moves its
-// vertices (a sky, water, grass, a sway: their geometry's size isn't their size on screen), and the shadow pass. Things past the
-// fog's far end aren't cut either: fully fogged, they still draw a fog-colored silhouette against the sky (the far hills).
+// vertices (a sky, water, grass, a sway: their geometry's size isn't their size on screen), and the shadow pass. Big things past
+// the fog's far end aren't cut: fully fogged, they still draw a fog-colored silhouette against the sky (the far hills), which isn't
+// fogged. A small one there nearly always sits among fogged land and trees, so it draws exactly the color round it: of 152 views
+// (19 places, 4 directions, near and far zoom) one changed, 21 pixels, a far lamp's fog-colored speck at the sky's edge; nothing is
+// cut in a house, Meridiana or Vespera. It's where the fog is thick that it counts: 55–190 fewer things drawn in the woods, the
+// ruins, the tower, the marsh and the island, frames 5–11% quicker there.
 // Checked with a pixel diff of the same frame drawn both ways (Alba's main street, plaza, Bruno's yard and the duck pond, four
 // directions each): at most a few dozen pixels in a million change, single far specks and hairlines.
-//   CULL.attach(renderer, scene) (main.js, once) · CULL.on (false: draw everything, for comparisons) · CULL.opts { min, ink, inkFar, big }
+//   CULL.attach(renderer, scene) (main.js, once) · CULL.on (false: draw everything, for comparisons) · CULL.opts { min, ink, inkFar, big, fog }
 // And the world's matrices (2026-12-27): three.js recomputes every object's matrix before each render, and the world's scene holds
 // every region, room and side scene at once, so only what can be shown is walked each frame (below, before attach).
-//   CULL.stats() → { tested, cut, zones, mats } for the last world frame · CULL.ZONES (the measured groups hidden from a place, below)
+//   CULL.stats() → { tested, cut, fog, zones, mats } for the last world frame · CULL.ZONES (the measured groups hidden from a place, below)
 //   CULL.mats (false: three.js's own walk over every matrix, for comparisons)
 const CULL = (() => {
   if (typeof THREE === 'undefined') return null;
-  const opts = { min: 1.5, ink: 0.35, inkFar: 25, big: 30 };      // (inkFar: outlines are only cut past this far; up close they all stay)
-  const S = new THREE.Sphere(), P = new THREE.Vector3(), MP = THREE.Material.prototype;
+  const opts = { min: 1.5, ink: 0.35, inkFar: 25, big: 30, fog: 4 };      // (inkFar: outlines are only cut past this far; up close they all stay)
+  const S = new THREE.Sphere(), P = new THREE.Vector3(), FWD = new THREE.Vector3(), MP = THREE.Material.prototype;
   let ctx = null, on = true, last = { tested: 0, cut: 0 };
   // an ink hull's push (toonkit's outlineMat: «outline0.02»), 0 for anything else
   const inks = new WeakMap();
@@ -33,18 +39,28 @@ const CULL = (() => {
   }
   // does its shader move vertices? (a shader material, or a compile hook that touches the vertex shader: not the hull's push)
   const VS = ['#include <begin_vertex>', '#include <morphtarget_vertex>', '#include <skinning_vertex>', '#include <project_vertex>', '#include <worldpos_vertex>', '#include <fog_vertex>', 'void main() {', '}'].join('\n');
-  const moved = new WeakMap();
+  // (and, from the same look, does the fragment shader end on three.js's own fog? A hook that adds color after it, a glow that
+  // shines through the fog, or that swaps the fog for its own, keeps that material out of the fog cut below)
+  const FT = '#include <tonemapping_fragment>\n#include <encodings_fragment>\n#include <fog_fragment>\n#include <premultiplied_alpha_fragment>\n#include <dithering_fragment>\n}';
+  const FT_END = FT.slice(FT.indexOf('#include <fog_fragment>'));
+  const moved = new WeakMap(), fogEnds = new WeakMap();
   function moves(m) {
     if (!m) return false;
     if (Array.isArray(m)) return m.some(moves);
     if (moved.has(m)) return moved.get(m);
-    let r = false;
-    if (m.isShaderMaterial || m.isRawShaderMaterial || m.isPointsMaterial) r = true;
-    else if (m.onBeforeCompile && m.onBeforeCompile !== MP.onBeforeCompile && !inkOf(m)) {
-      const sh = { uniforms: {}, vertexShader: VS, fragmentShader: '#include <tonemapping_fragment>\n#include <fog_fragment>' };
-      try { m.onBeforeCompile(sh); r = sh.vertexShader !== VS; } catch (e) { r = true; }
+    let r = false, f = true;
+    if (m.isShaderMaterial || m.isRawShaderMaterial || m.isPointsMaterial) { r = true; f = false; }
+    else if (m.onBeforeCompile && m.onBeforeCompile !== MP.onBeforeCompile) {
+      const sh = { uniforms: {}, vertexShader: VS, fragmentShader: FT };
+      try { m.onBeforeCompile(sh); r = sh.vertexShader !== VS && !inkOf(m); const i = sh.fragmentShader.indexOf('#include <fog_fragment>'); f = i >= 0 && sh.fragmentShader.slice(i) === FT_END; } catch (e) { r = true; f = false; }
     }
-    moved.set(m, r); return r;
+    moved.set(m, r); fogEnds.set(m, f); return r;
+  }
+  // fogged all the way: three.js's fog, last; drawn solid and plainly (a see-through or added-on color past the fog isn't the
+  // fog's color alone: a glow there still brightens what's behind it)
+  function fogged(m) {
+    if (Array.isArray(m)) return m.length > 0 && m.every(fogged);
+    return !!(m && m.fog && !m.transparent && m.blending === THREE.NormalBlending && fogEnds.get(m) === true);
   }
   // a big mesh's box in the world, kept while it stands still
   const boxes = new WeakMap();
@@ -67,6 +83,10 @@ const CULL = (() => {
     S.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
     ctx.tested++;
     if (S.radius >= opts.big) { if (this.intersectsBox(boxOf(o, g))) return true; ctx.cut++; return false; }
+    // wholly past the fog: its nearest point deeper along the view than the fog's far end (three.js fogs by that depth, and past it
+    // the color is the fog's alone). Only something small: a tower or a hill that far still stands against the sky.
+    if (ctx.fogFar && S.radius < opts.fog && fogged(o.material)
+      && (S.center.x - ctx.pos.x) * ctx.fwd.x + (S.center.y - ctx.pos.y) * ctx.fwd.y + (S.center.z - ctx.pos.z) * ctx.fwd.z - S.radius > ctx.fogFar) { ctx.cut++; ctx.fog++; return false; }
     const d = S.center.distanceTo(ctx.pos); if (d <= S.radius) return true;
     const px = S.radius / d * ctx.k;
     if (px < opts.min) { ctx.cut++; return false; }
@@ -116,11 +136,12 @@ const CULL = (() => {
     renderer.render = (s, c) => {
       if (s !== scene || !on || !c || !c.isPerspectiveCamera) return r0(s, c);
       const H = renderer.domElement.height || 1;
-      ctx = { main: null, pos: c.getWorldPosition(P), k: (H / 2) / Math.tan(c.fov * Math.PI / 360), tested: 0, cut: 0 };
+      ctx = { main: null, pos: c.getWorldPosition(P), k: (H / 2) / Math.tan(c.fov * Math.PI / 360), tested: 0, cut: 0, fog: 0,
+        fwd: c.getWorldDirection(FWD), fogFar: s.fog && s.fog.isFog ? s.fog.far : 0 };
       // (a zone's group, hidden for this draw only: the module's own visible flag is put back right after)
       const hid = [];
       for (const Z of ZONES) { try { if (Z.when(c, ctx.pos)) { const g = Z.group(s); if (g && g.visible) { g.visible = false; hid.push(g); } } } catch (e) { /* */ } }
-      try { return r0(s, c); } finally { for (const g of hid) g.visible = true; last = { tested: ctx.tested, cut: ctx.cut, zones: hid.length }; ctx = null; }
+      try { return r0(s, c); } finally { for (const g of hid) g.visible = true; last = { tested: ctx.tested, cut: ctx.cut, fog: ctx.fog, zones: hid.length }; ctx = null; }
     };
   }
   // ------------------------------------------------------------ zones: a group nobody can see from somewhere, measured
