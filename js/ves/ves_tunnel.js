@@ -897,6 +897,12 @@ const VEST = (() => {
   function bline(K, st, x, o = {}) {
     const l = lang(), t = x && (x[l] || x.zh); if (!t) return 0;
     const dur = o.dur || Math.min(7, 2.4 + P(t, l).length * 0.12);
+    // (a beginner, before the weave's whole lines begin: every line is mixed, the English with the words they know in the language,
+    // the keeper's and the engineer's too, sung or said out loud (the voice still says it whole); only the echoes you're asked about stay
+    // as they were said. The user, 2026-12-28: no text all in the language for a beginner)
+    let mx = null;
+    if (!/\becho\b/.test(o.cls || '')) try { if (typeof STORY !== 'undefined' && STORY.mixHTML && typeof UI !== 'undefined' && UI.wholeStarted && !UI.wholeStarted(LEX.weave())) { const m = STORY.mixHTML(fillM(t, l), enM(x.en), { key: 'vest:' + x.en, whole: true }); if (m && !m.full && m.html) mx = m.html; } } catch (e) { mx = null; }
+    if (mx) { K.say(st, mx, { cls: o.cls || (st.kind === 'vest' ? 'coach' : 'foe boss'), en: enM(x.en), dur, html: true }); if (o.speak) { try { CJK.say(t, l); } catch (e) { /* */ } } return dur; }
     // (o.html: drawn whole in the language without the voice, e.g. {mimo}'s part of the chorus: its own bubbles go through the weave)
     if (o.speak || o.html) { K.say(st, cjHtml(t, l), { cls: o.cls || 'foe boss', en: enM(x.en), dur, html: true }); if (o.speak) { try { CJK.say(t, l); } catch (e) { /* */ } } }
     else K.say(st, fillM(t, l), { cls: o.cls || (st.kind === 'vest' ? 'coach' : 'foe boss'), en: enM(x.en), dur });

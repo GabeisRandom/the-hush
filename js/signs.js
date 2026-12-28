@@ -149,7 +149,10 @@ const SIGNS = (() => {
     // (a long board: smaller rows in a grid, so it fits; with long lines too, a wider card, and the lines wrap)
     const lenOf = t => (cjkOn() && CJK.hasCJK(String(t)) ? CJK.len(String(t), { lang: lang() }) : String(t).length);
     const compact = lines.length > 4, wide = compact && lines.some(L => lenOf(L.text) > 24);
-    el.className = 'card sign-card' + (compact ? ' compact' : '') + (wide ? ' wide' : '');
+    // (a beginner, before the weave's whole lines begin: the English under every line from the start, EN hides it. The board itself
+    // is the sign as it's painted, in the language; the user, 2026-12-28: no text all in the language for a beginner)
+    const enFirst = typeof UI !== 'undefined' && UI.wholeStarted && typeof LEX !== 'undefined' && !UI.wholeStarted(LEX.weave()) && lines.some(L => L.en && !nameOf(L));
+    el.className = 'card sign-card' + (compact ? ' compact' : '') + (wide ? ' wide' : '') + (enFirst ? ' en-on' : '');
     const fitIt = () => { if (typeof UI !== 'undefined' && UI.fitCard) UI.fitCard(el); };       // (a small window: ui.js keeps the card whole)
     el.querySelectorAll('.sg-say').forEach(b => { b.onclick = e => { e.stopPropagation(); say(sayOf(lines[+b.dataset.i])); }; });
     const toggleEn = () => { el.classList.toggle('en-on'); fitIt(); };          // (the English of every line on the card, on request)

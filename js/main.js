@@ -1200,10 +1200,13 @@
   function loop(now) { GFX.tick(now - last); const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
 
   // ------------------------------------------------------------ start
+  // (M: music on / off. Never from a key typed into a text box: the user, 2026-12-28, «the music stopped for some reason» in the
+  // mill; an «m» typed in a box that didn't count as typing would have switched it off. Only boxes you type words in count)
+  const editable = el => !!el && (!!el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|number|password|url|tel)$/i.test(el.type || 'text')));
   addEventListener('keydown', e => {
     Sound.start();
-    if (Input.typing) return;
-    if (e.code === 'KeyM') { Sound.music = !Sound.music; UI.toast(Sound.music ? 'Music on' : 'Music off'); }
+    if (Input.typing || editable(e.target) || editable(document.activeElement) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.code === 'KeyM') { Sound.music = !Sound.music; try { $('music').classList.toggle('on', Sound.music); } catch (er) { /* */ } UI.toast(Sound.music ? 'Music on · M' : 'Music off · M turns it back on'); }
   });
   addEventListener('pointerdown', () => Sound.start());
   $('music').addEventListener('click', () => { Sound.start(); Sound.music = !Sound.music; $('music').classList.toggle('on', Sound.music); $('music').blur(); });

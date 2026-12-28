@@ -76,8 +76,11 @@ const PAST_SC = (() => {
   function floatText(text, x, y, z, o = {}) {
     css();
     const p = screenOf(x, y, z); if (!p.on) return;
+    // (a beginner, before the weave's whole lines begin: mixed, the English with the words they know; the user, 2026-12-28)
+    let mx = null;
+    if (o.en) try { if (typeof STORY !== 'undefined' && STORY.mixHTML && typeof UI !== 'undefined' && UI.wholeStarted && !UI.wholeStarted(LEX.weave())) { const m = STORY.mixHTML(text, o.en, { key: 'float:' + o.en, whole: true }); if (m && !m.full && m.html) mx = m.html; } } catch (e) { mx = null; }
     const el = document.createElement('div'); el.className = 'past-float' + (o.small ? ' small' : '') + (o.gray ? ' gray' : '');
-    el.innerHTML = A.isC() && typeof CJK !== 'undefined' ? CJK.html(text, { lang: l() }) : esc(text);
+    el.innerHTML = mx || (A.isC() && typeof CJK !== 'undefined' ? CJK.html(text, { lang: l() }) : esc(text));
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.transform = `translate(-50%, -${150 + Math.random() * 80}%) rotate(${(Math.random() - 0.5) * 14}deg)`; el.style.opacity = '0'; });
     setTimeout(() => el.remove(), 1700);
@@ -420,7 +423,7 @@ const PAST_SC = (() => {
     await say('ringer', 'pa.ring.open');
     // the names, called out: the children shout, the grandparents sing (the crowd round the fountain)
     const sh = PTXT.SHOUTS[l()] || PTXT.SHOUTS.es;
-    for (let i = 0; i < sh.length; i++) { const c = P('crowd' + [2, 5, 8][i]); if (c) { c.hop = 1; floatText(sh[i], c.api.x, c.api.y + 1.6, c.api.z); } snd(i === 2 ? 'sing' : 'chirp'); clapSfx(10, 0.8); await wait(1.1); if (c) c.hop = 0; }
+    for (let i = 0; i < sh.length; i++) { const c = P('crowd' + [2, 5, 8][i]); if (c) { c.hop = 1; floatText(sh[i], c.api.x, c.api.y + 1.6, c.api.z, { en: (PTXT.SHOUTS.en || [])[i] }); } snd(i === 2 ? 'sing' : 'chirp'); clapSfx(10, 0.8); await wait(1.1); if (c) c.hop = 0; }
     // the shy one's turn: so quiet (pt: Benedito stutters, and gets there); the bell, just for them
     A.place(Y, F0.x - 1.6, F0.z + 5.2, Math.PI); cam([F0.x - 1.0, g0 + 1.4, F0.z + 8.4], [F0.x - 1.6, g0 + 0.9, F0.z + 5.2], 0.8);
     await wait(0.6);

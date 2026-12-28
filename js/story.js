@@ -182,7 +182,8 @@ const STORY = (() => {
     if (dict.length && mixOn()) { try { MIX.note(dict); } catch (e) { /* */ } }
     UI.noteWoven(lex);
   }
-  // A line for show(): whole in the language when the weave says so (o.whole: a song, sung in the language), else mixed.
+  // A line for show(): whole in the language when the weave says so (o.whole: a song, sung in the language, or a line whole by
+  // design: whole once the weave's whole lines have begun, UI.wholeStarted, and mixed like the rest before that), else mixed.
   // t: the line in the language (zh / ja: the notation), en: its English (slots allowed). o: { key (which lines go whole first:
   // always the same ones), whole, mixT / mixEn (a richer pair to mix from), force }
   // (an English with a word of the language written plainly in it, «Elio wanted to fight everyone… (打架, dǎjià: to fight)»: as the
@@ -193,7 +194,7 @@ const STORY = (() => {
   function mixLine(t, en, o = {}) {
     if (isCJ()) { en = enMode(en); if (o.mixEn) o = Object.assign({}, o, { mixEn: enMode(o.mixEn) }); }
     const W = LEX.weave(), enPlain = UI.weavePlain(en || '', { english: true });
-    if (t && (o.whole || !en || UI.fullLine(o.key || en || t, W))) return { text: t, len: UI.plainLen(t), en: enPlain, under: false, say: UI.sayText(t) };
+    if (t && ((o.whole && UI.wholeStarted(W)) || !en || UI.fullLine(o.key || en || t, W))) return { text: t, len: UI.plainLen(t), en: enPlain, under: false, say: UI.sayText(t) };
     const parts = mixParts(o.mixT || t, o.mixEn || en, o);
     noteParts(parts);
     return { parts, len: UI.partsLen(parts), en: o.mixEn ? UI.weavePlain(o.mixEn, { english: true }) : enPlain, under: false, say: t ? UI.sayText(t) : '', src: t || '' };     // (src: the whole line, shown under it when its 🔊 says it: ui.js sayLine)
@@ -214,7 +215,7 @@ const STORY = (() => {
   const speakerCJ = (nm, who) => (who === 'mimo' || nm === (UI.mimoName || 'Mimo')) && CJK.mimoSrc ? CJK.mimoSrc(UI.lang) : SPEAKER_CJ[nm] ? SPEAKER_CJ[nm][UI.lang] : null;
   function show(o) {
     if (o && o.name && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && speakerCJ(o.name, o.who)) o = Object.assign({}, o, { name: CJK.plain(speakerCJ(o.name, o.who)) });
-    if (o && o.under && !o.demo) o = Object.assign({}, o, { under: false });          // (only a zh / ja beginner's demonstration keeps it: demoObj)
+    if (o && o.under) o = Object.assign({}, o, { under: false });
     return new Promise(r => { line = Object.assign({ shown: 0, full: false }, o, { resolve: () => { if (o.done) o.done(); r(); } }); });
   }
   // A townsperson's own line (from town.js: { en, es, pt, de }), said through the mix like the rest. (full, from the side
@@ -455,15 +456,55 @@ const STORY = (() => {
       return m ? `${pre}<span class="w" data-en="${esc(enG(m.en))}">${w}</span>${glossOnce(m)}` : all;
     }))).join('');
   }
-  // the line object: typed out as the plain line, then shown with its marks (ui.js drawLine: L.html once the line is out)
-  // (zh / ja, while you're a beginner, weave under 0.62: its whole English shows under it, as DESIGN.md 16 first had it; EN hides it.
-  // The user, 2026-12-28: «Marga only speaks in chinese». Her «推» line was the first line all in characters, its English behind EN.
-  // es / pt / de keep playtest 5's rule: the language, only the shown word glossed)
-  const underDemo = () => isCJ() && LEX.weave() < 0.62;
+  // the line object: typed out as the plain line, then shown with its marks (ui.js drawLine: L.html once the line is out).
+  // Before the weave's whole lines begin (UI.wholeStarted) it's mixed like every line: its English, the words being shown in the
+  // language and glossed, the words you know too; it's still said out loud whole, and its 🔊 shows it whole under it. The user,
+  // 2026-12-28, of 小麦's «梯子！你看…往上！爬，小麦，爬！» (whole, its English under it, the first fix for «Marga only speaks in
+  // chinese»): «Another instance of an all chinese text». Once whole lines begin: whole, the shown words glossed, EN on request.
   function demoObj(t, en, marks) {
     const sayIt = UI.sayText(t);
     setTimeout(() => { try { UI.speak(sayIt); } catch (e) { /* (no voice on this PC) */ } }, 250);
-    return { text: t, html: demoHTML(t, marks) || null, len: UI.plainLen(t), en: UI.weavePlain(en || '', { english: true }), under: underDemo(), say: sayIt, demo: true };
+    const enPlain = UI.weavePlain(en || '', { english: true });
+    if (en && !UI.wholeStarted(LEX.weave())) {
+      let parts = null; try { parts = demoParts(t, en, marks); } catch (e) { console.error('[demo mix]', e); parts = null; }
+      if (parts) { noteParts(parts); return { parts, len: UI.partsLen(parts), en: enPlain, under: false, say: sayIt, src: t, demo: true }; }
+    }
+    return { text: t, html: demoHTML(t, marks) || null, len: UI.plainLen(t), en: enPlain, under: false, say: sayIt, demo: true };
+  }
+  // a demonstration's mix: the weave's (mixParts) with the shown words forced in (MIX's force: in the language, glossed), then a
+  // shown word the mix couldn't place put in where its English is in the line (every whole-word match in a plain stretch)
+  const chOf = s => (isCJ() ? CJK.chars(String(s || ''), { lang: UI.lang }).replace(/\s+/g, '') : String(s || '').toLowerCase().trim());
+  function demoParts(t, en, marks) {
+    if (isCJ()) en = enMode(en);
+    const M = markList(marks), force = new Set();
+    if (mixOn()) for (const m of M) { try { for (const w of MIX.words(m.w)) if (w.id) force.add(w.id); } catch (e) { /* */ } }
+    let parts = mixParts(t, en, { force });
+    for (const m of M) {
+      const want = chOf(m.w);
+      if (!want || parts.some(p => p.tl && ((p.id && p.id === m.g) || (p.lex && p.lex === m.g) || chOf(p.src || p.s).includes(want)))) continue;
+      // (a slot of this very word left in English: it shows in the language)
+      const si = parts.findIndex(p => p.id && p.id === m.g && !p.tl);
+      if (si >= 0) { parts[si] = LEX.item(m.g) ? wordPart(m.g) : wordPart(null, m.w, m.en); continue; }
+      const it = typeof m.g === 'string' && LEX.item(m.g), ens = [...new Set([m.en, it && it.en].filter(x => x && /\p{L}/u.test(x)))];
+      for (const e of ens) {
+        const re = new RegExp(`(^|[^\\p{L}])(${escRe(e)})(?![\\p{L}])`, 'iu');
+        let hit = false;
+        parts = parts.flatMap(p => {
+          if (p.id || p.tl || !p.s) return [p];
+          const out = []; let rest = p.s, mm;
+          while ((mm = re.exec(rest))) {
+            const at = mm.index + mm[1].length;
+            if (at) out.push({ s: rest.slice(0, at) });
+            out.push(LEX.item(m.g) ? wordPart(m.g) : wordPart(null, m.w, m.en));
+            rest = rest.slice(at + mm[2].length); hit = true;
+          }
+          if (rest) out.push({ s: rest });
+          return out;
+        });
+        if (hit) break;
+      }
+    }
+    return parts;
   }
   // the marks of the story's own demonstrations (the regions pass theirs to demoLine)
   const DEMO_MARKS = {
@@ -1725,6 +1766,7 @@ const STORY = (() => {
     sayInline, sayAt,      // (townsfolk's lines with the weave and the voice blips: interiors.js and cornmaze.js use them)
     talkHooks, talkMenu,   // (free talk, js/talk/: more options on a Talk)
     get line() { return line; }, get thought() { return thought; }, get busy() { return busy; },
+    wholeOn: () => UI.wholeStarted(LEX.weave()),      // (whole lines have begun: for code whose own «UI» is another module, the battle's)
     PAGES,
     _test: { curiosities, interactables, reviewSpot, zones, hushWave, rosaScene, brunoScene, guideScene, welcomeScene, boulderScene, farmerScene, ciroScene, openShop, arriveMolinar, spotCheck, spotOptions, get spotCool() { return spotCool; }, set spotCool(v) { spotCool = v; },
       reportField, reportMill, brunoToPost, arriveRemanso, laloScene, marinaScene, askScene, fieldCleared },

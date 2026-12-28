@@ -50,8 +50,11 @@ const ALBA_FUT_HALL = (() => {
   function screenOf(x, y, z) { const v = V(x, y, z).project(G().w3d.camera); return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, on: v.z < 1 }; }
   function floatText(text, x, y, z, o = {}) {
     css(); const p = screenOf(x, y, z); if (!p.on) return;
+    // (a beginner, before the weave's whole lines begin: mixed, the English with the words they know; the user, 2026-12-28)
+    let mx = null;
+    if (o.en) try { if (typeof STORY !== 'undefined' && STORY.mixHTML && typeof UI !== 'undefined' && UI.wholeStarted && !UI.wholeStarted(LEX.weave())) { const m = STORY.mixHTML(text, o.en, { key: 'float:' + o.en, whole: true }); if (m && !m.full && m.html) mx = m.html; } } catch (e) { mx = null; }
     const el = document.createElement('div'); el.className = 'af-float' + (o.gold ? ' gold' : '') + (o.small ? ' small' : '');
-    el.innerHTML = isCl(lang()) && typeof CJK !== 'undefined' && /[[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? CJK.html(text, { lang: lang() }) : esc(text);     // (kana alone too, «ハハ ！»: as the mode shows it)
+    el.innerHTML = mx || (isCl(lang()) && typeof CJK !== 'undefined' && /[[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? CJK.html(text, { lang: lang() }) : esc(text));     // (kana alone too, «ハハ ！»: as the mode shows it)
     el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; document.body.appendChild(el);
     requestAnimationFrame(() => { el.style.transform = `translate(-50%, -${150 + Math.random() * 80}%) rotate(${(Math.random() - 0.5) * 14}deg)`; el.style.opacity = '0'; });
     setTimeout(() => el.remove(), 1600);
@@ -513,7 +516,7 @@ const ALBA_FUT_HALL = (() => {
       show(3); applyState();
       U.shot(V(c.x + 2.6, Y0 + 2.2, c.z + 4.6), V(c.x, Y0 + 0.9, c.z), 0.9); await wait(0.6);
       snd('chime'); await tween(1.2, k => { room.capGlow.material.opacity = 0.9 * k; room.capGlow.scale.setScalar(2.6 + k * 1.4); });
-      floatText(X.ECHO[l] || X.ECHO.en, c.x, Y0 + 1.8, c.z, { gold: true }); await wait(1.6);
+      floatText(X.ECHO[l] || X.ECHO.en, c.x, Y0 + 1.8, c.z, { gold: true, en: X.ECHO.en }); await wait(1.6);
       await U.say(TAD.api, 'e.tadeo');
     } finally { U.lock(false); }
     try { if (typeof CH4 !== 'undefined') await CH4.give('alba', 'future', letter); } catch (e) { console.error('[alba future] echo', e); }

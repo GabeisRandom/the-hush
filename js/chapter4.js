@@ -71,8 +71,8 @@ const CH4 = (() => {
       const l = lang(), W = WORDS[k] || {}, line = W[l] || W.es || '', en = W.en || '';
       const where = W.where || `${NAMES[r] || r}, ${w === 'past' ? 'long ago' : 'tomorrow'}`;
       await UI.card(`<div class="tag">Elio’s words · ${count()} / ${TOTAL}</div>`
-        + `<div class="big" style="font-size:24px;line-height:1.35;max-width:520px;margin:0 auto">«${tHTML(line, l)}»</div>`
-        + (en && l !== 'en' ? `<div class="en">${esc(en)}</div>` : '')
+        + `<div class="big" style="font-size:24px;line-height:1.35;max-width:520px;margin:0 auto">«${isC(l) ? tHTML(line, l) : `<span lang="${l}">${tHTML(line, l)}</span>`}»</div>`      // (lang: UI.card shows a beginner the English under it)
+        + (en && l !== 'en' ? `<div class="row"><button data-act="en">EN</button></div><div class="en">${esc(en)}</div>` : '')
         + `<div class="sub" style="font-size:14px;opacity:.85;margin-top:8px">${esc(where)} · an echo of the speech he never finished</div><div class="sub">E</div>`);
     }
     try { if (g && g.save) g.save(); } catch (e) { /* */ }

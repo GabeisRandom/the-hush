@@ -286,9 +286,12 @@
       const lines = linesOf(kind, F), marks = T.marks, d = cardDemo(lines.map(([t, en]) => [t, en]), marks);
       x.UI.tip(null); x.UI.dodge && x.UI.dodge(null);
       x.ST.shot('action', f, x.A.mimo, { yaw: 0.05, up: f.isBoss ? 0.7 : f.species === 'hushbig' ? 0.5 : 0.2 });
+      // (the shout itself: whole, its words marked, once the weave's whole lines have begun; woven before that, like the box. The
+      // user, 2026-12-28: no line all in the language for a beginner)
+      const wholeOn = typeof UI === 'undefined' || !UI.wholeStarted || UI.wholeStarted(typeof LEX !== 'undefined' && LEX.weave ? LEX.weave() : 1);
       for (const [t, en, key] of lines) {
         x.setMood(f, 'go', 1.4);
-        x.say(f, markHTML(t, marks), { cls: f.isBoss ? 'foe shout boss' : 'foe shout', html: true, en, dur: 2.6 });
+        x.say(f, (!wholeOn && woven(t, en, marks)) || markHTML(t, marks), { cls: f.isBoss ? 'foe shout boss' : 'foe shout', html: true, en, dur: 2.6 });
         x.emit('shout', { text: t, foe: f, demo: true });
         await x.wait(1.1);
         for (const k of [].concat(key || [])) { x.setMood(x.A.mimo, 'go', 0.8); await x.dodgeMove(x.A.mimo, k); await x.wait(0.12); }     // (a double shout: both dodges, in order)

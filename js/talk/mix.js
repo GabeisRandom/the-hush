@@ -1284,7 +1284,8 @@ const MIX = (() => {
     if (!t) return { full: false, html: E(en), en, under: false, parts: [{ s: en }], say: '' };
     if (!en || !ok()) return fallback;
     try {
-      const w = W(), full = !!o.whole || (!o.noFull && UI.fullLine(o.key || t, w));
+      // (o.whole: whole by design, once whole lines have begun; before that it mixes like the rest, UI.wholeStarted)
+      const w = W(), full = (!!o.whole && (!UI.wholeStarted || UI.wholeStarted(w))) || (!o.noFull && UI.fullLine(o.key || t, w));
       if (full) {
         const force = o.force instanceof Set ? o.force : new Set(o.force || []), mark = new Map();
         if (force.size) for (const x of words(t)) if (force.has(x.id)) mark.set(x.id, glossIn(x, t, en));

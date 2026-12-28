@@ -53,9 +53,13 @@ const VESF = (() => {
     }
     if (capK !== k) {
       const l = lang(); let body = ''; capK = k;
-      try { body = typeof CJK !== 'undefined' && CJK.html ? CJK.html(x[l], { lang: l }) : esc(VES.plainT(x[l], l)); } catch (e) { body = esc(x.en); }
+      // (a beginner, before the weave's whole lines begin: the caption is mixed, the English with the words they know in the language,
+      // and nothing under it; the user, 2026-12-28: no text all in the language for a beginner)
+      let mx = null;
+      try { if (typeof STORY !== 'undefined' && STORY.mixHTML && typeof UI !== 'undefined' && UI.wholeStarted && !UI.wholeStarted(LEX.weave())) { const m = STORY.mixHTML(x[l], x.en, { key: 'vesf:' + k, whole: true }); if (m && !m.full && m.html) mx = m.html; } } catch (e) { mx = null; }
+      try { body = mx || (typeof CJK !== 'undefined' && CJK.html ? CJK.html(x[l], { lang: l }) : esc(VES.plainT(x[l], l))); } catch (e) { body = esc(x.en); }
       el.innerHTML = `<div style="font-size:32px;font-weight:600;letter-spacing:.04em">${body}</div>` +
-        `<div style="font-size:17px;opacity:.88;margin-top:6px;font-style:italic">${esc(x.en)}</div>`;
+        (mx ? '' : `<div style="font-size:17px;opacity:.88;margin-top:6px;font-style:italic">${esc(x.en)}</div>`);
     }
     el.style.opacity = String(Math.min(ph(t, x.a, x.a + 0.4), 1 - ph(t, x.b - 0.5, x.b)).toFixed(3));
   }

@@ -96,11 +96,14 @@ const Input = (() => {
   const cam = { x: 0, y: 0, zoom: 0 };
   let typing = false, drag = null, padPrev = [], lastRead = 0;
   const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'];
+  const textBox = el => !!el && (!!el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|number|password|url|tel)$/i.test(el.type || 'text')));
   let saveHit = false;
   addEventListener('keydown', e => {
     if (KEYS.capturing) return;
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (!typing) saveHit = true; return; }     // (Ctrl+S saves the game, not the page)
-    if (typing) return;
+    // (a key typed into a text box is never a game key, even where a box forgot to say it's typing: 2026-12-28. Only boxes you type
+    // words in: a checkbox or a slider left focused in Settings doesn't stop you walking)
+    if (typing || textBox(e.target)) return;
     if (!down.has(e.code)) hit.add(e.code);
     down.add(e.code);
     if (GAME.includes(e.code) || (KEYS.bound(e.code) && !e.ctrlKey && !e.metaKey)) e.preventDefault();

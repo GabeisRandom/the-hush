@@ -5,6 +5,8 @@
 //     sentence read (CJK.seen in zh/ja, so the ruby fades as usual). After the last page Mimo asks what happened: retell it,
 //     or answer 2–3 questions in your own words, graded S–D by READ.judge; DICT.log('read', band, grade) per answer.
 //   • single pages (Noa's diary, notes): the same page, a diary's paper, then a question or two.
+//   • every sentence at your level (the user, 2026-12-28): mixed like every line in the game until the weave brings whole ones
+//     (mixSent below), the words its questions need in the language; a mixed sentence's 🔊 shows it whole under it.
 //   • listening (the radio, overheard talk): plays the lines at natural speed in two voices (SPEECH), the words hidden until
 //     you answer or ask for them; no voice for the language → the words at once, and the answer counts as reading.
 //   READER.book(book, o) · READER.page(item, o) · READER.listen(show, o) · READER.ask(qs, o) · READER.isOpen · READER.close()
@@ -37,6 +39,8 @@ const READER = (() => {
 #rd .w { color: inherit; font-weight: inherit; border-bottom: 0; cursor: pointer; } #rd .w:hover::after { display: none; }
 #rd .rd-sb { font-size: 12px; border: 0; background: transparent; opacity: .3; padding: 0 2px 0 3px; vertical-align: 3px; cursor: pointer; } #rd .rd-sb:hover { opacity: 1; }
 #rd .rd-en { display: none; font: italic 15px/1.4 "Segoe UI", sans-serif; opacity: .72; margin: 1px 0 9px; }
+#rd .rd-tl { display: none; font-size: .84em; line-height: 1.5; color: #4b3d5c; margin: 1px 0 8px; padding-left: 10px; border-left: 3px solid rgba(33,164,147,.45); }
+#rd .rd-tl.on { display: block; }
 #rd .showen .rd-en { display: block; }
 #rd .rd-para { margin: 0 0 4px; }
 #rd .rd-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; border-top: 2px dashed rgba(43,34,53,.2); }
@@ -302,6 +306,77 @@ const READER = (() => {
   // a little Mimo for the question bubble (teal, two long ears), as SVG
   const MIMO_SVG = '<svg class="rd-mimo" viewBox="0 0 54 54"><ellipse cx="18" cy="14" rx="5" ry="13" fill="#2fb3a1" stroke="#2b2235" stroke-width="2.5" transform="rotate(-14 18 14)"/><ellipse cx="34" cy="13" rx="5" ry="13" fill="#2fb3a1" stroke="#2b2235" stroke-width="2.5" transform="rotate(12 34 13)"/><ellipse cx="27" cy="34" rx="18" ry="16" fill="#2fb3a1" stroke="#2b2235" stroke-width="2.5"/><ellipse cx="27" cy="39" rx="10" ry="8" fill="#fff6dc"/><circle cx="21" cy="31" r="2.6" fill="#2b2235"/><circle cx="33" cy="31" r="2.6" fill="#2b2235"/><ellipse cx="16" cy="37" rx="3" ry="1.8" fill="#ff9b9b"/><ellipse cx="38" cy="37" rx="3" ry="1.8" fill="#ff9b9b"/></svg>';
 
+  // ------------------------------------------------------------ a piece's sentences at your level
+  // The user, 2026-12-28: «Noa's Diary right outside of Molinar is in all chinese, not mixed, please fix this along with any other
+  // instances of it». A book's, a diary page's, a note's or a transcript's sentence is mixed like every line in the game (DESIGN.md
+  // 16, MIX.line): its English with the words you know in the language, and the words its questions need (keyIds) in the language
+  // and glossed, so the answers are on the page; whole sentences only as the weave rises (UI.fullLine, by the sentence's key), each
+  // word tappable as before. A mixed sentence's 🔊 says it whole and shows it under the line, its words tappable. (Until now every
+  // piece stayed whole in the language on purpose, as reading practice.)
+  const keyMemo = new WeakMap();
+  function keyIds(item) {
+    if (!item || typeof item !== 'object' || !mixOn()) return new Set();
+    if (keyMemo.has(item)) return keyMemo.get(item);
+    const out = new Set();
+    for (const q of [].concat(item.q || [], item.retell ? [item.retell] : [])) {
+      const w = (q && q.want) || {};
+      const strs = [].concat(w.lemmas || [], ...(Array.isArray(w.need) ? w.need : []), ...(w.points || [])).flat(2).filter(x => typeof x === 'string' && x.trim());
+      for (const x of strs) { try { for (const ww of MIX.words(fill(x))) if (ww.id) out.add(ww.id); } catch (e) { /* */ } }
+    }
+    keyMemo.set(item, out);
+    return out;
+  }
+  const sentKey = (item, pi, k, kind = 'rd') => `${kind}:${(item && (item.id || item.title)) || ''}:${pi}:${k}`;
+  // one sentence [text, English] → { full } (whole in the language) | { full: false, html, parts }; o.count: note its woven words
+  function mixSent(item, key, s, o = {}) {
+    const t = s && s[0], en = s && s[1];
+    if (!t || !en || !mixOn()) return { full: true };
+    let m = null;
+    try { m = MIX.line(fill(t), fill(en), { key, force: keyIds(item), count: !!o.count }); } catch (e) { console.error('[reader] mix', e); m = null; }
+    if (!m || m.full) return { full: true };
+    const named = withNames(m.parts || [], item, t);
+    return named ? { full: false, html: UI.partsHTML(named), parts: named } : { full: false, html: m.html, parts: m.parts || [] };
+  }
+  // a key word the mix leaves out because it's a name («[大磨坊|Dà mò fáng]» the Great Mill, MIX weaves no names): put in where its
+  // English is in the line, so a question's answer is on the page too (only when the sentence has the name in the language)
+  const escRx = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function withNames(parts, item, t) {
+    const ids = keyIds(item); if (!ids.size || !parts.length) return null;
+    let words = null; try { words = MIX.words(fill(t)); } catch (e) { return null; }
+    let changed = false;
+    for (const id of ids) {
+      const e = (() => { try { return DICT.entry(id); } catch (er) { return null; } })();
+      if (!e || e.pos !== 'name' || !e.en || !words.some(w => w.id === id) || parts.some(p => p.tl && (p.did === id || p.id === id))) continue;
+      const nm = String(e.en).replace(/^the\s+/i, '').trim(); if (!nm) continue;
+      const re = new RegExp(`(^|[^\\p{L}])(${escRx(nm)})(?![\\p{L}])`, 'u');
+      const part = cj() ? { s: CJK.plain(e.lemma, { lang: L(), cap: false }), id, did: id, tl: true, en: e.en, gl: e.en, src: e.lemma, cap: false, len: CJK.len(e.lemma, { lang: L(), cap: false }) }
+        : { s: e.lemma, id, did: id, tl: true, en: e.en, gl: e.en };
+      parts = parts.flatMap(p => {
+        if (p.id || p.tl || !p.s) return [p];
+        const mm = re.exec(p.s); if (!mm) return [p];
+        changed = true;
+        const at = mm.index + mm[1].length, out = [];
+        if (at) out.push({ s: p.s.slice(0, at) });
+        out.push(Object.assign({}, part));
+        const rest = p.s.slice(at + mm[2].length); if (rest) out.push({ s: rest });
+        return out;
+      });
+    }
+    return changed ? parts : null;
+  }
+  // the words a sentence shows in the language: every one of a whole sentence, the woven ones of a mixed one
+  function shownIds(s, m, out) {
+    if (m.full) { try { for (const w of MIX.words(fill(s[0]))) if (w.id) out.add(w.id); } catch (e) { /* */ } }
+    else for (const p of m.parts) if (p && p.tl && (p.did || (!p.lex && p.id))) out.add(p.did || p.id);
+    return out;
+  }
+  // a sentence as the page shows it: whole (its words to tap) or mixed (its whole form under it, shown when it's said)
+  function sentHTML(s, m, k, o = {}) {
+    const sb = o.noSay ? '' : `<button class="rd-sb" data-k="${k}" title="Hear this sentence">🔊</button>`;
+    if (m.full) return `<span class="rd-s" data-k="${k}" data-text="${esc(s[0])}">${wordsHTML(s[0])}${sb}</span>`;
+    return `<span class="rd-s mx" data-k="${k}" data-text="${esc(s[0])}">${m.html}${sb}</span> <span class="rd-tl" data-k="${k}" data-text="${esc(s[0])}">${wordsHTML(s[0])}</span>`;
+  }
+
   // ------------------------------------------------------------ pages (a book, a diary page, a note): tap, 🔊, EN, page turns
   // o: { start, st (the save's record: .page), diary (the diary's look), last ('Done ▸' label), title }
   // → 'end' (past the last page) | 'close'
@@ -309,14 +384,18 @@ const READER = (() => {
     return new Promise(resolve => {
       const P = item.pages || [item.text || []], N = P.length;
       let i = Math.max(0, Math.min(N - 1, o.start || 0)), en = false, ctl = null;       // (EN starts off in every piece: on request, DESIGN.md 17.3)
-      const marked = new Set();
+      const marked = new Set(), mixes = new Map();
+      const mixAt = (pi, k) => { const key = pi + ':' + k; if (!mixes.has(key)) mixes.set(key, mixSent(item, sentKey(item, pi, k), P[pi][k], { count: true })); return mixes.get(key); };
       const card = document.createElement('div'); card.className = 'rd-card';
       root.className = o.diary ? 'diary' : ''; root.innerHTML = '<div class="rd-shade"></div>'; root.appendChild(card);
       const stopAudio = () => { if (ctl) { ctl.stop(); ctl = null; } card.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')); const b = card.querySelector('[data-a="page"]'); if (b) b.classList.remove('on'); };
-      const markPage = k => { if (marked.has(k)) return; marked.add(k); P[k].forEach(s => markRead(s[0])); };
+      // (a whole sentence counts its words as read; a mixed one's woven words were counted as it was shown, and the rest count as
+      // heard if you play it)
+      const markPage = k => { if (marked.has(k)) return; marked.add(k); P[k].forEach((s, j) => { if (mixAt(k, j).full) markRead(s[0]); }); };
+      const sayShown = k => { const tl = card.querySelector(`.rd-tl[data-k="${k}"]`); if (tl && !tl.classList.contains('on')) { tl.classList.add('on'); markRead(P[i][k][0], 'heard'); } };
       function draw() {
         hideGloss();
-        const body = P[i].map((s, k) => `<span class="rd-s" data-k="${k}" data-text="${esc(s[0])}">${wordsHTML(s[0])}<button class="rd-sb" data-k="${k}" title="Hear this sentence">🔊</button></span> <span class="rd-en">${esc(s[1] || '')}</span>`).join('');
+        const body = P[i].map((s, k) => `${sentHTML(s, mixAt(i, k), k)} <span class="rd-en">${esc(s[1] || '')}</span>`).join('');
         card.innerHTML = `<div class="rd-top"><span class="k">${esc(o.kind || (o.diary ? 'Noa’s diary' : 'Reading'))}</span><span class="t">${READ.html(item.title || '')}</span><i class="rd-band">${READ.BAND(item.band)}</i><button class="rd-x" data-a="x" title="Close (Esc)">✕</button></div>`
           + `<div class="rd-body ${en ? 'showen' : ''}"><div class="rd-para">${body}</div></div>`
           + `<div class="rd-foot"><button class="rd-btn" data-a="prev" ${i ? '' : 'disabled'}>◀</button><span class="rd-pg">${N > 1 ? `page ${i + 1} / ${N}` : ''}</span>`
@@ -336,7 +415,7 @@ const READER = (() => {
         const lines = (one ? [P[i][k]] : P[i].slice(k)).map(s => ({ text: s[0], who: o.voice || 'narrator' }));
         const pb = card.querySelector('[data-a="page"]'); if (!one && pb) pb.classList.add('on');
         const my = speakNow(lines, {
-          onLine: j => { card.querySelectorAll('.rd-s.lit').forEach(x => x.classList.remove('lit')); if (j >= 0) { const el = card.querySelector(`.rd-s[data-k="${one ? k : k + j}"]`); if (el) { el.classList.add('lit'); el.scrollIntoView({ block: 'nearest' }); } } },
+          onLine: j => { card.querySelectorAll('.rd-s.lit').forEach(x => x.classList.remove('lit')); if (j >= 0) { const n = one ? k : k + j, el = card.querySelector(`.rd-s[data-k="${n}"]`); sayShown(n); if (el) { el.classList.add('lit'); el.scrollIntoView({ block: 'nearest' }); } } },
           onFail: () => { const n = card.querySelector('.rd-note'); if (n) { n.textContent = SPEECH.NO_VOICE; n.classList.add('warn'); } },
         });
         ctl = my;
@@ -375,12 +454,13 @@ const READER = (() => {
       const how = pct == null ? '' : pct >= 95 ? 'Easy reading for you: the sweet spot is about 95%.' : pct >= 85 ? 'A good stretch: tap the words you don’t know.' : pct >= 60 ? 'Hard, but you can do it: tap words as you go, and use 🔊.' : pct >= 30 ? 'Very hard for now. Try it anyway: every word you tap or hear counts.'
         : 'Most of these words are new to you, and that’s fine: tap them as you go, use 🔊 and EN. Every word you meet here counts toward knowing it.';
       const resume = st && !st.done && st.page > 0;
+      const mixedNote = mixOn() && LEX.weave() < 0.7 ? ` It’s mixed at your level: English with the words you know in ${LANGNAME[L()] || 'the language'}, and more of it turns ${LANGNAME[L()] || 'the language'} as you learn.` : '';
       const card = document.createElement('div'); card.className = 'rd-card';
       root.className = ''; root.innerHTML = '<div class="rd-shade"></div>'; root.appendChild(card);
       card.innerHTML = `<div class="rd-top"><span class="k">${esc(item.shelf || 'A book from Alba’s library')}</span><span class="t"></span><button class="rd-x" data-a="x">✕</button></div>`
         + `<div class="rd-cover"><div class="cv"></div><div><h2 class="rd-ttl" title="Tap for the title in English" style="cursor:pointer">${READ.html(item.title)}</h2><div class="en hidden">${esc(item.en || '')}</div><div class="by">${esc(item.by || '')}${item.from ? ' · ' + esc(item.from) : ''} · <i class="rd-band">${READ.BAND(item.band)}</i> · ${esc(String(item.words || words(item)))} words</div>`
         + (item.blurb ? `<p>${esc(item.blurb)}</p>` : '')
-        + (pct != null ? `<div class="rd-meter"><span>You know ${pct}% of the words</span><i><b style="width:${pct}%"></b></i><small>${esc(how)}${c && c.unknown ? ` About ${c.unknown.length} words are new to you.` : ''}</small></div>` : '')
+        + (pct != null ? `<div class="rd-meter"><span>You know ${pct}% of the words</span><i><b style="width:${pct}%"></b></i><small>${esc(how)}${c && c.unknown ? ` About ${c.unknown.length} words are new to you.` : ''}${esc(mixedNote)}</small></div>` : '')
         + (st && st.done ? `<p class="rd-note">You’ve read it${st.times > 1 ? ` ${st.times} times` : ''}.${st.grades && st.grades.length ? ` Best answer: ${READ.best(st.grades)}.` : ''}</p>` : '')
         + `<div class="rd-foot" style="border:0;padding:8px 0 0">${resume ? `<button class="rd-btn main" data-a="go">Go on from page ${st.page + 1} ▶</button><button class="rd-btn" data-a="restart">Start over</button>` : `<button class="rd-btn main" data-a="go">${st && st.done ? 'Read it again ▶' : 'Start reading ▶'}</button>`}<button class="rd-btn" data-a="x">Not now</button></div></div></div>`;
       card.querySelector('.cv').appendChild(coverCanvas(item));
@@ -408,11 +488,13 @@ const READER = (() => {
   const mixQ = (t, en) => (mixOn() && t && en ? MIX.line(fill(t), fill(en), { count: true }) : { full: true, html: READ.html(t || ''), under: false });
   const PRAISE_EN = { S: 'Perfect!', A: 'Very good!', B: 'Good!', C: 'Almost!', D: 'Like this:' };
   const praise = g => mixQ((PRAISE[L()] || PRAISE.es)[g] || '', PRAISE_EN[g]).html;
-  // the ids of the words a piece uses (its sentences, its lines): those count as met for its questions
+  // the ids of the words a piece showed in the language (its whole sentences' words, its mixed ones' woven words): those count as
+  // met for its questions, and «Words you may need» shows the others
   function textIds(item) {
     const out = new Set(); if (!mixOn() || !item) return out;
-    const src = [].concat(...(item.pages || [item.text || []])).map(s => s && s[0]).concat((item.lines || []).map(l => l && l.text)).filter(Boolean);
-    for (const s of src) for (const w of MIX.words(fill(s))) out.add(w.id);
+    const P = item.pages || (item.text ? [item.text] : []);
+    P.forEach((pg, pi) => (pg || []).forEach((s, k) => { if (s && s[0]) shownIds(s, mixSent(item, sentKey(item, pi, k), s), out); }));
+    (item.lines || []).forEach((l, i) => { if (l && l.text) { const s = [l.text, l.en]; shownIds(s, mixSent(item, sentKey(item, 0, i, 'ls'), s), out); } });
     return out;
   }
   const MORE = { es: '(porque…, cuando…, y después…)', pt: '(porque…, quando…, e depois…)', de: '(weil…, als…, und dann…)', zh: '(因为…, 然后…)', ja: '(から…, それから…)' };
@@ -606,26 +688,28 @@ const READER = (() => {
     const nameOf = who => READ.plain((o.names && o.names[who]) || (show.voices && show.voices[who] && show.voices[who].name) || who);
     open(o.dock ? 'dock' : '');
     let ctl = null, peeked = false, readMode = false, played = false, closed = false;
+    const piece = Object.assign({}, show, { lines }), lmix = lines.map((l, i) => mixSent(piece, sentKey(piece, 0, i, 'ls'), [l.text, l.en]));     // (the transcript at your level, as a book's page)
     const card = document.createElement('div'); card.className = 'rd-card';
     root.innerHTML = '<div class="rd-shade"></div>'; root.appendChild(card);
     card.innerHTML = `<div class="rd-top"><span class="k">${esc(o.icon || '📻')} ${esc(o.station || '')}</span><span class="t">${show.title ? READ.html(show.title) : esc(show.en || '')}</span><i class="rd-band">${READ.BAND(band)}</i><button class="rd-x" data-a="x" title="Close (Esc)">✕</button></div>`
       + `<div class="rd-lctl"><button class="rd-btn main" data-a="play">▶ Play</button><button class="rd-btn ${SPEECH.slow ? 'on' : ''}" data-a="slow" title="About 0.8× speed">🐢 Slower</button><button class="rd-btn" data-a="words">📝 Show the words</button><button class="rd-btn hidden" data-a="en">EN</button><span class="rd-note"></span></div>`
-      + `<div class="rd-scroll"><div class="rd-now"></div><div class="rd-lt hidden">${lines.map((l, i) => `<p class="rd-l rd-s" data-k="${i}" data-text="${esc(l.text)}"><span class="who">${esc(nameOf(l.who))}</span>${wordsHTML(l.text)}<span class="rd-en">${esc(l.en || '')}</span></p>`).join('')}</div><div class="mount"></div></div>`;
+      + `<div class="rd-scroll"><div class="rd-now"></div><div class="rd-lt hidden">${lines.map((l, i) => { const m = lmix[i]; return `<p class="rd-l rd-s${m.full ? '' : ' mx'}" data-k="${i}" data-text="${esc(l.text)}"><span class="who">${esc(nameOf(l.who))}</span>${m.full ? wordsHTML(l.text) : `${m.html}<span class="rd-tl" data-text="${esc(l.text)}">${wordsHTML(l.text)}</span>`}<span class="rd-en">${esc(l.en || '')}</span></p>`; }).join('')}</div><div class="mount"></div></div>`;
     const lt = card.querySelector('.rd-lt'), now = card.querySelector('.rd-now'), note = card.querySelector('.rd-note'), mount = card.querySelector('.mount');
     wireTaps(lt, show);
     const showWords = why => {
       lt.classList.remove('hidden'); card.querySelector('[data-a="words"]').classList.add('hidden'); card.querySelector('[data-a="en"]').classList.remove('hidden');
       if (why === 'peek' && !readMode) { peeked = true; note.textContent = 'With the words showing, your answer counts as reading.'; }
     };
-    const light = i => { lt.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')); const el = i >= 0 && lt.querySelector(`.rd-l[data-k="${i}"]`); if (el) { el.classList.add('lit'); if (!lt.classList.contains('hidden')) el.scrollIntoView({ block: 'nearest' }); } };
+    const light = i => { lt.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')); const el = i >= 0 && lt.querySelector(`.rd-l[data-k="${i}"]`); if (el) { el.classList.add('lit'); if (!lt.classList.contains('hidden')) { el.scrollIntoView({ block: 'nearest' }); const tl = el.querySelector('.rd-tl'); if (tl) tl.classList.add('on'); } } };
     const toRead = () => { readMode = true; showWords('novoice'); note.textContent = SPEECH.NO_VOICE + ': read it instead.'; note.classList.add('warn'); card.querySelector('[data-a="play"]').disabled = true; card.querySelector('[data-a="slow"]').disabled = true; };
     let asked = null;
     const startAsk = () => {
       if (asked || closed) return asked;
       asked = (async () => {
-        res.grades = await ask(show.q, { mount, band, gloss: show.gloss, inText: textIds({ lines }), skill: () => (peeked || readMode ? 'read' : 'listen'), onGrade: () => showWords('after') });
+        res.grades = await ask(show.q, { mount, band, gloss: show.gloss, inText: textIds(piece), skill: () => (peeked || readMode ? 'read' : 'listen'), onGrade: () => showWords('after') });
         showWords('after');
-        lines.forEach(l => markRead(l.text, played && !readMode && !peeked ? 'heard' : 'read'));
+        // (heard: every word of every line; read: a whole line's words, a mixed one's woven words were in it already)
+        lines.forEach((l, i) => { const heard = played && !readMode; if (lmix[i].full) markRead(l.text, heard && !peeked ? 'heard' : 'read'); else if (heard) markRead(l.text, 'heard'); });
         res.heard = played && !readMode; res.read = readMode || peeked;
         mount.innerHTML = `<div class="rd-foot" style="border:0"><span class="rd-note sp">${res.grades.filter(Boolean).length ? 'Answers logged under ' + (res.read ? 'reading' : 'listening') + '.' : ''}</span><button class="rd-btn main" data-a="close2">Close</button></div>`;
         mount.querySelector('[data-a="close2"]').onclick = () => finish();
@@ -683,7 +767,7 @@ const READER = (() => {
   }
 
   return {
-    book, page, listen, ask, shelf, close, coverCanvas, wordsHTML, markRead, markFix, speakNow, taps,
+    book, page, listen, ask, shelf, close, coverCanvas, wordsHTML, markRead, markFix, speakNow, taps, mixSent, sentHTML, keyIds, sentKey, textIds,
     get isOpen() { return openN > 0; },
     get glossOpen() { return !!glossEl; }, hideGloss,
     _: { pages, coverView, coverage, askOne, choice, summary, glossOf, showGloss, hideGloss, open, words, get root() { return root; } },

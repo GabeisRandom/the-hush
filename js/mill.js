@@ -720,7 +720,17 @@ const MILL = (() => {
     await climbUp(room);
     await go(next);
   }
+  // (whatever breaks it off, Mimo comes back: shown, simulated, and you can move. The user, 2026-12-28: «mimo disappeared … when I was
+  // in the windmill. mimo was still there and could do actions but he was invisible»)
   async function climbUp(room) {
+    const M = G.sim.mimo, mr = G.cast.mimo.root;
+    try { await climbUp0(room); }
+    finally {
+      if (!mr.visible || M.hidden) { mr.visible = true; M.hidden = false; try { if (G.cast.mimoShadow) G.cast.mimoShadow.visible = true; } catch (e) { /* */ } }
+      G.sim.lock = 0;
+    }
+  }
+  async function climbUp0(room) {
     const w = room.way, Y = G.sim.you, M = G.sim.mimo, mr = G.cast.mimo.root;
     G.sim.lock = 1;
     await walkYou(w.foot.x - 0.9, w.foot.z + 1.0);
@@ -997,10 +1007,13 @@ const MILL = (() => {
   }
 
   // ------------------------------------------------------------ per frame (while inside)
+  let noMimo = 0;
   function update(dt, t) {
     if (!inside || cur < 0) return;
     const room = rooms[cur], st = S();
     if (G.sim.lock && !STORY.busy) { G.sim.lock = 0; G.cam.override = null; }      // (a scene that broke off never leaves you frozen)
+    // (nor without Mimo: a scene that hid it and broke off before showing it again; 2026-12-28)
+    if (!STORY.busy) { const M = G.sim.mimo, mr = G.cast.mimo.root; if (M.hidden || !mr.visible) { if ((noMimo += dt) > 1.5) { noMimo = 0; mr.visible = true; if (M.hidden) { const Y = G.sim.you; M.x = Y.x + 1.1; M.z = Y.z + 0.8; M.hidden = false; G.sim.snap(); } try { if (G.cast.mimoShadow) G.cast.mimoShadow.visible = true; } catch (e) { /* */ } } } else noMimo = 0; }
     const inn = wallsFor(room, G.w3d.camera.position);                              // (P6c: the windows and beams go with their wall)
     if (cur === 0) room.plates.forEach(p => { p.glow.material.opacity = damp(p.glow.material.opacity, p.on ? 0.85 + 0.15 * Math.sin(t * 4) : 0, 5, dt); });
     if (cur === 0 && room.trigo && room.trigo.model.root.visible && typeof ACTORS !== 'undefined') { const T = room.trigo; T.N.talk = T.p.talking ? 1 : 0; ACTORS.animateVillager(T.model, T.N, dt, t); }

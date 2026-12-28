@@ -379,7 +379,8 @@ const PTXT = (() => {
   const LAUGHS = { es: ['¡Ja, ja, ja!', '¡Jajaja!', '¡Ja, ja!'], pt: ['Ha, ha, ha!', 'Hahaha!', 'Ha, ha!'], de: ['Ha, ha, ha!', 'Hahaha!', 'Hi, hi!'],
     zh: ['[哈哈哈|hā hā hā] ！', '[哈哈|hā hā] ！', '[嘻嘻|xī xī] ！'], ja: ['あはは ！', 'はは ！', 'くすくす …'], en: ['Ha, ha, ha!', 'Hahaha!', 'Ha, ha!'] };
   const SHOUTS = { es: ['¡TOMI!', '¡Me llamo Luz!', '♪ Ra-món ♪'], pt: ['TOMI!', 'Eu sou a Luz!', '♪ Ra-mon ♪'], de: ['TOMI!', 'Ich bin Luzi!', '♪ Ra-mon ♪'],
-    zh: ['[汤米|Tāng mǐ] ！', '[我|wǒ] [叫|jiào] [露西|Lù xī] ！', '♪ [拉蒙|Lā méng] ♪'], ja: ['トミー ！', 'ルス です ！', '♪ ラモン ♪'] };
+    zh: ['[汤米|Tāng mǐ] ！', '[我|wǒ] [叫|jiào] [露西|Lù xī] ！', '♪ [拉蒙|Lā méng] ♪'], ja: ['トミー ！', 'ルス です ！', '♪ ラモン ♪'],
+    en: ['TOMI!', 'My name is Luz!', '♪ Ra-món ♪'] };      // (en: for a beginner's mixed shout, past_scenes.js)
 
   // small talk in the plaza (anyone of then: never about the player's gender; a little of the past in each)
   const CHAT = [

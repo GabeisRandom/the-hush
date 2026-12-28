@@ -39,8 +39,8 @@ const CJK = (() => {
   // im learning the pronunciation and just typing it rather than learning the characters and reading them».
   //   'fade' (the default): a character's reading shows over it the first SHOW times you read it, then it's bare. Rest the
   //     pointer on a bare word to peek (js/hear.js): its readings come back over it for the next PEEK_LINES lines it's in.
-  //     The IME makes you read too: practice(), below.
-  //   'known': the first way. Readings until a character is known; the IME shows readings and meanings, Space takes the first.
+  //   'known': the first way. Readings until a character is known.
+  //   (In every mode the IME's list shows each choice's reading and meaning, practice() below: the user, 2026-12-28.)
   //   'hover': no readings over characters at all; rest the pointer on a word to peek.
   const HELPS = ['fade', 'known', 'hover'];
   let testHelp = null;
@@ -1767,45 +1767,23 @@ const CJK = (() => {
     const b = IME.box;
     if (b) { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
   }
-  // The reading help ('fade', 'hover'): picking the characters is reading them. When the letters read as a word you've met
-  // whose characters you don't know yet, the words read that way (up to 4, the ones you've met first; a real word or two
-  // that looks alike when there are fewer than 3) come first, in an order of their own and bare: nothing is highlighted, so
-  // Space and Enter wait for your pick, and a hover shows how one reads. A look-alike picked says what it is instead of going
-  // in. A word you know: the list as it always was (Space takes the first). A word you've never met: readings and meanings.
+  // The IME's list is a help, never a quiz. The user, 2026-12-28: «always show the english translation + pinyin for the character
+  // versions of a language when typing for an attack or when mimo asks you because that means you are typing the word correctly,
+  // you just aren't sure which character the word is … the skill of recognizing which characters are which will come later».
+  // (It was a quiz in the reading help's 'fade' and 'hover' modes, 2026-12-23: the words read that way, bare and shuffled, nothing
+  // highlighted.) Now every choice shows its reading and English (drawBox), and a word you know, else one you've met, comes first,
+  // so Space takes it. Telling characters apart has drills of its own (the script school).
   const metC = (ch, l) => { const m = (MS[l] || {})[ch]; return !!m && (m.r > 0 || m.u > 0 || !!m.k || !!m.l); };
   const hanOf = (s, l) => [...s].filter(ch => tracked(ch, l) && isHan(ch));
   const metW = (s, l) => { const cs = hanOf(s, l); return cs.length > 0 && cs.every(ch => metC(ch, l)); };
   const knownW = (s, l) => { const cs = hanOf(s, l); return cs.length > 0 && cs.every(ch => known(ch, l)); };
-  function seeded(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
-  function lookAlikes(x, l, n, skip) {
-    const want = [...x.s], key = keyOf(l, D[l].words.has(x.s) ? D[l].words.get(x.s).r : x.r), out = [];
-    for (const [w, e] of D[l].words) {
-      const ws = [...w];
-      if (ws.length !== want.length || skip.has(w) || !ws.every(ch => isHan(ch) || (l === 'ja' && isKana(ch))) || !ws.some(ch => isHan(ch))) continue;
-      if (keyOf(l, e.r) === key) continue;
-      const same = ws.reduce((a, ch, i) => a + (ch === want[i] ? 1 : 0), 0);
-      if (want.length > 1 && !same) continue;
-      out.push({ w, score: same * 4 + (metW(w, l) ? 3 : 0) + Math.min(2, e.n / 10) });
-    }
-    out.sort((a, b) => b.score - a.score);
-    return out.slice(0, n).map(o => ({ s: o.w, r: readingOf(o.w, l), en: D[l].en.get(o.w) || '', rest: '', ex: false, dis: true }));
-  }
   function practice(c, l) {
     c.pq = 0;
     const list = c.list || [];
-    if (help() === 'known' || !list.length) return;
+    if (!list.length) return;
     const ex = list.filter(x => x.ex && !x.rest && hanOf(x.s, l).length);
-    const target = ex.find(x => metW(x.s, l));
-    if (!target) return;
-    if (knownW(target.s, l)) { if (target !== list[0]) c.list = [target].concat(list.filter(x => x !== target)); return; }     // (a word you know: first, Space takes it)
-    let group = ex.filter(x => metW(x.s, l)).concat(ex.filter(x => !metW(x.s, l))).slice(0, 4);
-    if (group.length < 3) group = group.concat(lookAlikes(target, l, 3 - group.length, new Set(list.map(x => x.s))));
-    if (group.length < 2) return;
-    const rnd = seeded(l + c.raw + (c.salt || ''));          // (its own order each time you type a word, steady while you do)
-    for (let i = group.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [group[i], group[j]] = [group[j], group[i]]; }
-    c.list = group.concat(list.filter(x => !group.includes(x)));
-    c.pq = group.length;
-    c.sel = l === 'zh' || c.open ? -1 : 0;
+    const target = ex.find(x => knownW(x.s, l)) || ex.find(x => metW(x.s, l));
+    if (target && target !== list[0]) c.list = [target].concat(list.filter(x => x !== target));
   }
   // the candidate box, just above the text box (below it when there's no room)
   function drawBox() {
@@ -1824,8 +1802,8 @@ const CJK = (() => {
       : quiz ? 'Which one is it? Read them: 1–9 or a click picks · Tab: next · Esc: undo'
       : l === 'zh' ? (list.length ? 'Space / Enter: the highlighted one · 1–9: pick · Tab: next · Esc: undo' : 'No characters for that yet · Enter keeps the letters')
       : showList ? '1–9 or click: pick · Space / Tab: next · Enter: use it · Esc: back to kana' : 'Space: kanji & katakana · Enter: keep the kana';
-    // (the reading help: a word you've met shows bare, a practice word always, a look-alike you picked with its reading)
-    const gloss = (x, i) => (x.no || (!helpOn || (i >= c.pq && !metW(x.s, l))) ? `<small>${escH(x.r)}${x.en ? ' · ' + escH(x.en) : ''}</small>` : '');
+    // (every choice with its reading and English: you know the word, the list tells you which characters it is)
+    const gloss = x => (x.r || x.en ? `<small>${escH(x.r || '')}${x.en ? (x.r ? ' · ' : '') + escH(x.en) : ''}</small>` : '');
     b.innerHTML = `<div class="ime-head"><b lang="${tag}">${escH(l === 'zh' ? c.raw : toKana(c.raw))}</b><small${c.miss || (quiz && c.nudged) ? ' class="hint"' : ''}>${escH(tip)}</small></div>`
       + (showList && list.length ? '<div class="ime-list">' + list.slice(page, page + 9).map((x, k) => `<span class="ime-c${page + k === c.sel ? ' on' : ''}${page + k < c.pq ? ' q' : ''}${x.no ? ' no' : ''}" data-i="${page + k}"`
         + `${helpOn && !x.no ? ` title="${escH(x.r + (x.en ? ' · ' + x.en : ''))}"` : ''}>`

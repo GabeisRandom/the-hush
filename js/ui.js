@@ -85,11 +85,16 @@ const UI = (() => {
   }
   // Whole lines in the language arrive gradually too: from a weave of 0.48 a growing share of lines (always the same ones,
   // picked by their key) are said in the language with the English under them; from 0.70, every line.
+  // wholeStarted(W): whole lines have begun. Below it nothing is whole in the language, not even a line that is whole by design
+  // (a demonstration, a song, a scene's listening line, Vespera's people): it mixes like every line. The user, 2026-12-28:
+  // «Noa's Diary right outside of Molinar is in all chinese, not mixed, please fix this along with any other instances of it».
+  const WHOLE_FROM = 0.48;
+  const wholeStarted = W => W >= WHOLE_FROM;
   function fullLine(key, W) {
     if (W >= 0.7) return true;
-    if (W < 0.48) return false;
+    if (W < WHOLE_FROM) return false;
     let h = 2166136261; const k = String(key || ''); for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return ((h >>> 0) % 1000) / 1000 < (W - 0.48) / 0.22;
+    return ((h >>> 0) % 1000) / 1000 < (W - WHOLE_FROM) / 0.22;
   }
   // The pieces of a woven line: { s } plain text, or { s, id, tl, en, gl } a slot.
   function weaveParts(text, o = {}) {
@@ -419,9 +424,20 @@ const UI = (() => {
     for (const n of list) { try { n.data = CJK.enText(n.data, lang); } catch (e) { /* (left as it was) */ } }
   }
   // A card in the middle: a found word, or one of Noa's notebook pages.
+  // (a beginner, before the weave's whole lines begin: a card whose words are all in the language (a sign, a note, Vespera's
+  // boards, Elio's echoes) shows its English from the start, EN hides it; a mixed one doesn't need it. Its words: the .caption or
+  // the .big line. The user, 2026-12-28: no text all in the language for a beginner)
+  function allTL(cap) {
+    if (!cap) return false;
+    const c = cap.cloneNode(true), tagged = c.querySelectorAll('[lang]');
+    if (!tagged.length) return false;
+    tagged.forEach(x => x.remove()); c.querySelectorAll('rt, rp, .gl, button').forEach(x => x.remove());
+    return !/\p{L}/u.test(c.textContent);
+  }
   async function card(html, o = {}) {
     const el = $('card'); el.innerHTML = html; el.className = 'card ' + (o.kind || ''); el.classList.remove('hidden');
     romanEnglish(el);
+    try { const en = el.querySelector('.en'); if (en && en.textContent.trim() && !wholeStarted(LEX.weave()) && [...el.querySelectorAll('.caption, .big')].some(allTL)) en.classList.add('show'); } catch (e) { /* (as it was) */ }
     if (o.icon) ICONS.draw(el.querySelector('canvas'), o.icon);
     el.querySelectorAll('[data-act="en"]').forEach(b => b.onclick = e => { e.stopPropagation(); el.querySelector('.en').classList.toggle('show'); fitCard(el); });
     el.querySelectorAll('[data-act="say"]').forEach(b => b.onclick = e => { e.stopPropagation(); speak(b.dataset.text); });
@@ -770,7 +786,7 @@ const UI = (() => {
   return {
     get lang() { return lang; }, set lang(l) { lang = l; },
     words, plainText, plainLen, partial, place, drawLine, teach, command, ask, choose, waitKey, card, fitCard, romanEnglish, reveal, page, letter, toast, panelUp, cardUp, fade, chapter, objective, compass, counters, journal, helpBar,
-    weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, enCJ,
+    weave, weaveParts, weavePlain, partsHTML, partsLen, noteWoven, swearText, savedChip, fullLine, wholeStarted, enCJ,
     sayText, speak, lineFor, LANGNAME,           // (zh / ja: what to speak, saying it with the right voice, lines that never fall back to Spanish)
     speakParts, sayLine, get thoughtHeld() { return thoughtHeld; },      // (🔊 on a line: what you hear is what you see; a thought you point at stays)
     onSay: null, onWrong: null, onJournalClose: null, onQuitToTitle: null, onSaveNow: null, _lineKey: '', mimoName: 'Mimo',

@@ -633,7 +633,7 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     } finally { advancing.delete(th.id); }
     if (!live && first) {
       snd('pip');
-      const who = nmP(first.from), what = first.audio ? '🎤 ' + skin().voice : first.sticker ? '🖼️' : first.gift ? '🧧 ' + skin().gift : plain(first.t).slice(0, 48);
+      const who = nmP(first.from), what = first.audio ? '🎤 ' + skin().voice : first.sticker ? '🖼️' : first.gift ? '🧧 ' + skin().gift : bannerText(first.t, first.en, first.force).slice(0, 48);
       // (now: with the phone open on another chat, its banner shows on top of it like a real phone's; other toasts wait for the
       // phone to close, ui.js toast)
       try { UI.toast(`📱 ${CJK.said(plain(who), what)}${n > 1 ? ` (+${n - 1})` : ''}`, { now: S.open }); } catch (e) { /* */ }
@@ -862,12 +862,23 @@ body.phone-open #objective, body.phone-open #compass, body.phone-open #minimap, 
     });
   }
   function contact(def) { if (def && def.id) { EXTRA[def.id] = def; chipKey = ''; } return def; }
+  // a message's banner text: for a beginner, before the weave's whole lines begin, the English with the words they know in the
+  // language (the user, 2026-12-28: no text all in the language for a beginner); after that, the message as written
+  function bannerText(t, en, force) {
+    try {
+      if (en && typeof MIX !== 'undefined' && MIX.line && typeof UI !== 'undefined' && UI.wholeStarted && typeof LEX !== 'undefined' && !UI.wholeStarted(LEX.weave())) {
+        const m = MIX.line(String(t || ''), String(en), Object.assign({ key: 'ph:' + en, whole: true }, force && force.length ? { force } : {}));
+        if (m && !m.full && m.parts) return m.parts.map(p => (p.src && typeof CJK !== 'undefined' ? CJK.plain(p.src, { cap: p.cap }) : p.s || '')).join('').replace(/\s+/g, ' ').trim();
+      }
+    } catch (e) { /* (as written) */ }
+    return plain(t || en || '');
+  }
   // a contact's message while the phone is shut (or on another chat): it waits in the chat, with the 📱 banner
   function contactPost(id, line, o = {}) {
     if (!EXTRA[id] || !G || !G.state) return null;
     const live = S.open && S.cur === id && S.view === 'chat';
     const p = post(id, Object.assign({ who: id }, line), live);
-    if (!live && o.banner) { try { UI.toast(`📱 ${CJK.said(nmP(id), plain(line.t || line.en || '').slice(0, 48))}`, { now: S.open }); } catch (e) { /* */ } }
+    if (!live && o.banner) { try { UI.toast(`📱 ${CJK.said(nmP(id), bannerText(line.t, line.en).slice(0, 48))}`, { now: S.open }); } catch (e) { /* */ } }
     chip();
     return p;
   }

@@ -110,6 +110,7 @@
 #battle-ui .bt-prompt { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(980px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 7px; pointer-events: auto; }
 #battle-ui .bt-frames { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 #battle-ui .bt-fr { font-size: 18px; font-weight: 900; padding: 3px 14px; border-radius: 12px; border: 3px dashed #21a493; background: rgba(233,251,248,.95); color: #17695f; }
+#battle-ui .bt-fr .bt-fr-en { display: block; font-size: 12px; font-weight: 700; color: #4a6f69; text-align: center; margin-top: 1px; }
 #battle-ui .bt-echo { align-self: center; font-size: 34px; font-weight: 900; padding: 2px 24px; background: #fff6d6; border: 3px solid #2b2235; border-radius: 14px; box-shadow: 0 4px 0 rgba(43,34,53,.16); }
 #battle-ui .bt-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
 #battle-ui .bt-row.card { position: static; left: auto; transform: none; z-index: auto; }   /* (the game's .card is fixed and centered: it lifted the row over the word to copy) */
@@ -604,7 +605,8 @@
     // the soft key hint makes room for what Mimo understood
     const h = U.e.hinttxt; if (h.classList.contains('soft')) h.style.display = html ? 'none' : '';
   };
-  const frames = list => { U.e.frames.innerHTML = (list || []).map(f => `<span class="bt-fr">${CJ() && hasCJ(f) ? cjHTML(f) : esc(f)}</span>`).join(''); };
+  // (a frame is its text, or { text, en }: its English small under it, flow.js renderFrames)
+  const frames = list => { U.e.frames.innerHTML = (list || []).map(x => { const f = x && typeof x === 'object' ? x.text : x, en = x && typeof x === 'object' ? x.en : ''; return `<span class="bt-fr">${CJ() && hasCJ(f) ? cjHTML(f) : esc(f)}${en ? `<small class="bt-fr-en">${esc(en)}</small>` : ''}</span>`; }).join(''); };
   function nudge() { const r = U.e.row; r.classList.remove('nudge'); void r.offsetWidth; r.classList.add('nudge'); }
   const confirmBox = on => { U.e.confirm.hidden = !on; if (on) U.e.input.blur(); };
   function result(html) { U.e.result.innerHTML = mixQ(html); U.e.result.hidden = !html; if (html) { U.e.prompt.hidden = true; U.e.coach.hidden = true; } }

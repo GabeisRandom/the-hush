@@ -249,6 +249,7 @@
   }
   // the sentence for eating it: «¡Come la manzana!», «Iss den Apfel!» (o: { indef, bare })
   const eatSentence = (id, o) => P.sayEat(G.L, G.foods[id], o);
+  const eatEn = id => { const f = id && G.foods[id]; return f && f.en ? `Eat the ${f.en}!` : 'Eat!'; };      // (the eat frame's English)
   // the food to eat now: the one that heals the most without going past full, else the smallest
   function bestFood() {
     const list = bagFoods(); if (!list.length) return null;
@@ -311,9 +312,13 @@
       return ok ? html : null;
     } catch (er) { return null; }
   }
+  // (whole lines have begun: the game's UI.wholeStarted, asked through STORY, since «UI» in here is the battle's own)
+  const wholeOn = () => { try { return !(typeof STORY !== 'undefined' && STORY.wholeOn && hasLEX()) || STORY.wholeOn(); } catch (e) { return true; } };
   function say(st, text, o = {}) {
-    if (st && st === A.coach && o.en && !o.html && !o.demo && !o.whole) { const h = coachBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
-    else if (st && (st.kind === 'noa' || st.kind === 'tadeo') && st !== A.coach && o.en && !o.html && !o.demo && !o.whole) { const h = stationBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
+    // (a demonstration or a line whole by design: as written once the weave's whole lines have begun, mixed before that; 2026-12-28)
+    const asIs = (o.demo || o.whole) && wholeOn();
+    if (st && st === A.coach && o.en && !o.html && !asIs) { const h = coachBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
+    else if (st && (st.kind === 'noa' || st.kind === 'tadeo') && st !== A.coach && o.en && !o.html && !asIs) { const h = stationBubble(text, o.en); if (h) { text = h; o = Object.assign({}, o, { html: true }); } }
     UI.say(st, text, G.t, o);
     if (st.kind !== 'you') { st.talk = 1; st.talkUntil = G.t + Math.min(1.3, (o.dur || 2) * 0.6); }
     // a voice: each kind of foe has its own (chirps, grunts, gibberish), a boss a bigger one; Mimo babbles (js/battle_fx.js)
@@ -846,8 +851,26 @@
   const gradePill = g => (g ? `<span class="pw g${g.letter}">${g.letter} ×${g.mult}</span>${g.letter !== 'S' ? ` <span class="dim">${UI.esc(g.reason)}</span>` : g.tip ? ` <span class="dim">${UI.esc(g.tip)}</span>` : ''}` : '');     // (an S's accent tip, P6a)
 
   // ------------------------------------------------------------ frames and scaffolds
-  function setFrames(keys) { G.frames = keys.filter(k => G.L.frames[k]).map(k => Object.assign({ uses: 2 }, G.L.frames[k])); renderFrames(); }
-  function renderFrames() { UI.frames(G.frames.filter(f => f.uses > 0).map(f => f.text)); }
+  // (each frame's English, small under it: always in zh / ja, where you type the right word and aren't sure which characters it is;
+  // in es / pt / de until the weave's whole lines begin. The user, 2026-12-28: «always show the english translation + pinyin for the
+  // character versions of a language when typing for an attack». A language whose frame says it another way has its own)
+  const FRAME_EN = {
+    verb: 'Jump! · Hit!', jumpT: 'Jump on the ___', hitT: 'Hit the ___', partT: 'Hit the ___ (a part)', rel: 'Hit the one that’s ___',
+    talk: 'We don’t want to fight · We’re friends', mothT: 'Jump on the ___ moth', wingT: 'Hit the wings', beetleT: 'Hit the beetle’s head',
+    pushT: 'Push the ___ armadillo', frogT: 'Jump on the ___ frog', posT: 'on the left · in the middle · on the right', dummyT: 'Hit the ___ dummy',
+    kernelT: 'Hit the ___ kernel', popT: 'Jump on the ___ popcorn', bossT: 'Hit the Colonel', batT: 'Hit the ___ bat', singT: 'Sing!',
+    instrT: 'Hit the ___ with a stone', pebble: 'Throw the pebble at the ___', boulder: 'Throw the big rock at the ___', bracket: 'Attack the ___!',
+    likeT: 'You like ___!', climbT: 'Climb!', snowT: 'Hit the ___ snowball', blowT: 'Blow!', behindT: 'Hit the ___ crab from behind', callT: 'Call!',
+    digT: 'Dig!', lightT: 'Light up!', shadowT: 'Hit ___! (What is it?)', teamT: 'You all, hit ___! · Let’s hit ___!',
+    pt: { partT: 'Hit the tail · Jump on the head' },
+    de: { posT: 'the left · middle · right ___ · ___ on the left · in the middle · on the right' },
+    zh: { hitT: 'Hit the ___ one', partT: 'Hit the tail · Jump on the head', dummyT: 'Hit the ___ scarecrow', teamT: 'You all, hit ___! · Let’s hit ___ together!' },
+    ja: { hitT: 'Hit the ___ one', partT: 'Hit the tail · Jump on the head', dummyT: 'Hit the ___ scarecrow', teamT: 'Everyone, hit ___! · Let’s hit ___!' },
+  };
+  const frameEn = k => { const l = G.lang || (G.L && G.L.code); return (FRAME_EN[l] && FRAME_EN[l][k]) || FRAME_EN[k] || ''; };
+  const frameEnOn = () => !!(G.L && G.L.cjk) || !wholeOn();
+  function setFrames(keys) { G.frames = keys.filter(k => G.L.frames[k]).map(k => Object.assign({ uses: 2, en: frameEn(k) }, G.L.frames[k])); renderFrames(); }
+  function renderFrames() { const en = frameEnOn(); UI.frames(G.frames.filter(f => f.uses > 0).map(f => (en && f.en ? { text: f.text, en: f.en } : f.text))); }
   // a frame made on the spot, like «¡Come la manzana!» from what's in the bag
   function addFrame(fr) { G.frames = G.frames.filter(x => x.pat !== fr.pat || x.text !== fr.text); G.frames.unshift(Object.assign({ uses: 2 }, fr)); renderFrames(); }
   function frameUse(patterns) { for (const f of G.frames) if (f.uses > 0 && patterns.includes(f.pat)) f.uses--; }
@@ -969,7 +992,7 @@
     if (has('popcorn') && !(col && col.capeOpen)) tips.unshift(G.L.tips.popcorn);
     if (_.marsh && _.marsh.scaffolds) _.marsh.scaffolds(foes, keys, tips, verbs);     // (shadows and light, team orders: the Gray Marsh, marsh_battle.js)
     setFrames(keys);
-    if (ex) addFrame({ text: ex, pat: 'position' });
+    if (ex) addFrame({ text: ex, pat: 'position', en: posExampleEn() });
     G.baseTip = tips[0] || null;
     UI.tip(G.baseTip);
   }
@@ -980,6 +1003,17 @@
     if (!f) return null;
     const verbs = attackVerbs(), verb = verbs.includes('jump') || !verbs.includes('hit') ? 'jump' : 'hit';
     return P.sayAction(G.L, verb, f, Object.assign(descOpts(uniqueDesc(f, foes, { assumePos: true }) || []), { posStyle: 'adj' }));
+  }
+  // (its English, for the frame: «Jump on the moth on the right!»; 2026-12-28)
+  function posExampleEn() {
+    try {
+      const foes = targetable(), twins = foes.filter(x => !x.shy && posNeeded(x, foes) && knows('p.' + posNeeded(x, foes))), f = P.order(twins)[0];
+      if (!f) return '';
+      const verbs = attackVerbs(), verb = verbs.includes('jump') || !verbs.includes('hit') ? 'jump' : 'hit';
+      const d = descOpts(uniqueDesc(f, foes, { assumePos: true }) || []), adj = d.adjs.map(k => COLOR_EN[k] || k).join(' ');
+      const what = `the ${adj ? adj + ' ' : ''}${d.noun ? KIND_EN[f.species] || 'one' : 'one'}${d.pos && POS_EN[d.pos] ? ' ' + POS_EN[d.pos] : ''}`;
+      return verb === 'jump' ? `Jump on ${what}!` : `Hit ${what}!`;
+    } catch (e) { return ''; }
   }
 
   // ------------------------------------------------------------ labels, glow, weak points
@@ -2038,7 +2072,7 @@
     if (!knows('v.eat')) { if (!G.eatTold) await lessonEat(); return; }
     if (!G.eatTip && G.hearts <= G.maxHearts - 2) {
       G.eatTip = true;
-      addFrame({ text: eatSentence(bestFood()), pat: 'eat' });
+      const bf = bestFood(); addFrame({ text: eatSentence(bf), pat: 'eat', en: eatEn(bf) });
       if (!G.tutorial) UI.tip(fill(G.L.tips.eat));
     }
   }
@@ -2058,7 +2092,7 @@
     ST.shot('wide');
     const ex = eatSentence(id);
     await coachSay(G.L.sayEx(ex));
-    addFrame({ text: ex, pat: 'eat' });
+    addFrame({ text: ex, pat: 'eat', en: eatEn(id) });
     G.eatTip = true;
     if (G.tutorial) UI.rung(rung0); else rungPill();
     if (!G.tutorial) UI.tip(fill(G.L.tips.eat));
@@ -2344,7 +2378,7 @@
     await askOrFlee('echo', { answer: ex, id: nid, en: exEn, hint: `Copy it: “${exEn}”` });
     markPat(v);
     if (!knows(nid)) { lexAttempt(nid, { ok: true, ms: 4000, mode: 'teach' }); if (knows(nid)) learnPop(nid); }
-    if (!G.frames.some(x => x.pat === v + '+target')) addFrame({ text: ex, pat: v + '+target' });     // (unless a frame shows it already)
+    if (!G.frames.some(x => x.pat === v + '+target')) addFrame({ text: ex, pat: v + '+target', en: exEn });     // (unless a frame shows it already)
     if (tip0 && UI.U.e.tip.hidden) UI.tip(tip0);
   }
   // the first turn an action you know could say who, and its pattern hasn't been taught (an older save, a fight met first)
@@ -2648,7 +2682,8 @@
     const why = ['S', 'A', 'B', 'C'].filter(k => r.grades[k] && COINS[k]).map(k => `<span class="gc g${k}">${k}<small>×${r.grades[k]}</small></span> +${r.grades[k] * COINS[k]}`)
       .concat(foesN ? [`${foesN} beaten +${foesN * COINS_FOE}`] : [], r.talked ? [`${r.talked} talked down +${r.talked}`] : [], gaveUp ? [`${G.arma ? 'the giant armadillo' : 'the colonel'} +${COINS_BOSS}`] : [], r.lucky ? [`Lucky ears +${r.lucky}`] : [], (rw && rw.coinWhy) || []);     // (talked down: 1 each, battle/tactics.js)
     const coins = `<div class="bt-coins"><span class="plus">+${r.coins}</span>${UI.COIN}${coinWordHTML(r.coins)}</div>${why.length ? `<div class="bt-coinwhy">${why.join(' · ')}</div>` : ''}`;
-    const ate = Object.entries(r.used).map(([id, n]) => `«${UI.esc(foodThe(id))}»${n > 1 ? ' ×' + n : ''}`).join(', ');
+    // (each food's English after it while you're new to the words: zh / ja always, es / pt / de until the weave's whole lines; 2026-12-28)
+    const ate = Object.entries(r.used).map(([id, n]) => { const f = G.foods[id], en = frameEnOn() && f && f.en ? ` (${UI.esc(f.en)})` : ''; return `«${UI.esc(foodThe(id))}»${en}${n > 1 ? ' ×' + n : ''}`; }).join(', ');
     emit('coins', { coins: r.coins });
     UI.result(`<h2>${title}</h2><div class="sub">${sub}</div>${coins}${rw && rw.html ? rw.html : ''}${gradesHTML(r)}<table>
       ${row('Things you typed in the language', r.outputs)}
@@ -3122,8 +3157,10 @@
     const focusEN = { verbs: 'actions', colors: 'colors', positions: 'where', mixed: 'everything' }[G.focus]
       || (/^tac:/.test(String(G.focus || '')) && _.tac && _.tac.INFO && (_.tac.INFO[G.focus.slice(4)] || {}).name) || 'practice';     // (a battle skill's practice: its name)
     const session = G.round > 1 ? `<div class="sub"><span class="lbl">This session</span> ${['S', 'A', 'B', 'C', 'D'].filter(k => s.grades[k]).map(k => `<span class="gc g${k}">${k}<small>×${s.grades[k]}</small></span>`).join('')}</div>` : '';
-    const [t] = line('pWin');
-    UI.result(`<div class="p-focus">Practice · ${focusEN} · round ${G.round}</div><h2>All down!</h2><div class="sub">${UI.esc(CJK.said(G.coachName))}«${UI.esc(t)}»</div>`
+    const [t, wEn] = line('pWin');
+    let quote = UI.esc(t);      // (a beginner, before the weave's whole lines begin: mixed like every line; 2026-12-28)
+    if (wEn && !wholeOn()) try { const m = STORY.mixHTML(t, wEn, { key: 'coach:' + wEn, whole: true }); if (m && !m.full && m.html) quote = m.html; } catch (e) { /* (as written) */ }
+    UI.result(`<div class="p-focus">Practice · ${focusEN} · round ${G.round}</div><h2>All down!</h2><div class="sub">${UI.esc(CJK.said(G.coachName))}«${quote}»</div>`
       + (bg ? gradesHTML({ grades, battleGrade: bg, best: b ? { text: b.x.text, grade: b.x.grade } : null }, 'round') : '') + session
       + '<div class="bt-pbtns"><button class="bt-again">Again ⏎</button><button class="bt-done">Done ⎋</button></div><div class="next">New dummies, same practice · or done for today</div>');
     emit('practice-card', { round: G.round });

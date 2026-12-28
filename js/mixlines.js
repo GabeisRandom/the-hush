@@ -27,7 +27,8 @@ const MIXLINES = (() => {
   if (_ && _.UI && _.UI.say) {
     const say0 = _.UI.say;
     _.UI.say = function (actor, text, t, o = {}) {
-      if (actor && actor.kind === 'mimo' && o && o.en && !o.html && !o.demo && !o.whole) {
+      // (a demonstration or a line whole by design: whole once the weave's whole lines have begun, mixed before that; 2026-12-28)
+      if (actor && actor.kind === 'mimo' && o && o.en && !o.html && (!(o.demo || o.whole) || (UI.wholeStarted && !UI.wholeStarted(LEX.weave())))) {
         try { const m = mimo(text, o.en); if (m && m.html) return say0.call(this, actor, m.html, t, Object.assign({}, o, { html: true })); }
         catch (e) { console.error('[mimo lines]', e); }
       }

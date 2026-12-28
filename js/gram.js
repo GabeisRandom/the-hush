@@ -5,8 +5,8 @@
 // in check() below). APPEND-ONLY: saves keep the learned ids. No data: no lessons, and nothing else changes.
 //   At the script school (SCHOOL.extras: the row G in the teacher's list, zh and ja, once you've met the teacher): the grammar menu
 //   (a unit at a time, ◀ ▶; each lesson opens when the one before it is passed, learned ones replay; the teacher suggests about 2 a
-//   day and never locks), a lesson ({mimo} learns it with you: the scene, whole in the language with EN on request, never mixed by
-//   the weave; the card; 6–9 practice questions: pick, put in order, fix {mimo}'s sentence, say it, graded S–D like the time worlds;
+//   day and never locks), a lesson ({mimo} learns it with you: the scene, whole in the language with EN on request (its English
+//   under it for a beginner, before the weave's whole lines begin), never mixed by the weave; the card; 6–9 practice questions: pick, put in order, fix {mimo}'s sentence, say it, graded S–D like the time worlds;
 //   stars by mistakes), each finished unit's seal and 30 coins, a TALK cosmetic once every unit is stamped, and the grammar book
 //   (every point; a learned one opens its card and can be practiced again). GRAM.open() opens the book anywhere (the level page's
 //   Grammar row), in the school's panel.
@@ -470,9 +470,12 @@ body #sc-panel .gr-seal span { display: grid; place-items: center; width: 110px;
     if (who === 'mimo') return { cls: 'm', name: mimoTag(l) };
     return { cls: 'o', name: plain(who, l) };                              // (a plain name as it is; kana or notation in the mode's script)
   }
+  // (a beginner, before the weave's whole lines begin: a line's English shows under it from the start, EN hides it. The lesson's
+  // sentences stay whole, the grammar is in them; the user, 2026-12-28: no text all in the language for a beginner)
+  const enFirst = () => typeof UI !== 'undefined' && UI.wholeStarted && typeof LEX !== 'undefined' && !UI.wholeStarted(LEX.weave());
   function lineHTML(R, who, src, en, o = {}) {
     const w = whoOf(R, who);
-    return `<div class="gr-ln ${w.cls}${o.cls ? ' ' + o.cls : ''}"><span class="who">${E(w.name)}</span><div class="bx"><div class="tx">${jh(src, R.l)}</div>${en ? `<div class="en">${EN(en)}</div>` : ''}</div>`
+    return `<div class="gr-ln ${w.cls}${o.cls ? ' ' + o.cls : ''}${en && enFirst() ? ' en-on' : ''}"><span class="who">${E(w.name)}</span><div class="bx"><div class="tx">${jh(src, R.l)}</div>${en ? `<div class="en">${EN(en)}</div>` : ''}</div>`
       + `<span class="tools">${o.noSay ? '' : `<button class="sc-say-btn sm" data-say="${E(src)}" title="Hear it">🔊</button>`}${en ? '<button class="gr-enb" title="This line in English">EN</button>' : ''}</span></div>`;
   }
   function wire(R, el) {

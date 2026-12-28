@@ -551,11 +551,13 @@
       const coach = A.coach && !A.coach.hidden, foe = x.targetable().find(f => f.alive && !f.gone && !f.shy);
       tipBack = tipAside(); x.UI.dodge(null); close();
       let demo = '', said = null;           // (said: [line, English, marks], for the box: woven at your level, FOE_LINES.cardDemo)
+      // (the bubble too: whole once the weave's whole lines have begun, woven before that; the user, 2026-12-28)
+      const bubble = (t, en, marks) => { try { if (UI.wholeStarted && !UI.wholeStarted(LEX.weave()) && window.FOE_LINES && FOE_LINES.woven) { const h = FOE_LINES.woven(t, en, marks.map(([w, gl]) => ({ w, gl }))); if (h) return h; } } catch (e) { /* (as written) */ } return markH(t, marks); };
       if (coach) {
         // Bruno says it, whole in the language, and ducks
         x.ST.shot('coach');
         const [t, en] = fill(D.demo);
-        demo = markH(t, D.demoMarks); said = [t, en, D.demoMarks];
+        demo = bubble(t, en, D.demoMarks); said = [t, en, D.demoMarks];
         x.say(A.coach, demo, { cls: 'coach', html: true, en, dur: 3.4 });
         speak(t);
         await x.wait(1.1);
@@ -567,7 +569,7 @@
         const kh = window.FOE_LINES && (FOE_LINES.KEYS[G.lang] || []).find(k => k.w.toLowerCase() === String(dw1.high).toLowerCase()), hi = [[dw1.high, kh ? kh.gl : 'up high']];     // (de: «von oben», from above)
         x.ST.shot('action', foe, A.mimo, { yaw: 0.05, up: 0.2 });
         x.setMood(foe, 'go', 1.4);
-        demo = markH(t, hi); said = [t, en, hi];
+        demo = bubble(t, en, hi); said = [t, en, hi];
         x.say(foe, demo, { cls: 'foe shout', html: true, en, dur: 2.6 });
         x.emit('shout', { text: t, foe, demo: true });
         await x.wait(1.0);
