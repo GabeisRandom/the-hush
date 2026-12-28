@@ -214,7 +214,7 @@ const STORY = (() => {
   const speakerCJ = (nm, who) => (who === 'mimo' || nm === (UI.mimoName || 'Mimo')) && CJK.mimoSrc ? CJK.mimoSrc(UI.lang) : SPEAKER_CJ[nm] ? SPEAKER_CJ[nm][UI.lang] : null;
   function show(o) {
     if (o && o.name && typeof CJK !== 'undefined' && CJK.isCJK(UI.lang) && speakerCJ(o.name, o.who)) o = Object.assign({}, o, { name: CJK.plain(speakerCJ(o.name, o.who)) });
-    if (o && o.under) o = Object.assign({}, o, { under: false });
+    if (o && o.under && !o.demo) o = Object.assign({}, o, { under: false });          // (only a zh / ja beginner's demonstration keeps it: demoObj)
     return new Promise(r => { line = Object.assign({ shown: 0, full: false }, o, { resolve: () => { if (o.done) o.done(); r(); } }); });
   }
   // A townsperson's own line (from town.js: { en, es, pt, de }), said through the mix like the rest. (full, from the side
@@ -456,10 +456,14 @@ const STORY = (() => {
     }))).join('');
   }
   // the line object: typed out as the plain line, then shown with its marks (ui.js drawLine: L.html once the line is out)
+  // (zh / ja, while you're a beginner, weave under 0.62: its whole English shows under it, as DESIGN.md 16 first had it; EN hides it.
+  // The user, 2026-12-28: «Marga only speaks in chinese». Her «推» line was the first line all in characters, its English behind EN.
+  // es / pt / de keep playtest 5's rule: the language, only the shown word glossed)
+  const underDemo = () => isCJ() && LEX.weave() < 0.62;
   function demoObj(t, en, marks) {
     const sayIt = UI.sayText(t);
     setTimeout(() => { try { UI.speak(sayIt); } catch (e) { /* (no voice on this PC) */ } }, 250);
-    return { text: t, html: demoHTML(t, marks) || null, len: UI.plainLen(t), en: UI.weavePlain(en || '', { english: true }), under: false, say: sayIt, demo: true };
+    return { text: t, html: demoHTML(t, marks) || null, len: UI.plainLen(t), en: UI.weavePlain(en || '', { english: true }), under: underDemo(), say: sayIt, demo: true };
   }
   // the marks of the story's own demonstrations (the regions pass theirs to demoLine)
   const DEMO_MARKS = {

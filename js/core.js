@@ -110,6 +110,15 @@ const Input = (() => {
   addEventListener('pointerdown', e => { if (e.target.id === 'gl') { drag = { x: e.clientX, y: e.clientY }; } });
   addEventListener('pointermove', e => { if (drag) { cam.x += e.clientX - drag.x; cam.y += e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY }; } });
   addEventListener('pointerup', () => { drag = null; });
+  // (a right-drag turns the camera, and the browser opened its menu on the picture, «Save image as… / Copy image», when the
+  // button came up; the user, 2026-12-28. No browser menu on the game: text boxes keep theirs, and so does text you've selected)
+  addEventListener('contextmenu', e => {
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, [contenteditable]:not([contenteditable="false"])')) return;
+    const sel = typeof getSelection === 'function' ? getSelection() : null;
+    if (t && t.id !== 'gl' && sel && !sel.isCollapsed && String(sel).trim() && sel.containsNode && sel.containsNode(t, true)) return;
+    e.preventDefault();
+  });
   addEventListener('wheel', e => { if (e.target.id === 'gl') cam.zoom += Math.sign(e.deltaY); }, { passive: true });
   const k = c => down.has(c), h = c => hit.has(c);
   return {

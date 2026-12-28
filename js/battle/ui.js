@@ -185,6 +185,7 @@
 #battle-ui .bt-key kbd { color: #2b2235; }
 #battle-ui.busy .bt-label, #battle-ui.busy .bt-tag:not(.weak) { opacity: .4; transition: opacity .2s; }
 #battle-ui .bt-label, #battle-ui .bt-tag { transition: opacity .2s; }
+#battle-ui .bt-label, #battle-ui .bt-tag, #battle-ui .bt-bubble, #battle-ui .bt-rung, #battle-ui .bt-tip, #battle-ui .bt-toast, #battle-ui .bt-dodge { pointer-events: auto; }     /* click a word over a foe, in a tag, a bubble, the rung, a tip: hear it, see what it means (js/hear.js; the user, 2026-12-28) */
 #battle-ui .bt-confirm, #battle-ui .bt-result { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); pointer-events: auto; text-align: center; }
 #battle-ui .bt-confirm { padding: 18px 26px; font-size: 22px; font-weight: 900; }
 #battle-ui .bt-confirm div { margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
@@ -476,7 +477,9 @@
     e.dodge = mk('bt-dodge'); e.dodge.hidden = true;
     e.toast = mk('bt-toast'); e.toast.hidden = true;
     e.coach = mk('bt-coach card', null, '<div class="who">Coach</div><div class="txt"></div><div class="en"></div><div class="next">Enter ▶</div>'); e.coach.hidden = true;
-    e.coach.onclick = () => U.handlers.onNext && U.handlers.onNext();
+    // (a click on a word in it says the word and shows what it means, js/hear.js; anywhere else goes on)
+    const onWord = ev => typeof HEAR !== 'undefined' && HEAR.on && HEAR.wordy(ev.target);
+    e.coach.onclick = ev => { if (!onWord(ev)) U.handlers.onNext && U.handlers.onNext(); }; e.coach.dataset.hear = 'ok';
     e.prompt = mk('bt-prompt'); e.prompt.hidden = true;
     e.frames = mk('bt-frames', e.prompt);
     e.echo = mk('bt-echo', e.prompt); e.echo.hidden = true;
@@ -489,7 +492,7 @@
     e.confirm.querySelector('.yes').onclick = () => U.handlers.onConfirm && U.handlers.onConfirm(true);
     e.confirm.querySelector('.no').onclick = () => U.handlers.onConfirm && U.handlers.onConfirm(false);
     e.result = mk('bt-result card'); e.result.hidden = true;
-    e.result.onclick = () => U.handlers.onNext && U.handlers.onNext();
+    e.result.onclick = ev => { if (!onWord(ev)) U.handlers.onNext && U.handlers.onNext(); }; e.result.dataset.hear = 'ok';
     const inp = e.input;
     // zh / ja: CJK fonts, and the in-game IME on the command box (type pinyin / rōmaji, Space for characters; in pinyin mode a
     // tone digit puts its mark on: ni3 → nǐ). (Mounted after the battle has set the language engine's language.)
@@ -581,7 +584,7 @@
     if (p.echo && CJ() && hasCJ(p.echo)) e.echo.innerHTML = cjHTML(p.echo, { ruby: 'always', cap: false });     // (copy it: its reading is always shown)
     else e.echo.textContent = p.echo || '';
     e.echo.hidden = !p.echo;
-    e.hintBtn.hidden = p.kind !== 'teach';
+    e.hintBtn.hidden = !['teach', 'echo', 'command'].includes(p.kind);      // (a hint on every prompt: flow.js giveHint; 2026-12-28)
     hint(p.hint || '', true);
     e.input.value = ''; e.input.placeholder = p.placeholder || '';
     e.input.disabled = false;
@@ -589,10 +592,11 @@
     focusInput();
   }
   function promptHide() { const e = U.e; if (!e.prompt) return; e.prompt.hidden = true; e.input.blur(); preview(''); }
-  // o.ruby: 'always' (an "I don't know" answer: you need to read it)
+  // (zh / ja: a hint always shows the readings over its characters, faded or not: you need to read it. The user, 2026-12-28:
+  // «include the pinyin for the characters when giving the hints»)
   function hint(text, soft, o) {
     const h = U.e.hinttxt;
-    if (text && CJ() && hasCJ(text)) h.innerHTML = mixQ(esc(text), { ruby: o && o.ruby }); else h.textContent = text || '';
+    if (text && CJ() && hasCJ(text)) h.innerHTML = mixQ(esc(text), { ruby: (o && o.ruby) || 'always' }); else h.textContent = text || '';
     h.classList.toggle('soft', !!soft); h.style.display = '';
   }
   const preview = html => {

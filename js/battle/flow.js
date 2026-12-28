@@ -423,11 +423,47 @@
     if (level >= 3) return w;
     return w.split(' ').map(word => [...word].map((ch, i) => (i === 0 || (level === 2 && i % 2 === 0) ? ch : '_')).join(' ')).join('     ');
   }
+  // Tab / Hint, on every prompt (the user, 2026-12-28: «have hints during battles, also include the pinyin for the characters when
+  // giving the hints plus anything else»). Teach: the word bit by bit (first letter, more letters, the word) and what it means;
+  // echo: how to type the line; a command: a whole sentence to try, said out loud, with what it would do (another one each time).
+  // zh / ja: a hint always shows the readings over its characters (UI.hint).
   function giveHint() {
     const p = G.pending;
-    if (!p || p.kind !== 'teach' || p.hints >= 3) return;
+    if (!p) return;
+    if (p.kind === 'echo') { idk(p); return; }
+    if (p.kind === 'command') { commandHint(p); return; }
+    if (p.kind !== 'teach' || p.hints >= 3) return;
     p.hints++; G.stats.hints++;
-    UI.hint((G.L.cjk && _.cj ? _.cj.mask(p.expect, p.hints) : maskHint(p.expect, p.hints)) + (p.hints === 1 ? '      ← Mimo will ask about this one again soon' : ''));
+    const it = hasLEX() && LEX.item(p.id), en = it && it.en ? `   (${it.en})` : '';
+    UI.hint((G.L.cjk && _.cj ? _.cj.mask(p.expect, p.hints) : maskHint(p.expect, p.hints)) + en + (p.hints === 1 ? '      ← Mimo will ask about this one again soon' : ''));
+  }
+  function commandHint(p) {
+    p.hints = (p.hints || 0) + 1; G.stats.hints++;
+    let s = autoCommand(p.hints - 1);
+    if (s === p.lastHint) for (let k = p.hints; k < p.hints + 6 && s === p.lastHint; k++) s = autoCommand(k);
+    p.lastHint = s;
+    const en = commandEn(s);
+    UI.hint(`Try: «${s}»${en ? `  =  ${en}` : ''}`, true, { ruby: 'always' });
+    sayOut(s);
+    setMood(A.mimo, 'perk', 1.2);
+  }
+  // what a sentence would do, in English, as the preview says it («jump → the blue bat»): for a hint
+  function commandEn(s) {
+    if (beeLike(s)) return 'tell the bee what it likes';
+    let r = null;
+    try { r = P.parse(s, ctx()); } catch (e) { r = null; }
+    if (!r || !r.ok || r.kind === 'answer' || r.kind === 'miss') return '';
+    if (r.kind === 'talk') return 'talk to the shy one';
+    if (r.kind === 'tac') return r.tacPreview || '';
+    if (r.eat) { const c = r.clauses[0], f = c && c.food && G.foods[c.food.id]; return f ? `eat → the ${f.en}` : 'eat'; }
+    return (r.clauses || []).map(c => {
+      const v = String(VERB_EN[c.verb] || c.verb || '').replace(/ \(.*\)$/, '');
+      if (c.verb === 'sing' || c.verb === 'blow') return `${v} → everyone`;
+      if (c.verb === 'call') return 'call → the gulls';
+      if (!c.target) return v;
+      const partEn = c.partKey && G.L.parts[c.partKey] ? `’s ${G.L.parts[c.partKey].en}${c.partPl || (c.part && c.part.pl) ? 's' : ''}` : '';
+      return `${v} → ${foeName(c.target)}${partEn}`;
+    }).filter(Boolean).join(' + ');
   }
   // "I don't know" (zh / ja: «?», «不知道», «わからない»): the word to teach, how to type the line to copy, or a whole command
   // to try, with its reading shown
@@ -441,8 +477,8 @@
       return;
     }
     if (p.kind === 'echo') {
-      const chars = typeof CJK !== 'undefined' && CJK.mode() === 'chars';
-      UI.hint(`Type «${p.answer}»: ${CJK.roman(p.answer, { cap: false })}${chars ? ', then pick the characters (Space)' : ''}.`, true, { ruby: 'always' });
+      const chars = typeof CJK !== 'undefined' && CJK.mode() === 'chars', it = p.id && hasLEX() && LEX.item(p.id), en = p.en || (it && it.en) || '';
+      UI.hint(`Type «${p.answer}»${en ? ` (${en})` : ''}${G.L.cjk ? `: ${CJK.roman(p.answer, { cap: false })}${chars ? ', then pick the characters (Space)' : ''}` : ''}.`, true, { ruby: 'always' });
       return;
     }
     UI.hint(`Try: «${autoCommand()}»`, true, { ruby: 'always' });
@@ -2305,7 +2341,7 @@
     ST.shot('wide');
     emit('teach-ok');
     await cardBox(`<div class="fl-demo">${exH}</div><div class="fl-mean">${meanH(T.mean)}</div>`, `New · Saying who: ${VERB_EN[v]}`);
-    await askOrFlee('echo', { answer: ex, id: nid, hint: `Copy it: “${exEn}”` });
+    await askOrFlee('echo', { answer: ex, id: nid, en: exEn, hint: `Copy it: “${exEn}”` });
     markPat(v);
     if (!knows(nid)) { lexAttempt(nid, { ok: true, ms: 4000, mode: 'teach' }); if (knows(nid)) learnPop(nid); }
     if (!G.frames.some(x => x.pat === v + '+target')) addFrame({ text: ex, pat: v + '+target' });     // (unless a frame shows it already)
@@ -4127,10 +4163,11 @@
     return ['left', 'right', 'middle'].find(k => knows('p.' + k) && P.posPick(group, k, foes) === f) || null;
   }
   // the autopilot for tests: a fluent command at the current demand, varied so it never repeats
-  function autoCommand() {
+  // (bump0: a hint's next try, another sentence)
+  function autoCommand(bump0 = 0) {
     const keyOf = s => P.tokenize(s).map(t => t.n).join(' '), parses = s => !!beeLike(s) || P.parse(s, ctx()).ok;     // (a picky bee's sentence isn't a command)
-    let s = autoCommand1(0);
-    for (let k = 1; k < 7 && (keyOf(s) === G.lastKey || echoes(keyOf(s)) || !parses(s)); k++) s = autoCommand1(k);     // (never what an echo bat remembers)
+    let s = autoCommand1(bump0);
+    for (let k = bump0 + 1; k < bump0 + 7 && (keyOf(s) === G.lastKey || echoes(keyOf(s)) || !parses(s)); k++) s = autoCommand1(k);     // (never what an echo bat remembers)
     // nothing Mimo knows picks one out: a bare verb, and Mimo picks
     if (!parses(s)) { const vs = attackVerbs(), v = vs.includes('jump') ? 'jump' : vs[0] || 'jump'; s = P.wrapS(G.L, showWord('v.' + v)); }
     return s;

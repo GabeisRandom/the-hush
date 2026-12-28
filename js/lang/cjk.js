@@ -15,7 +15,8 @@
 // The character gimmick (chars mode): a character's reading shows as ruby over it the first SHOW lines you read it in (the
 // reading help 'fade', the default since 2026-12-23; 'known': until it's known; 'hover': never), and a peek brings it back.
 // Known = read in THRESH lines and typed or picked right THRESH times (Han: 6 lines and 3 times; kana: 4 and 2), or learned
-// at the script school. help() · setHelp(h) · bare(ch) · peek(chars) · peekAt(src, o, at) (HEAR's hover).
+// at the script school. help() · setHelp(h) · bare(ch) · peek(chars) · peekAt(src, o, at) (HEAR's hover) · lookAt(src, o, at)
+// (HEAR's click: any word, its reading and meaning).
 
 const CJK = (() => {
   const isCJK = l => l === 'zh' || l === 'ja';
@@ -724,7 +725,15 @@ const CJK = (() => {
     const said = [];
     for (let i = a; i <= b; i++) if (U[i].ws && said[said.length - 1] !== U[i].ws) said.push(U[i].ws);
     const say = said.map(x => x.say).join('');
-    return say ? { say, from: start[a], to: start[b] + U[b].t.length, l, id: u.w ? u.w.id : null } : null;
+    if (!say) return null;
+    const nth = nthOf(U);
+    return { say, from: start[a], to: start[b] + U[b].t.length, l, id: u.w ? u.w.id : null, segs: said.map(x => ({ s: x.s, n: nth.get(x) })) };
+  }
+  // (each word of a line, ws, by how many words with the same characters came before it: the same word in either mode)
+  function nthOf(U) {
+    const seen = new Map(), nth = new Map();
+    for (const u of U) if (u.ws && !nth.has(u.ws)) { const k = seen.get(u.ws.s) || 0; nth.set(u.ws, k); seen.set(u.ws.s, k + 1); }
+    return nth;
   }
   // HEAR's peek: the word at a visible offset of a line in character mode, when some of its characters show bare (the
   // reading help). → { s (its characters), r (how it reads: pinyin; kana and rōmaji), en (what it means, when the game
@@ -749,6 +758,38 @@ const CJK = (() => {
     const r = l === 'zh' ? pyJoin(rts.join(' ').split(/\s+/).filter(Boolean))
       : ([...s].some(isHan) ? toHira(w.say) + ' · ' : '') + romaji(toHira(w.say));
     return { s, r, en: en || D[l].en.get(s) || '', ch, from: w.from, to: w.to, l };
+  }
+  // HEAR's click (the user, 2026-12-28: «ALWAYS allow me to click on character to hear pronunciation and see english
+  // translation»): the word at a visible offset of a line in either mode, its characters bare or not, or (o.whole) every word
+  // of the line. → { s (its characters), r (how it reads), en (what it means: the woven word's English, the game's own, else
+  // the dictionary pack's), ch, from, to, l } or null. In pinyin / rōmaji mode the same word is found among the characters by
+  // its characters and how many came before it (nthOf).
+  function lookAt(src, o, at) {
+    const w = o.whole ? null : wordAt(src, o, at);
+    if (!o.whole && !w) return null;
+    const m = o.mode || mode((w && w.l) || o.lang || lang());
+    const { l, U } = units(src, Object.assign({}, o, { mode: 'chars', ruby: 'always', register: false, expose: false }));
+    const want = w && m !== 'chars' ? new Set(w.segs.map(x => x.s + '\u0001' + x.n)) : null, nth = want ? nthOf(U) : null;
+    let pos = 0, s = '', en = '';
+    const ch = [], rts = [];
+    for (const u of U) {
+      if (u.sp) pos++;
+      const a = pos;
+      pos += u.t.length;
+      if (!u.cjk || !u.ws) continue;
+      if (want ? !want.has(u.ws.s + '\u0001' + nth.get(u.ws)) : w && (pos <= w.from || a >= w.to)) continue;
+      s += u.t; ch.push(...u.ch);
+      if (u.rt) rts.push(u.rt);
+      if (!en && u.w && u.w.en) en = u.w.en;
+    }
+    if (!s) return null;
+    ensure();
+    const say = w ? w.say : U.filter((u, i) => u.ws && (i === 0 || U[i - 1].ws !== u.ws)).map(u => u.ws.say).join('');
+    const r = l === 'zh' ? pyJoin(rts.join(' ').split(/\s+/).filter(Boolean))
+      : ([...s].some(isHan) ? toHira(say) + ' · ' : '') + romaji(toHira(say));
+    if (!en) en = D[l].en.get(s) || '';
+    if (!en && typeof DICT !== 'undefined' && DICT.lang === l && DICT.gloss) { try { const g = DICT.gloss(s); if (g && g.en) en = g.en; } catch (e) { /* (no pack) */ } }
+    return { s, r, en, ch, from: w ? w.from : 0, to: w ? w.to : pos, l, say };
   }
   function plain(src, o = {}) {
     if (plainish(src)) return String(src == null ? '' : src);
@@ -1910,7 +1951,7 @@ const CJK = (() => {
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf,
-    help, setHelp, HELPS, SHOW, bare, peek, peekAt,
+    help, setHelp, HELPS, SHOW, bare, peek, peekAt, lookAt,
     mimoSrc, mimoNames, mimoCanon, mimoFix, addNamed, MIMO_SOUND,          // (Mimo's name in the language: js/mimoname.js)
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {

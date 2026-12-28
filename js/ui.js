@@ -205,7 +205,8 @@ const UI = (() => {
       const tools = L.who === 'mimo' ? '' : L.who === 'you' ? (mixed && L.en ? '<span class="tools"><button data-act="en" title="Show this line in English">EN</button></span>' : '')
         : `<span class="tools">${L.say ? `<button data-act="say" title="${mixed ? 'Hear it as it’s written' : 'Hear it in the language'}">🔊</button>` : ''}<button data-act="en" title="Show this line in English">EN</button></span>`;
       const body = L.parts ? partsHTML(L.parts, Math.floor(L.shown)) : L.full && L.html ? L.html : partial(L.text, Math.floor(L.shown));
-      const english = L.full && L.en && showEn && L.en !== plainText(L.text || '') ? `<div class="en">${esc(L.en)}</div>` : '';
+      // (L.under: its English shows under it until EN hides it: a zh / ja beginner's demonstration, story.js demoObj)
+      const english = L.full && L.en && (L.under ? !showEn : showEn) && L.en !== plainText(L.text || '') ? `<div class="en">${esc(L.en)}</div>` : '';
       const whole = L.full && showTl && L.src && !L.text ? `<div class="tl"${isC() ? '' : ` lang="${lang}"`}>${isC() ? CJK.html(L.src, { lang }) : words(String(L.src).replace(/\{mimo\}/g, UI.mimoName || 'Mimo'))}</div>` : '';
       el.className = 'bubble on' + (L.who === 'you' ? ' you' : '') + (L.hushed ? ' hushed' : '');
       // (a speaker's name in CJK.md's notation, «[寂静|jì jìng]» for the Hush, shows as the mode's plain text, never raw; the bot)

@@ -14,8 +14,14 @@
 //     read them a few times) and a small tag shows how it reads and what it means; its readings come back over it for the
 //     next lines it's in (CJK.peek). The playtest, 2026-12-23: «i feel like im learning the pronunciation and just typing it
 //     rather than learning the characters and reading them».
-//   HEAR.at(x, y, target) → { say, lang, range } or null · HEAR.say(hit) → bool · HEAR.wordy(el) → bool · HEAR.on (false: off)
-//   HEAR.peekAt(x, y, target) → { s, r, en, ch, range, … } or null
+//   • A click shows what the word means too (the user, 2026-12-28: «ALWAYS allow me to click on character to hear pronunciation
+//     and see english translation»): the peek's tag over it, for any word, bare or not, in any mode (zh / ja: its characters, how
+//     it reads and what it means, CJK.lookAt; es / pt / de: what it means, a woven word's English or the dictionary pack's, with
+//     the word it comes from: DICT.gloss). The words over foes in a fight, their tags and bubbles take clicks too (battle/ui.js),
+//     and a box that goes on with a click of its own (the coach, a fight's result) marks itself data-hear="ok" and lets a click
+//     on a word through (HEAR.wordy).
+//   HEAR.at(x, y, target) → { say, lang, range, … } or null · HEAR.say(hit) → bool · HEAR.wordy(el) → bool · HEAR.on (false: off)
+//   HEAR.peekAt(x, y, target) → { s, r, en, ch, range, … } or null · HEAR.card(hit) → the tag's { s, r, en, … } or null
 const HEAR = (() => {
   const SKIP = 'button, a, input, textarea, select, label, summary, [contenteditable], [data-nohear], #cjk-ime';
   const LATIN = /^(es|pt|de)(-|$)/i, CJ = /^(zh|ja)(-|$)/i;
@@ -79,7 +85,8 @@ const HEAR = (() => {
   }
   const langOf = tag => String(tag || '').slice(0, 2).toLowerCase();
   // (text inside something with a click of its own, a chat in the phone's list, a row that opens a page: that click, not a word)
-  const owned = el => { for (let e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (typeof e.onclick === 'function') return true; return false; };
+  // (a box whose own click goes on, the coach in a fight, asks HEAR.wordy first and says so: data-hear="ok")
+  const owned = el => { for (let e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (typeof e.onclick === 'function') return !(e.dataset && e.dataset.hear === 'ok'); return false; };
 
   // ------------------------------------------------------------ the word at a point
   function at(x, y, target) {
@@ -94,12 +101,12 @@ const HEAR = (() => {
       const wEl = target.closest(WORD_EL);
       if (src != null && wEl && wEl.contains(box) && wEl.querySelectorAll('.cjk').length === 1) {
         const say = wholeSay(src, l);
-        if (say) { const r = document.createRange(); r.selectNodeContents(box); return { say, lang: l, range: r }; }
+        if (say) { const r = document.createRange(); r.selectNodeContents(box); return { say, lang: l, range: r, box, src, mode: m, whole: true, en: wEl.dataset.en || '' }; }
       }
       const c = charUnder(x, y);
       if (src != null && c && box.contains(c.node)) {
         const off = offsetIn(box, c.node, c.i), w = off >= 0 ? CJK.wordAt(src, { lang: l, mode: m }, off) : null;
-        if (w) return { say: w.say, lang: l, range: rangeIn(box, w.from, w.to) };
+        if (w) return { say: w.say, lang: l, range: rangeIn(box, w.from, w.to), box, src, mode: m, off };
       }
       return null;
     }
@@ -112,7 +119,7 @@ const HEAR = (() => {
       const say = wEl.textContent.replace(EDGE, '').trim();
       if (!say) return null;
       const r = document.createRange(); r.selectNodeContents(wEl);
-      return { say, lang: langOf(lang), range: r };
+      return { say, lang: langOf(lang), range: r, box: wEl, en: wEl.dataset.en || '' };
     }
     // a line in the language, or characters on their own
     const tagged = target.closest('[lang]');
@@ -129,7 +136,7 @@ const HEAR = (() => {
       if (!word || !/\p{L}/u.test(word)) return null;
       const lead = d.slice(a, b).search(/[\p{L}\p{N}]/u), r = document.createRange();
       r.setStart(c.node, a + Math.max(0, lead)); r.setEnd(c.node, a + Math.max(0, lead) + word.length);
-      return { say: word, lang: langOf(tag), range: r };
+      return { say: word, lang: langOf(tag), range: r, box: tagged };
     }
     if (CJ.test(tag)) {
       let s = '';
@@ -137,7 +144,7 @@ const HEAR = (() => {
       s = s.replace(/\s+/g, '').replace(EDGE, '');
       if (!s || [...s].length > 8 || !/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(s)) return null;
       const r = document.createRange(); r.selectNodeContents(tagged);
-      return { say: s, lang: langOf(tag), range: r };
+      return { say: s, lang: langOf(tag), range: r, box: tagged, chars: s };
     }
     return null;
   }
@@ -171,6 +178,44 @@ const HEAR = (() => {
       clearTimeout(lightT); lightT = setTimeout(() => CSS.highlights.delete('hear'), 900);
     } catch (e) { /* (an older browser: no light) */ }
   }
+  // ------------------------------------------------------------ the click's tag: what the word means
+  // (es / pt / de: the dictionary's form, «comí: I ate (comer, preterite, I)», says what this form means and the word it comes
+  // from, how: { mean: 'I ate', note: 'comer, preterite, I' }; its last brackets may hold brackets of their own)
+  function formParts(form) {
+    const f = String(form || ''), c = f.indexOf(': ');
+    if (c < 0) return { mean: '', note: '' };
+    let mean = f.slice(c + 2).trim(), note = '';
+    if (mean.endsWith(')')) for (let i = mean.length - 1, d = 0; i >= 0; i--) { if (mean[i] === ')') d++; else if (mean[i] === '(' && --d === 0) { note = mean.slice(i + 1, -1).trim(); mean = mean.slice(0, i).trim(); break; } }
+    return { mean, note };
+  }
+  function card(hit) {
+    if (!hit || !hit.say) return null;
+    if (hit.lang === 'zh' || hit.lang === 'ja') {
+      if (typeof CJK === 'undefined' || !CJK.lookAt) return null;
+      let p = null;
+      try {
+        if (hit.src != null) p = CJK.lookAt(hit.src, { lang: hit.lang, mode: hit.mode, whole: !!hit.whole }, hit.off || 0);
+        else if (hit.chars) p = CJK.lookAt(hit.chars, { lang: hit.lang, mode: 'chars', whole: true }, 0);
+      } catch (e) { p = null; }
+      if (!p) return null;
+      if (hit.en) p.en = hit.en;              // (a woven word: its English, as the line means it)
+      return p;
+    }
+    // (a marked or woven word says what it means here, data-en; else the dictionary's form, out of context)
+    let en = hit.en || '', note = '';
+    if (!en && typeof DICT !== 'undefined' && DICT.gloss && DICT.lang === hit.lang) {
+      try { const g = DICT.gloss(hit.say); if (g) { const f = formParts(g.form); en = f.mean || g.en || ''; note = f.note; } } catch (e) { /* (no pack) */ }
+    }
+    return en ? { s: hit.say, r: note, en, ch: [], l: hit.lang } : null;
+  }
+  function showCard(hit) {
+    const p = card(hit);
+    if (!p || !hit.range) return false;
+    const box = hit.box || hit.range.startContainer.parentElement;
+    peekShow(Object.assign(p, { box, range: hit.range, key: (box && box.dataset && box.dataset.k ? box.dataset.k : 'w') + ':' + (p.from || 0) + ':' + p.s }));
+    light(hit.range);
+    return true;
+  }
   // is this element (a click's target) on a word you can hear? (a card that closes on a click leaves it open)
   function wordy(el) {
     if (!on || !el || !el.closest || el.closest(SKIP) || owned(el)) return false;
@@ -196,7 +241,7 @@ const HEAR = (() => {
   function peekHide() { if (peekEl) peekEl.style.display = 'none'; peekShown = null; }
   function peekShow(p) {
     if (!peekEl) { peekEl = document.createElement('div'); peekEl.id = 'cjk-peek'; document.body.appendChild(peekEl); }
-    peekEl.innerHTML = `<b lang="${p.l === 'zh' ? 'zh-Hans' : 'ja'}">${escP(p.s)}</b><span>${escP(p.r)}</span>${p.en ? `<i>${escP(p.en)}</i>` : ''}`;
+    peekEl.innerHTML = `<b lang="${p.l === 'zh' ? 'zh-Hans' : p.l === 'ja' ? 'ja' : escP(p.l || '')}">${escP(p.s)}</b>${p.r ? `<span>${escP(p.r)}</span>` : ''}${p.en ? `<i>${escP(p.en)}</i>` : ''}`;
     peekEl.style.display = 'block';
     const r = (p.range || p.box).getBoundingClientRect(), w = peekEl.offsetWidth, h = peekEl.offsetHeight;
     peekEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
@@ -204,7 +249,7 @@ const HEAR = (() => {
     peekShown = { key: p.key, rect: r, box: p.box };
     if (!peeked.has(p.key)) {          // (each word of a line counts once)
       peeked.add(p.key); if (peeked.size > 400) peeked.delete(peeked.values().next().value);
-      try { CJK.peek(p.ch, p.l); } catch (e) { /* (fine) */ }
+      try { if (p.ch && p.ch.length && typeof CJK !== 'undefined') CJK.peek(p.ch, p.l); } catch (e) { /* (fine) */ }
     }
   }
   // (still on the word shown? a few pixels of slack)
@@ -231,10 +276,10 @@ const HEAR = (() => {
         const sel = window.getSelection && window.getSelection();
         if (sel && !sel.isCollapsed && String(sel).trim()) return;          // (dragging to select some text)
         const hit = at(e.clientX, e.clientY, e.target);
-        if (hit) say(hit);
+        if (hit) { say(hit); showCard(hit); }
       } catch (err) { console.warn('[hear]', err); }
     });
   }
 
-  return { at, say, wordy, light, peekAt, get on() { return on; }, set on(v) { on = !!v; }, _: { charUnder, offsetIn, rangeIn, wholeSay, peekShow, peekHide } };
+  return { at, say, wordy, light, peekAt, card, get on() { return on; }, set on(v) { on = !!v; }, _: { charUnder, offsetIn, rangeIn, wholeSay, peekShow, peekHide, showCard } };
 })();
