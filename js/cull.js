@@ -14,7 +14,10 @@
 // Checked with a pixel diff of the same frame drawn both ways (Alba's main street, plaza, Bruno's yard and the duck pond, four
 // directions each): at most a few dozen pixels in a million change, single far specks and hairlines.
 //   CULL.attach(renderer, scene) (main.js, once) · CULL.on (false: draw everything, for comparisons) · CULL.opts { min, ink, inkFar, big }
-//   CULL.stats() → { tested, cut, zones } for the last world frame · CULL.ZONES (the measured groups hidden from a place, below)
+// And the world's matrices (2026-12-27): three.js recomputes every object's matrix before each render, and the world's scene holds
+// every region, room and side scene at once, so only what can be shown is walked each frame (below, before attach).
+//   CULL.stats() → { tested, cut, zones, mats } for the last world frame · CULL.ZONES (the measured groups hidden from a place, below)
+//   CULL.mats (false: three.js's own walk over every matrix, for comparisons)
 const CULL = (() => {
   if (typeof THREE === 'undefined') return null;
   const opts = { min: 1.5, ink: 0.35, inkFar: 25, big: 30 };      // (inkFar: outlines are only cut past this far; up close they all stay)
@@ -71,11 +74,45 @@ const CULL = (() => {
     if (w > 0 && w / Math.max(1e-6, g.boundingSphere.radius) * px < opts.ink) { ctx.cut++; return false; }
     return true;
   };
+  // ------------------------------------------------------------ matrices: only for what can be drawn (2026-12-27)
+  // Before each render three.js walks the whole scene and recomputes every object's matrix (updateMatrixWorld), hidden or not.
+  // The world's scene holds about 16,800 objects (every region, the 76 houses' rooms, the festivals and side scenes) and only
+  // 1,100–2,000 of them are shown from any one place, so about 90% of that walk was for things nobody could see: a third of a frame
+  // in Alba, more than any other single cost. Now the world's scene walks only what's shown, and a hidden part is brought up to
+  // date as it goes out of sight, whenever what it hangs on moves (its parent's matrix, compared) and as it comes back. So a hidden
+  // part's matrixWorld still reads right for whoever looks while it's hidden (the time worlds' recolors, the marsh's search); only
+  // something moved inside a hidden group waits until it's shown, and the code that moves those and reads them (the folk rigs)
+  // calls updateMatrixWorld(true) itself. A camera or a skinned mesh keeps its own update. Measured on a laptop's built-in
+  // graphics: frames 1.5–2.2× faster across the map (the station 28 → 14 ms, Alba 38 → 25 ms, the port 32 → 14 ms).
+  const OUMW = THREE.Object3D.prototype.updateMatrixWorld;
+  let mats = true, matN = 0;
+  function walk(o, force) {
+    matN++;
+    if (o.matrixAutoUpdate) o.updateMatrix();
+    if (o.matrixWorldNeedsUpdate || force) {
+      if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+      o.matrixWorldNeedsUpdate = false; force = true;
+    }
+    const ch = o.children, pw = o.matrixWorld.elements;
+    for (let i = 0, n = ch.length; i < n; i++) {
+      const c = ch[i];
+      if (!c.visible) {      // (out of sight: updated as it goes, then only when its parent's matrix has really changed)
+        let s = c._mwAt, k = 0;
+        if (c._mwOut && s) while (k < 16 && s[k] === pw[k]) k++;
+        if (k < 16) { c.updateMatrixWorld(true); if (!s) s = c._mwAt = new Array(16); for (let j = 0; j < 16; j++) s[j] = pw[j]; c._mwOut = true; }
+        continue;
+      }
+      const back = c._mwOut === true; if (back) c._mwOut = false;      // (back in sight: all of it brought up to date)
+      if (c.updateMatrixWorld !== OUMW) c.updateMatrixWorld(force || back); else walk(c, force || back);
+    }
+  }
   // wrap the renderer: only renders of the world's scene get the checks
   function attach(renderer, scene) {
     if (!renderer || renderer._cull) return;
     const r0 = renderer.render.bind(renderer);
     renderer._cull = true;
+    // (the world's matrices: whoever renders it, only what's shown is walked; above)
+    scene.updateMatrixWorld = function (force) { if (!mats) return OUMW.call(this, force); matN = 0; walk(this, force); };
     renderer.render = (s, c) => {
       if (s !== scene || !on || !c || !c.isPerspectiveCamera) return r0(s, c);
       const H = renderer.domElement.height || 1;
@@ -112,5 +149,5 @@ const CULL = (() => {
   // Molinar's from Alba, the mirror: it only shows from the town's east side with the view taking in due east (every sighting),
   // never facing north, south or west. Its group (molinar.js: the windmill hills and the town) is about 22 calls.
   ZONES.push({ id: 'molinar-from-alba', group: top('molinar'), when: (c, p) => inAlba(p) && viewEastMost(c) < -WEST });
-  return { attach, opts, ZONES, stats: () => last, get on() { return on; }, set on(v) { on = !!v; }, _: { inkOf, moves, viewWestMost, viewEastMost } };
+  return { attach, opts, ZONES, stats: () => Object.assign({ mats: matN }, last), get on() { return on; }, set on(v) { on = !!v; }, get mats() { return mats; }, set mats(v) { mats = !!v; }, _: { inkOf, moves, viewWestMost, viewEastMost } };
 })();
