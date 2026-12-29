@@ -1200,16 +1200,19 @@
   function loop(now) { GFX.tick(now - last); const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
 
   // ------------------------------------------------------------ start
-  // (M: music on / off. Never from a key typed into a text box: the user, 2026-12-28, «the music stopped for some reason» in the
-  // mill; an «m» typed in a box that didn't count as typing would have switched it off. Only boxes you type words in count)
+  // (M: music on / off, never from a key typed into a text box (only boxes you type words in count). Turning it on is a full
+  // restart of the music, audio.js revive(): the user, 2026-12-28, «the music stopped … in the windmill», and switching it off
+  // and on didn't bring it back)
   const editable = el => !!el && (!!el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|number|password|url|tel)$/i.test(el.type || 'text')));
+  // (and if the song itself was lost, no song or one that doesn't exist, the frame picks the place's song again)
+  const toggleMusic = () => { Sound.music = !Sound.music; if (Sound.music && !fightSong && !(Sound.song && Sound.songs.includes(Sound.song))) song = null; };
   addEventListener('keydown', e => {
     Sound.start();
     if (Input.typing || editable(e.target) || editable(document.activeElement) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (e.code === 'KeyM') { Sound.music = !Sound.music; try { $('music').classList.toggle('on', Sound.music); } catch (er) { /* */ } UI.toast(Sound.music ? 'Music on · M' : 'Music off · M turns it back on'); }
+    if (e.code === 'KeyM') { toggleMusic(); try { $('music').classList.toggle('on', Sound.music); } catch (er) { /* */ } UI.toast(Sound.music ? 'Music on · M' : 'Music off · M turns it back on'); }
   });
   addEventListener('pointerdown', () => Sound.start());
-  $('music').addEventListener('click', () => { Sound.start(); Sound.music = !Sound.music; $('music').classList.toggle('on', Sound.music); $('music').blur(); });
+  $('music').addEventListener('click', () => { Sound.start(); toggleMusic(); $('music').classList.toggle('on', Sound.music); $('music').blur(); });
   // The title page (title.js). Meanwhile the hero waits, unseen, in the middle of Alba, so the town is
   // drawn, animated and shadowed around them for the crane shot over it.
   async function showTitle() {

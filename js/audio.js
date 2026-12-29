@@ -87,7 +87,8 @@ const Sound = (() => {
     }
   }
   document.addEventListener('visibilitychange', onVisible);
-  function fadeOut(sec = 0.3) { master(0, Math.max(0.01, sec)); }
+  let leftAt = -1e9;     // (when fadeOut last ran: the watch below leaves a page that's going away alone)
+  function fadeOut(sec = 0.3) { leftAt = performance.now(); master(0, Math.max(0.01, sec)); }
   addEventListener('beforeunload', () => fadeOut(0.03));
   addEventListener('pagehide', () => fadeOut(0.02));
   addEventListener('pageshow', e => { if (e.persisted && ac && !document.hidden) { if (ac.state === 'suspended') ac.resume(); master(OUT_LEVEL, 0.15); } });
@@ -711,20 +712,61 @@ const Sound = (() => {
     verbIn.gain.setTargetAtTime(verbBase + 0.22 * h, n, 0.4);
   }
   function advance(S) { step++; if (step >= S.len) step = S.from || 0; }
+  // (2026-12-28, the user: «the music stopped … when I was in the windmill», and switching it off and on didn't bring it back.)
+  // Whatever silences the music, it can't stay silent now:
+  //   a note that throws (a bad value reaching the audio clock) used to stop the song for good, the scheduler trying the same
+  //   step again every 25 ms; now that note is skipped (named once in the console) and the song goes on;
+  //   the scheduler's own numbers (its clock, the step, the Hush, the tempo) are put right if they ever go bad;
+  //   the watch: while the window shows, the audio clock can't stay asleep, nor the master level down (the effects' too);
+  //   and turning the music on (M, ♪) is a full restart: revive() below.
+  const BAD = {};
+  function badNote(name, i, e) { const k = name + ':' + i; if (BAD[k]) return; BAD[k] = 1; console.warn('[Sound] a bad note was skipped:', name, 'step', i, e && e.message); }
+  let watchT = 0;
+  function watch() {
+    if (document.hidden || paused || !LIVE || ac.state === 'closed') return;
+    const n = performance.now(); if (n - watchT < 2000 || n - leftAt < 4000) return; watchT = n;
+    if (ac.state !== 'running') { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; try { ac.resume().then(() => master(OUT_LEVEL, 0.15), () => { /* (wakes on the next key or click) */ }); } catch (e) { /* */ } }
+    else if (LIVE.out.gain.value < 0.02) master(OUT_LEVEL, 0.15);
+  }
+  function revive() {
+    if (!ac || ac.state === 'closed') return;
+    const n = ac.currentTime;
+    if (!document.hidden) {
+      paused = false; clearTimeout(pauseT); leftAt = -1e9;
+      if (ac.state !== 'running') { try { ac.resume().then(() => master(OUT_LEVEL, 0.15), () => { /* */ }); } catch (e) { /* */ } }
+      master(OUT_LEVEL, 0.15);
+    }
+    for (const id of Object.keys(ducks)) delete ducks[id];      // (any dip lets go: a module that still wants one asks again)
+    if (duckG) { duckK = -1; duckApply(); }
+    if (!Number.isFinite(hush)) hush = hushT;
+    if (!(tk > 0 && Number.isFinite(tk))) tk = 1;
+    if (!Number.isFinite(next) || next > n + 1.5) next = n + 0.06;
+    const r = resolve(want);
+    if (r && SONGS[r] && song !== r) { setSong(want, true); return; }     // (the song itself was lost: start the place's song again)
+    if (music) { music.gain.cancelScheduledValues(n); music.gain.setTargetAtTime(song && SONGS[song] ? volOf(song) : 0, n, 0.2); }
+  }
   function schedule() {
     if (!ac) return;
     const now = ac.currentTime, dt = Math.min(0.5, Math.max(0, now - lastT)); lastT = now;
+    if (!Number.isFinite(hush)) hush = hushT;
+    if (!(tk > 0 && Number.isFinite(tk))) tk = 1;
     hush += (hushT - hush) * (1 - Math.exp(-dt / 0.35));
     const tk0 = tk; tk += (1 - tk) * (1 - Math.exp(-dt / 0.6));      // (back to 1 from an older save's glide; the Hush no longer slows it)
     if (Math.abs(tk - tk0) > 1e-4) echoDelay.delayTime.setTargetAtTime(echoBase / tk, now, 0.3);
+    watch();
     const S = song && SONGS[song];
     if (!S || !musicOn) { next = now + 0.05; return; }
+    if (!Number.isFinite(next)) next = now + 0.05;
+    if (!(step >= 0) || (S.len && step >= S.len)) step = S.from || 0;
     // (how far ahead notes are handed to the audio clock: a hitch on the main thread shorter than this, a window opening or
     // closing, a room being built, can't make the music drop notes. It was 0.15 s, which any hitch over ~130 ms broke. P6d)
     const s16 = 60 / (S.bpm * tk) / 4, ahead = document.hidden ? 1.2 : 0.6, sw = swingOf(S);     // (0.6, was 0.35: a slow laptop's hitches, 2026-12-23)
     // after a stall (a background tab), skip ahead instead of playing every missed note at once
     if (next < now - 0.02) { const lag = Math.ceil((now - next) / s16); for (let k = 0; k < lag; k++) advance(S); next += lag * s16; }
-    while (next < now + ahead) { S.play(step, next + (step % 2 ? s16 * sw : 0), s16); next += s16; advance(S); }
+    while (next < now + ahead) {
+      try { S.play(step, next + (step % 2 ? s16 * sw : 0), s16); } catch (e) { badNote(song, step, e); }
+      next += s16; advance(S);
+    }
   }
 
   // ------------------------------------------------------------ effects
@@ -2595,7 +2637,7 @@ const Sound = (() => {
     // the language you're learning: 'battle' plays its battle theme (switches right away if one is playing)
     set lang(v) { lang = v || null; if (want === 'battle') setSong('battle'); },
     get music() { return musicOn; },
-    set music(v) { musicOn = v; if (music) music.gain.setTargetAtTime(v && song && SONGS[song] ? volOf(song) : 0, ac.currentTime, 0.2); },
+    set music(v) { musicOn = !!v; if (!ac) return; if (musicOn) revive(); else if (music) music.gain.setTargetAtTime(0, ac.currentTime, 0.2); },     // (on: a full restart, revive())
     set birds(v) { birdsLevel = v; },
     get hush() { return hushT; },
     set hush(h) { hushT = Math.max(0, Math.min(1, +h || 0)); if (ac && Math.abs(hushT - hushSent) > 0.004) applyHush(); },
