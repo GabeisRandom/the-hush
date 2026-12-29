@@ -274,7 +274,8 @@
   #title { position: fixed; inset: 0; z-index: 15; user-select: none; }
   #title .tl-shade { position: absolute; inset: 0; pointer-events: none;
     background: radial-gradient(ellipse 58% 95% at 0% 45%, rgba(255,250,240,.5), rgba(255,250,240,0) 72%), linear-gradient(0deg, rgba(43,34,53,.3), rgba(43,34,53,0) 30%); }
-  #title .tl-col { position: absolute; left: clamp(26px, 6vw, 96px); top: clamp(24px, 8vh, 84px); width: min(470px, calc(100vw - 52px)); }
+  /* (the boot screen's logo, #boot .bt-col, sits in the very same spot, so the one turns into the other) */
+  #title .tl-col, #boot .bt-col { position: absolute; left: clamp(26px, 6vw, 96px); top: clamp(24px, 8vh, 84px); } #title .tl-col { width: min(470px, calc(100vw - 52px)); }
   .tl-logo { line-height: .8; }
   .tl-logo .the { display: block; margin: 0 0 4px 10px; font: 900 34px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .32em; color: var(--teal);
     -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
@@ -422,53 +423,302 @@
   body.wmap-open #minimap, body.wmap-open #compass, body.wmap-open #objective, body.wmap-open #counters, body.wmap-open #help, body.wmap-open .bubble, body.wmap-open #thought, body.wmap-open .prompt { visibility: hidden; }
 </style>
 <style id="boot-css">
-  /* the boot screen (P6d): a bar while the scripts load; it fades out when the title is ready */
-  #boot { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 42%, #dff3fb 0%, #bfe4f4 55%, #a3d3e8 100%); transition: opacity .3s; user-select: none; }
+  /* the boot screen (P6d; redrawn 2026-12-28): while the scripts load, the Hush lifts off a paper Alba. The gray drifts off to the
+     right with Mimo hopping along the road at its edge, and the bar fills. Everything that moves is a transform or an opacity,
+     which the browser animates by itself, so it keeps moving while a long script holds the page. */
+  #boot { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: linear-gradient(#8fcdef 0%, #b9e1f4 38%, #def2fa 62%, #eef8fb 100%); transition: opacity .35s; user-select: none;
+    --road: 82px; --sh: 56vh; --s: max(calc(100vw / 1600), calc(var(--sh) / 560)); --edge: 200px; }
   #boot.out { opacity: 0; pointer-events: none; }
-  #boot .bt-col { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(460px, 86vw); margin-top: -4vh; }
-  #boot .bt-logo { line-height: .8; text-align: center; }
-  #boot .bt-logo .the { display: block; margin-bottom: 6px; font: 900 24px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .32em; color: var(--teal); }
-  #boot .bt-logo .hush { font: 900 clamp(64px, 9vw, 104px) Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .02em; color: var(--paper); -webkit-text-stroke: 11px var(--ink); paint-order: stroke fill; }
-  #boot .bt-logo .hush i { font-style: normal; color: #c9c5d3; }
-  #boot .bt-bar { position: relative; width: 100%; height: 22px; border: 3px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; box-shadow: 0 4px 0 rgba(43,34,53,.18); }
-  #boot-fill { position: absolute; inset: 0; background: var(--teal); transform: scaleX(0); transform-origin: left center; transition: transform .25s ease-out; }
-  /* (the stripes slide on the compositor, so they keep moving even while a long script runs) */
+  #boot .bt-scene { position: absolute; left: 0; right: 0; bottom: calc(var(--road) - 3px); height: max(var(--sh), 35vw); }     /* (35vw: the drawing's own shape, 560/1600, so wide screens don't crop the towers) */
+  #boot .bt-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #boot .bt-cloud { position: absolute; left: 0; width: 150px; height: 66px; animation: bt-drift 110s linear infinite; will-change: transform; } #boot .bt-cloud svg { display: block; width: 100%; height: 100%; }
+  #boot .bt-cloud.c1 { top: 13vh; animation-delay: -18s; } #boot .bt-cloud.c2 { top: 25vh; width: 110px; height: 48px; animation-duration: 140s; animation-delay: -90s; } #boot .bt-cloud.c3 { top: 6vh; width: 120px; height: 52px; animation-duration: 160s; animation-delay: -130s; }
+  @keyframes bt-drift { from { transform: translateX(-200px); } to { transform: translateX(calc(100vw + 40px)); } }
+  /* Molinar's windmill: its sails turn on their own layer, pinned to the drawing's hub at (1380, 300) */
+  #boot .bt-sails { position: absolute; left: calc(50% + 580 * var(--s)); bottom: calc(var(--road) - 3px + 260 * var(--s)); width: calc(150 * var(--s)); height: calc(150 * var(--s)); margin: 0 0 calc(-75 * var(--s)) calc(-75 * var(--s)); }
+  #boot .bt-sails > div { width: 100%; height: 100%; animation: bt-spin 9s linear infinite; } #boot .bt-sails svg { display: block; width: 100%; height: 100%; }
+  @keyframes bt-spin { to { transform: rotate(360deg); } }
+  #boot .bt-road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--road); border-top: 3px solid var(--ink); background: radial-gradient(circle at 20% 30%, rgba(160,120,70,.22) 0 3px, transparent 4px) 0 0 / 90px 40px, radial-gradient(circle at 70% 70%, rgba(160,120,70,.18) 0 2px, transparent 3px) 0 0 / 70px 34px, linear-gradient(#ecd5a8, #e2c48f); }
+  #boot .bt-road::before { content: ""; position: absolute; left: 0; right: 0; top: 42%; height: 4px; background: repeating-linear-gradient(90deg, rgba(255,248,230,.7) 0 34px, transparent 34px 70px); }
+  /* the Hush: a gray that takes the color away (saturation blend), and a mist over it; their left edge is soft */
+  #boot .bt-fog, #boot .bt-mist { position: absolute; top: 0; bottom: 0; left: calc(6% - var(--edge) / 2); width: 88%; pointer-events: none; will-change: transform; }
+  #boot .bt-fog { mix-blend-mode: saturation; background: linear-gradient(90deg, rgba(128,128,128,0), #808080 var(--edge)); }
+  #boot .bt-mist { background: linear-gradient(90deg, rgba(222,224,232,0), rgba(222,224,232,.42) var(--edge)); }
+  #boot .bt-fog::after, #boot .bt-mist::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 110vw; background: #808080; }
+  #boot .bt-mist::after { background: rgba(222,224,232,.42); }
+  #boot.done .bt-fog, #boot.done .bt-mist { opacity: 0; transition: opacity .5s .15s; }
+  /* Mimo, hopping along the road at the gray's edge */
+  #boot .bt-run { position: absolute; left: 6%; width: 88%; bottom: calc(var(--road) * .3); height: 0; will-change: transform; }
+  #boot .bt-mimo { position: absolute; left: -36px; bottom: 0; width: 72px; height: 81px; }
+  #boot .bt-mimo .bt-body { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
+  #boot .bt-mimo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot .bt-mimo .bt-shadow { position: absolute; left: 14px; right: 14px; bottom: -5px; height: 10px; border-radius: 50%; background: rgba(43,34,53,.24); animation: bt-shade .64s ease-in-out infinite; }
+  @keyframes bt-hop { 0%, 100% { transform: translateY(0) scale(1.1, .88); } 16% { transform: translateY(-5px) scale(.94, 1.07); } 50% { transform: translateY(-30px) scale(1, 1); } 84% { transform: translateY(-5px) scale(.96, 1.05); } }
+  @keyframes bt-shade { 0%, 100% { transform: scale(1.05); opacity: 1; } 50% { transform: scale(.62); opacity: .55; } }
+  #boot.done .bt-mimo .bt-body { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
+  @keyframes bt-yay { 0% { transform: translateY(0) scale(1.15, .84); } 45% { transform: translateY(-58px) scale(.95, 1.08) rotate(-8deg); } 80% { transform: translateY(0) scale(1.1, .9); } 100% { transform: translateY(0) scale(1, 1); } }
+  /* the logo, the bar and the words, where the title page has its logo (the spot is #title .tl-col's, the logo is the title's own
+     .tl-logo), so when this fades the logo stays put and the paper town turns into the real one behind it. The Hush has the U
+     until the end. */
+  #boot .bt-col { display: flex; flex-direction: column; }
+  #boot .tl-logo .hush b.bt-u { color: #c3bdd0; }
+  #boot.done .tl-logo .hush b.bt-u { animation: bt-upop .55s cubic-bezier(.3,.8,.4,1) forwards; }
+  @keyframes bt-upop { 0% { color: #c3bdd0; transform: rotate(1.5deg) translateY(4px); } 45% { color: var(--paper); transform: rotate(-6deg) scale(1.16); } 100% { color: var(--paper); transform: rotate(1.5deg) translateY(4px); } }
+  #boot .bt-bar { position: relative; margin: 20px 10px 0 8px; height: 20px; border: 3px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; box-shadow: 0 4px 0 rgba(43,34,53,.18); }
+  #boot-fill { position: absolute; inset: 0; background: var(--teal); transform: scaleX(0); transform-origin: left center; will-change: transform; }
   #boot .bt-bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: -68px; right: 0; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0 12px, rgba(255,255,255,0) 12px 24px); animation: btslide .8s linear infinite; }
   @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
-  #boot .bt-txt { font: 700 15px "Segoe UI", sans-serif; color: var(--ink); } #boot .bt-txt b { margin-left: 6px; font-family: Bahnschrift, "Segoe UI", sans-serif; }
+  #boot .bt-txt { margin: 12px 0 0 12px; font: 800 15px "Segoe UI", sans-serif; color: var(--ink); letter-spacing: .01em; text-shadow: 0 0 5px var(--paper), 0 0 2px var(--paper); }
+  #boot .bt-tips { position: relative; margin: 10px 0 0 6px; height: 58px; }
+  #boot .bt-tips p { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(420px, calc(100vw - 2 * clamp(26px, 6vw, 96px))); box-sizing: border-box; padding: 6px 14px; border-radius: 14px; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 rgba(43,34,53,.22);
+    font: 600 14px/1.4 "Segoe UI", sans-serif; color: var(--ink); opacity: 0; animation: bt-tip 44s linear infinite backwards; animation-delay: calc(var(--i) * 5.5s); }
+  #boot .bt-tips p b { color: var(--teal); margin-right: 6px; font-weight: 900; }
+  #boot .bt-tips kbd { font: 700 11px "Segoe UI", sans-serif; border: 1.5px solid var(--ink); border-radius: 5px; padding: 0 4px; background: #fff; }
+  @keyframes bt-tip { 0% { opacity: 0; transform: translateY(5px); } 1.4% { opacity: 1; transform: translateY(0); } 11% { opacity: 1; transform: translateY(0); } 12.5% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 0; } }
+  @media (max-height: 560px) { #boot { --sh: 50vh; --road: 64px; } #boot .bt-bar { margin-top: 18px; } }
+  @media (prefers-reduced-motion: reduce) { #boot .bt-cloud, #boot .bt-sails > div, #boot .bt-mimo .bt-body, #boot .bt-mimo .bt-shadow, #boot .bt-bar::after { animation: none; } #boot .bt-tips p { animation: none; } #boot .bt-tips p:first-child { opacity: 1; }
+    #boot .bt-cloud.c1 { transform: translateX(58vw); } #boot .bt-cloud.c2 { transform: translateX(74vw); } #boot .bt-cloud.c3 { transform: translateX(88vw); } }     /* (the clouds rest apart) */
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.28.3", "built": "2026-12-29T02:58:15Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.28.4", "built": "2026-12-29T03:57:32Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
-<div id="boot"><div class="bt-col">
-  <div class="bt-logo"><span class="the">the</span><span class="hush">H<i>U</i>SH</span></div>
-  <div class="bt-bar"><i id="boot-fill"></i></div>
-  <div class="bt-txt"><span id="boot-say">Shaping the land…</span><b id="boot-pct">0%</b></div>
-</div></div>
+<div id="boot">
+  <div class="bt-cloud c1"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M22 58 C6 58 4 38 20 35 C18 18 40 10 52 22 C58 6 88 4 96 22 C110 12 132 22 126 38 C144 38 146 58 128 58 Z"/></svg></div>
+  <div class="bt-cloud c2"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M24 58 C8 58 8 40 22 38 C22 22 44 16 56 28 C64 10 94 10 100 28 C116 22 134 32 128 44 C144 46 142 58 128 58 Z"/></svg></div>
+  <div class="bt-cloud c3"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M20 58 C4 56 6 36 22 36 C24 20 46 14 58 26 C66 12 92 12 98 26 C112 20 130 30 124 42 C142 44 140 58 126 58 Z"/></svg></div>
+  <div class="bt-scene"><svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <polygon fill="#d6eaf5" points="0,300 70,250 170,300 270,205 360,262 455,176 560,250 640,214 730,272 835,160 935,240 1010,206 1100,266 1190,182 1290,246 1370,204 1460,262 1545,196 1600,300 1600,560 0,560"/>
+    <polygon fill="#f4fafd" points="270,205 289.8,217.5 277.9,221.5 270,227.9 255.7,231.9 248,225.9"/>
+    <polygon fill="#f4fafd" points="455,176 478.1,192.3 464.2,196.3 455,196.9 441.4,200.9 434.1,194.9"/>
+    <polygon fill="#f4fafd" points="640,214 659.8,226.8 647.9,230.8 640,223.9 628.6,227.9 622.4,221.9"/>
+    <polygon fill="#f4fafd" points="835,160 857,177.6 843.8,181.6 835,186.6 820,190.6 811.9,184.6"/>
+    <polygon fill="#f4fafd" points="1010,206 1029.8,219.2 1017.9,223.2 1010,215.5 999.3,219.5 993.5,213.5"/>
+    <polygon fill="#f4fafd" points="1190,182 1212,196.1 1198.8,200.1 1190,202.5 1177.1,206.5 1170.2,200.5"/>
+    <polygon fill="#f4fafd" points="1370,204 1389.8,216.8 1377.9,220.8 1370,215.2 1358.6,219.2 1352.4,213.2"/>
+    <polygon fill="#f4fafd" points="1545,196 1557.1,218.9 1549.8,222.9 1545,212.5 1532.8,216.5 1526.3,210.5"/>
+    <polygon fill="#c3deee" points="0,330 40,300 150,262 250,306 350,250 470,312 600,262 720,318 860,258 990,314 1110,270 1230,316 1350,254 1480,304 1580,262 1600,330 1600,560 0,560"/>
+    <path fill="#9fcfa8" d="M0 368 L-10 338 a15.2 13.6 0 0 1 30.5 0 L21.4 338 a12.7 12.9 0 0 1 25.4 0 L46 338 a12.6 12.6 0 0 1 25.2 0 L68.4 338 a16.3 14.2 0 0 1 32.7 0 L98.6 338 a16.2 17.8 0 0 1 32.5 0 L128.9 338 a14.2 14.8 0 0 1 28.5 0 L160 338 a17.8 17.2 0 0 1 35.5 0 L198.4 338 a12.5 13.8 0 0 1 24.9 0 L222.1 338 a13.4 11.9 0 0 1 26.9 0 L247.8 338 a20.2 18.2 0 0 1 40.3 0 L288.6 338 a18.4 17.7 0 0 1 36.8 0 L325.7 338 a12.6 11 0 0 1 25.3 0 L349.2 338 a18.8 18.4 0 0 1 37.6 0 L385.7 338 a17.9 17.6 0 0 1 35.7 0 L420.2 338 a19.9 21.1 0 0 1 39.9 0 L458.5 338 a17.7 17.9 0 0 1 35.5 0 L496.3 338 a19.3 18.1 0 0 1 38.6 0 L537.7 338 a13.2 12.9 0 0 1 26.4 0 L565.7 338 a13.5 13.5 0 0 1 27 0 L589.9 338 a18.7 20.2 0 0 1 37.4 0 L627.7 338 a20.8 19.6 0 0 1 41.5 0 L670.4 338 a17.9 18.4 0 0 1 35.9 0 L706 338 a20.4 23.1 0 0 1 40.8 0 L746.7 338 a18.6 16.2 0 0 1 37.3 0 L785.2 338 a18.5 21.2 0 0 1 36.9 0 L824 338 a14.8 14.3 0 0 1 29.7 0 L854.8 338 a12.2 12.1 0 0 1 24.5 0 L877.2 338 a13.2 11.4 0 0 1 26.3 0 L905.2 338 a13.3 12.3 0 0 1 26.6 0 L931.1 338 a20.7 18.1 0 0 1 41.4 0 L972.2 338 a17.5 19.5 0 0 1 35 0 L1009.1 338 a20.6 19.3 0 0 1 41.3 0 L1049.9 338 a15.6 17.4 0 0 1 31.2 0 L1083.8 338 a13.5 12.2 0 0 1 27 0 L1109.2 338 a14.3 14.3 0 0 1 28.7 0 L1138.4 338 a14.6 12.5 0 0 1 29.3 0 L1167.2 338 a15.7 16 0 0 1 31.4 0 L1201.3 338 a18.9 19 0 0 1 37.8 0 L1239.8 338 a18.8 16.3 0 0 1 37.5 0 L1279.7 338 a19.8 22 0 0 1 39.6 0 L1321.1 338 a15.9 15.4 0 0 1 31.8 0 L1350.6 338 a18.3 15.9 0 0 1 36.7 0 L1384.7 338 a14.1 12.7 0 0 1 28.2 0 L1411.9 338 a12.5 10.6 0 0 1 25.1 0 L1434.9 338 a13 12.5 0 0 1 26 0 L1458 338 a20.7 21.5 0 0 1 41.5 0 L1497.4 338 a14.5 13.9 0 0 1 29 0 L1525.6 338 a13.2 14.6 0 0 1 26.5 0 L1555.1 338 a16.7 16.6 0 0 1 33.3 0 L1585.9 338 a13 12.4 0 0 1 26 0 L1610.5 338 a20.3 18.2 0 0 1 40.6 0 L1620 560 L0 560 Z"/>
+    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 372 C13.3 368.7 106.7 352.7 180 352 C253.3 351.3 343.3 369.3 420 368 C496.7 366.7 566.7 347 640 344 C713.3 341 786.7 350.3 860 350 C933.3 349.7 1006.7 340 1080 342 C1153.3 344 1236.7 360.7 1300 362 C1363.3 363.3 1406.7 350.3 1460 350 C1513.3 349.7 1593.3 358.3 1620 360 L1620 570 L-20 570 Z"/>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#addd8f" d="M-20 372 C13.3 368.7 106.7 352.7 180 352 C253.3 351.3 343.3 369.3 420 368 C496.7 366.7 566.7 347 640 344 C713.3 341 786.7 350.3 860 350 C933.3 349.7 1006.7 340 1080 342 C1153.3 344 1236.7 360.7 1300 362 C1363.3 363.3 1406.7 350.3 1460 350 C1513.3 349.7 1593.3 358.3 1620 360 L1620 570 L-20 570 Z"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="587.3" y="302.2" width="9" height="12.7" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="560" y="318" width="44" height="34" fill="#f7ecd4"/><polygon fill="#8b5bd0" points="554,320 582,296.9 610,320"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="576" y="325.5" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="610" y="314" width="52" height="38" fill="#f7ecd4"/><polygon fill="#2aa198" points="604,316 636,289 668,316"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="621.3" y="322.4" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="638.7" y="322.4" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="930" y="316" width="48" height="36" fill="#fbf3e2"/><polygon fill="#e7b23c" points="924,318 954,293 984,318"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="940" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="956" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="1009.8" y="305.6" width="9" height="11.5" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="985" y="320" width="40" height="32" fill="#f1e2c2"/><polygon fill="#df4d3b" points="979,322 1005,300.8 1031,322"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="999" y="327" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1040" y="316" width="50" height="36" fill="#fbf3e2"/><polygon fill="#8b5bd0" points="1034,318 1065,292 1096,318"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1050.7" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1067.3" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#b8b4bf" d="M668 360 L674 182 L706 182 L712 360 Z"/></g>
+    <g stroke="#9b96a4" stroke-width="3"><line x1="671" y1="230" x2="709" y2="230"/><line x1="671" y1="280" x2="709" y2="280"/><line x1="671" y1="325" x2="709" y2="325"/></g>
+    <g stroke="#2b2235" stroke-width="3"><rect x="669" y="150" width="42" height="34" rx="4" fill="#ced0d6"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="679" y="157" width="22" height="20" rx="3" fill="#bfeee6"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><polygon fill="#8d8899" points="663,152 690,118 717,152"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="685" y="198" width="10" height="16" rx="5" fill="#6d6878"/></g>
+    <g stroke="#2b2235" stroke-width="3"><rect x="762" y="236" width="56" height="124" fill="#f3e3c3"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><polygon fill="#df4d3b" points="754,238 790,182 826,238"/></g>
+    <g stroke="#2b2235" stroke-width="3"><circle cx="790" cy="266" r="17" fill="#fffaf0"/><path d="M790 266 L790 255 M790 266 L799 270" stroke-linecap="round"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="782" y="318" width="16" height="42" rx="8" fill="#8a5a3c"/><rect x="501" y="314" width="9" height="14.4" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="470" y="332" width="50" height="40" fill="#f1e2c2"/><polygon fill="#e7b23c" points="464,334 495,308 526,334"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="480.7" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="497.3" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="489.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="557.3" y="320.2" width="9" height="12.7" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="530" y="336" width="44" height="36" fill="#efd9b4"/><polygon fill="#2aa198" points="524,338 552,314.9 580,338"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="546" y="343.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="546.5" y="356.9" width="11" height="15.1" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="590" y="328" width="56" height="44" fill="#f1e2c2"/><polygon fill="#e7b23c" points="584,330 618,301.1 652,330"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="602.7" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="621.3" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="612.5" y="353.5" width="11" height="18.5" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="724" y="332" width="46" height="40" fill="#f7ecd4"/><polygon fill="#8b5bd0" points="718,334 747,309.9 776,334"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="741" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="741.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="842" y="330" width="54" height="42" fill="#efd9b4"/><polygon fill="#f08a3e" points="836,332 869,304.1 902,332"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="854" y="339.2" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="872" y="339.2" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="863.5" y="354.4" width="11" height="17.6" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="933.5" y="317.4" width="9" height="13.2" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="905" y="334" width="46" height="38" fill="#fbf3e2"/><polygon fill="#3d79d6" points="899,336 928,311.9 957,336"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="922" y="342.4" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="922.5" y="356" width="11" height="16" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="962" y="328" width="56" height="44" fill="#fbf3e2"/><polygon fill="#3ea862" points="956,330 990,301.1 1024,330"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="974.7" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="993.3" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="984.5" y="353.5" width="11" height="18.5" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="1057.8" y="314.7" width="9" height="13.8" fill="#b5684a"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1028" y="332" width="48" height="40" fill="#f7ecd4"/><polygon fill="#3d79d6" points="1022,334 1052,309 1082,334"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1038" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1054" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1046.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1086" y="336" width="44" height="36" fill="#fbf3e2"/><polygon fill="#df4d3b" points="1080,338 1108,314.9 1136,338"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1102" y="343.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1102.5" y="356.9" width="11" height="15.1" rx="5" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="453.8" y="369" width="4.5" height="10.5" rx="2" fill="#8a5a3c"/><circle cx="456" cy="361.3" r="14" fill="#63b957"/></g>
+    <circle cx="451.8" cy="357.8" r="5.9" fill="#84cd68"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="647.6" y="368.5" width="4.8" height="11.2" rx="2" fill="#8a5a3c"/><circle cx="650" cy="360.2" r="15" fill="#63b957"/></g>
+    <circle cx="645.5" cy="356.5" r="6.3" fill="#84cd68"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="710.1" y="372" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="712" cy="365.4" r="12" fill="#63b957"/></g>
+    <circle cx="708.4" cy="362.4" r="5" fill="#84cd68"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="1137.4" y="368" width="5.1" height="12" rx="2" fill="#8a5a3c"/><circle cx="1140" cy="359.2" r="16" fill="#63b957"/></g>
+    <circle cx="1135.2" cy="355.2" r="6.7" fill="#84cd68"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="1170.1" y="366" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="1172" cy="359.4" r="12" fill="#63b957"/></g>
+    <circle cx="1168.4" cy="356.4" r="5" fill="#84cd68"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="423.1" y="366" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="425" cy="359.4" r="12" fill="#63b957"/></g>
+    <circle cx="421.4" cy="356.4" r="5" fill="#84cd68"/>
+    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 418 C3.3 415 66.7 401.3 120 400 C173.3 398.7 246.7 405 300 410 C353.3 415 396.7 423 440 430 C483.3 437 540 448.3 560 452 L560 570 L-20 570 Z"/>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#97d27a" d="M-20 418 C3.3 415 66.7 401.3 120 400 C173.3 398.7 246.7 405 300 410 C353.3 415 396.7 423 440 430 C483.3 437 540 448.3 560 452 L560 570 L-20 570 Z"/></g>
+    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M1020 452 C1043.3 448 1111.7 437.3 1160 428 C1208.3 418.7 1260 400 1310 396 C1360 392 1408.3 404.7 1460 404 C1511.7 403.3 1593.3 394 1620 392 L1620 570 L1020 570 Z"/>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#97d27a" d="M1020 452 C1043.3 448 1111.7 437.3 1160 428 C1208.3 418.7 1260 400 1310 396 C1360 392 1408.3 404.7 1460 404 C1511.7 403.3 1593.3 394 1620 392 L1620 570 L1020 570 Z"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="57.1" y="403" width="5.8" height="13.5" rx="2" fill="#8a5a3c"/><circle cx="60" cy="393.1" r="18" fill="#5aae52"/></g>
+    <circle cx="54.6" cy="388.6" r="7.6" fill="#79c45f"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="107.8" y="397" width="4.5" height="10.5" rx="2" fill="#8a5a3c"/><circle cx="110" cy="389.3" r="14" fill="#5aae52"/></g>
+    <circle cx="105.8" cy="385.8" r="5.9" fill="#79c45f"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="206.8" y="400" width="6.4" height="15" rx="2" fill="#8a5a3c"/><circle cx="210" cy="389" r="20" fill="#5aae52"/></g>
+    <circle cx="204" cy="384" r="8.4" fill="#79c45f"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="297.6" y="410.5" width="4.8" height="11.2" rx="2" fill="#8a5a3c"/><circle cx="300" cy="402.2" r="15" fill="#5aae52"/></g>
+    <circle cx="295.5" cy="398.5" r="6.3" fill="#79c45f"/>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="357.3" y="419.5" width="5.4" height="12.8" rx="2" fill="#8a5a3c"/><circle cx="360" cy="410.1" r="17" fill="#5aae52"/></g>
+    <circle cx="354.9" cy="405.9" r="7.1" fill="#79c45f"/>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="160,364 174.1,400.1 145.9,400.1"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="157" y="399.2" width="6" height="9.7" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="255,376 267.2,407.2 242.8,407.2"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="252" y="406.4" width="6" height="8.4" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1500,358 1514.7,395.7 1485.3,395.7"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1497" y="394.8" width="6" height="10.1" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1550,360 1562.8,392.8 1537.2,392.8"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1547" y="392" width="6" height="8.8" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1210,380 1222.8,412.8 1197.2,412.8"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1207" y="412" width="6" height="8.8" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#f6ead2" d="M1350 404 L1362 300 L1398 300 L1410 404 Z"/><polygon fill="#df4d3b" points="1354,302 1380,270 1406,302"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><rect x="1372" y="372" width="16" height="32" rx="8" fill="#8a5a3c"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="1374" y="330" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
+    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 470 C16.7 468 126.7 457.3 200 458 C273.3 458.7 336.7 473.3 420 474 C503.3 474.7 606.7 461.7 700 462 C793.3 462.3 890 476.3 980 476 C1070 475.7 1161.7 461 1240 460 C1318.3 459 1386.7 469.7 1450 470 C1513.3 470.3 1591.7 463.3 1620 462 L1620 570 L-20 570 Z"/>
+    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#86c966" d="M-20 470 C16.7 468 126.7 457.3 200 458 C273.3 458.7 336.7 473.3 420 474 C503.3 474.7 606.7 461.7 700 462 C793.3 462.3 890 476.3 980 476 C1070 475.7 1161.7 461 1240 460 C1318.3 459 1386.7 469.7 1450 470 C1513.3 470.3 1591.7 463.3 1620 462 L1620 570 L-20 570 Z"/></g>
+    <g stroke="#2b2235" stroke-width="1.5"><circle cx="332.9" cy="513.5" r="3.7" fill="#ffffff"/><circle cx="1041.7" cy="521.2" r="4.3" fill="#ffffff"/><circle cx="199.4" cy="503.1" r="3.7" fill="#ffd23f"/><circle cx="292.1" cy="520.7" r="3.1" fill="#ff9b88"/><circle cx="1504.9" cy="517.8" r="3.6" fill="#c9a0f0"/><circle cx="1505.9" cy="517.9" r="4.5" fill="#ffd23f"/><circle cx="53.5" cy="512" r="4.2" fill="#c9a0f0"/><circle cx="241" cy="522.4" r="4" fill="#c9a0f0"/><circle cx="563.6" cy="510.1" r="3" fill="#ffd23f"/><circle cx="1273" cy="518" r="3.8" fill="#ffffff"/><circle cx="1485.1" cy="505.1" r="4.2" fill="#ffd23f"/><circle cx="343.4" cy="497.1" r="3.8" fill="#ff9b88"/><circle cx="1216.6" cy="500.3" r="4.3" fill="#c9a0f0"/><circle cx="106.2" cy="518.6" r="4" fill="#c9a0f0"/><circle cx="1297.8" cy="508.7" r="3.8" fill="#ffd23f"/><circle cx="837.1" cy="486.8" r="4.2" fill="#c9a0f0"/><circle cx="971.5" cy="520.1" r="3.3" fill="#ffd23f"/><circle cx="758.1" cy="517.9" r="3.5" fill="#ffffff"/><circle cx="829" cy="510.4" r="4.3" fill="#ffffff"/><circle cx="99.8" cy="494.4" r="4.2" fill="#ffffff"/><circle cx="812.2" cy="510.7" r="3.7" fill="#ffffff"/><circle cx="977.8" cy="508.2" r="4" fill="#ffd23f"/><circle cx="724.7" cy="509.5" r="3.8" fill="#c9a0f0"/><circle cx="401.3" cy="509" r="4.4" fill="#ff9b88"/><circle cx="1420.6" cy="494.9" r="3.2" fill="#c9a0f0"/><circle cx="202.2" cy="505.5" r="4" fill="#ffffff"/></g>
+    <g stroke="#2b2235" stroke-width="2.5"><circle cx="330" cy="478" r="20" fill="#5aae52"/><circle cx="360" cy="484" r="15" fill="#5aae52"/><circle cx="900" cy="486" r="22" fill="#5aae52"/><circle cx="930" cy="490" r="14" fill="#5aae52"/><circle cx="1300" cy="478" r="18" fill="#5aae52"/></g>
+    <g stroke="#c99a6b" stroke-width="5"><path d="M0 520 L1600 520 M0 536 L1600 536"/></g>
+    <g stroke="#2b2235" stroke-width="1.5"><path d="M0 520 L1600 520 M0 536 L1600 536" opacity=".5"/></g>
+    <g stroke="#2b2235" stroke-width="2"><rect x="18" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="82" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="146" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="210" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="274" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="338" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="402" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="466" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="530" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="594" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="658" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="722" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="786" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="850" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="914" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="978" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1042" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1106" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1170" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1234" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1298" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1362" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1426" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1490" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1554" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/></g>
+  </svg></div>
+  <div class="bt-sails" aria-hidden="true"><div><svg viewBox="-75 -75 150 150"><g stroke="#2b2235" stroke-width="3" stroke-linejoin="round">
+    <g id="bt-blade"><rect x="-4" y="-72" width="8" height="66" rx="3" fill="#a8744e"/><rect x="4" y="-70" width="20" height="54" rx="2" fill="#fbf3e2"/><path d="M4 -52 H24 M4 -34 H24 M14 -70 V-16" stroke-width="1.8" fill="none"/></g>
+    <use href="#bt-blade" transform="rotate(90)"/><use href="#bt-blade" transform="rotate(180)"/><use href="#bt-blade" transform="rotate(270)"/>
+    <circle r="9" fill="#df4d3b"/></g></svg></div></div>
+  <div class="bt-road"></div>
+  <div class="bt-fog" id="boot-fog"></div>
+  <div class="bt-mist" id="boot-mist"></div>
+  <div class="bt-run" id="boot-run"><div class="bt-mimo"><i class="bt-shadow"></i><div class="bt-body"><svg viewBox="0 0 80 90" aria-hidden="true">
+    <g stroke="#2b2235" stroke-width="3" stroke-linejoin="round">
+      <ellipse cx="29" cy="24" rx="8" ry="21" transform="rotate(-24 29 44)" fill="#efe2c8"/>
+      <ellipse cx="44" cy="21" rx="8.5" ry="22" transform="rotate(8 44 43)" fill="#fbf1df"/>
+      <circle cx="13" cy="66" r="6.5" fill="#fbf1df"/>
+      <path d="M40 34 C58 34 69 49 68 64 C67 79 55 85 40 85 C25 85 13 79 12 64 C11 49 22 34 40 34 Z" fill="#fbf1df"/>
+    </g>
+    <ellipse cx="44.8" cy="22" rx="4" ry="15" transform="rotate(8 44 43)" fill="#ff9b88"/>
+    <ellipse cx="47" cy="69" rx="14" ry="11.5" fill="#fffaf2"/>
+    <ellipse cx="54.5" cy="53" rx="3.8" ry="5.2" fill="#2b2235"/><circle cx="55.8" cy="51" r="1.4" fill="#fff"/>
+    <ellipse cx="57.5" cy="62.5" rx="5.5" ry="3.2" fill="#ff9b88" opacity=".6"/>
+    <path d="M61 58.5 q2.2 2.2 4.4 0" stroke="#2b2235" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M48 35.5 l4.2 5 -4.2 5 -4.2 -5 z" fill="#2fd0c2" stroke="#2b2235" stroke-width="2" stroke-linejoin="round"/><path d="M47 38.6 l1.6 -1.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    <g stroke="#2b2235" stroke-width="3"><ellipse cx="29" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/><ellipse cx="51" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/></g>
+  </svg></div></div></div>
+  <div class="bt-col">
+    <div class="tl-logo"><span class="the">the</span><span class="hush"><b>H</b><b class="bt-u">U</b><b>S</b><b>H</b></span></div>
+    <div class="bt-bar"><i id="boot-fill"></i></div>
+    <div class="bt-txt" id="boot-say">Shaping the land…</div>
+    <div class="bt-tips" id="boot-tips">
+      <p><b>Tip</b>Click any word to hear it and see what it means.</p>
+      <p><b>Tip</b>Lost? Press <kbd data-k="look">Q</kbd> and <span class="bt-name">Mimo</span> shows you the way.</p>
+      <p><b>Tip</b><kbd data-k="journal">Tab</kbd> opens your quests and your journal.</p>
+      <p><b>Tip</b><kbd data-k="map">N</kbd> opens the full map.</p>
+      <p><b>Tip</b>Stuck on a word? <kbd>Hint</kbd> helps, and <kbd>I don’t know</kbd> shows it to you.</p>
+      <p><b>Tip</b><kbd data-k="cards">F</kbd> opens flashcards of the words <span class="bt-name">Mimo</span> knows.</p>
+      <p><b>Tip</b><kbd data-k="save">P</kbd> or <kbd>Ctrl</kbd>+<kbd>S</kbd> saves. Your saves stay on this computer.</p>
+      <p><b>Tip</b>The more of your words you use, the more the world speaks your new language.</p>
+    </div>
+  </div>
+</div>
 <script>
-// The boot screen (P6d). The bar moves as each script below finishes. Most take a few ms; two do most of the work (world.js
-// works out the ground and the woods, main.js builds the towns and regions and draws the first frame), so they count for
-// more. When everything has run (DOMContentLoaded: the title is up), it fades out. EXPECT is roughly how many scripts follow.
+// The boot screen (P6d; redrawn 2026-12-28, the user: «can you make a better loading screen?»). While the scripts below load,
+// the Hush lifts off a paper Alba: the gray drifts off to the right, Mimo hops along the road at its edge, and the bar fills.
+// Two scripts do most of the work and each holds the page for seconds (world.js works out the ground and the woods, main.js
+// builds the towns and regions and draws the first frame), and the old bar sat still through both (3% for 4.5 s, then 65% for
+// 7.4 s on the user's laptop). Nothing on the page's own clock can move while they run, so the bar, the gray and Mimo are
+// animations the browser runs by itself (transforms only), planned from how long this computer took last time
+// (localStorage hush.bootT: ms until the title, w when world.js was done, m when main.js began) and set right again at those
+// checkpoints. It aims for 92% when the boot should be done, then creeps: never full until it is. The tips take turns by CSS
+// alone. At DOMContentLoaded (the title is up) the bar fills, the gray goes, the logo's gray U turns white, and it fades out.
 (() => {
-  // (EXPECT keeps itself right: each boot remembers how many scripts the page really had, for the next one)
-  let EXPECT = 198; try { const n = +localStorage.getItem('hush.bootScripts'); if (n > 50 && n < 2000) EXPECT = n; } catch (e) { /* */ }
-  const BIG = { 'js/world.js': 260, 'js/main.js': 380 }, SAY = { 'js/world.js': 'Building the towns and regions…' };
-  const total = EXPECT - 2 + BIG['js/world.js'] + BIG['js/main.js'];
-  let done = 0, shown = -1;
-  const el = id => document.getElementById(id);
-  function show(p, say) {
-    p = Math.max(0, Math.min(100, Math.round(p)));
-    if (p !== shown && el('boot-fill')) { shown = p; el('boot-fill').style.transform = 'scaleX(' + p / 100 + ')'; el('boot-pct').textContent = p + '%'; }
-    if (say && el('boot-say')) el('boot-say').textContent = say;
+  const el = id => document.getElementById(id), now = () => performance.now();
+  let L = { ms: 17000, w: 8000, m: 9500 }, hid = document.hidden;      // (a first guess: about what a laptop takes)
+  try {
+    const o = JSON.parse(localStorage.getItem('hush.bootT') || 'null');
+    if (o && o.ms > 600 && o.ms < 180000 && o.w > 0 && o.w < o.m && o.m < o.ms) L = o;
+    localStorage.removeItem('hush.bootScripts');      // (the old bar's script count)
+  } catch (e) { /* (storage blocked) */ }
+  // the tips: a random one first; your own keys; your companion's name (from the newest save)
+  try {
+    const tips = [...document.querySelectorAll('#boot-tips p')], n = tips.length, k0 = Math.floor(Math.random() * n);
+    tips.forEach((p, i) => p.style.setProperty('--i', (i - k0 + n) % n));
+    const NAMES = { Space: 'Space', Tab: 'Tab', Enter: 'Enter', ShiftLeft: 'Shift', ShiftRight: 'Shift', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Equal: '=', Minus: '-', Escape: 'Esc', Backquote: '`' };
+    const keyName = c => NAMES[c] || String(c).replace(/^(Key|Digit|Numpad)/, '');
+    const K = JSON.parse(localStorage.getItem('lrpg.keys') || 'null'), map = K && K.map;
+    if (map) document.querySelectorAll('#boot-tips kbd[data-k]').forEach(b => { const c = map[b.dataset.k]; if (Array.isArray(c) && c[0]) b.textContent = keyName(c[0]); });
+    let best = 0, name = '';
+    for (let i = 1; i <= 3; i++) {
+      const s = localStorage.getItem('lrpg.slot.' + i); if (!s) continue;
+      const at = +((/"savedAt":(\d+)/.exec(s.slice(0, 80)) || [])[1] || 0), j = s.indexOf('"mimoName":"');
+      if (at > best && j >= 0) { const m = /^"mimoName":("(?:[^"\\]|\\.){1,40}")/.exec(s.slice(j, j + 100)); if (m) { best = at; name = JSON.parse(m[1]); } }
+    }
+    if (name) document.querySelectorAll('#boot .bt-name').forEach(b => { b.textContent = name; });
+  } catch (e) { /* (the tips keep their defaults) */ }
+  // the plan: the bar's share (0..1) at times from now, for the four things that move
+  const SHIFT = p => 'translateX(' + (p * 100).toFixed(2) + '%)';
+  const MOVE = [['boot-fill', p => 'scaleX(' + p.toFixed(4) + ')'], ['boot-fog', SHIFT], ['boot-mist', SHIFT], ['boot-run', SHIFT]];
+  let plan = null;
+  // where it is now. By the clock, from when the animation started: its own currentTime only moves on with the page's frames,
+  // so right after a long script (at DOMContentLoaded, just after main.js) it is seconds behind what's on the screen
+  function pos() {
+    if (!plan) return 0;
+    const a = plan.anims[0], st = a && a.startTime;
+    let t = now() - (st != null && st > 0 ? st : plan.t0); if (!(t >= 0)) t = 0;
+    const S = plan.seg;
+    for (let i = 1; i < S.length; i++) if (t <= S[i][1]) { const [p0, u0] = S[i - 1], [p1, u1] = S[i]; return p0 + (p1 - p0) * (t - u0) / Math.max(1, u1 - u0); }
+    return S[S.length - 1][0];
   }
-  const step = e => { const s = e.target; if (!s || s.tagName !== 'SCRIPT' || !s.src) return; const k = s.getAttribute('src'); done += BIG[k] || 1; show(Math.min(97, done / total * 100), SAY[k]); };
+  function go(seg, only) {
+    const dur = Math.max(1, seg[seg.length - 1][1]), anims = [];
+    for (const [id, tf] of MOVE) {
+      if (only && !only.includes(id)) continue;
+      const e = el(id); if (!e) continue;
+      e.style.transform = tf(seg[0][0]);      // (the resting value: nothing jumps while the old animation goes)
+      if (e.animate) try { anims.push(e.animate(seg.map(([p, t]) => ({ transform: tf(p), offset: t / dur })), { duration: dur, fill: 'forwards' })); } catch (er) { /* */ }
+    }
+    return anims;
+  }
+  function replan(seg) { const old = plan; plan = { seg, t0: now(), anims: go(seg) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); }
+  // from p, 92% when this boot should be done (in `left` ms), then slower and slower toward 98.5%
+  function aim(p, left) {
+    left = Math.max(500, left);
+    const k = [0.92, 0.95, 0.97, 0.985].map(v => Math.max(p, v));
+    replan([[p, 0], [k[0], left], [k[1], left * 2], [k[2], left * 3.2], [k[3], left * 6]]);
+  }
+  // a checkpoint: how this boot compares with the last one there, and what's left of it
+  const T = {};
+  function check(key) {
+    const t = now(); T[key] = t;
+    const e = L[key], ratio = Math.max(0.25, Math.min(5, t / Math.max(1, e)));
+    aim(Math.max(pos(), 0.92 * e / L.ms), (L.ms - e) * ratio);
+  }
+  aim(0, L.ms - now());
+  window.__boot = k => { if (k === 'm') check('m'); };       // (an inline script just before main.js calls it)
+  const say = s => { const b = el('boot-say'); if (b) b.textContent = s; };
+  const step = e => { const s = e.target; if (s && s.tagName === 'SCRIPT' && s.getAttribute('src') === 'js/world.js') { say('Building the towns and regions…'); check('w'); } };
   document.addEventListener('load', step, true); document.addEventListener('error', step, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hid = true; });
   document.addEventListener('DOMContentLoaded', () => {
     document.removeEventListener('load', step, true); document.removeEventListener('error', step, true);
-    show(100, 'Ready!');
-    try { localStorage.setItem('hush.bootScripts', String(document.querySelectorAll('script[src]').length)); } catch (e) { /* */ }
-    const b = el('boot'); if (b) { b.classList.add('out'); setTimeout(() => b.remove(), 400); }
+    const t = now(); delete window.__boot;
+    // this computer's times, for the next boot (leaning on this one; not when the window was hidden meanwhile)
+    if (!hid && T.w && T.m) try { const mix = (a, b) => Math.round(a * 0.35 + b * 0.65); localStorage.setItem('hush.bootT', JSON.stringify({ ms: mix(L.ms, t), w: mix(L.w, T.w), m: mix(L.m, T.m) })); } catch (e) { /* */ }
+    say('Ready!');
+    const b = el('boot'); if (!b) return;
+    const p = pos(), old = plan; plan = null;
+    go([[p, 0], [1, 300]], ['boot-fill', 'boot-run']); go([[p, 0], [1.3, 420]], ['boot-fog', 'boot-mist']);
+    if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
+    b.classList.add('done');
+    setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 400); }, 600);     // (after the U's pop and Mimo's hop)
   });
 })();
 </script>
@@ -1016,6 +1266,7 @@
 <script src="js/ves/ves_fest.js"></script>
 <script src="js/listener_text.js"></script><!-- (the listener: the neighbor on the plaza's bench; her words, then her bench, panel and chat) -->
 <script src="js/listener.js"></script>
+<script>window.__boot && __boot('m')</script><!-- (the boot screen: main.js starts here) -->
 <script src="js/main.js"></script>
 </body>
 </html>
