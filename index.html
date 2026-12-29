@@ -482,10 +482,155 @@
   #boot .bt-tips kbd { font: 700 11px "Segoe UI", sans-serif; border: 1.5px solid var(--ink); border-radius: 5px; padding: 0 4px; background: #fff; }
   @keyframes bt-tip { 0% { opacity: 0; transform: translateY(5px); } 1.4% { opacity: 1; transform: translateY(0); } 11% { opacity: 1; transform: translateY(0); } 12.5% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 0; } }
   @media (max-height: 560px) { #boot { --sh: 50vh; --road: 64px; } #boot .bt-bar { margin-top: 18px; } }
-  @media (prefers-reduced-motion: reduce) { #boot .bt-cloud, #boot .bt-sails > div, #boot .bt-mimo .bt-body, #boot .bt-mimo .bt-shadow, #boot .bt-bar::after { animation: none; } #boot .bt-tips p { animation: none; } #boot .bt-tips p:first-child { opacity: 1; }
-    #boot .bt-cloud.c1 { transform: translateX(58vw); } #boot .bt-cloud.c2 { transform: translateX(74vw); } #boot .bt-cloud.c3 { transform: translateX(88vw); } }     /* (the clouds rest apart) */
+  /* (No still version for «reduce motion» any more, 2026-12-29: the user's Windows has Animation effects off, so the browser
+     asked for one and the clouds, the tips and Mimo's hop never moved for them; nothing else in the game keeps still for it.) */
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.29.1", "built": "2026-12-29T07:04:57Z"};</script>
+<style id="boot-looks-css">
+  /* Three more boot screens to pick from (DESIGN 21.50; ?boot=a, c or d; the user, 2026-12-29: «take reference from like nintendo
+     for it… maybe build ACD and show me all three? do them in 2.5D»). Each is flat paper cutouts set out in depth with the
+     browser's own 3D, so the camera can turn and the layers slide past each other. What moves is still only transforms and
+     opacity: they keep moving while a long script holds the page. The logo, the words and the tips stay where they were. */
+  #boot[class*="v-"] .bt-bar { display: none; }
+  html[data-boot="a"], html[data-boot="a"] body { background: #f6ecd8; } html[data-boot="c"], html[data-boot="c"] body { background: #c99b62; } html[data-boot="d"], html[data-boot="d"] body { background: #1f1a48; }
+  html[data-boot] #boot > .bt-cloud, html[data-boot] #boot > .bt-scene, html[data-boot] #boot > .bt-sails, html[data-boot] #boot > .bt-road, html[data-boot] #boot-fog, html[data-boot] #boot-mist, html[data-boot] #boot-run, html[data-boot] #boot .bt-bar { visibility: hidden; }
+  #boot .lk-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+  /* A: Mimo in the corner. A clean paper page with paper bits turning slowly in the air; in the corner a little grass island
+     turns this way and that, and Mimo hops beside LOADING. The cards turn over into color as it loads. At the end the page
+     closes in a circle on Mimo. */
+  html[data-boot="a"] #boot, #boot.v-a { background: radial-gradient(130% 110% at 78% 88%, #fffaf0 0%, #f8eedb 48%, #eedfc2 100%); }
+  #boot.v-a .bt-txt { color: #6d5a86; }
+  #boot .va-bits { perspective: 900px; }
+  #boot .va-bit { position: absolute; width: var(--w); height: var(--w); animation: va-float var(--d) ease-in-out var(--dl) infinite alternate both; }
+  #boot .va-bit svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  @keyframes va-float { from { transform: translate3d(0, 0, var(--z)) rotate3d(.35, 1, .2, -50deg); } to { transform: translate3d(var(--dx), var(--dy), var(--z)) rotate3d(.35, 1, .2, 230deg); } }
+  #boot .va-stage { position: absolute; right: max(1vw, 4px); bottom: max(7vh, 34px); width: 620px; height: 330px; perspective: 1050px; perspective-origin: 50% 8%; pointer-events: none; }
+  #boot .va-turn { position: absolute; left: 50%; top: 66%; width: 0; height: 0; transform-style: preserve-3d; animation: va-orbit 11s ease-in-out infinite alternate; }
+  @keyframes va-orbit { from { transform: rotateX(-17deg) rotateY(-16deg); } to { transform: rotateX(-17deg) rotateY(16deg); } }
+  #boot .va-disc { position: absolute; left: -238px; top: -238px; width: 476px; height: 476px; border-radius: 50%; box-sizing: border-box; border: 3px solid var(--ink); }
+  #boot .va-disc.d1 { background: radial-gradient(circle, #b8e294 0 55%, #a6d683 56% 100%); transform: rotateX(90deg); }
+  #boot .va-disc.d2 { background: #9a6a45; transform: translateY(10px) rotateX(90deg); }
+  #boot .va-disc.d3 { background: #8a5c3c; transform: translateY(20px) rotateX(90deg); }
+  #boot .va-disc.d4 { background: #6e4730; transform: translateY(30px) rotateX(90deg); }
+  #boot .va-disc.d0 { border: 0; background: radial-gradient(closest-side, rgba(43,34,53,.2), rgba(43,34,53,0)); transform: translateY(58px) rotateX(90deg) scale(1.2); }
+  #boot .va-card { position: absolute; left: -29px; top: -76px; width: 58px; height: 76px; transform-style: preserve-3d; transform: rotateY(var(--a)) translateZ(170px); }
+  #boot .va-cs { position: absolute; left: 3px; top: 64px; width: 52px; height: 24px; border-radius: 50%; background: rgba(43,34,53,.2); transform: rotateX(90deg); animation: va-cs 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+  @keyframes va-cs { 0%, 55%, 100% { transform: rotateX(90deg) scale(1); opacity: 1; } 18% { transform: rotateX(90deg) scale(.7); opacity: .6; } }
+  #boot .va-bob { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; animation: va-bob 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+  @keyframes va-bob { 0%, 55%, 100% { transform: translateY(0); } 18% { transform: translateY(-18px); } 33% { transform: translateY(0) scale(1.07, .92); } 44% { transform: translateY(0) scale(.98, 1.02); } }
+  #boot .va-flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+  #boot .va-f, #boot .va-b { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  #boot .va-b { transform: rotateY(180deg); }
+  #boot .va-f svg, #boot .va-b svg, #boot .va-prop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot .va-prop { position: absolute; left: calc(var(--w) / -2); top: calc(-1 * var(--h)); width: var(--w); height: var(--h); transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))); }
+  #boot .va-mimo { position: absolute; left: -43px; top: -97px; width: 86px; height: 97px; transform-style: preserve-3d; transform: rotateY(60deg) translateZ(212px) rotateY(-50deg); }
+  #boot .va-ms { position: absolute; left: 15px; top: 84px; width: 56px; height: 26px; border-radius: 50%; background: rgba(43,34,53,.24); transform: rotateX(90deg); animation: va-ms .64s ease-in-out infinite; }
+  @keyframes va-ms { 0%, 100% { transform: rotateX(90deg) scale(1.05); opacity: 1; } 50% { transform: rotateX(90deg) scale(.6); opacity: .5; } }
+  #boot .va-hop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
+  #boot .va-hop svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleX(-1); }
+  #boot.v-a.done .va-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
+  #boot.v-a.done .va-bob { animation: va-jump .55s cubic-bezier(.3,.8,.4,1) 1 both; animation-delay: calc(var(--i) * .035s + .3s); }
+  @keyframes va-jump { 0% { transform: translateY(0); } 45% { transform: translateY(-34px) rotate(-6deg); } 100% { transform: translateY(0); } }
+  #boot.v-a.iris { transition: clip-path .5s cubic-bezier(.6, 0, .35, 1); }
+  #boot.v-a.shut { transition: clip-path .24s cubic-bezier(.55, 0, .85, .35); }
+  @media (max-width: 760px), (max-height: 520px) { #boot .va-stage { transform: scale(.7); transform-origin: 100% 100%; } }
+
+  /* C: on the way. A paper map on a table, tilted away. Mimo hops the way you've come (the dots are its steps), the places
+     you've been fold up out of the paper as it gets near, and where your save is gets a sign. Only places you've been are
+     on it: the rest of the paper is blank, like the full map. At the end the camera dives in. */
+  html[data-boot="c"] #boot { background: #c99b62; } #boot.v-c { background: none; }
+  #boot .vc-stage { perspective: 950px; perspective-origin: 50% 18%;
+    background: radial-gradient(110% 90% at 50% 40%, rgba(255,240,210,0) 40%, rgba(43,34,53,.28) 100%), repeating-linear-gradient(178deg, #c99b62 0 84px, #bd8d57 84px 88px, #c99b62 88px 176px); }
+  #boot .vc-tilt { position: absolute; left: 50%; top: 62%; width: 0; height: 0; transform-style: preserve-3d; transform: translateY(0) translateZ(-300px) rotateX(54deg); }
+  /* (the dive: toward you along the line of sight, and up as much as that brings Mimo down, so it zooms in on Mimo) */
+  #boot.v-c.dive .vc-tilt { transform: translateY(-27vh) translateZ(450px) rotateX(30deg); transition: transform .7s cubic-bezier(.5, 0, .3, 1); }
+  #boot .vc-pan { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+  #boot .vc-sheet { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-style: preserve-3d; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 18px 0 rgba(43,34,53,.3);
+    background: repeating-linear-gradient(0deg, rgba(140,100,50,.08) 0 2px, transparent 2px 150px), repeating-linear-gradient(90deg, rgba(140,100,50,.08) 0 2px, transparent 2px 150px), radial-gradient(120% 120% at 50% 50%, #f6ead0 55%, #ead9b4 100%); }
+  #boot .vc-ar, #boot .vc-rose { position: absolute; }
+  #boot .vc-hush, #boot .vc-cloud { position: absolute; left: 0; top: 0; }
+  #boot .vc-hush > div { animation: vc-drift 10s ease-in-out infinite alternate; }
+  @keyframes vc-drift { from { transform: translate(-7px, 3px); } to { transform: translate(7px, -3px); } }
+  #boot .vc-hush svg, #boot .vc-cloud svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+  #boot .vc-ar svg, #boot .vc-rose svg, #boot .vc-up > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot .vc-dot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; box-sizing: border-box; border-radius: 50%; background: #c2412f; border: 2.5px solid var(--ink); }
+  #boot .vc-lm { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+  #boot .vc-up { position: absolute; left: calc(var(--w) / -2); top: calc(-1 * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 100%; transform: rotateX(-60deg); }
+  #boot .vc-sails { position: absolute; } #boot .vc-sails > div { width: 100%; height: 100%; animation: bt-spin 7s linear infinite; } #boot .vc-sails svg { display: block; width: 100%; height: 100%; }
+  #boot .vc-mimo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+  #boot .vc-ms { position: absolute; left: -24px; top: -11px; width: 48px; height: 22px; border-radius: 50%; background: rgba(43,34,53,.26); animation: bt-shade .64s ease-in-out infinite; }
+  #boot .vc-mimo .vc-up { --w: 64px; --h: 72px; }
+  #boot .vc-face { position: absolute; inset: 0; will-change: transform; }
+  #boot .vc-hop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
+  #boot .vc-hop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot.v-c.done .vc-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
+  #boot .vc-board { position: absolute; left: 0; right: 0; top: 0; padding: 8px 14px 9px; box-sizing: border-box; text-align: center; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 5px 0 rgba(43,34,53,.25);
+    color: var(--ink); font: 700 15px "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; line-height: 1.15; }
+  #boot .vc-board b { display: block; font: 900 34px Bahnschrift, "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; }
+  #boot .vc-board i { display: block; font-style: normal; font-weight: 700; color: #6d5a86; }
+  #boot .vc-board s { display: block; text-decoration: none; font-weight: 600; font-size: 13px; opacity: .8; }
+  #boot .vc-post { position: absolute; bottom: 0; width: 9px; height: 46%; box-sizing: border-box; background: #a8744e; border: 2.5px solid var(--ink); border-bottom: 0; } #boot .vc-post.l { left: 22%; } #boot .vc-post.r { right: 22%; }
+  #boot .vc-ticket { margin: 16px 0 0 8px; align-self: flex-start; max-width: min(420px, calc(100vw - 2 * clamp(26px, 6vw, 96px))); box-sizing: border-box; padding: 7px 16px 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
+    box-shadow: 0 4px 0 rgba(43,34,53,.22); color: var(--ink); font: 600 14px "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; }
+  #boot .vc-ticket small { display: block; margin-bottom: 1px; font: 800 12px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+  #boot .vc-ticket b { font: 900 24px Bahnschrift, "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; margin-right: 8px; }
+  #boot .vc-ticket i { font-style: normal; font-weight: 700; color: #6d5a86; margin-right: 8px; }
+  #boot .vc-ticket s { text-decoration: none; opacity: .8; }
+  #boot.v-c .bt-txt { color: var(--ink); text-shadow: 0 0 3px var(--paper), 0 0 7px var(--paper), 0 0 12px var(--paper); }
+
+  /* D: Mimo's nap. Mimo naps on a cushion on a hill at night; the hills are layers far apart, and the camera drifts a little.
+     As it loads, the night lifts: the stars and the fireflies fade, the moon goes down, the sun comes up. When it's ready,
+     morning: Mimo wakes with a «!» and hops off. */
+  html[data-boot="d"] #boot { background: #1f1a48; } #boot.v-d { background: #8fcdef; --s: max(calc(112vw / 1600), calc(100vh / 560)); }
+  #boot .vd-stage { perspective: 1000px; perspective-origin: 50% 50%; }
+  #boot .vd-sway { position: absolute; inset: 0; transform-style: preserve-3d; animation: vd-sway 14s ease-in-out infinite alternate; }
+  @keyframes vd-sway { from { transform: rotateY(-2.4deg) translateX(-18px); } to { transform: rotateY(2.4deg) translateX(18px); } }
+  #boot .vd-cam { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  #boot .vd-l { position: absolute; left: -6%; right: -6%; top: 0; bottom: 0; transform-origin: 50% 50%; }
+  #boot .vd-l > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #boot .vd-sky { transform: translateZ(-900px) scale(1.9); background: linear-gradient(#78c1ec 0%, #a7d8f1 42%, #ffe3b4 80%, #ffc794 100%); }
+  #boot .vd-sunl { transform: translateZ(-700px) scale(1.7); }
+  #boot .vd-sun { position: absolute; left: 47%; bottom: 35%; width: 170px; height: 170px; margin-left: -85px; will-change: transform; }
+  #boot .vd-sun > div { position: absolute; inset: 0; animation: bt-spin 30s linear infinite; } #boot .vd-sun svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #boot .vd-h3 { transform: translateZ(-480px) scale(1.48); }
+  #boot .vd-h2 { transform: translateZ(-240px) scale(1.24); }
+  #boot .vd-h1 { transform: translateZ(0); }
+  #boot .vd-fr { transform: translateZ(150px) scale(.85); }
+  #boot .vd-g { position: absolute; bottom: -4px; width: max(250px, 25vw); height: max(141px, 14.1vw); } #boot .vd-g.l { left: 3.6%; } #boot .vd-g.r { right: 3.6%; }
+  #boot .vd-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #boot .vd-bed { position: absolute; left: 63%; bottom: calc(80 * var(--s)); width: 320px; height: 200px; margin-left: -160px; }
+  #boot .vd-bed > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #boot .vd-mimo { position: absolute; left: 104px; top: 36px; width: 112px; height: 72px; transform-origin: 50% 100%; }
+  #boot .vd-sleep { position: absolute; inset: 0; transform-origin: 50% 100%; animation: vd-breathe 2.8s ease-in-out infinite; }
+  @keyframes vd-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.07); } }
+  #boot .vd-sleep svg, #boot .vd-awake svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot .vd-awake { position: absolute; left: 20px; top: -22px; width: 72px; height: 81px; opacity: 0; transform-origin: 50% 100%; }
+  #boot .vd-bang { position: absolute; left: 58px; top: -70px; width: 34px; height: 44px; opacity: 0; transform: scale(0); transform-origin: 50% 100%; }
+  #boot .vd-bang svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #boot .vd-zs { position: absolute; left: 86px; top: 4px; width: 0; height: 0; }
+  #boot .vd-zs b { position: absolute; left: 0; top: -30px; font: 900 30px Bahnschrift, "Segoe UI", sans-serif; color: var(--paper); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; opacity: 0; animation: vd-z 3.6s ease-out infinite; }
+  #boot .vd-zs b:nth-child(2) { animation-delay: 1.2s; font-size: 24px; } #boot .vd-zs b:nth-child(3) { animation-delay: 2.4s; font-size: 38px; }
+  @keyframes vd-z { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(-14deg); } 16% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; transform: translate(58px, -110px) scale(1.15) rotate(10deg); } }
+  #boot .vd-tint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#15113a, #2b2266 58%, #46337a); mix-blend-mode: multiply; will-change: opacity; }
+  #boot .vd-night { position: absolute; inset: 0; pointer-events: none; overflow: hidden; will-change: opacity; }
+  #boot .vd-star { position: absolute; width: var(--w); height: var(--w); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); animation: vd-tw var(--d) ease-in-out var(--dl) infinite; }
+  #boot .vd-star svg, #boot .vd-moon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  @keyframes vd-tw { 0%, 100% { opacity: .3; transform: scale(.65); } 50% { opacity: 1; transform: scale(1); } }
+  #boot .vd-moon { position: absolute; right: 6%; top: 9%; width: 92px; height: 92px; will-change: transform; }
+  #boot .vd-fly { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 3px, rgba(255,232,120,.8) 4px, rgba(255,214,90,0) 13px);
+    animation: vd-fly var(--d) ease-in-out var(--dl) infinite alternate, vd-blink 2.4s ease-in-out var(--dl2) infinite; }
+  @keyframes vd-fly { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+  @keyframes vd-blink { 0%, 100% { opacity: .2; } 45%, 60% { opacity: 1; } }
+  #boot.v-d .bt-txt { color: var(--paper); text-shadow: 0 0 4px var(--ink), 0 2px 0 var(--ink); }
+  #boot.v-d.done .vd-zs { opacity: 0; transition: opacity .2s; }
+  #boot.v-d.wake .vd-sleep { opacity: 0; transition: opacity .1s; }
+  #boot.v-d.wake .vd-awake { opacity: 1; animation: bt-yay .62s cubic-bezier(.3,.8,.4,1) 1 forwards; }
+  #boot.v-d.wake .vd-bang { animation: vd-bang .5s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes vd-bang { 0% { opacity: 0; transform: scale(0) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.25) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  #boot.v-d.leap .vd-mimo { transform: translate(-30px, -84px) scale(1.9); opacity: 0; transition: transform .5s cubic-bezier(.4, 0, .6, 1), opacity .3s .2s; }
+</style>
+<script>try { const v = new URLSearchParams(location.search).get('boot'); if (/^[acd]$/.test(v || '')) document.documentElement.dataset.boot = v; } catch (e) { /* (the paper Alba) */ }</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.29.2", "built": "2026-12-29T11:34:30Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -645,8 +790,14 @@
 // (localStorage hush.bootT: ms until the title, w when world.js was done, m when main.js began) and set right again at those
 // checkpoints. It aims for 92% when the boot should be done, then creeps: never full until it is. The tips take turns by CSS
 // alone. At DOMContentLoaded (the title is up) the bar fills, the gray goes, the logo's gray U turns white, and it fades out.
+// Three more looks to pick from (DESIGN 21.50, ?boot=a, c or d; the user: «take reference from like nintendo… maybe build ACD
+// and show me all three? do them in 2.5D»), built here before the first script loads: A Mimo in the corner, C on the way,
+// D Mimo's nap. They share the plan. What follows the bar's share p (0..1) in a straight line is MOVE; what follows it along a
+// path is PATHS (keyframes at the plan's corners and at the path's own, so the browser's straight lines between them are the
+// path); what happens once, as p passes a mark, is EV (an animation that waits on its first keyframe till then, set again at
+// each checkpoint unless it has begun). If a look fails to build, the paper Alba stays.
 (() => {
-  const el = id => document.getElementById(id), now = () => performance.now();
+  const el = id => document.getElementById(id), now = () => performance.now(), B = el('boot');
   let L = { ms: 17000, w: 8000, m: 9500 }, hid = document.hidden;      // (a first guess: about what a laptop takes)
   try {
     const o = JSON.parse(localStorage.getItem('hush.bootT') || 'null');
@@ -669,9 +820,379 @@
     }
     if (name) document.querySelectorAll('#boot .bt-name').forEach(b => { b.textContent = name; });
   } catch (e) { /* (the tips keep their defaults) */ }
-  // the plan: the bar's share (0..1) at times from now, for the four things that move
-  const SHIFT = p => 'translateX(' + (p * 100).toFixed(2) + '%)';
-  const MOVE = [['boot-fill', p => 'scaleX(' + p.toFixed(4) + ')'], ['boot-fog', SHIFT], ['boot-mist', SHIFT], ['boot-run', SHIFT]];
+
+  // ---------------------------------------------------------------- drawing (the game's one rule: flat paper, one ink line)
+  const INK = '#2b2235', r1 = x => String(Math.round(x * 10) / 10);
+  const G = (s, w) => '<g stroke="' + INK + '" stroke-width="' + (w || 3) + '" stroke-linejoin="round">' + s + '</g>';
+  const SVG = (vb, s, a) => '<svg viewBox="' + vb + '" aria-hidden="true"' + (a ? ' ' + a : '') + '>' + s + '</svg>';
+  const SHADE = d => '<path fill="' + INK + '" opacity=".13" transform="translate(0 7)" d="' + d + '"/>';     // (a soft paper shadow under a layer)
+  const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  // a closed paper blob around (cx, cy): n points, each off the ellipse by up to j, smoothed (Catmull-Rom)
+  function blob(cx, cy, rx, ry, R, n, j) {
+    const P = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 1 - j + R() * j * 2; P.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
+    let d = 'M' + r1(P[0][0]) + ' ' + r1(P[0][1]);
+    for (let i = 0; i < n; i++) {
+      const p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      d += 'C' + r1(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + r1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + r1(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + r1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + r1(p2[0]) + ' ' + r1(p2[1]);
+    }
+    return d + 'Z';
+  }
+  const tree = (x, y, r) => G('<rect x="' + r1(x - r * .14) + '" y="' + r1(y - r * .3) + '" width="' + r1(r * .28) + '" height="' + r1(r * .9) + '" rx="2" fill="#8a5a3c"/><circle cx="' + x + '" cy="' + r1(y - r * .8) + '" r="' + r + '" fill="#5aae52"/>', 2.5) +
+    '<circle cx="' + r1(x - r * .3) + '" cy="' + r1(y - r * 1.05) + '" r="' + r1(r * .42) + '" fill="#79c45f"/>';
+  const MIMO = (() => { const s = B && B.querySelector('#boot-run svg'); return s ? s.outerHTML : ''; })();     // (the paper Alba's own Mimo)
+  const MOVE = [], PATHS = [], EV = [];
+  let OUT = null, LOOK = '';
+  // a look's nodes go in under the logo's column (each marked .lk); undress takes the paper Alba away once the look is built
+  function dress(html) {
+    const col = B.querySelector('.bt-col'), t = document.createElement('div');
+    t.innerHTML = html;
+    [...t.children].forEach(n => { n.classList.add('lk'); B.insertBefore(n, col); });
+  }
+  const undress = () => B.querySelectorAll(':scope > .bt-cloud, :scope > .bt-scene, :scope > .bt-sails, :scope > .bt-road, #boot-fog, #boot-mist, #boot-run').forEach(n => n.remove());
+
+  // ---------------------------------------------------------------- A: Mimo in the corner
+  function lookA() {
+    const R = rng(11), COL = ['#df4d3b', '#e7b23c', '#3ea862', '#3d79d6', '#8b5bd0', '#f08a3e', '#2aa198'];
+    const card = (ch, fill, txt, ink) => SVG('0 0 58 76', '<rect x="2.5" y="9" width="53" height="65" rx="10" fill="' + INK + '" opacity=".16"/><rect x="2.5" y="2.5" width="53" height="65" rx="10" fill="' + fill + '" stroke="' + INK + '" stroke-width="3"/>' +
+      '<text x="29" y="51" text-anchor="middle" font-family="Bahnschrift, Segoe UI, sans-serif" font-weight="900" font-size="44" fill="' + txt + '"' + (ink ? ' stroke="' + INK + '" stroke-width="7" stroke-linejoin="round" paint-order="stroke"' : '') + '>' + ch + '</text>');
+    // paper bits in the air, near and far
+    const SH = [c => '<circle cx="20" cy="20" r="16" fill="' + c + '"/>', c => '<polygon points="20,3 37,34 3,34" fill="' + c + '"/>', c => '<rect x="5" y="5" width="30" height="30" rx="6" fill="' + c + '"/>',
+      c => '<path d="M20 2 L25 14 L38 15 L28 23 L31 36 L20 29 L9 36 L12 23 L2 15 L15 14 Z" fill="' + c + '"/>'];
+    let bits = '';
+    [[7, 60], [15, 86], [29, 66], [45, 12], [53, 48], [62, 6], [71, 33], [84, 16], [94, 42], [40, 88], [22, 38], [97, 8], [58, 74]].forEach(([x, y], i) => {
+      bits += '<i class="va-bit" style="left:' + x + '%;top:' + y + '%;--w:' + (22 + R() * 26 | 0) + 'px;--z:' + -(60 + R() * 560 | 0) + 'px;--dx:' + (R() * 70 - 35 | 0) + 'px;--dy:' + (-24 - R() * 56 | 0) + 'px;--d:' + (9 + R() * 9).toFixed(1) + 's;--dl:' + (-R() * 14).toFixed(1) + 's">' +
+        SVG('0 0 40 40', G(SH[i % 4](COL[(i * 3) % 7]))) + '</i>';
+    });
+    // the island: grass on a slab of earth, LOADING round its front, Mimo at the end, a few tufts and flowers behind
+    const tuft = SVG('0 0 40 30', '<path d="M3 30 Q6 15 1 4 Q12 13 14 30 Z M13 30 Q15 8 20 0 Q25 10 25 30 Z M24 30 Q28 12 39 6 Q33 18 35 30 Z" fill="#6fbf5a" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>');
+    const flower = SVG('0 0 30 46', '<path d="M15 46 L15 16" stroke="' + INK + '" stroke-width="3"/>' + G('<circle cx="15" cy="7" r="6" fill="#ff9b88"/><circle cx="8" cy="14" r="6" fill="#ff9b88"/><circle cx="22" cy="14" r="6" fill="#ff9b88"/><circle cx="15" cy="13" r="4.5" fill="#ffd23f"/>', 2.5));
+    const props = [[128, 168, tuft, 40, 30], [152, 118, flower, 30, 46], [186, 182, tuft, 40, 30], [212, 136, flower, 30, 46], [236, 178, tuft, 40, 30], [104, 206, tuft, 40, 30], [-118, 196, flower, 30, 46]]
+      .map(([a, r, s, w, h]) => '<div class="va-prop" style="--a:' + a + 'deg;--r:' + r + 'px;--w:' + w + 'px;--h:' + h + 'px">' + s + '</div>').join('');
+    let cards = '';
+    [...'LOADING'].forEach((ch, i) => {
+      cards += '<div class="va-card" style="--i:' + i + ';--a:' + (-60 + i * 17) + 'deg"><i class="va-cs"></i><div class="va-bob"><div class="va-flip"><div class="va-f">' + card(ch, '#f3ead8', '#c8b898', false) +
+        '</div><div class="va-b">' + card(ch, COL[i], '#fffaf0', true) + '</div></div></div></div>';
+    });
+    dress('<div class="lk-stage va-bits">' + bits + '</div><div class="va-stage"><div class="va-turn"><div class="va-disc d0"></div><div class="va-disc d4"></div><div class="va-disc d3"></div><div class="va-disc d2"></div><div class="va-disc d1"></div>' +
+      props + cards + '<div class="va-mimo"><i class="va-ms"></i><div class="va-hop">' + MIMO + '</div></div></div></div>');
+    // a card turns over into its color as the share passes it; the last one waits for the end
+    const flips = [...B.querySelectorAll('.va-flip')], n = flips.length;
+    flips.forEach((e, i) => EV.push({ e, at: i < n - 1 ? 0.9 * (i + 1) / (n - 0.6) : 0.9995, ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)',
+      kf: [{ transform: 'translateY(0) rotateY(0deg)' }, { transform: 'translateY(-30px) rotateY(110deg)', offset: 0.45 }, { transform: 'translateY(0) rotateY(180deg)' }] }));
+    // the end: the cards jump, Mimo cheers, and the page closes in a circle on Mimo (the title is behind it)
+    OUT = () => {
+      setTimeout(() => {
+        const m = B.querySelector('.va-hop'), r = m && m.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const x = r && r.width ? r.left + r.width / 2 : W * .85, y = r && r.height ? r.top + r.height * .5 : H * .8, at = 'px at ' + Math.round(x) + 'px ' + Math.round(y) + 'px)';
+        B.style.clipPath = 'circle(' + Math.round(Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 20) + at;
+        void B.offsetWidth;
+        B.classList.add('iris'); B.style.clipPath = 'circle(88' + at;
+        setTimeout(() => { B.classList.add('shut'); B.style.clipPath = 'circle(0' + at; }, 660);
+      }, 480);
+      return 1450;
+    };
+  }
+
+  // ---------------------------------------------------------------- C: on the way
+  function lookC() {
+    const q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })(), qLang = q && q.get('lang');
+    // the newest save (in the language asked for, if one is). This look needs its places, so it reads that one whole
+    let D = null;
+    try {
+      let best = -1, raw = null;
+      for (let i = 1; i <= 3; i++) {
+        const s = localStorage.getItem('lrpg.slot.' + i); if (!s) continue;
+        if (qLang && s.indexOf('"lang":"' + qLang + '"') < 0) continue;
+        const at = +((/"savedAt":(\d+)/.exec(s.slice(0, 80)) || [])[1] || 0);
+        if (at > best) { best = at; raw = s; }
+      }
+      if (raw && !(q && q.get('new'))) D = JSON.parse(raw);
+    } catch (e) { D = null; }
+    const st = (D && D.state) || {}, fl = st.flags || {}, lang = st.lang || qLang || 'es', roman = (st.script || (q && q.get('script'))) === 'roman';
+    const seen = new Set(st.wmap && Array.isArray(st.wmap.a) ? st.wmap.a : []), has = (...a) => a.some(x => seen.has(x)), any = (...k) => k.some(x => !!fl[x]);
+    // the places, in the story's order: id, where (the world's x, z), its pop-up, its spot on the roads below, been there?
+    // (what counts is what the full map counts: the areas you've stood in, or for an older save what its flags say)
+    const SP = [
+      ['station', -6, 64, 'stn', { P: 0 }, () => true],
+      ['forest', -3, 10, 'trees', { P: 7 }, () => true],
+      ['alba', -10, -150, 'bell', { P: 21, E: 0, W: 0 }, () => has('alba', 'road') || any('guide', 'escorted', 'rosa', 'z_exit')],
+      ['field', 58, -172, 'hay', {}, () => has('field') || any('rep_field', 'boss', 'ch1') || (st.cleared || []).length > 0 || (fl.lessons || 0) >= 2],
+      ['hills', 112, -152, 'windmill', { E: 4 }, () => has('hills') || any('farmerSeen', 'boulder', 'molinar', 'ciro')],
+      ['molinar', 215, -150, 'mill', { E: 9 }, () => has('molinar') || any('molinar', 'ciro', 'millFree')],
+      ['reeds', -92, -148, 'reeds', { W: 3 }, () => has('reeds', 'remanso') || any('remanso', 'marina', 'askedMarina')],
+      ['remanso', -147, -152, 'huts', { W: 8 }, () => has('remanso') || any('remanso', 'marina', 'askedMarina')],
+      ['lake', -236, -160, 'lighthouse', {}, () => has('lake', 'isle') || any('isleLanded', 'lakeFree', 'bartolo')],
+      ['minecamp', 86, -262, 'mine', {}, () => has('minecamp', 'quarryroad') || any('quarry', 'camp', 'mineOpen', 'caveFree')],
+      ['gardens', 198, -71, 'greenhouse', {}, () => has('gardens', 'gardenroad') || any('gardens', 'gardenGate', 'gardensFree')],
+      ['escarcha', 205, -258, 'peaks', {}, () => has('escarcha', 'frostpass', 'icetower') || any('peaks', 'peaksFree', 'tobias')],
+      ['portbrisa', -201, -82, 'ship', {}, () => has('portbrisa', 'brisaroad', 'seafort') || any('port', 'portGate', 'portRoad', 'portFree')],
+      ['graymarsh', -14, -334, 'lantern', {}, () => has('graymarsh', 'candil', 'marshroad', 'chapel') || any('marsh', 'candil', 'marshFree')],
+      ['oldtower', 14, -405, 'tower', {}, () => has('oldtower') || any('towerLost', 'towerHealed', 'oldDoor', 'marshFree')],
+      ['ruins', 146, 18, 'columns', {}, () => has('ruins', 'ruinscamp', 'ruinscove', 'ruinsold', 'ruinscourt') || any('ruins', 'ruinsFree')],
+    ];
+    // the roads the first places sit on (world.js's L.path, L.eastRoad, L.westRoad, rounded): the forest path, east, west
+    const ROAD = {
+      P: [[-6, 64], [0, 58], [3, 50], [6, 42], [3, 34], [-3, 26], [-6, 18], [-3, 10], [3, 3], [5, -5], [1, -14], [-5, -22], [-8, -30], [-9, -40], [-6, -50], [0, -59], [5, -68], [6, -78], [2, -88], [-4, -97], [-9, -106], [-10, -150]],
+      E: [[-10, -150], [34, -150], [60, -147], [88, -151], [112, -152], [134, -149], [150, -150], [166, -150], [173, -150], [215, -150]],
+      W: [[-10, -150], [-53, -150], [-72, -152], [-92, -148], [-110, -150], [-118, -150], [-126, -150], [-138, -150], [-147, -152]],
+    };
+    // the names (worldmap.js's, from CJK.md's tables): English, zh, ja, the zh name's meaning, the ja name in rōmaji (CJK.roman), the ja meaning
+    const NM = {
+      station: ['The End of the Line', '[终点站|zhōng diǎn zhàn]', '[終点|しゅうてん]', '', 'Shūten'],
+      forest: ['The Quiet Forest', '[安静|ān jìng] [的|de] [森林|sēn lín]', '[静|しず]か な [森|もり]', '', 'Shizuka na mori'],
+      alba: ['Alba', '[阿尔巴|Ā ěr bā]', 'アルバ', '', 'Aruba'],
+      field: ['The East Field', '[东边|dōng biān] [的|de] [田野|tián yě]', '[東|ひがし] の [野原|のはら]', '', 'Higashi no nohara'],
+      hills: ['The Windmill Hills', '[风车|fēng chē] [山坡|shān pō]', '[風車|ふうしゃ] の [丘|おか]', '', 'Fūsha no oka'],
+      molinar: ['Molinar', '[磨坊镇|Mò fáng zhèn]', 'モリナール', 'Mill Town', 'Morināru'],
+      reeds: ['The Reed Meadows', '[芦苇|lú wěi] [草地|cǎo dì]', '[葦原|あしはら]', '', 'Ashihara'],
+      remanso: ['Remanso', '[静水村|Jìng shuǐ cūn]', 'レマンソ', 'Still Water Village', 'Remanso'],
+      lake: ['The Mirror Lake', '[镜湖|Jìng hú]', '[鏡湖|かがみこ]', '', 'Kagamiko'],
+      minecamp: ['The Quarry Caves', '[采石场|cǎi shí chǎng] [洞穴|dòng xué]', '[採石場|さいせきじょう] の [洞窟|どうくつ]', '', 'Saisekijō no dōkutsu'],
+      gardens: ['The Bloom Gardens', '[花园谷|Huā yuán gǔ]', '[花園|はなぞの]', 'Garden Valley', 'Hanazono', 'Flower Garden'],
+      escarcha: ['The Frost Peaks', '[霜峰|Shuāng fēng]', '[霜|しも] の [峰|みね]', '', 'Shimo no mine'],
+      portbrisa: ['Port Brisa', '[微风港|Wēi fēng gǎng]', 'ブリサ [港|こう]', 'Breeze Harbor', 'Burisa kō'],
+      graymarsh: ['The Gray Marsh', '[灰色|huī sè] [沼泽|zhǎo zé]', '[灰色|はいいろ] の [沼|ぬま]', '', 'Haiiro no numa'],
+      oldtower: ['The Old Tower', '[古塔|gǔ tǎ]', '[古|ふる]い [塔|とう]', '', 'Furui tō'],
+      ruins: ['The Sunken Ruins', '[沉没|chén mò] [的|de] [遗迹|yí jì]', '[沈|しず]んだ [遺跡|いせき]', '', 'Shizunda iseki'],
+      vespera: ['Vespera', '[晚霞镇|Wǎn xiá zhèn]', 'ベスペラ', 'Sunset Glow Town', 'Besupera'],
+      meridiana: ['Meridiana', '[正午城|Zhèng wǔ chéng]', 'メリディアナ', 'Noon City', 'Meridiana'],
+    };
+    const NOTE = /\[([^\]|]+)\|([^\]]+)\]/g;
+    // a name as you'd read it in this version: [big, its reading (or ''), its English]
+    function nameOf(n) {
+      const [en, zh, ja, zm, jr, jm] = n;
+      if (lang === 'zh' && zh) { const ch = zh.replace(NOTE, '$1').replace(/\s+/g, ''), py = zh.replace(NOTE, '$2'), e = en + (zm ? ' · “' + zm + '”' : ''); return roman ? [py, '', e] : [ch, py, e]; }
+      if (lang === 'ja' && ja) { const ch = ja.replace(NOTE, '$1').replace(/\s+/g, ''), kn = ja.replace(NOTE, '$2').replace(/\s+/g, ''), e = en + (jm ? ' · “' + jm + '”' : ''); return roman ? [jr, '', e] : [ch, kn !== ch ? kn : jr, e]; }
+      return [en, '', ''];
+    }
+    // where you've been, and where your save is (the place nearest to you; the train towns wait at the station)
+    const went = D ? SP.filter(s => s[5]()) : SP.slice(0, 2);
+    let dest = SP[2], via = '';      // (no save yet: on the way to Alba)
+    if (D) {
+      const y = D.you || {}; let bd = Infinity;
+      for (const s of went) { const d = Math.hypot(s[1] - (+y.x || 0), s[2] - (+y.z || 0)); if (d < bd) { bd = d; dest = s; } }
+      if (st.ves && st.ves.inVes) { dest = SP[0]; via = 'vespera'; } else if (st.ch5 && st.ch5.inCity) { dest = SP[0]; via = 'meridiana'; }
+    }
+    // the trail: the places you've been in the story's order, up to where you are now (the rest you've been to since are
+    // on the map from the start, without the trail); from a train town, all of them and back to the station
+    const k0 = via ? -1 : went.indexOf(dest), route = k0 >= 0 ? went.slice(0, k0 + 1) : went.slice(), known = k0 >= 0 ? went.slice(k0 + 1) : [];
+    if (route[route.length - 1] !== dest) route.push(dest);
+    // the trail on the sheet (px): along the roads where both ends are on one, a gentle curve where they aren't. Mimo gets to
+    // the end of it at Q, when the boot should be done (and waits there if it isn't)
+    const Q = 0.92, toQ = p => Math.min(1, p / Q);
+    const K = 3, X = x => (x + 490) * K, Y = z => (z + 460) * K, W = 790 * K, H = 560 * K, T = [], stopAt = [];
+    const put = (a) => { const b = T[T.length - 1]; if (!b || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5) T.push(a); };
+    route.forEach((s, i) => {
+      if (i) {
+        const a = route[i - 1], k = Object.keys(a[4]).find(k => k in s[4]);
+        if (k) { const i0 = a[4][k], i1 = s[4][k], d = i1 >= i0 ? 1 : -1; for (let j = i0 + d; d > 0 ? j <= i1 : j >= i1; j += d) put([X(ROAD[k][j][0]), Y(ROAD[k][j][1])]); }
+        else {
+          const ax = X(a[1]), ay = Y(a[2]), bx = X(s[1]), by = Y(s[2]), len = Math.hypot(bx - ax, by - ay) || 1, bend = (i % 2 ? 1 : -1) * 0.16 * len;
+          const cx = (ax + bx) / 2 - (by - ay) / len * bend, cy = (ay + by) / 2 + (bx - ax) / len * bend, n = Math.max(4, Math.ceil(len / 40));
+          for (let j = 1; j <= n; j++) { const t = j / n, u = 1 - t; put([u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by]); }
+        }
+      } else put([X(s[1]), Y(s[2])]);
+      stopAt.push(T.length - 1);
+    });
+    if (T.length < 2) T.push([T[0][0] + 1, T[0][1]]);
+    const C = [0]; for (let i = 1; i < T.length; i++) C.push(C[i - 1] + Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]));
+    const LT = C[C.length - 1] || 1, frac = i => C[i] / LT;
+    const seg = p => { const s = Math.max(0, Math.min(1, p)) * LT; let lo = 1, hi = C.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (C[m] < s) lo = m + 1; else hi = m; } return [lo, s]; };
+    const at = p => { const [i, s] = seg(p), k = (s - C[i - 1]) / Math.max(1e-6, C[i] - C[i - 1]); return [T[i - 1][0] + (T[i][0] - T[i - 1][0]) * k, T[i - 1][1] + (T[i][1] - T[i - 1][1]) * k]; };
+    // which way Mimo faces on each bit of it (it turns on a clear left or right only)
+    const face = [1]; for (let i = 1, f = 1; i < T.length; i++) { const dx = T[i][0] - T[i - 1][0], dy = T[i][1] - T[i - 1][1]; if (Math.abs(dx) > Math.abs(dy) * 0.35) f = dx >= 0 ? 1 : -1; face.push(f); }
+    const faceAt = p => face[seg(p)[0]];
+    const turns = []; for (let i = 2; i < face.length; i++) if (face[i] !== face[i - 1]) turns.push(frac(i - 1));
+    // the camera: Mimo's way, smoothed, kept off the sheet's edges
+    const NC = 240, sw = Math.min(0.08, 420 / LT), CAM = [];
+    for (let i = 0; i <= NC; i++) { let sx = 0, sy = 0; for (let k = -4; k <= 4; k++) { const [x, y] = at(i / NC + k * sw / 4); sx += x; sy += y; } CAM.push([Math.max(400, Math.min(W - 400, sx / 9)), Math.max(340, Math.min(H - 220, sy / 9))]); }
+    const camAt = p => { const u = Math.max(0, Math.min(1, p)) * NC, i = Math.min(NC - 1, Math.floor(u)), k = u - i; return [CAM[i][0] + (CAM[i + 1][0] - CAM[i][0]) * k, CAM[i][1] + (CAM[i + 1][1] - CAM[i][1]) * k]; };
+    // the drawings: what each place looks like flat on the paper, and what folds up out of it
+    const blobP = (rx, ry, fill, R, w, n, j, dx, dy) => '<path d="' + blob(dx || 0, dy || 0, rx, ry, R, n || 10, j == null ? 0.16 : j) + '" fill="' + fill + '"' + (w ? ' stroke="' + INK + '" stroke-width="' + w + '" stroke-linejoin="round"' : '') + '/>';
+    const scatter = (R, n, rx, ry, f) => { let s = ''; for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()); s += f(Math.cos(a) * d * rx, Math.sin(a) * d * ry, i); } return s; };
+    function flat(k, R) {
+      const M = (rx, ry) => blobP(rx, ry, '#d4e9ad', R, 0, 12, 0.14);      // (the meadow under every place you've been)
+      const roof = (x, y, c) => '<rect x="' + r1(x - 9) + '" y="' + r1(y - 7) + '" width="18" height="14" rx="2" fill="' + c + '" stroke="' + INK + '" stroke-width="2"/>';
+      switch (k) {
+        case 'stn': return [80, M(96, 72) + '<path d="M-110 22 H110 M-110 34 H110" stroke="#5c5266" stroke-width="3" fill="none"/>' + G('<rect x="-56" y="-14" width="112" height="26" rx="4" fill="#d8cfbb"/>', 2.5)];
+        case 'trees': return [190, M(170, 250) + scatter(R, 26, 150, 220, (x, y, i) => '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(15 + R() * 12) + '" fill="' + ['#4f9f55', '#5aae52', '#3f9a5c'][i % 3] + '" stroke="' + INK + '" stroke-width="2.5"/>')];
+        case 'bell': case 'mill': { const c = k === 'bell' ? ['#c9553f', '#2aa198', '#e7b23c', '#8b5bd0'] : ['#c9643f', '#d27445', '#e08a4a', '#3f6fb5'];
+          return [130, M(150, 130) + blobP(110, 92, '#efe2c8', R, 3, 11, 0.12) + scatter(R, 9, 76, 60, (x, y, i) => roof(x, y, c[i % 4]))]; }
+        case 'hay': return [90, M(104, 84) + '<g transform="rotate(-8)">' + G('<rect x="-74" y="-46" width="148" height="92" rx="10" fill="#e9d784"/>') + '<path d="M-60 -26 H60 M-60 -8 H60 M-60 10 H60 M-60 28 H60" stroke="#c9a94a" stroke-width="3" fill="none"/></g>'];
+        case 'windmill': return [100, M(124, 92) + scatter(R, 5, 70, 46, (x, y) => '<ellipse cx="' + r1(x) + '" cy="' + r1(y) + '" rx="' + r1(28 + R() * 16) + '" ry="' + r1(16 + R() * 8) + '" fill="#a8d88a" stroke="' + INK + '" stroke-width="2.5"/>')];
+        case 'reeds': return [80, M(96, 72) + blobP(70, 48, '#a9d9c3', R, 2.5) + scatter(R, 9, 50, 32, (x, y) => '<path d="M' + r1(x) + ' ' + r1(y + 6) + ' l2 -14" stroke="#3a957a" stroke-width="3"/>')];
+        case 'huts': return [70, M(86, 70) + blobP(64, 46, '#efe0b0', R, 2.5) + blobP(50, 26, '#8fcbea', R, 2.5, 9, 0.12, -38, 22)];
+        case 'lighthouse': return [170, M(190, 120) + blobP(168, 96, '#8fcbea', R, 3, 12, 0.12) + blobP(130, 70, '#b3dcf2', R, 0, 11, 0.1) + blobP(30, 20, '#efe0b0', R, 2.5, 8, 0.15, -60, -36)];
+        case 'mine': return [100, M(124, 98) + blobP(92, 70, '#c9b49a', R, 3) + scatter(R, 7, 60, 44, (x, y) => '<polygon points="' + [[-9, 6], [0, -8], [10, 5]].map(([a, b]) => r1(x + a) + ',' + r1(y + b)).join(' ') + '" fill="#9b8f86" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>')];
+        case 'greenhouse': return [110, M(130, 100) + blobP(100, 76, '#b5e08f', R, 3) + scatter(R, 18, 76, 54, (x, y, i) => '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="4.5" fill="' + ['#ff9b88', '#ffd23f', '#ffffff', '#c9a0f0'][i % 4] + '" stroke="' + INK + '" stroke-width="1.5"/>')];
+        case 'peaks': return [160, M(184, 132) + blobP(150, 110, '#f4f6fa', R, 3) + scatter(R, 6, 100, 70, (x, y) => '<polygon points="' + r1(x - 24) + ',' + r1(y + 14) + ' ' + r1(x) + ',' + r1(y - 20) + ' ' + r1(x + 24) + ',' + r1(y + 14) + '" fill="#c7d0de" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>')];
+        case 'ship': return [120, M(140, 110) + blobP(110, 84, '#efe0b0', R, 3) + blobP(96, 120, '#8fcbea', R, 3, 10, 0.12, -110, 10)];
+        case 'lantern': return [140, M(160, 122) + blobP(134, 100, '#a9bf9c', R, 3) + scatter(R, 7, 90, 64, (x, y) => '<ellipse cx="' + r1(x) + '" cy="' + r1(y) + '" rx="' + r1(16 + R() * 12) + '" ry="' + r1(8 + R() * 5) + '" fill="#8fb4b8" stroke="' + INK + '" stroke-width="2"/>')];
+        case 'tower': return [80, M(100, 80) + blobP(70, 52, '#cfcbd6', R, 3)];
+        case 'columns': return [110, M(130, 100) + blobP(100, 76, '#efe0b0', R, 3) + scatter(R, 6, 66, 48, (x, y) => '<rect x="' + r1(x - 10) + '" y="' + r1(y - 10) + '" width="20" height="20" fill="none" stroke="#b8a37c" stroke-width="3"/>')];
+      }
+      return [80, M(90, 80)];
+    }
+    const W2 = '#7fb3d9';      // (windows)
+    // [width, height, the drawing (its bottom edge stands on the paper), {hub: [x, y, size]} for sails that turn, where it stands off its place]
+    const LM = {
+      stn: [120, 100, G('<rect x="16" y="46" width="72" height="52" fill="#f3e3c3"/><polygon points="8,48 52,18 96,48" fill="#6d5a86"/><rect x="44" y="68" width="17" height="30" rx="2" fill="#8a5a3c"/><rect x="101" y="36" width="6" height="62" fill="#5c5266"/>') +
+        G('<rect x="23" y="58" width="13" height="12" rx="2" fill="' + W2 + '"/><rect x="69" y="58" width="13" height="12" rx="2" fill="' + W2 + '"/><circle cx="104" cy="31" r="7" fill="#ffd23f"/>', 2.5), null, [-80, -26]],
+      trees: [150, 124, G('<rect x="27" y="94" width="7" height="28" fill="#8a5a3c"/><polygon points="30.5,20 55,100 6,100" fill="#3f9a5c"/><rect x="71" y="82" width="8" height="40" fill="#8a5a3c"/><circle cx="75" cy="58" r="31" fill="#5aae52"/><rect x="117" y="100" width="6" height="22" fill="#8a5a3c"/><polygon points="120,44 140,104 100,104" fill="#3f9a5c"/>') +
+        '<circle cx="64" cy="48" r="10" fill="#79c45f"/>', null, [110, 10]],
+      bell: [150, 150, G('<rect x="6" y="98" width="44" height="50" fill="#fbf3e2"/><polygon points="0,100 28,76 56,100" fill="#2aa198"/><rect x="104" y="104" width="40" height="44" fill="#f1e2c2"/><polygon points="98,106 124,84 150,106" fill="#e7b23c"/><rect x="58" y="50" width="34" height="98" fill="#f3e3c3"/><polygon points="52,52 75,14 98,52" fill="#df4d3b"/><rect x="66" y="60" width="18" height="22" rx="9" fill="#5c4a6e"/><circle cx="75" cy="104" r="9" fill="#fffaf0"/><rect x="67" y="126" width="16" height="22" rx="8" fill="#8a5a3c"/>') +
+        G('<rect x="16" y="112" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="31" y="112" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="118" y="116" width="12" height="11" rx="2" fill="' + W2 + '"/><path d="M75 104 L75 98 M75 104 L80 106" fill="none"/>', 2) + '<path d="M69 80 q6 -15 12 0 z" fill="#e7b23c" stroke="' + INK + '" stroke-width="2"/>', null, [0, -70]],
+      hay: [110, 72, G('<path d="M6 70 C6 26 60 26 60 70 Z" fill="#e8c35a"/><path d="M52 70 C52 36 104 36 104 70 Z" fill="#dfb44a"/>') + G('<path d="M16 48 q17 -8 34 0 M12 60 q21 -7 42 0 M62 54 q21 -7 40 0" fill="none"/>', 2), null, [0, -56]],
+      windmill: [110, 150, G('<path d="M36 148 L43 64 L71 64 L78 148 Z" fill="#f6ead2"/><polygon points="38,66 57,38 76,66" fill="#df4d3b"/><rect x="49" y="118" width="16" height="30" rx="8" fill="#8a5a3c"/><rect x="51" y="82" width="12" height="12" rx="2" fill="' + W2 + '"/>'), { hub: [57, 56, 96] }, [0, -60]],
+      mill: [190, 160, G('<rect x="4" y="104" width="46" height="54" fill="#f1e2c2"/><polygon points="-2,106 27,82 56,106" fill="#d27445"/><rect x="140" y="110" width="46" height="48" fill="#fbf3e2"/><polygon points="134,112 163,88 192,112" fill="#c9643f"/><path d="M64 158 L72 60 L118 60 L126 158 Z" fill="#f6ead2"/><polygon points="66,62 95,30 124,62" fill="#3f6fb5"/><rect x="86" y="124" width="18" height="34" rx="9" fill="#8a5a3c"/><rect x="88" y="84" width="14" height="14" rx="2" fill="' + W2 + '"/>') +
+        G('<rect x="14" y="118" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="30" y="118" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="150" y="122" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="166" y="122" width="11" height="11" rx="2" fill="' + W2 + '"/>', 2), { hub: [95, 50, 118] }, [30, -70]],
+      reeds: [90, 104, G('<path d="M14 104 L18 40 L22 104 Z" fill="#3a957a"/><path d="M34 104 L40 22 L46 104 Z" fill="#46a684"/><path d="M56 104 L60 34 L64 104 Z" fill="#3a957a"/><path d="M72 104 L78 50 L84 104 Z" fill="#46a684"/>', 2.5) +
+        G('<rect x="15" y="30" width="7" height="22" rx="3.5" fill="#8a5a3c"/><rect x="36.5" y="12" width="7" height="24" rx="3.5" fill="#8a5a3c"/><rect x="56.5" y="24" width="7" height="22" rx="3.5" fill="#8a5a3c"/>', 2), null, [0, -46]],
+      huts: [150, 112, G('<rect x="14" y="92" width="5" height="20" fill="#8a5a3c"/><rect x="52" y="92" width="5" height="20" fill="#8a5a3c"/><rect x="8" y="58" width="56" height="36" fill="#f1e2c2"/><polygon points="0,62 36,30 72,62" fill="#d8b35a"/><rect x="28" y="72" width="14" height="22" rx="2" fill="#8a5a3c"/>') +
+        G('<rect x="92" y="96" width="5" height="16" fill="#8a5a3c"/><rect x="128" y="96" width="5" height="16" fill="#8a5a3c"/><rect x="86" y="66" width="52" height="32" fill="#fbf3e2"/><polygon points="80,70 112,42 144,70" fill="#6f8196"/><rect x="104" y="76" width="13" height="12" rx="2" fill="' + W2 + '"/>'), null, [-10, -56]],
+      lighthouse: [96, 176, G('<path d="M4 176 C10 156 30 150 48 150 C66 150 86 156 92 176 Z" fill="#b8b4bf"/><path d="M30 152 L36 44 L60 44 L66 152 Z" fill="#fffaf0"/><path d="M33.5 92 L62.5 92 L64.2 122 L31.8 122 Z" fill="#df4d3b"/><path d="M35.2 60 L60.8 60 L61.6 76 L34.4 76 Z" fill="#df4d3b"/><rect x="30" y="34" width="36" height="12" rx="2" fill="#5c5266"/><rect x="36" y="14" width="24" height="22" rx="3" fill="#ffd23f"/><polygon points="32,16 48,2 64,16" fill="#df4d3b"/>'), null, [-60, -40]],
+      mine: [150, 112, G('<path d="M6 112 L20 52 L50 30 L92 26 L126 44 L146 112 Z" fill="#b9a58c"/><path d="M52 112 L52 74 C52 58 96 58 96 74 L96 112 Z" fill="#3b3346"/><rect x="44" y="66" width="8" height="46" fill="#a8744e"/><rect x="96" y="66" width="8" height="46" fill="#a8744e"/><rect x="40" y="60" width="68" height="9" fill="#a8744e"/><rect x="108" y="86" width="34" height="18" rx="2" fill="#8f8c88"/>') +
+        G('<circle cx="115" cy="106" r="5" fill="#5c5266"/><circle cx="135" cy="106" r="5" fill="#5c5266"/>', 2.5), null, [0, -64]],
+      greenhouse: [160, 112, G('<path d="M16 112 L16 70 C16 26 144 26 144 70 L144 112 Z" fill="#bfe6f2"/>') + G('<path d="M16 70 L144 70 M48 112 L48 40 M80 112 L80 30 M112 112 L112 40 M16 92 L144 92" fill="none"/>', 2.5) + G('<rect x="66" y="88" width="28" height="24" rx="3" fill="#8a5a3c"/>') +
+        G('<circle cx="8" cy="104" r="7" fill="#ff9b88"/><circle cx="152" cy="104" r="7" fill="#ffd23f"/><circle cx="24" cy="108" r="6" fill="#c9a0f0"/><circle cx="138" cy="108" r="6" fill="#ff9b88"/>', 2), null, [0, -64]],
+      peaks: [200, 150, G('<polygon points="0,150 64,30 128,150" fill="#b7c4d6"/><polygon points="70,150 136,52 200,150" fill="#a5b4c9"/>') + G('<path d="M64 30 L84 68 L72 62 L62 72 L52 62 L44 68 Z" fill="#fffaf0"/><path d="M136 52 L154 80 L144 76 L136 84 L128 76 L118 80 Z" fill="#fffaf0"/>', 2.5) +
+        G('<rect x="90" y="90" width="22" height="60" fill="#cfe3f0"/><polygon points="86,92 101,68 116,92" fill="#3d79d6"/><circle cx="101" cy="106" r="7" fill="#fffaf0"/>', 2.5), null, [0, -76]],
+      ship: [140, 132, G('<path d="M6 96 L134 96 L116 126 L24 126 Z" fill="#a8744e"/><rect x="66" y="16" width="7" height="82" fill="#8a5a3c"/><path d="M76 22 C108 34 112 72 78 88 Z" fill="#fffaf0"/><path d="M64 26 C40 40 36 70 62 84 Z" fill="#f3ead8"/><polygon points="73,4 96,10 73,16" fill="#df4d3b"/>') +
+        G('<circle cx="40" cy="110" r="5" fill="' + W2 + '"/><circle cx="70" cy="110" r="5" fill="' + W2 + '"/><circle cx="100" cy="110" r="5" fill="' + W2 + '"/><path d="M0 131 Q12 124 24 131 Q36 124 48 131 Q60 124 72 131 Q84 124 96 131 Q108 124 120 131 Q132 124 140 129" fill="none"/>', 2.5), null, [-70, -24]],
+      lantern: [120, 140, '<circle cx="56" cy="68" r="24" fill="#ffe680" opacity=".45"/>' + '<path d="M86 140 L88 76 L72 52 M88 94 L106 68 M88 76 L94 46" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 140 L88 76 L72 52 M88 94 L106 68 M88 76 L94 46" fill="none" stroke="#6d6878" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        G('<rect x="28" y="52" width="7" height="88" fill="#5c5266"/><rect x="28" y="48" width="30" height="7" fill="#5c5266"/><rect x="46" y="56" width="20" height="26" rx="3" fill="#ffd23f"/>', 2.5), null, [44, -44]],
+      tower: [90, 196, G('<path d="M18 196 L24 52 L66 52 L72 196 Z" fill="#b8b4bf"/><path d="M14 56 L14 18 L26 18 L26 30 L38 30 L38 18 L52 18 L52 30 L64 30 L64 18 L76 18 L76 56 Z" fill="#ced0d6"/><rect x="36" y="80" width="18" height="26" rx="9" fill="#5c4a6e"/><rect x="34" y="160" width="22" height="36" rx="11" fill="#6d6878"/>') + G('<path d="M52 120 L46 134 L54 146 L48 158" fill="none"/>', 2.5), null, [0, -60]],
+      columns: [160, 112, G('<rect x="10" y="30" width="26" height="82" fill="#efe2c8"/><rect x="6" y="22" width="34" height="10" fill="#e2d2b0"/><path d="M62 112 L62 58 L70 52 L80 60 L88 54 L88 112 Z" fill="#efe2c8"/><rect x="112" y="76" width="26" height="36" fill="#efe2c8"/><rect x="96" y="96" width="44" height="16" rx="3" fill="#e2d2b0" transform="rotate(-8 118 104)"/>') +
+        G('<path d="M19 40 L19 104 M27 40 L27 104 M71 66 L71 104 M79 66 L79 104" fill="none"/>', 2), null, [0, -56]],
+      train: [160, 92, G('<rect x="8" y="36" width="96" height="40" rx="6" fill="#3d79d6"/><rect x="70" y="16" width="36" height="30" fill="#3d79d6"/><rect x="66" y="10" width="44" height="9" rx="3" fill="#df4d3b"/><rect x="20" y="22" width="12" height="16" fill="#5c5266"/><rect x="104" y="46" width="48" height="30" rx="5" fill="#e7b23c"/>') +
+        G('<circle cx="28" cy="80" r="10" fill="#5c5266"/><circle cx="62" cy="80" r="10" fill="#5c5266"/><circle cx="92" cy="80" r="10" fill="#5c5266"/><circle cx="128" cy="82" r="8" fill="#5c5266"/><rect x="78" y="22" width="20" height="14" rx="2" fill="#bfeee6"/>', 2.5), null, [100, -16]],
+    };
+    const SAILS = SVG('-75 -75 150 150', G([0, 90, 180, 270].map(a => '<g transform="rotate(' + a + ')"><rect x="-4" y="-72" width="8" height="66" rx="3" fill="#a8744e"/><rect x="4" y="-70" width="20" height="54" rx="2" fill="#fbf3e2"/><path d="M4 -52 H24 M4 -34 H24 M14 -70 V-16" stroke-width="1.8" fill="none"/></g>').join('') + '<circle r="9" fill="#df4d3b"/>'));
+    const stand = (k, x, y, cls) => {
+      const [w, h, s, o, off] = LM[k], hub = o && o.hub;
+      return '<div class="vc-lm' + (cls ? ' ' + cls : '') + '" style="left:' + r1(x + off[0]) + 'px;top:' + r1(y + off[1]) + 'px"><div class="vc-up" style="--w:' + w + 'px;--h:' + h + 'px">' + SVG('0 0 ' + w + ' ' + h, s) +
+        (hub ? '<div class="vc-sails" style="left:' + (hub[0] - hub[2] / 2) + 'px;top:' + (hub[1] - hub[2] / 2) + 'px;width:' + hub[2] + 'px;height:' + hub[2] + 'px"><div>' + SAILS + '</div></div>' : '') + '</div></div>';
+    };
+    // each place once, at the share where the trail first gets there
+    const places = []; route.forEach((s, i) => { if (!places.some(pl => pl[0] === s)) places.push([s, frac(stopAt[i])]); });
+    known.forEach(s => places.push([s, -1]));      // (-1: out from the start)
+    let areas = '', ups = '';
+    places.forEach(([s], i) => {
+      const x = X(s[1]), y = Y(s[2]), [r, art] = flat(s[3], rng(i * 7 + 3)), b = r * 1.4;
+      areas += '<div class="vc-ar" style="left:' + r1(x - b) + 'px;top:' + r1(y - b) + 'px;width:' + r1(b * 2) + 'px;height:' + r1(b * 2) + 'px">' + SVG(r1(-b) + ' ' + r1(-b) + ' ' + r1(b * 2) + ' ' + r1(b * 2), art) + '</div>';
+      ups += stand(s[3], x, y, 'vc-pl');
+    });
+    if (via) ups += stand('train', X(dest[1]), Y(dest[2]), 'vc-tr');
+    // Mimo's steps: a dot every so often along the way it has come
+    const gap = Math.max(30, LT / 110), DOT = []; let dots = '';
+    for (let s = gap * 0.6; s < LT - gap * 0.3; s += gap) { const [x, y] = at(s / LT); dots += '<i class="vc-dot" style="left:' + r1(x) + 'px;top:' + r1(y) + 'px"></i>'; DOT.push(Math.min(0.999, s / LT * Q + 0.006)); }
+    // the Hush on the map: gray paper clouds over everywhere you haven't been, and over the way ahead till Mimo gets near
+    const TS = Array.from({ length: 201 }, (_, i) => at(i / 200)), RC = rng(97), LIFT = [];
+    const cloud = w => {      // (a few round puffs with one outline round them all, a lighter top, a soft shadow)
+      const n = 4 + (RC() * 3 | 0), cs = [[0, 0, w * .3]];
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + RC() * .6; cs.push([Math.cos(a) * w * .26, Math.sin(a) * w * .13, w * (.19 + RC() * .1)]); }
+      const ring = (dx, dy, dr, f, o) => '<g fill="' + f + '"' + (o ? ' opacity="' + o + '"' : '') + '>' + cs.map(([x, y, r]) => '<circle cx="' + r1(x + dx) + '" cy="' + r1(y + dy) + '" r="' + r1(Math.max(2, r + dr)) + '"/>').join('') + '</g>';
+      const t = [['#c4bfd0', '#d8d4e2'], ['#bbb6c8', '#cfcbda'], ['#cbc7d6', '#dedae6']][RC() * 3 | 0];
+      return ring(0, 10, 0, INK, '.13') + ring(0, 0, 3, INK) + ring(0, 0, 0, t[0]) + ring(-w * .03, -w * .045, -w * .055, t[1]);
+    };
+    const hush = ['', '', ''], ZS = [22, 46, 70]; let lifts = '';
+    for (let gy = 40, row = 0; gy <= H - 20; gy += 190, row++) for (let gx = 40 + (row % 2) * 120; gx <= W - 20; gx += 240) {
+      const x = gx + (RC() - .5) * 80, y = gy + (RC() - .5) * 60, w = 230 + RC() * 150, c = cloud(w), z = RC() * 3 | 0;
+      let first = -1; for (let i = 0; i < TS.length; i++) if (Math.hypot(TS[i][0] - x, TS[i][1] - y) < 250) { first = i; break; }
+      if (first < 0 && known.some(s => Math.hypot(X(s[1]) - x, Y(s[2]) - y) < 300)) first = 0;
+      if (first < 0) { hush[z] += '<g transform="translate(' + r1(x) + ' ' + r1(y) + ')">' + c + '</g>'; continue; }
+      // (one that lifts is its own piece, cut to the paper's edge)
+      const x0 = Math.max(0, x - w * .62), y0 = Math.max(0, y - w * .46), x1 = Math.min(W, x + w * .62), y1 = Math.min(H, y + w * .52);
+      lifts += '<div class="vc-cloud" style="left:' + r1(x0) + 'px;top:' + r1(y0) + 'px;width:' + r1(x1 - x0) + 'px;height:' + r1(y1 - y0) + 'px;transform:translateZ(' + ZS[z] + 'px)">' + SVG(r1(x0 - x) + ' ' + r1(y0 - y) + ' ' + r1(x1 - x0) + ' ' + r1(y1 - y0), c) + '</div>';
+      LIFT.push([first / 200, ZS[z]]);
+    }
+    // the sign where your save is, and the same name under the logo
+    const [big, small, en] = nameOf(NM[via || dest[0]] || NM.alba), words = '<b>' + big + '</b>' + (small ? '<i>' + small + '</i>' : '') + (en ? '<s>' + en + '</s>' : '');
+    const sign = '<div class="vc-lm vc-sign" style="left:' + r1(X(dest[1]) + (X(dest[1]) + 300 > W ? -150 : 150)) + 'px;top:' + r1(Y(dest[2]) + 34) + 'px"><div class="vc-up" style="--w:260px;--h:150px"><i class="vc-post l"></i><i class="vc-post r"></i><div class="vc-board">' + words + '</div></div></div>';
+    dress('<div class="lk-stage vc-stage"><div class="vc-tilt"><div class="vc-pan" id="vc-pan"><div class="vc-sheet" style="width:' + W + 'px;height:' + H + 'px">' + areas + dots +
+      hush.map((h, i) => '<div class="vc-hush" style="width:' + W + 'px;height:' + H + 'px;transform:translateZ(' + ZS[i] + 'px)"><div style="animation-delay:' + (-i * 3.3).toFixed(1) + 's">' + SVG('0 0 ' + W + ' ' + H, h) + '</div></div>').join('') + lifts + ups + sign +
+      '<div class="vc-mimo" id="vc-mimo"><i class="vc-ms"></i><div class="vc-up"><div class="vc-face" id="vc-face"><div class="vc-hop">' + MIMO + '</div></div></div></div></div></div></div></div>');
+    const logo = B.querySelector('.bt-col .tl-logo');
+    if (logo) { logo.insertAdjacentHTML('afterend', '<div class="vc-ticket"><small>' + (D ? 'Back to' : 'Off to') + '</small>' + words + '</div>'); logo.nextElementSibling.classList.add('lk'); }
+    // what moves: Mimo along the trail (turning at the corners), the camera after it, the dots, the places, the sign
+    const tr = (x, y) => ({ transform: 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)' });
+    PATHS.push([el('vc-mimo'), p => tr(...at(toQ(p))), C.map(c => c / LT * Q)]);
+    PATHS.push([el('vc-face'), p => ({ transform: 'scaleX(' + faceAt(toQ(p)) + ')' }), turns.flatMap(m => [m * Q - 0.004, m * Q + 0.004])]);
+    PATHS.push([el('vc-pan'), p => { const [x, y] = camAt(toQ(p)); return tr(-x, -y); }, Array.from({ length: NC + 1 }, (_, i) => i / NC * Q)]);
+    const POP = [{ opacity: 0, transform: 'rotateX(0deg)' }, { opacity: 1, transform: 'rotateX(-72deg)', offset: 0.6 }, { opacity: 1, transform: 'rotateX(-60deg)' }];
+    B.querySelectorAll('.vc-dot').forEach((e, i) => EV.push({ e, at: DOT[i], ms: 280, ease: 'ease-out', kf: [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.5)', offset: 0.5 }, { opacity: 1, transform: 'scale(1)' }] }));
+    // (a place comes out as Mimo gets within so many px of it on the trail; the clouds go as it gets that near them)
+    const ars = B.querySelectorAll('.vc-ar'), pls = B.querySelectorAll('.vc-pl > .vc-up'), ahead = px => Q * px / LT;
+    places.forEach(([, sh], i) => {
+      EV.push({ e: ars[i], at: sh * Q - ahead(230), ms: 600, ease: 'ease-out', kf: [{ opacity: 0 }, { opacity: 1 }] });
+      EV.push({ e: pls[i], at: sh * Q - ahead(150), ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });
+    });
+    B.querySelectorAll('.vc-cloud').forEach((e, i) => EV.push({ e, at: LIFT[i][0] * Q - 0.004, ms: 1100, ease: 'cubic-bezier(.3,.6,.4,1)',
+      kf: [{ opacity: 1, transform: 'translateZ(' + LIFT[i][1] + 'px) scale(1)' }, { opacity: 0, transform: 'translateZ(' + (LIFT[i][1] + 190) + 'px) scale(1.3)' }] }));
+    const trn = B.querySelector('.vc-tr > .vc-up'); if (trn) EV.push({ e: trn, at: Q - 0.06, ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });
+    EV.push({ e: B.querySelector('.vc-sign > .vc-up'), at: Math.max(0.03, Q - ahead(420)), ms: 600, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });      // (as Mimo nears the end)
+    // the end: Mimo gets there and cheers, the camera dives in, and the map fades into the title
+    OUT = () => { setTimeout(() => B.classList.add('dive'), 380); setTimeout(() => B.classList.add('out'), 720); return 1120; };
+  }
+
+  // ---------------------------------------------------------------- D: Mimo's nap
+  function lookD() {
+    const R = rng(5), PAR = 'preserveAspectRatio="xMidYMax slice"';
+    const FAR = SVG('0 0 1600 560', '<path fill="#b6d9ea" d="M0 560 L0 356 C120 328 220 316 330 338 C450 362 520 298 650 294 C780 290 860 348 980 342 C1100 336 1180 288 1300 298 C1420 308 1520 348 1600 338 L1600 560 Z"/>' +
+      '<path fill="#a3cfe2" d="M0 560 L0 392 C140 372 260 380 380 392 C520 406 600 360 740 362 C880 364 960 400 1090 396 C1220 392 1320 366 1450 372 C1530 376 1580 388 1600 390 L1600 560 Z"/>', PAR);
+    const MD = 'M-20 560 L-20 426 C60 412 160 398 260 406 C380 416 440 442 560 440 C700 438 760 406 900 404 C1040 402 1100 434 1220 432 C1340 430 1420 406 1520 410 C1570 412 1600 416 1620 418 L1620 560 Z';
+    const MID = SVG('0 0 1600 560', SHADE(MD) + G('<path fill="#9fcfa8" d="' + MD + '"/>') + tree(190, 410, 17) + tree(226, 414, 12) + tree(880, 406, 14) + tree(1446, 412, 19) + tree(1488, 416, 13), PAR);
+    const ND = 'M-20 560 L-20 478 C120 470 260 482 420 484 C600 486 700 470 860 470 C1020 470 1100 488 1260 486 C1420 484 1520 474 1620 472 L1620 560 Z';
+    let fl = ''; for (let i = 0; i < 22; i++) fl += '<circle cx="' + r1(R() * 1600) + '" cy="' + r1(505 + R() * 45) + '" r="' + r1(3 + R() * 1.5) + '" fill="' + ['#ffffff', '#ffd23f', '#ff9b88', '#c9a0f0'][i % 4] + '"/>';
+    const NEAR = SVG('0 0 1600 560', SHADE(ND) + G('<path fill="#86c966" d="' + ND + '"/>') + G(fl, 1.5), PAR);
+    // the grass right in front, in the two bottom corners: curved blades, tallest at the edge, two rows and a flower or two
+    const clump = (x0, x1, h0, h1) => { let d = 'M' + x0 + ' 226'; for (let x = x0; x < x1;) { const w = 17 + R() * 19, k = 1 - (x - x0) / (x1 - x0), h = (h1 + (h0 - h1) * k) * (0.7 + R() * 0.45), lean = (R() - 0.35) * w;
+      d += ' Q' + r1(x + w * .15) + ' ' + r1(222 - h * .55) + ' ' + r1(x + w * .5 + lean) + ' ' + r1(222 - h) + ' Q' + r1(x + w * .62) + ' ' + r1(222 - h * .42) + ' ' + r1(x + w) + ' ' + r1(222 - R() * 8); x += w; } return d + ' L' + x1 + ' 226 Z'; };
+    const bloom = (x, y, c) => '<path d="M' + x + ' 224 Q' + (x + 6) + ' ' + r1((224 + y) / 2) + ' ' + x + ' ' + y + '" stroke="' + INK + '" stroke-width="3" fill="none"/>' +
+      G([0, 72, 144, 216, 288].map(a => '<circle cx="' + r1(x + Math.cos(a * Math.PI / 180) * 7) + '" cy="' + r1(y + Math.sin(a * Math.PI / 180) * 7) + '" r="6" fill="' + c + '"/>').join('') + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#ffd23f"/>', 2.2);
+    const GRASS = (m, f) => SVG('0 0 400 226', '<g' + (m ? ' transform="matrix(-1 0 0 1 400 0)"' : '') + '>' + G('<path fill="#4f9f4a" d="' + clump(-20, 400, 190, 46) + '"/>') + f + G('<path fill="#6fbf5a" d="' + clump(-20, 290, 130, 30) + '"/>') + '</g>', 'preserveAspectRatio="' + (m ? 'xMaxYMax' : 'xMinYMax') + ' meet"');
+    const FRONT = '<div class="vd-g l">' + GRASS(false, bloom(128, 120, '#ff9b88') + bloom(232, 150, '#ffffff')) + '</div><div class="vd-g r">' + GRASS(true, bloom(96, 112, '#c9a0f0')) + '</div>';
+    let rays = ''; for (let i = 0; i < 12; i++) rays += '<polygon points="-10,-94 10,-94 0,-124" transform="rotate(' + i * 30 + ')" fill="#ffb627"/>';
+    const SUN = '<div>' + SVG('-130 -130 260 260', G(rays, 2.5)) + '</div>' + SVG('-130 -130 260 260', G('<circle r="70" fill="#ffd23f"/>') + '<circle cx="-24" cy="-26" r="20" fill="#ffe680"/>');
+    // the bed: a little knoll with a tree, a cushion on top
+    const MOUND = 'M0 200 C26 132 92 104 160 104 C228 104 294 132 320 200 Z';
+    const BED = SVG('0 0 320 200', SHADE(MOUND) + G('<path fill="#8fd06e" d="' + MOUND + '"/>') + G('<rect x="272" y="30" width="13" height="118" rx="3" fill="#8a5a3c"/><circle cx="279" cy="26" r="40" fill="#5aae52"/>') + '<circle cx="266" cy="12" r="15" fill="#79c45f"/>' +
+      G('<path d="M98 114 C98 90 222 90 222 114 C222 130 98 130 98 114 Z" fill="#8b5bd0"/>') + '<ellipse cx="160" cy="104" rx="52" ry="8" fill="#a37ce0"/>' + G('<circle cx="99" cy="114" r="5" fill="#e7b23c"/><circle cx="221" cy="114" r="5" fill="#e7b23c"/>', 2) +
+      G('<circle cx="44" cy="176" r="4.5" fill="#ffd23f"/><circle cx="70" cy="150" r="4" fill="#ffffff"/><circle cx="246" cy="160" r="4.5" fill="#ff9b88"/><circle cx="200" cy="138" r="3.6" fill="#c9a0f0"/>', 1.5));
+    // Mimo asleep: curled up, ears laid back, eyes shut
+    const SLEEP = SVG('0 0 112 72', G('<ellipse cx="38" cy="30" rx="7" ry="19" transform="rotate(-66 38 30)" fill="#efe2c8"/><ellipse cx="48" cy="25" rx="7.5" ry="20" transform="rotate(-50 48 25)" fill="#fbf1df"/><circle cx="15" cy="54" r="6.5" fill="#fbf1df"/><path d="M19 58 C17 40 33 26 59 26 C85 26 101 40 99 56 C98 65 89 68 59 68 C29 68 20 65 19 58 Z" fill="#fbf1df"/>') +
+      '<ellipse cx="48" cy="25" rx="3.6" ry="14" transform="rotate(-50 48 25)" fill="#ff9b88"/><ellipse cx="67" cy="55" rx="21" ry="9" fill="#fffaf2"/>' +
+      '<path d="M73 43 q4.5 4 9 0" stroke="' + INK + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="86" cy="50" rx="5" ry="3" fill="#ff9b88" opacity=".6"/><path d="M91 46 q1.8 1.6 3.6 0" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<path d="M63 27 l4 4.6 -4 4.6 -4 -4.6 z" fill="#2fd0c2" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>' + G('<ellipse cx="42" cy="68" rx="8" ry="4" fill="#fbf1df"/><ellipse cx="76" cy="68" rx="8" ry="4" fill="#fbf1df"/>'));
+    const BANG = SVG('0 0 34 44', '<path d="M17 2 C30 2 32 8 32 18 C32 30 26 34 20 36 L17 44 L14 36 C8 34 2 30 2 18 C2 8 4 2 17 2 Z" fill="#fffaf0" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="7" width="6" height="17" rx="3" fill="#df4d3b"/><circle cx="17" cy="29" r="3.3" fill="#df4d3b"/>');
+    // the night, over the tint: stars, the moon, fireflies
+    const STAR = SVG('-10 -10 20 20', '<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="#fff4c8"/>');
+    let stars = ''; for (let i = 0; i < 36; i++) stars += '<i class="vd-star" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (2 + R() * 52).toFixed(1) + '%;--w:' + (7 + R() * 15 | 0) + 'px;--d:' + (1.8 + R() * 2.8).toFixed(1) + 's;--dl:' + (-R() * 4).toFixed(1) + 's">' + STAR + '</i>';
+    let flies = ''; for (let i = 0; i < 10; i++) flies += '<i class="vd-fly" style="left:' + (6 + R() * 88).toFixed(1) + '%;top:' + (52 + R() * 38).toFixed(1) + '%;--dx:' + (R() * 90 - 45 | 0) + 'px;--dy:' + (R() * 60 - 30 | 0) + 'px;--d:' + (3.5 + R() * 4).toFixed(1) + 's;--dl:' + (-R() * 6).toFixed(1) + 's;--dl2:' + (-R() * 2.4).toFixed(1) + 's"></i>';
+    const MOON = SVG('0 0 92 92', '<path d="M58 6 A40 40 0 1 0 88 62 A32 32 0 1 1 58 6 Z" fill="#fff4c8" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="54" r="5" fill="#efe2b0"/><circle cx="44" cy="72" r="3.5" fill="#efe2b0"/>');
+    dress('<div class="lk-stage vd-stage"><div class="vd-sway"><div class="vd-cam" id="vd-cam"><div class="vd-l vd-sky"></div><div class="vd-l vd-sunl"><div class="vd-sun" id="vd-sun">' + SUN + '</div></div>' +
+      '<div class="vd-l vd-h3">' + FAR + '</div><div class="vd-l vd-h2">' + MID + '</div><div class="vd-l vd-h1">' + NEAR + '<div class="vd-bed">' + BED + '<div class="vd-mimo"><div class="vd-sleep">' + SLEEP + '</div><div class="vd-awake">' + MIMO +
+      '</div><div class="vd-bang">' + BANG + '</div><div class="vd-zs"><b>z</b><b>z</b><b>Z</b></div></div></div></div><div class="vd-l vd-fr">' + FRONT + '</div></div></div></div>' +
+      '<div class="vd-tint" id="vd-tint"></div><div class="vd-night" id="vd-night">' + stars + '<div class="vd-moon" id="vd-moon">' + MOON + '</div>' + flies + '</div>');
+    // as it loads, the night lifts: the tint and the night fade, the sun comes up, the moon goes down, the camera eases in
+    MOVE.push([el('vd-tint'), p => ({ opacity: (1 - p).toFixed(3) })], [el('vd-night'), p => ({ opacity: (1 - p).toFixed(3) })],
+      [el('vd-sun'), p => ({ transform: 'translateY(' + ((1 - p) * 200).toFixed(1) + 'px)' })], [el('vd-moon'), p => ({ transform: 'translate(' + (p * 50).toFixed(1) + 'px, ' + (p * 90).toFixed(1) + 'px)' })],
+      [el('vd-cam'), p => ({ transform: 'translateZ(' + (p * 64).toFixed(1) + 'px)' })]);
+    // the end: morning. Mimo wakes with a «!», jumps, and hops off toward you
+    OUT = () => { setTimeout(() => B.classList.add('wake'), 330); setTimeout(() => B.classList.add('leap'), 950); setTimeout(() => B.classList.add('out'), 1100); return 1500; };
+  }
+
+  // build the look asked for (the paper Alba stays if anything goes wrong)
+  try { const v = new URLSearchParams(location.search).get('boot'); if (B && v && /^[acd]$/.test(v)) LOOK = v; } catch (e) { /* */ }
+  if (LOOK) try { ({ a: lookA, c: lookC, d: lookD })[LOOK](); if (EV.some(v => !v.e) || MOVE.some(m => !m[0]) || PATHS.some(m => !m[0])) throw new Error('a missing part'); undress(); B.classList.add('v-' + LOOK); }
+  catch (e) { try { console.warn('[boot] look ' + LOOK + ':', e); } catch (er) { /* */ } B.querySelectorAll('.lk').forEach(n => n.remove()); MOVE.length = 0; PATHS.length = 0; EV.length = 0; OUT = null; LOOK = ''; delete document.documentElement.dataset.boot; }
+  if (!LOOK) {
+    const SHIFT = p => ({ transform: 'translateX(' + (p * 100).toFixed(2) + '%)' });
+    [['boot-fill', p => ({ transform: 'scaleX(' + p.toFixed(4) + ')' })], ['boot-fog', SHIFT], ['boot-mist', SHIFT], ['boot-run', SHIFT]].forEach(([id, f]) => { const e = el(id); if (e) MOVE.push([e, f]); });
+  }
+
+  // ---------------------------------------------------------------- the plan: the bar's share (0..1) at times from now
   let plan = null;
   // where it is now. By the clock, from when the animation started: its own currentTime only moves on with the page's frames,
   // so right after a long script (at DOMContentLoaded, just after main.js) it is seconds behind what's on the screen
@@ -683,17 +1204,55 @@
     for (let i = 1; i < S.length; i++) if (t <= S[i][1]) { const [p0, u0] = S[i - 1], [p1, u1] = S[i]; return p0 + (p1 - p0) * (t - u0) / Math.max(1, u1 - u0); }
     return S[S.length - 1][0];
   }
+  // when the plan gets to share v (0 if it's there already, Infinity if this plan never does)
+  function cross(seg, v) {
+    if (v <= seg[0][0]) return 0;
+    for (let i = 1; i < seg.length; i++) { const [p0, t0] = seg[i - 1], [p1, t1] = seg[i]; if (v <= p1) return t0 + (t1 - t0) * (v - p0) / Math.max(1e-9, p1 - p0); }
+    return Infinity;
+  }
+  const rest = (e, k) => { if (k.transform != null) e.style.transform = k.transform; if (k.opacity != null) e.style.opacity = k.opacity; };
+  // keyframes for what follows the share along a path: at the plan's corners and at the path's own marks
+  function along(seg, dur, f, marks) {
+    const pA = seg[0][0], pZ = seg[seg.length - 1][0], pts = seg.map(s => [s[0], s[1]]);
+    for (const m of marks || []) if (m > pA && m < pZ) pts.push([m, cross(seg, m)]);
+    pts.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    return pts.map(([p, t]) => Object.assign({ offset: Math.min(1, Math.max(0, t / dur)) }, f(p)));
+  }
   function go(seg, only) {
     const dur = Math.max(1, seg[seg.length - 1][1]), anims = [];
-    for (const [id, tf] of MOVE) {
-      if (only && !only.includes(id)) continue;
-      const e = el(id); if (!e) continue;
-      e.style.transform = tf(seg[0][0]);      // (the resting value: nothing jumps while the old animation goes)
-      if (e.animate) try { anims.push(e.animate(seg.map(([p, t]) => ({ transform: tf(p), offset: t / dur })), { duration: dur, fill: 'forwards' })); } catch (er) { /* */ }
+    const run = (e, kf) => { if (e.animate) try { anims.push(e.animate(kf, { duration: dur, fill: 'forwards' })); } catch (er) { /* */ } };
+    for (const [e, f] of MOVE) {
+      if (only && !only.includes(e.id)) continue;
+      rest(e, f(seg[0][0]));      // (the resting value: nothing jumps while the old animation goes)
+      run(e, seg.map(([p, t]) => Object.assign({ offset: t / dur }, f(p))));
     }
+    if (!only) for (const [e, f, marks] of PATHS) { const k = along(seg, dur, f, marks); rest(e, k[0]); run(e, k); }
     return anims;
   }
-  function replan(seg) { const old = plan; plan = { seg, t0: now(), anims: go(seg) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); }
+  // the things that happen once, on this plan's clock: each an animation from now that holds its first keyframe until the
+  // share gets to its mark (one with a delay instead doesn't start while a long script holds the page). One that has begun
+  // is left to finish; one this plan never gets to waits at its start
+  const offs = kf => {      // (the keyframes' offsets, the ones left out spread out between, as the browser would)
+    const o = kf.map((f, i) => f.offset != null ? f.offset : i === 0 ? 0 : i === kf.length - 1 ? 1 : null);
+    for (let i = 1; i < o.length; i++) if (o[i] == null) { let j = i; while (o[j] == null) j++; for (let k = i; k < j; k++) o[k] = o[i - 1] + (o[j] - o[i - 1]) * (k - i + 1) / (j - i + 1); }
+    return o;
+  };
+  function sched(seg) {
+    for (const v of EV) {
+      if (v.done) continue;
+      if (v.a) {
+        const st = v.a.startTime;
+        if (st != null && now() - st >= v.t) { v.done = true; continue; }
+        try { v.a.cancel(); } catch (e) { /* */ } v.a = null;
+      }
+      const t = cross(seg, v.at); rest(v.e, v.kf[0]);
+      if (t === Infinity || !v.e.animate) continue;
+      const D = t + v.ms, o = offs(v.kf), k = t > 0 ? [Object.assign({}, v.kf[0], { offset: 0, easing: 'linear' })] : [];
+      v.kf.forEach((f, i) => k.push(Object.assign({}, f, { offset: Math.min(1, (t + o[i] * v.ms) / D), easing: v.ease || 'linear' })));
+      try { v.a = v.e.animate(k, { duration: D, fill: 'forwards' }); v.t = t; } catch (e) { /* */ }
+    }
+  }
+  function replan(seg) { const old = plan; plan = { seg, t0: now(), anims: go(seg) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); sched(seg); }
   // from p, 92% when this boot should be done (in `left` ms), then slower and slower toward 98.5%
   function aim(p, left) {
     left = Math.max(500, left);
@@ -719,12 +1278,21 @@
     // this computer's times, for the next boot (leaning on this one; not when the window was hidden meanwhile)
     if (!hid && T.w && T.m) try { const mix = (a, b) => Math.round(a * 0.35 + b * 0.65); localStorage.setItem('hush.bootT', JSON.stringify({ ms: mix(L.ms, t), w: mix(L.w, T.w), m: mix(L.m, T.m) })); } catch (e) { /* */ }
     say('Ready!');
-    const b = el('boot'); if (!b) return;
+    if (!B) return;
     const p = pos(), old = plan; plan = null;
+    if (LOOK) {      // (a look: everything goes the rest of the way in a third of a second, then the look's own ending)
+      const seg = [[p, 0], [1, 350]];
+      plan = { seg, t0: now(), anims: go(seg) }; sched(seg);
+      if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
+      B.classList.add('done');
+      let ms = 1000; try { if (OUT) ms = OUT(); } catch (e) { /* */ }
+      setTimeout(() => { B.remove(); delete document.documentElement.dataset.boot; }, ms);
+      return;
+    }
     go([[p, 0], [1, 300]], ['boot-fill', 'boot-run']); go([[p, 0], [1.3, 420]], ['boot-fog', 'boot-mist']);
     if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
-    b.classList.add('done');
-    setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 400); }, 600);     // (after the U's pop and Mimo's hop)
+    B.classList.add('done');
+    setTimeout(() => { B.classList.add('out'); setTimeout(() => B.remove(), 400); }, 600);     // (after the U's pop and Mimo's hop)
   });
 })();
 </script>
