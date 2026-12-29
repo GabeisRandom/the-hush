@@ -494,6 +494,11 @@
   html[data-boot="a"], html[data-boot="a"] body { background: #f6ecd8; } html[data-boot="c"], html[data-boot="c"] body { background: #c99b62; } html[data-boot="d"], html[data-boot="d"] body { background: #1f1a48; }
   html[data-boot] #boot > .bt-cloud, html[data-boot] #boot > .bt-scene, html[data-boot] #boot > .bt-sails, html[data-boot] #boot > .bt-road, html[data-boot] #boot-fog, html[data-boot] #boot-mist, html[data-boot] #boot-run, html[data-boot] #boot .bt-bar { visibility: hidden; }
   #boot .lk-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  /* Mimo in 3D (the user, 2026-12-29: «i meant a 3D version of mimo, not 2D»): the game's own toon Mimo, drawn by a worker on
+     a canvas of its own (m3 below), so it hops and blinks while a long script holds the page. The paper Mimo is there instead
+     where a browser can't (#boot.m3 hides it while the 3D one is on). */
+  #boot canvas.m3 { position: absolute; display: block; pointer-events: none; }
+  #boot.m3 .va-hop, #boot.m3 .va-ms, #boot.m3 .vc-face, #boot.m3 .vc-ms, #boot.m3 .vd-sleep, #boot.m3 .vd-awake { display: none; }
 
   /* A: Mimo in the corner. A clean paper page with paper bits turning slowly in the air; in the corner a little grass island
      turns this way and that, and Mimo hops beside LOADING. The cards turn over into color as it loads. At the end the page
@@ -523,11 +528,15 @@
   #boot .va-b { transform: rotateY(180deg); }
   #boot .va-f svg, #boot .va-b svg, #boot .va-prop svg { display: block; width: 100%; height: 100%; overflow: visible; }
   #boot .va-prop { position: absolute; left: calc(var(--w) / -2); top: calc(-1 * var(--h)); width: var(--w); height: var(--h); transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))); }
-  #boot .va-mimo { position: absolute; left: -43px; top: -97px; width: 86px; height: 97px; transform-style: preserve-3d; transform: rotateY(60deg) translateZ(212px) rotateY(-50deg); }
+  #boot .va-mimo { position: absolute; left: -43px; top: -97px; width: 86px; height: 97px; transform-style: preserve-3d; transform: rotateY(60deg) translateZ(215px) rotateY(-50deg); }
   #boot .va-ms { position: absolute; left: 15px; top: 84px; width: 56px; height: 26px; border-radius: 50%; background: rgba(43,34,53,.24); transform: rotateX(90deg); animation: va-ms .64s ease-in-out infinite; }
   @keyframes va-ms { 0%, 100% { transform: rotateX(90deg) scale(1.05); opacity: 1; } 50% { transform: rotateX(90deg) scale(.6); opacity: .5; } }
   #boot .va-hop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
   #boot .va-hop svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleX(-1); }
+  /* (the 3D Mimo's canvas turns against the island, so it always faces you: the island turns it rotateX(-17deg) rotateY(θ),
+     its spot on the island 10deg more) */
+  #boot .va-m3 { position: absolute; left: 43px; top: 97px; width: 0; height: 0; animation: va-face 11s ease-in-out infinite alternate; }
+  @keyframes va-face { from { transform: rotateY(6deg) rotateX(17deg); } to { transform: rotateY(-26deg) rotateX(17deg); } }
   #boot.v-a.done .va-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
   #boot.v-a.done .va-bob { animation: va-jump .55s cubic-bezier(.3,.8,.4,1) 1 both; animation-delay: calc(var(--i) * .035s + .3s); }
   @keyframes va-jump { 0% { transform: translateY(0); } 45% { transform: translateY(-34px) rotate(-6deg); } 100% { transform: translateY(0); } }
@@ -559,7 +568,8 @@
   #boot .vc-sails { position: absolute; } #boot .vc-sails > div { width: 100%; height: 100%; animation: bt-spin 7s linear infinite; } #boot .vc-sails svg { display: block; width: 100%; height: 100%; }
   #boot .vc-mimo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
   #boot .vc-ms { position: absolute; left: -24px; top: -11px; width: 48px; height: 22px; border-radius: 50%; background: rgba(43,34,53,.26); animation: bt-shade .64s ease-in-out infinite; }
-  #boot .vc-mimo .vc-up { --w: 64px; --h: 72px; }
+  #boot .vc-mimo .vc-up { --w: 64px; --h: 72px; transform-style: preserve-3d; }
+  #boot .vc-mimo canvas.m3 { transform: translateZ(24px); }      /* (a little toward you: in front of the place it stands on) */
   #boot .vc-face { position: absolute; inset: 0; will-change: transform; }
   #boot .vc-hop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
   #boot .vc-hop svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -630,7 +640,7 @@
   #boot.v-d.leap .vd-mimo { transform: translate(-30px, -84px) scale(1.9); opacity: 0; transition: transform .5s cubic-bezier(.4, 0, .6, 1), opacity .3s .2s; }
 </style>
 <script>try { const v = new URLSearchParams(location.search).get('boot'); if (/^[acd]$/.test(v || '')) document.documentElement.dataset.boot = v; } catch (e) { /* (the paper Alba) */ }</script>
-<script>window.HUSH_BUILD = {"version": "2026.12.29.2", "built": "2026-12-29T11:34:30Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.29.3", "built": "2026-12-29T12:45:34Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
@@ -843,6 +853,157 @@
   const MIMO = (() => { const s = B && B.querySelector('#boot-run svg'); return s ? s.outerHTML : ''; })();     // (the paper Alba's own Mimo)
   const MOVE = [], PATHS = [], EV = [];
   let OUT = null, LOOK = '';
+
+  // ---------------------------------------------------------------- Mimo in 3D (DESIGN 21.51)
+  // The game's own Mimo (ACTORS.mimo in actors.js, the toon kit's look), hopping as it does in the game (sim.js: the hop's arc,
+  // the stretch and the squash, the ears' springs, the blinks), drawn by a worker on a canvas the page hands over. The worker
+  // needs nothing from the page once it has begun, so Mimo moves on while world.js and main.js hold the page. This function
+  // is the worker's code (it never runs here): it loads three.js, the toon kit and actors.js itself.
+  function mimo3d() {
+    'use strict';
+    let S = null; const wait = [];
+    const clock = () => (performance.timeOrigin + performance.now()) / 1000;
+    const fail = er => { try { postMessage({ type: 'fail', why: String((er && er.message) || er) }); } catch (e) { /* */ } close(); };
+    self.onmessage = e => { const d = e.data || {}; if (d.type === 'init') { try { first(d); } catch (er) { fail(er); } } else if (S) S(d); else wait.push(d); };
+    // first an empty frame, before anything loads: the page puts the canvas on the screen once a frame of it has come, and
+    // a long script would put that off (seen: drawn at 1.1 s, shown at 5 s, after world.js); from then on it needs no page
+    let ctx = null;
+    function first(o) {
+      const at = { alpha: true, antialias: true, depth: true, stencil: true, premultipliedAlpha: true, preserveDrawingBuffer: false };
+      ctx = o.canvas.getContext('webgl2', at) || o.canvas.getContext('webgl', at);
+      if (!ctx) throw new Error('no WebGL here');
+      ctx.clearColor(0, 0, 0, 0); ctx.clear(ctx.COLOR_BUFFER_BIT);
+      setTimeout(() => load(o.urls).then(() => init(o)).catch(fail), 0);
+    }
+    // the scripts: from the offline copy itself where there is one (web/sw.template.js keeps each file under its own address).
+    // Asked for in the usual way, they wait while the service worker hands the page its ~450 files first (seen: 2.7 s)
+    async function load(urls) {
+      const cv2 = () => new OffscreenCanvas(64, 64);
+      self.document = { createElement: cv2, createElementNS: cv2 };      // (the toon kit draws two little textures on a canvas)
+      self.TAU = Math.PI * 2; self.clamp = (v, a, b) => Math.max(a, Math.min(b, v)); self.lerp = (a, b, t) => a + (b - a) * t;
+      self.damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+      for (const u of urls) {
+        let r = null;
+        try { r = self.caches ? await caches.match(u) : null; } catch (e) { r = null; }
+        if (r && r.ok) { const b = URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' })); try { importScripts(b); } finally { URL.revokeObjectURL(b); } }
+        else importScripts(u);
+      }
+      delete self.document;
+    }
+    function init(o) {
+      const T3 = self.THREE, A = ACTORS, cv = o.canvas, W = o.W, H = o.H, look = o.look;
+      const gl = new T3.WebGLRenderer({ canvas: cv, context: ctx, antialias: true, alpha: true });
+      gl.setPixelRatio(1); gl.setSize(cv.width, cv.height, false); gl.setClearColor(0x000000, 0);
+      const scene = new T3.Scene();
+      scene.add(new T3.HemisphereLight('#d7ecff', '#5d7040', 0.5));      // (the world's light: world3d.js)
+      const sun = new T3.DirectionalLight('#fff0d2', 0.68); sun.position.set(-2.2, 4, 3.2); scene.add(sun);
+      // the camera looks down at Mimo's feet from o.el (radians), so that they're at (ax, ay) on the canvas and a unit there is o.S px
+      const fov = 26, dist = H / (2 * o.S * Math.tan(fov / 2 * Math.PI / 180)), cam = new T3.PerspectiveCamera(fov, W / H, 0.05, 40);
+      cam.position.set(0, Math.sin(o.el) * dist, Math.cos(o.el) * dist); cam.lookAt(0, 0, 0);
+      cam.setViewOffset(W, H, W / 2 - o.ax, H / 2 - o.ay, W, H);
+      const m = A.mimo(); scene.add(m.root);
+      // (its ink a little thicker than in the game, o.ink times, to stand by the paper's 3 px lines: each hull gets the
+      // toon kit's own outline at that width)
+      const INKS = [0.01, 0.012, 0.014, 0.016, 0.018, 0.02, 0.022, 0.025], k3 = o.ink || 1;
+      if (k3 !== 1) m.root.traverse(n => { const w = n.material && INKS.find(x => TK.outlineMat(x) === n.material); if (w) n.material = TK.outlineMat(+(w * k3).toFixed(4)); });
+      const sh = new T3.Mesh(new T3.CircleGeometry(0.27, 28), new T3.MeshBasicMaterial({ color: '#2b2235', transparent: true, opacity: 0.24, depthWrite: false }));
+      sh.rotation.x = -Math.PI / 2; sh.position.y = 0.003; scene.add(sh);
+      // (Mimo's state, as sim.js keeps it for animateMimo)
+      const M = { x: 0, ry: 0, z: 0, yaw: o.yaw || 0, land: 1, hop: null, tilt: 0, ears: [{ a: 0.5, v: 0 }, { a: 0.5, v: 0 }], earBack: 0, blink: 0, happy: 0, say: null, glow: 0 };
+      const angD = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+      let t = 0, last = clock(), rest = 0.25, goal = M.yaw, nextLook = 2.4, nextBlink = 1.6, perk = 0.25, drawn = false, plan = null, asleep = look === 'd', speed = 0, lastU = -1;
+      const hop = (h, dur) => { M.hop = { t: 0, dur, h }; };
+      const pos = c => {      // (C: the bar's share at clock c, from the page's plan, by the page's own sums)
+        const g = plan.seg; let u = (c - plan.t0) * 1000; if (!(u >= 0)) u = 0;
+        for (let i = 1; i < g.length; i++) if (u <= g[i][1]) { const [p0, u0] = g[i - 1], [p1, u1] = g[i]; return p0 + (p1 - p0) * (u - u0) / Math.max(1, u1 - u0); }
+        return g[g.length - 1][0];
+      };
+      S = d => {
+        if (d.type === 'plan') plan = { seg: d.seg, t0: d.t0 };
+        else if (d.type === 'yay') { M.happy = 1.6; perk = 1; goal = 0; hop(0.62, 0.46); }      // (the end: it cheers, at you)
+        else if (d.type === 'wake') { asleep = false; perk = 1; goal = 0.3; M.ears.forEach(e => { e.v -= 9; }); hop(0.5, 0.42); }
+        else if (d.type === 'leap') { goal = 0; M.earBack = 0.7; hop(0.85, 0.5); }
+        else if (d.type === 'stop') close();
+      };
+      wait.splice(0).forEach(S);
+      const raf = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(f, 16);
+      function frame() {
+        const c = clock(), dt = Math.min(0.05, Math.max(0, c - last)); last = c; t += dt;
+        // which way it looks: along the trail (C), round about (A)
+        if (look === 'c' && plan && o.path) {
+          const P = o.path, n = P.length - 1, u = Math.min(1, pos(c) / o.Q), i = Math.min(n - 1, Math.floor(u * n));
+          if (lastU >= 0) speed = damp(speed, Math.abs(u - lastU) * o.len / Math.max(1e-3, dt), 6, dt);
+          lastU = u;
+          const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1];
+          if (speed > 12 && Math.hypot(dx, dy) > 0.5) goal = Math.atan2(dx, dy); else if (M.happy <= 0) goal = damp(goal, 0, 1.5, dt);
+        } else if (look === 'a' && M.happy <= 0 && (nextLook -= dt) <= 0) {
+          goal = [-0.8, -0.5, -1.05, -0.3, 0.15][Math.random() * 5 | 0]; nextLook = 2 + Math.random() * 2.6;
+        }
+        // the hops: on the spot (A), along the trail (C), none while it sleeps (D)
+        const going = look === 'c' && speed > 12;
+        if (M.hop) {
+          const h = M.hop; h.t = Math.min(1, h.t + dt / h.dur); M.ry = Math.sin(Math.PI * h.t) * h.h;
+          if (h.t >= 1) { M.hop = null; M.land = 0; M.ry = 0; M.ears.forEach(e => { e.v += 3 + Math.random() * 2; }); rest = going ? 0.08 : look === 'd' ? 9 : 0.34; }
+        } else if (!asleep && (rest -= dt) <= 0) { if (going) hop(0.26, 0.3); else if (look !== 'd' || M.happy > 0) hop(0.3, 0.3); }
+        M.land = Math.min(1, M.land + dt * 5); M.happy -= dt;
+        M.earBack = damp(M.earBack, going ? 0.35 : 0, 8, dt);
+        const tgt = perk >= 0 ? lerp(0.62, 0.1, perk) : lerp(0.62, 0.98, -perk);
+        M.ears.forEach((ear, i) => {
+          const tw = Math.sin(t * (2.3 + i) + i * 4) > 0.985 ? 0.4 : 0;
+          ear.v += ((tgt + tw) - ear.a) * 150 * dt - ear.v * 9 * dt; ear.a += ear.v * dt;
+          if (ear.a > 1.05) { ear.a = 1.05; if (ear.v > 0) ear.v *= -0.25; } else if (ear.a < -0.15) { ear.a = -0.15; if (ear.v < 0) ear.v *= -0.25; }
+        });
+        if ((nextBlink -= dt) <= 0) { M.blink = 0.13; nextBlink = 2 + Math.random() * 3.5; }
+        M.blink -= dt;
+        perk = damp(perk, M.happy > 0 ? 1 : 0.25 + 0.15 * Math.sin(t * 0.7), 3, dt);
+        M.yaw += angD(M.yaw, goal) * (1 - Math.exp(-7 * dt));
+        A.animateMimo(m, M, dt, t);
+        if (asleep) {      // (curled up: low and wide, ears laid back, eyes shut, breathing slowly)
+          const b = Math.sin(t * Math.PI * 2 / 2.8);
+          m.body.scale.set(1.12 + b * 0.012, 0.8 + b * 0.03, 1.12 + b * 0.012); m.body.rotation.x = 0.1;
+          m.ears.forEach((e, i) => { e.rotation.x = -1.25; e.rotation.z = (i ? -1 : 1) * 0.3; });
+          m.eyes.forEach(e => { e.scale.y = 0.12; });
+        } else m.body.rotation.x = 0;
+        // (it pops in the first time it's drawn)
+        const k = Math.min(1, t / 0.32), pop = k >= 1 ? 1 : 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
+        m.root.scale.setScalar(0.85 * pop);
+        const lift = Math.min(0.55, M.ry * 0.9); sh.scale.setScalar((1 - lift) * pop); sh.material.opacity = 0.24 * (1 - lift * 0.8);
+        gl.render(scene, cam);
+        if (!drawn) { drawn = true; postMessage({ type: 'ready' }); }
+        raf(frame);
+      }
+      frame();
+    }
+  }
+  // A look says where its Mimo goes (M3O: the box, the feet's spot in it, the canvas's size and the feet's spot on it, the
+  // view); once the look is up, this hands a canvas there to a worker. Where a browser can't do it, the paper Mimo stays.
+  let M3 = null, M3O = null;
+  function start3d() {
+    const o = M3O; M3O = null;
+    if (!o || !o.box || !window.Worker || !window.OffscreenCanvas || !window.HTMLCanvasElement || !HTMLCanvasElement.prototype.transferControlToOffscreen) return;
+    let cv = null, w = null, url = '';
+    const off3 = () => {      // (no 3D after all: back to the paper Mimo)
+      if (M3) M3.dead = true; M3 = null;
+      try { if (w) w.terminate(); } catch (e) { /* */ }
+      try { if (url) URL.revokeObjectURL(url); } catch (e) { /* */ }
+      B.classList.remove('m3'); if (cv) cv.remove();
+    };
+    try {
+      const k = Math.min(3, (window.devicePixelRatio || 1) * 2), at = s => new URL(s, document.baseURI).href, { box, bx, by, ...cfg } = o;
+      cv = document.createElement('canvas'); cv.className = 'm3'; cv.width = Math.round(o.W * k); cv.height = Math.round(o.H * k);
+      cv.style.cssText = 'left:' + (bx - o.ax) + 'px;top:' + (by - o.ay) + 'px;width:' + o.W + 'px;height:' + o.H + 'px';
+      box.appendChild(cv);
+      const off = cv.transferControlToOffscreen();
+      url = URL.createObjectURL(new Blob(['(' + mimo3d + ')()'], { type: 'text/javascript' }));
+      w = new Worker(url);
+      w.onmessage = e => { const d = e.data || {}; if (d.type === 'ready') B.dataset.m3 = 'on'; else if (d.type === 'fail') { try { console.warn('[boot] 3D Mimo:', d.why); } catch (er) { /* */ } off3(); } };      // (data-m3: for the tests)
+      w.onerror = () => off3();
+      cfg.urls = [at(window.HUSH_BUILD ? 'vendor/three.min.js' : '../vendor/three.min.js'), at('js/toonkit.js'), at('js/actors.js')];
+      w.postMessage(Object.assign({ type: 'init', canvas: off }, cfg), [off]);
+      B.classList.add('m3');
+      M3 = { cv, post: d => { try { w.postMessage(d); } catch (e) { /* */ } }, stop: () => { const m = M3; M3 = null; try { w.terminate(); } catch (e) { /* */ } try { URL.revokeObjectURL(url); } catch (e) { /* */ } if (m) m.dead = true; } };
+    } catch (e) { off3(); }
+  }
   // a look's nodes go in under the logo's column (each marked .lk); undress takes the paper Alba away once the look is built
   function dress(html) {
     const col = B.querySelector('.bt-col'), t = document.createElement('div');
@@ -871,20 +1032,23 @@
       .map(([a, r, s, w, h]) => '<div class="va-prop" style="--a:' + a + 'deg;--r:' + r + 'px;--w:' + w + 'px;--h:' + h + 'px">' + s + '</div>').join('');
     let cards = '';
     [...'LOADING'].forEach((ch, i) => {
-      cards += '<div class="va-card" style="--i:' + i + ';--a:' + (-60 + i * 17) + 'deg"><i class="va-cs"></i><div class="va-bob"><div class="va-flip"><div class="va-f">' + card(ch, '#f3ead8', '#c8b898', false) +
+      cards += '<div class="va-card" style="--i:' + i + ';--a:' + (-64 + i * 16) + 'deg"><i class="va-cs"></i><div class="va-bob"><div class="va-flip"><div class="va-f">' + card(ch, '#f3ead8', '#c8b898', false) +
         '</div><div class="va-b">' + card(ch, COL[i], '#fffaf0', true) + '</div></div></div></div>';
     });
     dress('<div class="lk-stage va-bits">' + bits + '</div><div class="va-stage"><div class="va-turn"><div class="va-disc d0"></div><div class="va-disc d4"></div><div class="va-disc d3"></div><div class="va-disc d2"></div><div class="va-disc d1"></div>' +
-      props + cards + '<div class="va-mimo"><i class="va-ms"></i><div class="va-hop">' + MIMO + '</div></div></div></div>');
+      props + cards + '<div class="va-mimo"><i class="va-ms"></i><div class="va-hop">' + MIMO + '</div><div class="va-m3"></div></div></div></div>');
+    M3O = { box: B.querySelector('.va-m3'), bx: 0, by: 0, look: 'a', W: 160, H: 210, ax: 80, ay: 190, S: 106, el: 0.42, yaw: -0.7, ink: 1.6 };
     // a card turns over into its color as the share passes it; the last one waits for the end
     const flips = [...B.querySelectorAll('.va-flip')], n = flips.length;
     flips.forEach((e, i) => EV.push({ e, at: i < n - 1 ? 0.9 * (i + 1) / (n - 0.6) : 0.9995, ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)',
       kf: [{ transform: 'translateY(0) rotateY(0deg)' }, { transform: 'translateY(-30px) rotateY(110deg)', offset: 0.45 }, { transform: 'translateY(0) rotateY(180deg)' }] }));
     // the end: the cards jump, Mimo cheers, and the page closes in a circle on Mimo (the title is behind it)
     OUT = () => {
+      if (M3) M3.post({ type: 'yay' });
       setTimeout(() => {
-        const m = B.querySelector('.va-hop'), r = m && m.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-        const x = r && r.width ? r.left + r.width / 2 : W * .85, y = r && r.height ? r.top + r.height * .5 : H * .8, at = 'px at ' + Math.round(x) + 'px ' + Math.round(y) + 'px)';
+        // (on Mimo's middle: the paper one's box, or on the 3D one's canvas its feet's spot, less half its height)
+        const c3 = M3 && M3.cv, m = c3 || B.querySelector('.va-hop'), r = m && m.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const x = r && r.width ? r.left + r.width * (c3 ? 80 / 160 : .5) : W * .85, y = r && r.height ? r.top + r.height * (c3 ? (190 - 106 * .42) / 210 : .5) : H * .8, at = 'px at ' + Math.round(x) + 'px ' + Math.round(y) + 'px)';
         B.style.clipPath = 'circle(' + Math.round(Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 20) + at;
         void B.offsetWidth;
         B.classList.add('iris'); B.style.clipPath = 'circle(88' + at;
@@ -1113,6 +1277,8 @@
     dress('<div class="lk-stage vc-stage"><div class="vc-tilt"><div class="vc-pan" id="vc-pan"><div class="vc-sheet" style="width:' + W + 'px;height:' + H + 'px">' + areas + dots +
       hush.map((h, i) => '<div class="vc-hush" style="width:' + W + 'px;height:' + H + 'px;transform:translateZ(' + ZS[i] + 'px)"><div style="animation-delay:' + (-i * 3.3).toFixed(1) + 's">' + SVG('0 0 ' + W + ' ' + H, h) + '</div></div>').join('') + lifts + ups + sign +
       '<div class="vc-mimo" id="vc-mimo"><i class="vc-ms"></i><div class="vc-up"><div class="vc-face" id="vc-face"><div class="vc-hop">' + MIMO + '</div></div></div></div></div></div></div></div>');
+    // (the 3D Mimo stands where the paper one does, and looks the way the trail goes: the worker has the trail and the plan)
+    M3O = { box: B.querySelector('#vc-mimo > .vc-up'), bx: 32, by: 72, look: 'c', W: 150, H: 190, ax: 75, ay: 172, S: 110, el: 0.6, yaw: 0, ink: 1.9, path: TS, Q, len: LT };
     const logo = B.querySelector('.bt-col .tl-logo');
     if (logo) { logo.insertAdjacentHTML('afterend', '<div class="vc-ticket"><small>' + (D ? 'Back to' : 'Off to') + '</small>' + words + '</div>'); logo.nextElementSibling.classList.add('lk'); }
     // what moves: Mimo along the trail (turning at the corners), the camera after it, the dots, the places, the sign
@@ -1133,7 +1299,7 @@
     const trn = B.querySelector('.vc-tr > .vc-up'); if (trn) EV.push({ e: trn, at: Q - 0.06, ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });
     EV.push({ e: B.querySelector('.vc-sign > .vc-up'), at: Math.max(0.03, Q - ahead(420)), ms: 600, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });      // (as Mimo nears the end)
     // the end: Mimo gets there and cheers, the camera dives in, and the map fades into the title
-    OUT = () => { setTimeout(() => B.classList.add('dive'), 380); setTimeout(() => B.classList.add('out'), 720); return 1120; };
+    OUT = () => { if (M3) M3.post({ type: 'yay' }); setTimeout(() => B.classList.add('dive'), 380); setTimeout(() => B.classList.add('out'), 720); return 1120; };
   }
 
   // ---------------------------------------------------------------- D: Mimo's nap
@@ -1179,14 +1345,20 @@
     MOVE.push([el('vd-tint'), p => ({ opacity: (1 - p).toFixed(3) })], [el('vd-night'), p => ({ opacity: (1 - p).toFixed(3) })],
       [el('vd-sun'), p => ({ transform: 'translateY(' + ((1 - p) * 200).toFixed(1) + 'px)' })], [el('vd-moon'), p => ({ transform: 'translate(' + (p * 50).toFixed(1) + 'px, ' + (p * 90).toFixed(1) + 'px)' })],
       [el('vd-cam'), p => ({ transform: 'translateZ(' + (p * 64).toFixed(1) + 'px)' })]);
+    // (the 3D Mimo lies on the cushion where the paper one curls up)
+    M3O = { box: B.querySelector('.vd-mimo'), bx: 56, by: 72, look: 'd', W: 180, H: 180, ax: 90, ay: 160, S: 98, el: 0.22, yaw: 0.4, ink: 1.6 };
     // the end: morning. Mimo wakes with a «!», jumps, and hops off toward you
-    OUT = () => { setTimeout(() => B.classList.add('wake'), 330); setTimeout(() => B.classList.add('leap'), 950); setTimeout(() => B.classList.add('out'), 1100); return 1500; };
+    OUT = () => {
+      setTimeout(() => { B.classList.add('wake'); if (M3) M3.post({ type: 'wake' }); }, 330);
+      setTimeout(() => { B.classList.add('leap'); if (M3) M3.post({ type: 'leap' }); }, 950);
+      setTimeout(() => B.classList.add('out'), 1100); return 1500;
+    };
   }
 
   // build the look asked for (the paper Alba stays if anything goes wrong)
   try { const v = new URLSearchParams(location.search).get('boot'); if (B && v && /^[acd]$/.test(v)) LOOK = v; } catch (e) { /* */ }
-  if (LOOK) try { ({ a: lookA, c: lookC, d: lookD })[LOOK](); if (EV.some(v => !v.e) || MOVE.some(m => !m[0]) || PATHS.some(m => !m[0])) throw new Error('a missing part'); undress(); B.classList.add('v-' + LOOK); }
-  catch (e) { try { console.warn('[boot] look ' + LOOK + ':', e); } catch (er) { /* */ } B.querySelectorAll('.lk').forEach(n => n.remove()); MOVE.length = 0; PATHS.length = 0; EV.length = 0; OUT = null; LOOK = ''; delete document.documentElement.dataset.boot; }
+  if (LOOK) try { ({ a: lookA, c: lookC, d: lookD })[LOOK](); if (EV.some(v => !v.e) || MOVE.some(m => !m[0]) || PATHS.some(m => !m[0])) throw new Error('a missing part'); undress(); B.classList.add('v-' + LOOK); start3d(); }
+  catch (e) { try { console.warn('[boot] look ' + LOOK + ':', e); } catch (er) { /* */ } B.querySelectorAll('.lk').forEach(n => n.remove()); MOVE.length = 0; PATHS.length = 0; EV.length = 0; OUT = null; LOOK = ''; M3O = null; delete document.documentElement.dataset.boot; }
   if (!LOOK) {
     const SHIFT = p => ({ transform: 'translateX(' + (p * 100).toFixed(2) + '%)' });
     [['boot-fill', p => ({ transform: 'scaleX(' + p.toFixed(4) + ')' })], ['boot-fog', SHIFT], ['boot-mist', SHIFT], ['boot-run', SHIFT]].forEach(([id, f]) => { const e = el(id); if (e) MOVE.push([e, f]); });
@@ -1218,9 +1390,12 @@
     pts.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
     return pts.map(([p, t]) => Object.assign({ offset: Math.min(1, Math.max(0, t / dur)) }, f(p)));
   }
-  function go(seg, only) {
-    const dur = Math.max(1, seg[seg.length - 1][1]), anims = [];
-    const run = (e, kf) => { if (e.animate) try { anims.push(e.animate(kf, { duration: dur, fill: 'forwards' })); } catch (er) { /* */ } };
+  // Each animation's start is pinned to when it was planned (t0). Left to itself it starts at the first frame the page draws,
+  // and one planned just before a long script (check('m'), before main.js) would start seconds late, from its beginning: the
+  // whole look went back to where it was before main.js for a moment (seen in C, 2026-12-29: the map back at Alba from Molinar)
+  function go(seg, only, t0) {
+    const dur = Math.max(1, seg[seg.length - 1][1]), anims = [], T0 = t0 != null ? t0 : now();
+    const run = (e, kf) => { if (e.animate) try { const a = e.animate(kf, { duration: dur, fill: 'forwards' }); try { a.startTime = T0; } catch (er) { /* */ } anims.push(a); } catch (er) { /* */ } };
     for (const [e, f] of MOVE) {
       if (only && !only.includes(e.id)) continue;
       rest(e, f(seg[0][0]));      // (the resting value: nothing jumps while the old animation goes)
@@ -1249,10 +1424,12 @@
       if (t === Infinity || !v.e.animate) continue;
       const D = t + v.ms, o = offs(v.kf), k = t > 0 ? [Object.assign({}, v.kf[0], { offset: 0, easing: 'linear' })] : [];
       v.kf.forEach((f, i) => k.push(Object.assign({}, f, { offset: Math.min(1, (t + o[i] * v.ms) / D), easing: v.ease || 'linear' })));
-      try { v.a = v.e.animate(k, { duration: D, fill: 'forwards' }); v.t = t; } catch (e) { /* */ }
+      try { v.a = v.e.animate(k, { duration: D, fill: 'forwards' }); try { v.a.startTime = now(); } catch (e) { /* */ } v.t = t; } catch (e) { /* */ }      // (pinned too)
     }
   }
-  function replan(seg) { const old = plan; plan = { seg, t0: now(), anims: go(seg) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); sched(seg); }
+  // (the 3D Mimo's worker gets each plan too, on the clock both share, to look the way the trail goes)
+  const tell3d = () => { if (M3 && plan) M3.post({ type: 'plan', seg: plan.seg, t0: (performance.timeOrigin + plan.t0) / 1000 }); };
+  function replan(seg) { const old = plan, t0 = now(); plan = { seg, t0, anims: go(seg, null, t0) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); sched(seg); tell3d(); }
   // from p, 92% when this boot should be done (in `left` ms), then slower and slower toward 98.5%
   function aim(p, left) {
     left = Math.max(500, left);
@@ -1282,11 +1459,11 @@
     const p = pos(), old = plan; plan = null;
     if (LOOK) {      // (a look: everything goes the rest of the way in a third of a second, then the look's own ending)
       const seg = [[p, 0], [1, 350]];
-      plan = { seg, t0: now(), anims: go(seg) }; sched(seg);
+      const t0 = now(); plan = { seg, t0, anims: go(seg, null, t0) }; sched(seg); tell3d();
       if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
       B.classList.add('done');
       let ms = 1000; try { if (OUT) ms = OUT(); } catch (e) { /* */ }
-      setTimeout(() => { B.remove(); delete document.documentElement.dataset.boot; }, ms);
+      setTimeout(() => { B.remove(); delete document.documentElement.dataset.boot; if (M3) M3.stop(); }, ms);
       return;
     }
     go([[p, 0], [1, 300]], ['boot-fill', 'boot-run']); go([[p, 0], [1.3, 420]], ['boot-fog', 'boot-mist']);
