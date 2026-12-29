@@ -60,7 +60,11 @@
   ::highlight(hear) { background-color: #ffe27a; color: #2b2235; }
   .vchip, .cjk[data-k], [lang|="es"], [lang|="pt"], [lang|="de"] { cursor: pointer; }
   button .cjk[data-k], button .w { cursor: inherit; }
-  .w:hover::after { pointer-events: none; content: attr(data-en); position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 13px "Segoe UI", sans-serif; padding: 3px 8px; border-radius: 8px; white-space: nowrap; z-index: 3; }
+  /* (a word joiner after a reading that ends a word, js/lang/cjk.js WJ: so a reading hangs over the text after it the same way,
+     tag or no tag, and the word never grows under the pointer. The user, 2026-12-29: «the same text line issue still happens») */
+  cjk-wj::after { content: "\2060"; }
+  /* (only a word with an English to show gets the tag: a .w without one, a board game's list, showed an empty dark pill) */
+  .w[data-en]:not([data-en=""]):hover::after { pointer-events: none; content: attr(data-en); position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font: 600 13px "Segoe UI", sans-serif; padding: 3px 8px; border-radius: 8px; white-space: nowrap; z-index: 3; }
   .bubble .en { font-size: 14px; font-style: italic; opacity: .7; margin-top: 4px; }
   .bubble .more { text-align: right; font-size: 12px; font-weight: 800; opacity: .55; animation: bob .8s ease-in-out infinite; }
   .bubble.docked::after { display: none; }   /* (docked at the bottom while the speaker is off screen: no tail) */
@@ -75,11 +79,13 @@
   .bubble .tl { font-size: 17px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(43,34,53,.2); }      /* (a line's whole sentence in the language, under it while its 🔊 says it) */
   /* names in two scripts (js/names.js, 2026-12-23): a name in a line of the language and a nameplate show how the name is built on
      hover; the nameplate has the English after the name; the name card, the first time you meet a name */
-  .nm { position: relative; border-bottom: 1.5px dotted rgba(43,34,53,.45); cursor: help; }
-  .nmp { position: relative; cursor: help; }
-  .nm:hover::after, .nmp:hover::after { pointer-events: none; position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); width: max-content; max-width: 320px; background: var(--ink); color: var(--paper);
+  /* (only a name with a hover to show: .nm is also many a game's plain name label, a card seat, a shop item, the phone, and those
+     got the dotted line and an empty dark pill; 2026-12-29) */
+  .nm[data-en] { position: relative; border-bottom: 1.5px dotted rgba(43,34,53,.45); cursor: help; }
+  .nmp[data-nm] { position: relative; cursor: help; }
+  .nm[data-en]:hover::after, .nmp[data-nm]:hover::after { pointer-events: none; position: absolute; left: 50%; bottom: 130%; transform: translateX(-50%); width: max-content; max-width: 320px; background: var(--ink); color: var(--paper);
     font: 600 13px/1.3 "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; text-align: left; padding: 4px 9px; border-radius: 8px; white-space: normal; z-index: 3; }
-  .nm:hover::after { content: attr(data-en); } .nmp:hover::after { content: attr(data-nm); left: 0; transform: none; }
+  .nm[data-en]:hover::after { content: attr(data-en); } .nmp[data-nm]:hover::after { content: attr(data-nm); left: 0; transform: none; }
   .bubble .who-n { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; }
   .bubble .nm-en { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #6d6680; }
   #namecard { position: fixed; z-index: 12; left: 14px; top: 132px; width: min(330px, calc(100vw - 28px)); box-sizing: border-box; padding: 10px 14px 11px; background: var(--paper); border: 3px solid var(--ink);
@@ -479,7 +485,7 @@
   @media (prefers-reduced-motion: reduce) { #boot .bt-cloud, #boot .bt-sails > div, #boot .bt-mimo .bt-body, #boot .bt-mimo .bt-shadow, #boot .bt-bar::after { animation: none; } #boot .bt-tips p { animation: none; } #boot .bt-tips p:first-child { opacity: 1; }
     #boot .bt-cloud.c1 { transform: translateX(58vw); } #boot .bt-cloud.c2 { transform: translateX(74vw); } #boot .bt-cloud.c3 { transform: translateX(88vw); } }     /* (the clouds rest apart) */
 </style>
-<script>window.HUSH_BUILD = {"version": "2026.12.28.4", "built": "2026-12-29T03:57:32Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.29.1", "built": "2026-12-29T07:04:57Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>

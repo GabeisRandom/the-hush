@@ -667,29 +667,37 @@ const CJK = (() => {
   // woven words of slots in <span class="w">, the whole in <span class="cjk …" lang="zh-Hans" …>. o.n reveals that much.
   // (a person's or a place's name in it, 布鲁诺, 磨坊镇: <span class="nm"> with how the name is built as its hover, js/names.js;
   // o.names: false for none. The playtest, 2026-12-23: «Bruno's name shows in Chinese but he calls himself Bruno»)
+  // (WJ, after a ruby that ends a word, a name or the whole: a word joiner, drawn by index.html's «cjk-wj::after». Chrome lets a
+  // reading wider than its character («zhōng» over 钟) hang over the text after it, but not over the tag a hover adds there
+  // (.w:hover::after), so the word grew 5 px under the pointer, the line wrapped and jumped, and the tag came and went, nonstop.
+  // With the joiner the reading never hangs over at a word's end, hovered or not. The user, 2026-12-29: «the same text line issue
+  // still happens»)
+  const WJ = '<cjk-wj></cjk-wj>';
   function html(src, o = {}) {
     if (plainish(src)) return escH(String(src == null ? '' : src).slice(0, o.n === undefined ? undefined : Math.max(0, o.n)));
     const { l, m, U } = units(src, o);
-    let out = '', left = o.n === undefined ? Infinity : o.n, wOpen = null, nOpen = null, rubies = 0;
+    let out = '', left = o.n === undefined ? Infinity : o.n, wOpen = null, nOpen = null, rubies = 0, lastR = false;
     const nmOn = o.names !== false && typeof NAMEBOOK !== 'undefined' && !!NAMEBOOK.tipOf;
+    const shut = () => { out += (lastR ? WJ : '') + '</span>'; lastR = false; };
     for (const u of U) {
       if (left <= 0) break;
-      if (u.w !== wOpen && wOpen) { out += '</span>'; wOpen = null; }
+      if (u.w !== wOpen && wOpen) { shut(); wOpen = null; }
       let nw = null;
       if (nmOn && !u.w && u.ws) { if (u.ws.nm === undefined) u.ws.nm = NAMEBOOK.tipOf(u.ws.s, l) || ''; if (u.ws.nm) nw = u.ws; }
-      if (nOpen && nw !== nOpen) { out += '</span>'; nOpen = null; }
-      if (u.sp) { out += ' '; if (--left <= 0) break; }
+      if (nOpen && nw !== nOpen) { shut(); nOpen = null; }
+      if (u.sp) { out += ' '; lastR = false; if (--left <= 0) break; }
       if (u.w && u.w !== wOpen) { out += `<span class="w" data-en="${escH(u.w.en)}">`; wOpen = u.w; }
       if (nw && nw !== nOpen) { out += `<span class="nm" data-en="${escH(nw.nm)}">`; nOpen = nw; }
       const vis = u.cjk ? u.t : u.t.slice(0, Math.max(0, left));
       left -= u.cost;
       let body = escH(vis);
-      if (u.rt && vis === u.t) { body = `<ruby>${body}<rt${u.fade ? ' class="cjk-fade"' : ''}>${escH(u.rt)}</rt></ruby>`; rubies++; }
+      lastR = !!(u.rt && vis === u.t);
+      if (lastR) { body = `<ruby>${body}<rt${u.fade ? ' class="cjk-fade"' : ''}>${escH(u.rt)}</rt></ruby>`; rubies++; }
       out += body;
     }
-    if (wOpen) out += '</span>';
-    if (nOpen) out += '</span>';
-    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}${o.cls ? ' ' + o.cls : ''}" lang="${LANGTAG[l][m]}" data-k="${keep(src)}">${out}</span>`;
+    if (wOpen) shut();
+    if (nOpen) shut();
+    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}${o.cls ? ' ' + o.cls : ''}" lang="${LANGTAG[l][m]}" data-k="${keep(src)}">${out}${lastR ? WJ : ''}</span>`;
   }
   // (HEAR: the last 800 lines html() drew, by number; the same line keeps its number)
   const KEPT = new Map(), KEPT_K = new Map();
@@ -1682,6 +1690,9 @@ const CJK = (() => {
   function onKey(e) {
     const el = e.target;
     if (!el || !IME.inputs.has(el) || e.isComposing || e.keyCode === 229 || IME.os) return;
+    // (a box left focused in a panel that's gone (core.js Input.boxGone) composes nothing: the key is the game's, the box lets go.
+    // Mimo's name box kept the keyboard after naming, and the next E opened the list on «e». The user, 2026-12-29)
+    if (typeof Input !== 'undefined' && Input.boxGone && Input.boxGone(el)) { if (IME.c && IME.c.el === el) cancel(); try { el.blur(); } catch (er) { /* */ } return; }
     const l = lang();
     if (!isCJK(l)) return;
     if (mode(l) !== 'chars') { if (l === 'zh') toneKey(e, el); return; }
@@ -1928,7 +1939,7 @@ const CJK = (() => {
   return { exclaim, asked, said, isCJK, lang, mode, setMode, bind, onChange, isHan, isKana, isPunct, hasCJK, toHira, toKata, toKana, romaji,
     toneless, markTone, toneOf, pyJoin, segment, parse, split, addSource, addNames, lookup, dict: D, ensure, morae, units, html, plain, len, roman, chars, enText, readRun, asciiPunct,
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
-    candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf,
+    candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf, WJ,
     help, setHelp, HELPS, SHOW, bare, peek, peekAt, lookAt,
     mimoSrc, mimoNames, mimoCanon, mimoFix, addNamed, MIMO_SOUND,          // (Mimo's name in the language: js/mimoname.js)
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)

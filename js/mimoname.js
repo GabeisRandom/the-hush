@@ -223,6 +223,10 @@ const MIMONAME = (() => {
   }
   function close() {
     if (keyFn) { removeEventListener('keydown', keyFn, true); keyFn = null; }
+    // (the panel only fades out, so its name box kept the keyboard: the next E went into it and opened the IME's list on «e».
+    // The user, 2026-12-29: «when im naming mimo there's a glitch where it thinks im typing still after naming them»)
+    const a = typeof document !== 'undefined' ? document.activeElement : null;
+    if (el && a && a !== document.body && el.contains(a)) { try { a.blur(); } catch (e) { /* (fine) */ } }
     if (el) { el.classList.remove('on', 'shake'); el.onclick = null; }
     if (typeof Input !== 'undefined') Input.typing = false;
   }
@@ -260,7 +264,7 @@ const MIMONAME = (() => {
       if (chars && CJK.attachIME) CJK.attachIME(inp);
       if (typeof Input !== 'undefined') Input.typing = true;
       setTimeout(() => { try { inp.focus(); } catch (e) { /* (fine) */ } }, 60);
-      const finish = ok => { if (typeof Input !== 'undefined') Input.typing = false; h.onclick = null; resolve(ok); };
+      const finish = ok => { try { inp.blur(); } catch (e) { /* (fine) */ } if (typeof Input !== 'undefined') Input.typing = false; h.onclick = null; resolve(ok); };
       h.querySelector('form').onsubmit = ev => {
         ev.preventDefault();
         const t = inp.value;

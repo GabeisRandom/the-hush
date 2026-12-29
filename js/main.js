@@ -1208,7 +1208,8 @@
   const toggleMusic = () => { Sound.music = !Sound.music; if (Sound.music && !fightSong && !(Sound.song && Sound.songs.includes(Sound.song))) song = null; };
   addEventListener('keydown', e => {
     Sound.start();
-    if (Input.typing || editable(e.target) || editable(document.activeElement) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const live = el => editable(el) && !(Input.boxGone && Input.boxGone(el));      // (a box left focused in a panel that's gone doesn't count: core.js)
+    if (Input.typing || live(e.target) || live(document.activeElement) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     if (e.code === 'KeyM') { toggleMusic(); try { $('music').classList.toggle('on', Sound.music); } catch (er) { /* */ } UI.toast(Sound.music ? 'Music on · M' : 'Music off · M turns it back on'); }
   });
   addEventListener('pointerdown', () => Sound.start());

@@ -97,13 +97,24 @@ const Input = (() => {
   let typing = false, drag = null, padPrev = [], lastRead = 0;
   const GAME = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'];
   const textBox = el => !!el && (!!el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|number|password|url|tel)$/i.test(el.type || 'text')));
+  // (a text box whose panel is gone: not drawn at all, or faded out and not clickable. It can keep the keyboard after its panel
+  // closes, and Mimo's name box did: the next E went into it, the in-game IME opened on «e», and the talk didn't go on. The user,
+  // 2026-12-29: «when im naming mimo there's a glitch where it thinks im typing still after naming them». Such a box's keys are
+  // the game's, and it lets go of the keyboard. (A box fading in is clickable at once, so it's never taken for gone.))
+  const boxGone = el => {
+    try {
+      if (!el || !el.isConnected || !el.getClientRects().length) return true;
+      return getComputedStyle(el).pointerEvents === 'none' && typeof el.checkVisibility === 'function' && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    } catch (e) { return false; }
+  };
   let saveHit = false;
   addEventListener('keydown', e => {
     if (KEYS.capturing) return;
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); if (!typing) saveHit = true; return; }     // (Ctrl+S saves the game, not the page)
     // (a key typed into a text box is never a game key, even where a box forgot to say it's typing: 2026-12-28. Only boxes you type
     // words in: a checkbox or a slider left focused in Settings doesn't stop you walking)
-    if (typing || textBox(e.target)) return;
+    if (typing) return;
+    if (textBox(e.target)) { if (!boxGone(e.target)) return; try { e.target.blur(); } catch (er) { /* (it goes when the page draws) */ } }
     if (!down.has(e.code)) hit.add(e.code);
     down.add(e.code);
     if (GAME.includes(e.code) || (KEYS.bound(e.code) && !e.ctrlKey && !e.metaKey)) e.preventDefault();
@@ -128,6 +139,7 @@ const Input = (() => {
     force: null,                     // tests: { x, y, run, jump, jumpPressed, interact }
     get typing() { return typing; },
     set typing(v) { typing = v; if (v) down.clear(); },
+    boxGone,                         // (a text box left focused in a panel that's gone: the IME and M leave its keys to the game)
     read() {
       const M = KEYS.map, any = a => M[a].some(k), anyHit = a => M[a].some(h);
       let x = (any('right') ? 1 : 0) - (any('left') ? 1 : 0);

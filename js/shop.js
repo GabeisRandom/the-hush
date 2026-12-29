@@ -1895,18 +1895,21 @@ const SHOP = (() => {
     let k = 0;
     for (const p of P) { p.a = k; k += CJK.units(p.src, { lang: l, register: false, ruby: false }).U.length; p.b = k; }
     if (k !== U.length) return CJK.html(full, { lang: l });          // (never, but then without the highlights)
-    let out = '', rubies = 0;
+    // (CJK.WJ after a reading that ends a word or the whole: so the word keeps its width when its tag shows; CJK.html has why)
+    let out = '', rubies = 0, lastR = false;
+    const WJ = CJK.WJ || '';
     for (const p of P) {
       let body = '';
       for (let i = p.a; i < p.b; i++) {
         const u = U[i];
         let t = esc(u.t);
+        lastR = !!u.rt;
         if (u.rt) { t = `<ruby>${t}<rt${u.fade ? ' class="cjk-fade"' : ''}>${esc(u.rt)}</rt></ruby>`; rubies++; }
         if (i === p.a) { if (u.sp) out += ' '; body += t; } else body += (u.sp ? ' ' : '') + t;
       }
-      out += p.slot ? `<span class="w" data-en="${esc(p.slot.en)}">${body}</span>` : body;
+      if (p.slot) { out += `<span class="w" data-en="${esc(p.slot.en)}">${body}${lastR ? WJ : ''}</span>`; lastR = false; } else out += body;
     }
-    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}" lang="${CJK.tag(l, m)}">${out}</span>`;
+    return `<span class="cjk cjk-${l} cjk-${m}${rubies ? ' cjk-ruby' : ''}" lang="${CJK.tag(l, m)}">${out}${lastR ? WJ : ''}</span>`;
   }
   const zhEach = (c, k) => [k.I(c.id, false), ...k.money(PRICE[c.id]), k.per(c.id), '。'];
   const jaEach = (c, k) => [k.I(c.id, false), 'は', k.per(c.id), ...k.money(PRICE[c.id]), 'です 。'];
