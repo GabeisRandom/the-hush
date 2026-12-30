@@ -470,11 +470,13 @@
   // The old tower, far north on the skyline, where the Hush began and Noa went: always in view
   // once you're out of the forest, so you know where the story is headed. It takes the fog like the
   // hills behind it, but never more than TOWER_HAZE of it, so it never fades away (DESIGN.md 21.54).
+  // Its crag's foot takes all of it, as the ground does (y 6 there; the door is at 18.9), so it rises
+  // out of the haze instead of floating over it (21.55).
   const TOWER_HAZE = 0.6;      // (0.75 hid it in Rosa's pan and from the hilltop; 0.6 still reads there)
   const tower = (() => {
     const T = WORLD.L.tower;
     let g = null;
-    if (typeof INTERLUDE !== 'undefined' && INTERLUDE.buildTower) { try { g = INTERLUDE.buildTower({ fog: true, fogMax: TOWER_HAZE }); } catch (e) { console.warn('[tower]', e); } }
+    if (typeof INTERLUDE !== 'undefined' && INTERLUDE.buildTower) { try { g = INTERLUDE.buildTower({ fog: true, fogMax: TOWER_HAZE, fogFoot: [6, 14] }); } catch (e) { console.warn('[tower]', e); } }
     if (!g) {        // a plain stand-in
       g = new THREE.Group();
       g.add(part(new THREE.CylinderGeometry(9, 13, 10, 9), '#6f6a78', [0, 5, 0], null, { ink: 0 }));

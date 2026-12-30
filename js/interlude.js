@@ -38,27 +38,37 @@ const INTERLUDE = (() => {
     m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey; m.fog = fog;
     return (inks[k] = m);
   }
-  // A landmark in the fog (main.js's skyline tower, DESIGN.md 21.54): three.js's own fog on all of it, but never more than `max`
-  // of it, so far off it sits in the haze like the hills behind it and still reads as the tower; nearer than where the fog
-  // starts it's untouched. Each material gets its own copy (the ink hulls are shared with the cutaways); a glow that adds light
-  // dims instead of turning fog-colored. root.userData.fogMax.value can be changed later.
+  // A landmark in the fog (main.js's skyline tower, DESIGN.md 21.54 and 21.55): three.js's own fog on all of it, but never more
+  // than H.max of it, so far off it sits in the haze like the hills behind it and still reads as the tower; nearer than where the
+  // fog starts it's untouched. Its foot takes all of the fog, as the land it stands on does: from H.foot.x up to H.foot.y (world
+  // heights) the most it may take goes from all of it down to H.max, so it rises out of the haze instead of floating over it.
+  // Each material gets its own copy (the ink hulls are shared with the cutaways); a glow that adds light dims instead of turning
+  // fog-colored. H's values can be changed later; everything given the same H stays in step.
   const FOG_MIX = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', FOG_PARTS = THREE.ShaderChunk.fog_fragment.split(FOG_MIX);
-  function fogUpTo(root, max) {
+  function fogUpTo(root, H) {
     if (FOG_PARTS.length !== 2) return;          // (another three.js: left as it was)
-    const u = { value: max }, copies = new Map();
+    const copies = new Map();
     root.traverse(x => {
       const m0 = x.material; if (!m0 || Array.isArray(m0)) return;
       if (!copies.has(m0)) {
-        const m = m0.clone(), before = m0.onBeforeCompile, key = m0.customProgramCacheKey, add = m0.blending === THREE.AdditiveBlending;
-        const chunk = FOG_PARTS.join('fogFactor = min( fogFactor, uFogMax );\n\t' + (add ? 'gl_FragColor.rgb *= 1.0 - fogFactor;' : FOG_MIX));
+        const m = m0.clone(), before = m0.onBeforeCompile, key = m0.customProgramCacheKey, add = m0.blending === THREE.AdditiveBlending, spr = !!m0.isSpriteMaterial;
+        const chunk = FOG_PARTS.join('fogFactor = min( fogFactor, mix( 1.0, uFogMax, smoothstep( uFogFoot.x, uFogFoot.y, vFogY ) ) );\n\t'
+          + (add ? 'gl_FragColor.rgb *= 1.0 - fogFactor;' : FOG_MIX));
+        // (the height of the point drawn, in the world; a sprite's is its middle's)
+        const wy = spr ? 'vFogY = ( modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) ).y;'
+          : 'vec4 fogW = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\n\tfogW = instanceMatrix * fogW;\n#endif\nvFogY = ( modelMatrix * fogW ).y;';
         m.fog = true;
-        m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.uFogMax = u; sh.fragmentShader = 'uniform float uFogMax;\n' + sh.fragmentShader.replace('#include <fog_fragment>', chunk); };
-        m.customProgramCacheKey = () => key.call(m0) + '|fogMax' + (add ? '+' : '');
+        m.onBeforeCompile = (sh, r) => {
+          before.call(m, sh, r);
+          sh.uniforms.uFogMax = H.max; sh.uniforms.uFogFoot = H.foot;
+          sh.vertexShader = 'varying float vFogY;\n' + sh.vertexShader.replace('#include <fog_vertex>', wy + '\n#include <fog_vertex>');
+          sh.fragmentShader = 'uniform float uFogMax;\nuniform vec2 uFogFoot;\nvarying float vFogY;\n' + sh.fragmentShader.replace('#include <fog_fragment>', chunk);
+        };
+        m.customProgramCacheKey = () => key.call(m0) + '|fogMax' + (add ? '+' : '') + (spr ? 's' : '');
         copies.set(m0, m);
       }
       x.material = copies.get(m0);
     });
-    root.userData.fogMax = u;
   }
   // merged faceted pieces with one closed outline: each hull piece pushes out from its own center
   const radials = new Map();
@@ -103,8 +113,10 @@ const INTERLUDE = (() => {
   }
 
   // ------------------------------------------------------------ the old tower on its crag (base at y = 0, about 31 tall)
-  // o: { fog (default false: it reads from far away), fogMax (with fog: the most of it it ever takes, fogUpTo above),
-  //   haze (0..1, default 0.3, baked toward hazeColor), hazeColor, ink (hull width, 0 = none), cloud, seed }
+  // o: { fog (default false: it reads from far away), fogMax (with fog: the most of it it ever takes, fogUpTo above), fogFoot
+  //   ([y0, y1], world heights: its foot takes all of the fog at y0, only fogMax of it from y1 up), haze (0..1, default 0.3, baked
+  //   toward hazeColor), hazeColor, ink (hull width, 0 = none), cloud, seed }
+  // With fogMax: userData.haze (the uniforms, live) and userData.hazeAlso(obj), the same haze for what stands with it.
   function buildTower(o = {}) {
     const fog = !!o.fog, haze = o.haze === undefined ? 0.3 : o.haze, ink = o.ink === undefined ? 0.08 : o.ink;
     const HZ = new THREE.Color(o.hazeColor || '#c3e4ef'), R = rng(o.seed || 7);
@@ -188,7 +200,11 @@ const INTERLUDE = (() => {
         glow.material.opacity = 0.46 + 0.07 * Math.sin(t * 1.3) + 0.04 * Math.sin(t * 3.1);
       },
     };
-    if (fog && o.fogMax < 1) fogUpTo(g, o.fogMax);
+    if (fog && o.fogMax < 1) {
+      const H = { max: { value: o.fogMax }, foot: { value: new THREE.Vector2(...(o.fogFoot || [-1e5, -1e5 + 1])) } };
+      fogUpTo(g, H);
+      g.userData.haze = H; g.userData.hazeAlso = obj => fogUpTo(obj, H);       // (oldtower.js's yard: its stair and landing)
+    }
     return g;
   }
 

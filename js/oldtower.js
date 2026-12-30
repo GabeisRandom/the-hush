@@ -238,6 +238,10 @@ const OLDTOWER = (() => {
     WORLD.extra.push(doorSolid);
     WORLD.addPlatforms([{ box: [Ld.x0, Ld.x1, Ld.z0, Ld.z1], top: Ld.y, solid: true }].concat(St.steps));
     yard = { g, wings, marks, bag, bagGlow, lamps, footLamps, tear, tearGlow, doorSolid, open: 0, openT: 0, plate };
+    // the tower's haze (main.js, DESIGN.md 21.55): fogged all the way while the tower was only partly, the stair and the landing
+    // showed from far off as a pale gap through the crag. Each piece gets a hazed copy of its material, so the marks' own move over.
+    const tw = scene.getObjectByName('old-tower');
+    if (tw && tw.userData.hazeAlso) { tw.userData.hazeAlso(g); marks.forEach(mk => { mk.m = mk.b.material; }); }
     applyYard();
     return yard;
   }
