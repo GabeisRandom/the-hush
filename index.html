@@ -429,82 +429,38 @@
   body.wmap-open #minimap, body.wmap-open #compass, body.wmap-open #objective, body.wmap-open #counters, body.wmap-open #help, body.wmap-open .bubble, body.wmap-open #thought, body.wmap-open .prompt { visibility: hidden; }
 </style>
 <style id="boot-css">
-  /* the boot screen (P6d; redrawn 2026-12-28): while the scripts load, the Hush lifts off a paper Alba. The gray drifts off to the
-     right with Mimo hopping along the road at its edge, and the bar fills. Everything that moves is a transform or an opacity,
-     which the browser animates by itself, so it keeps moving while a long script holds the page. */
-  #boot { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: linear-gradient(#8fcdef 0%, #b9e1f4 38%, #def2fa 62%, #eef8fb 100%); transition: opacity .35s; user-select: none;
-    --road: 82px; --sh: 56vh; --s: max(calc(100vw / 1600), calc(var(--sh) / 560)); --edge: 200px; }
+  /* the boot screen (P6d; the island since 2026-12-29, DESIGN 21.50 to 21.53; the user: «take reference from like nintendo for
+     it… do them in 2.5D», then «I like the island»): a clean paper page with paper bits turning slowly in the air, and in the
+     corner a little grass island that turns this way and that while Mimo hops round it. The cards of LOADING turn over into
+     color as it loads; at the end the page closes in a circle on Mimo. It is flat paper cutouts set out in depth with the
+     browser's own 3D, and what moves is only transforms and opacity, which the browser animates by itself: so it keeps moving
+     while a long script holds the page. */
+  #boot { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: radial-gradient(130% 110% at 78% 88%, #fffaf0 0%, #f8eedb 48%, #eedfc2 100%); transition: opacity .35s; user-select: none; }
+  html:has(#boot), html:has(#boot) body { background: #f6ecd8; }      /* (the page under it, while it's there) */
   #boot.out { opacity: 0; pointer-events: none; }
-  #boot .bt-scene { position: absolute; left: 0; right: 0; bottom: calc(var(--road) - 3px); height: max(var(--sh), 35vw); }     /* (35vw: the drawing's own shape, 560/1600, so wide screens don't crop the towers) */
-  #boot .bt-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #boot .bt-cloud { position: absolute; left: 0; width: 150px; height: 66px; animation: bt-drift 110s linear infinite; will-change: transform; } #boot .bt-cloud svg { display: block; width: 100%; height: 100%; }
-  #boot .bt-cloud.c1 { top: 13vh; animation-delay: -18s; } #boot .bt-cloud.c2 { top: 25vh; width: 110px; height: 48px; animation-duration: 140s; animation-delay: -90s; } #boot .bt-cloud.c3 { top: 6vh; width: 120px; height: 52px; animation-duration: 160s; animation-delay: -130s; }
-  @keyframes bt-drift { from { transform: translateX(-200px); } to { transform: translateX(calc(100vw + 40px)); } }
-  /* Molinar's windmill: its sails turn on their own layer, pinned to the drawing's hub at (1380, 300) */
-  #boot .bt-sails { position: absolute; left: calc(50% + 580 * var(--s)); bottom: calc(var(--road) - 3px + 260 * var(--s)); width: calc(150 * var(--s)); height: calc(150 * var(--s)); margin: 0 0 calc(-75 * var(--s)) calc(-75 * var(--s)); }
-  #boot .bt-sails > div { width: 100%; height: 100%; animation: bt-spin 9s linear infinite; } #boot .bt-sails svg { display: block; width: 100%; height: 100%; }
-  @keyframes bt-spin { to { transform: rotate(360deg); } }
-  #boot .bt-road { position: absolute; left: 0; right: 0; bottom: 0; height: var(--road); border-top: 3px solid var(--ink); background: radial-gradient(circle at 20% 30%, rgba(160,120,70,.22) 0 3px, transparent 4px) 0 0 / 90px 40px, radial-gradient(circle at 70% 70%, rgba(160,120,70,.18) 0 2px, transparent 3px) 0 0 / 70px 34px, linear-gradient(#ecd5a8, #e2c48f); }
-  #boot .bt-road::before { content: ""; position: absolute; left: 0; right: 0; top: 42%; height: 4px; background: repeating-linear-gradient(90deg, rgba(255,248,230,.7) 0 34px, transparent 34px 70px); }
-  /* the Hush: a gray that takes the color away (saturation blend), and a mist over it; their left edge is soft */
-  #boot .bt-fog, #boot .bt-mist { position: absolute; top: 0; bottom: 0; left: calc(6% - var(--edge) / 2); width: 88%; pointer-events: none; will-change: transform; }
-  #boot .bt-fog { mix-blend-mode: saturation; background: linear-gradient(90deg, rgba(128,128,128,0), #808080 var(--edge)); }
-  #boot .bt-mist { background: linear-gradient(90deg, rgba(222,224,232,0), rgba(222,224,232,.42) var(--edge)); }
-  #boot .bt-fog::after, #boot .bt-mist::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 110vw; background: #808080; }
-  #boot .bt-mist::after { background: rgba(222,224,232,.42); }
-  #boot.done .bt-fog, #boot.done .bt-mist { opacity: 0; transition: opacity .5s .15s; }
-  /* Mimo, hopping along the road at the gray's edge */
-  #boot .bt-run { position: absolute; left: 6%; width: 88%; bottom: calc(var(--road) * .3); height: 0; will-change: transform; }
-  #boot .bt-mimo { position: absolute; left: -36px; bottom: 0; width: 72px; height: 81px; }
-  #boot .bt-mimo .bt-body { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
-  #boot .bt-mimo svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #boot .bt-mimo .bt-shadow { position: absolute; left: 14px; right: 14px; bottom: -5px; height: 10px; border-radius: 50%; background: rgba(43,34,53,.24); animation: bt-shade .64s ease-in-out infinite; }
-  @keyframes bt-hop { 0%, 100% { transform: translateY(0) scale(1.1, .88); } 16% { transform: translateY(-5px) scale(.94, 1.07); } 50% { transform: translateY(-30px) scale(1, 1); } 84% { transform: translateY(-5px) scale(.96, 1.05); } }
-  @keyframes bt-shade { 0%, 100% { transform: scale(1.05); opacity: 1; } 50% { transform: scale(.62); opacity: .55; } }
-  #boot.done .bt-mimo .bt-body { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
-  @keyframes bt-yay { 0% { transform: translateY(0) scale(1.15, .84); } 45% { transform: translateY(-58px) scale(.95, 1.08) rotate(-8deg); } 80% { transform: translateY(0) scale(1.1, .9); } 100% { transform: translateY(0) scale(1, 1); } }
-  /* the logo, the bar and the words, where the title page has its logo (the spot is #title .tl-col's, the logo is the title's own
-     .tl-logo), so when this fades the logo stays put and the paper town turns into the real one behind it. The Hush has the U
-     until the end. */
+  /* the logo, the words and the tips, where the title page has its logo (the spot is #title .tl-col's, the logo is the title's
+     own .tl-logo), so when the page closes on Mimo the logo stays put: the title's own is under it. The Hush has the U until
+     the end. */
   #boot .bt-col { display: flex; flex-direction: column; }
   #boot .tl-logo .hush b.bt-u { color: #c3bdd0; }
   #boot.done .tl-logo .hush b.bt-u { animation: bt-upop .55s cubic-bezier(.3,.8,.4,1) forwards; }
   @keyframes bt-upop { 0% { color: #c3bdd0; transform: rotate(1.5deg) translateY(4px); } 45% { color: var(--paper); transform: rotate(-6deg) scale(1.16); } 100% { color: var(--paper); transform: rotate(1.5deg) translateY(4px); } }
-  #boot .bt-bar { position: relative; margin: 20px 10px 0 8px; height: 20px; border: 3px solid var(--ink); border-radius: 99px; background: var(--paper); overflow: hidden; box-shadow: 0 4px 0 rgba(43,34,53,.18); }
-  #boot-fill { position: absolute; inset: 0; background: var(--teal); transform: scaleX(0); transform-origin: left center; will-change: transform; }
-  #boot .bt-bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: -68px; right: 0; background: repeating-linear-gradient(-45deg, rgba(255,255,255,.3) 0 12px, rgba(255,255,255,0) 12px 24px); animation: btslide .8s linear infinite; }
-  @keyframes btslide { from { transform: translateX(0); } to { transform: translateX(33.94px); } }
-  #boot .bt-txt { margin: 12px 0 0 12px; font: 800 15px "Segoe UI", sans-serif; color: var(--ink); letter-spacing: .01em; text-shadow: 0 0 5px var(--paper), 0 0 2px var(--paper); }
+  #boot .bt-txt { margin: 12px 0 0 12px; font: 800 15px "Segoe UI", sans-serif; color: #6d5a86; letter-spacing: .01em; text-shadow: 0 0 5px var(--paper), 0 0 2px var(--paper); }
   #boot .bt-tips { position: relative; margin: 10px 0 0 6px; height: 58px; }
   #boot .bt-tips p { position: absolute; left: 0; top: 0; margin: 0; width: max-content; max-width: min(420px, calc(100vw - 2 * clamp(26px, 6vw, 96px))); box-sizing: border-box; padding: 6px 14px; border-radius: 14px; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 rgba(43,34,53,.22);
     font: 600 14px/1.4 "Segoe UI", sans-serif; color: var(--ink); opacity: 0; animation: bt-tip 44s linear infinite backwards; animation-delay: calc(var(--i) * 5.5s); }
   #boot .bt-tips p b { color: var(--teal); margin-right: 6px; font-weight: 900; }
   #boot .bt-tips kbd { font: 700 11px "Segoe UI", sans-serif; border: 1.5px solid var(--ink); border-radius: 5px; padding: 0 4px; background: #fff; }
   @keyframes bt-tip { 0% { opacity: 0; transform: translateY(5px); } 1.4% { opacity: 1; transform: translateY(0); } 11% { opacity: 1; transform: translateY(0); } 12.5% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 0; } }
-  @media (max-height: 560px) { #boot { --sh: 50vh; --road: 64px; } #boot .bt-bar { margin-top: 18px; } }
-  /* (No still version for «reduce motion» any more, 2026-12-29: the user's Windows has Animation effects off, so the browser
-     asked for one and the clouds, the tips and Mimo's hop never moved for them; nothing else in the game keeps still for it.) */
-</style>
-<style id="boot-looks-css">
-  /* Three more boot screens to pick from (DESIGN 21.50; ?boot=a, c or d; the user, 2026-12-29: «take reference from like nintendo
-     for it… maybe build ACD and show me all three? do them in 2.5D»). Each is flat paper cutouts set out in depth with the
-     browser's own 3D, so the camera can turn and the layers slide past each other. What moves is still only transforms and
-     opacity: they keep moving while a long script holds the page. The logo, the words and the tips stay where they were. */
-  #boot[class*="v-"] .bt-bar { display: none; }
-  html[data-boot="a"], html[data-boot="a"] body { background: #f6ecd8; } html[data-boot="c"], html[data-boot="c"] body { background: #c99b62; } html[data-boot="d"], html[data-boot="d"] body { background: #1f1a48; }
-  html[data-boot] #boot > .bt-cloud, html[data-boot] #boot > .bt-scene, html[data-boot] #boot > .bt-sails, html[data-boot] #boot > .bt-road, html[data-boot] #boot-fog, html[data-boot] #boot-mist, html[data-boot] #boot-run, html[data-boot] #boot .bt-bar { visibility: hidden; }
   #boot .lk-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   /* Mimo in 3D (the user, 2026-12-29: «i meant a 3D version of mimo, not 2D»): the game's own toon Mimo, drawn by a worker on
      a canvas of its own (m3 below), so it hops and blinks while a long script holds the page. The paper Mimo is there instead
      where a browser can't (#boot.m3 hides it while the 3D one is on). */
   #boot canvas.m3 { position: absolute; display: block; pointer-events: none; }
-  #boot.m3 .va-hop, #boot.m3 .va-ms, #boot.m3 .vc-face, #boot.m3 .vc-ms, #boot.m3 .vd-sleep, #boot.m3 .vd-awake { display: none; }
-
-  /* A: Mimo in the corner. A clean paper page with paper bits turning slowly in the air; in the corner a little grass island
-     turns this way and that, and Mimo hops beside LOADING. The cards turn over into color as it loads. At the end the page
-     closes in a circle on Mimo. */
-  html[data-boot="a"] #boot, #boot.v-a { background: radial-gradient(130% 110% at 78% 88%, #fffaf0 0%, #f8eedb 48%, #eedfc2 100%); }
-  #boot.v-a .bt-txt { color: #6d5a86; }
+  #boot.m3 .va-hop, #boot.m3 .va-ms { display: none; }
+  /* (the paper Mimo's hop, and its cheer at the end) */
+  @keyframes bt-hop { 0%, 100% { transform: translateY(0) scale(1.1, .88); } 16% { transform: translateY(-5px) scale(.94, 1.07); } 50% { transform: translateY(-30px) scale(1, 1); } 84% { transform: translateY(-5px) scale(.96, 1.05); } }
+  @keyframes bt-yay { 0% { transform: translateY(0) scale(1.15, .84); } 45% { transform: translateY(-58px) scale(.95, 1.08) rotate(-8deg); } 80% { transform: translateY(0) scale(1.1, .9); } 100% { transform: translateY(0) scale(1, 1); } }
   #boot .va-bits { perspective: 900px; }
   #boot .va-bit { position: absolute; width: var(--w); height: var(--w); animation: va-float var(--d) ease-in-out var(--dl) infinite alternate both; }
   #boot .va-bit svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -540,246 +496,22 @@
   #boot .va-lap { transform: rotateY(60deg) translateZ(215px); } #boot .va-lap2 { transform: rotateY(-60deg); }      /* (where it stands, if nothing moves it) */
   #boot .va-m3 { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: va-face 11s ease-in-out infinite alternate; }
   @keyframes va-face { from { transform: rotateY(16deg) rotateX(17deg); } to { transform: rotateY(-16deg) rotateX(17deg); } }
-  #boot.v-a.done .va-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
-  #boot.v-a.done .va-bob { animation: va-jump .55s cubic-bezier(.3,.8,.4,1) 1 both; animation-delay: calc(var(--i) * .035s + .3s); }
+  #boot.done .va-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
+  #boot.done .va-bob { animation: va-jump .55s cubic-bezier(.3,.8,.4,1) 1 both; animation-delay: calc(var(--i) * .035s + .3s); }
   @keyframes va-jump { 0% { transform: translateY(0); } 45% { transform: translateY(-34px) rotate(-6deg); } 100% { transform: translateY(0); } }
-  #boot.v-a.iris { transition: clip-path .5s cubic-bezier(.6, 0, .35, 1); }
-  #boot.v-a.shut { transition: clip-path .24s cubic-bezier(.55, 0, .85, .35); }
+  #boot.iris { transition: clip-path .5s cubic-bezier(.6, 0, .35, 1); }
+  #boot.shut { transition: clip-path .24s cubic-bezier(.55, 0, .85, .35); }
   @media (max-width: 760px), (max-height: 520px) { #boot .va-stage { transform: scale(.7); transform-origin: 100% 100%; } }
-
-  /* C: on the way. A paper map on a table, tilted away. Mimo hops the way you've come (the dots are its steps), the places
-     you've been fold up out of the paper as it gets near, and where your save is gets a sign. Only places you've been are
-     on it: the rest of the paper is blank, like the full map. At the end the camera dives in. */
-  html[data-boot="c"] #boot { background: #c99b62; } #boot.v-c { background: none; }
-  #boot .vc-stage { perspective: 950px; perspective-origin: 50% 18%;
-    background: radial-gradient(110% 90% at 50% 40%, rgba(255,240,210,0) 40%, rgba(43,34,53,.28) 100%), repeating-linear-gradient(178deg, #c99b62 0 84px, #bd8d57 84px 88px, #c99b62 88px 176px); }
-  #boot .vc-tilt { position: absolute; left: 50%; top: 62%; width: 0; height: 0; transform-style: preserve-3d; transform: translateY(0) translateZ(-300px) rotateX(54deg); }
-  /* (the dive: toward you along the line of sight, and up as much as that brings Mimo down, so it zooms in on Mimo) */
-  #boot.v-c.dive .vc-tilt { transform: translateY(-27vh) translateZ(450px) rotateX(30deg); transition: transform .7s cubic-bezier(.5, 0, .3, 1); }
-  #boot .vc-pan { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
-  #boot .vc-sheet { position: absolute; left: 0; top: 0; box-sizing: border-box; transform-style: preserve-3d; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 18px 0 rgba(43,34,53,.3);
-    background: repeating-linear-gradient(0deg, rgba(140,100,50,.08) 0 2px, transparent 2px 150px), repeating-linear-gradient(90deg, rgba(140,100,50,.08) 0 2px, transparent 2px 150px), radial-gradient(120% 120% at 50% 50%, #f6ead0 55%, #ead9b4 100%); }
-  #boot .vc-ar, #boot .vc-rose { position: absolute; }
-  #boot .vc-hush, #boot .vc-cloud { position: absolute; left: 0; top: 0; }
-  #boot .vc-hush > div { animation: vc-drift 10s ease-in-out infinite alternate; }
-  @keyframes vc-drift { from { transform: translate(-7px, 3px); } to { transform: translate(7px, -3px); } }
-  #boot .vc-hush svg, #boot .vc-cloud svg { display: block; width: 100%; height: 100%; overflow: hidden; }
-  #boot .vc-ar svg, #boot .vc-rose svg, #boot .vc-up > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #boot .vc-dot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; box-sizing: border-box; border-radius: 50%; background: #c2412f; border: 2.5px solid var(--ink); }
-  #boot .vc-lm { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
-  #boot .vc-up { position: absolute; left: calc(var(--w) / -2); top: calc(-1 * var(--h)); width: var(--w); height: var(--h); transform-origin: 50% 100%; transform: rotateX(-60deg); }
-  #boot .vc-sails { position: absolute; } #boot .vc-sails > div { width: 100%; height: 100%; animation: bt-spin 7s linear infinite; } #boot .vc-sails svg { display: block; width: 100%; height: 100%; }
-  #boot .vc-mimo { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
-  #boot .vc-ms { position: absolute; left: -24px; top: -11px; width: 48px; height: 22px; border-radius: 50%; background: rgba(43,34,53,.26); animation: bt-shade .64s ease-in-out infinite; }
-  #boot .vc-mimo .vc-up { --w: 64px; --h: 72px; transform-style: preserve-3d; }
-  #boot .vc-mimo canvas.m3 { transform: translateZ(24px); }      /* (a little toward you: in front of the place it stands on) */
-  #boot .vc-face { position: absolute; inset: 0; will-change: transform; }
-  #boot .vc-hop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: bt-hop .64s ease-in-out infinite; }
-  #boot .vc-hop svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #boot.v-c.done .vc-hop { animation: bt-yay .7s cubic-bezier(.3,.8,.4,1) 1 forwards; }
-  #boot .vc-board { position: absolute; left: 0; right: 0; top: 0; padding: 8px 14px 9px; box-sizing: border-box; text-align: center; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 5px 0 rgba(43,34,53,.25);
-    color: var(--ink); font: 700 15px "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; line-height: 1.15; }
-  #boot .vc-board b { display: block; font: 900 34px Bahnschrift, "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; }
-  #boot .vc-board i { display: block; font-style: normal; font-weight: 700; color: #6d5a86; }
-  #boot .vc-board s { display: block; text-decoration: none; font-weight: 600; font-size: 13px; opacity: .8; }
-  #boot .vc-post { position: absolute; bottom: 0; width: 9px; height: 46%; box-sizing: border-box; background: #a8744e; border: 2.5px solid var(--ink); border-bottom: 0; } #boot .vc-post.l { left: 22%; } #boot .vc-post.r { right: 22%; }
-  #boot .vc-ticket { margin: 16px 0 0 8px; align-self: flex-start; max-width: min(420px, calc(100vw - 2 * clamp(26px, 6vw, 96px))); box-sizing: border-box; padding: 7px 16px 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
-    box-shadow: 0 4px 0 rgba(43,34,53,.22); color: var(--ink); font: 600 14px "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; }
-  #boot .vc-ticket small { display: block; margin-bottom: 1px; font: 800 12px "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
-  #boot .vc-ticket b { font: 900 24px Bahnschrift, "Segoe UI", "Microsoft YaHei", "Yu Gothic UI", sans-serif; margin-right: 8px; }
-  #boot .vc-ticket i { font-style: normal; font-weight: 700; color: #6d5a86; margin-right: 8px; }
-  #boot .vc-ticket s { text-decoration: none; opacity: .8; }
-  #boot.v-c .bt-txt { color: var(--ink); text-shadow: 0 0 3px var(--paper), 0 0 7px var(--paper), 0 0 12px var(--paper); }
-
-  /* D: Mimo's nap. Mimo naps on a cushion on a hill at night; the hills are layers far apart, and the camera drifts a little.
-     As it loads, the night lifts: the stars and the fireflies fade, the moon goes down, the sun comes up. When it's ready,
-     morning: Mimo wakes with a «!» and hops off. */
-  html[data-boot="d"] #boot { background: #1f1a48; } #boot.v-d { background: #8fcdef; --s: max(calc(112vw / 1600), calc(100vh / 560)); }
-  #boot .vd-stage { perspective: 1000px; perspective-origin: 50% 50%; }
-  #boot .vd-sway { position: absolute; inset: 0; transform-style: preserve-3d; animation: vd-sway 14s ease-in-out infinite alternate; }
-  @keyframes vd-sway { from { transform: rotateY(-2.4deg) translateX(-18px); } to { transform: rotateY(2.4deg) translateX(18px); } }
-  #boot .vd-cam { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-  #boot .vd-l { position: absolute; left: -6%; right: -6%; top: 0; bottom: 0; transform-origin: 50% 50%; }
-  #boot .vd-l > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #boot .vd-sky { transform: translateZ(-900px) scale(1.9); background: linear-gradient(#78c1ec 0%, #a7d8f1 42%, #ffe3b4 80%, #ffc794 100%); }
-  #boot .vd-sunl { transform: translateZ(-700px) scale(1.7); }
-  #boot .vd-sun { position: absolute; left: 47%; bottom: 35%; width: 170px; height: 170px; margin-left: -85px; will-change: transform; }
-  #boot .vd-sun > div { position: absolute; inset: 0; animation: bt-spin 30s linear infinite; } #boot .vd-sun svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  #boot .vd-h3 { transform: translateZ(-480px) scale(1.48); }
-  #boot .vd-h2 { transform: translateZ(-240px) scale(1.24); }
-  #boot .vd-h1 { transform: translateZ(0); }
-  #boot .vd-fr { transform: translateZ(150px) scale(.85); }
-  #boot .vd-g { position: absolute; bottom: -4px; width: max(250px, 25vw); height: max(141px, 14.1vw); } #boot .vd-g.l { left: 3.6%; } #boot .vd-g.r { right: 3.6%; }
-  #boot .vd-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  #boot .vd-bed { position: absolute; left: 63%; bottom: calc(80 * var(--s)); width: 320px; height: 200px; margin-left: -160px; }
-  #boot .vd-bed > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  #boot .vd-mimo { position: absolute; left: 104px; top: 36px; width: 112px; height: 72px; transform-origin: 50% 100%; }
-  #boot .vd-sleep { position: absolute; inset: 0; transform-origin: 50% 100%; animation: vd-breathe 2.8s ease-in-out infinite; }
-  @keyframes vd-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.07); } }
-  #boot .vd-sleep svg, #boot .vd-awake svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #boot .vd-awake { position: absolute; left: 20px; top: -22px; width: 72px; height: 81px; opacity: 0; transform-origin: 50% 100%; }
-  #boot .vd-bang { position: absolute; left: 58px; top: -70px; width: 34px; height: 44px; opacity: 0; transform: scale(0); transform-origin: 50% 100%; }
-  #boot .vd-bang svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #boot .vd-zs { position: absolute; left: 86px; top: 4px; width: 0; height: 0; }
-  #boot .vd-zs b { position: absolute; left: 0; top: -30px; font: 900 30px Bahnschrift, "Segoe UI", sans-serif; color: var(--paper); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; opacity: 0; animation: vd-z 3.6s ease-out infinite; }
-  #boot .vd-zs b:nth-child(2) { animation-delay: 1.2s; font-size: 24px; } #boot .vd-zs b:nth-child(3) { animation-delay: 2.4s; font-size: 38px; }
-  @keyframes vd-z { 0% { opacity: 0; transform: translate(0, 0) scale(.4) rotate(-14deg); } 16% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; transform: translate(58px, -110px) scale(1.15) rotate(10deg); } }
-  #boot .vd-tint { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#15113a, #2b2266 58%, #46337a); mix-blend-mode: multiply; will-change: opacity; }
-  #boot .vd-night { position: absolute; inset: 0; pointer-events: none; overflow: hidden; will-change: opacity; }
-  #boot .vd-star { position: absolute; width: var(--w); height: var(--w); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); animation: vd-tw var(--d) ease-in-out var(--dl) infinite; }
-  #boot .vd-star svg, #boot .vd-moon svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  @keyframes vd-tw { 0%, 100% { opacity: .3; transform: scale(.65); } 50% { opacity: 1; transform: scale(1); } }
-  #boot .vd-moon { position: absolute; right: 6%; top: 9%; width: 92px; height: 92px; will-change: transform; }
-  #boot .vd-fly { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle, #fffbd0 0 3px, rgba(255,232,120,.8) 4px, rgba(255,214,90,0) 13px);
-    animation: vd-fly var(--d) ease-in-out var(--dl) infinite alternate, vd-blink 2.4s ease-in-out var(--dl2) infinite; }
-  @keyframes vd-fly { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
-  @keyframes vd-blink { 0%, 100% { opacity: .2; } 45%, 60% { opacity: 1; } }
-  #boot.v-d .bt-txt { color: var(--paper); text-shadow: 0 0 4px var(--ink), 0 2px 0 var(--ink); }
-  #boot.v-d.done .vd-zs { opacity: 0; transition: opacity .2s; }
-  #boot.v-d.wake .vd-sleep { opacity: 0; transition: opacity .1s; }
-  #boot.v-d.wake .vd-awake { opacity: 1; animation: bt-yay .62s cubic-bezier(.3,.8,.4,1) 1 forwards; }
-  #boot.v-d.wake .vd-bang { animation: vd-bang .5s cubic-bezier(.3,1.6,.5,1) forwards; }
-  @keyframes vd-bang { 0% { opacity: 0; transform: scale(0) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.25) rotate(8deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-  #boot.v-d.leap .vd-mimo { transform: translate(-30px, -84px) scale(1.9); opacity: 0; transition: transform .5s cubic-bezier(.4, 0, .6, 1), opacity .3s .2s; }
+  /* (No still version for «reduce motion» any more, 2026-12-29: the user's Windows has Animation effects off, so the browser
+     asked for one and the tips and Mimo's hop never moved for them; nothing else in the game keeps still for it.) */
 </style>
-<script>try { const v = new URLSearchParams(location.search).get('boot') || 'a'; if (/^[acd]$/.test(v)) document.documentElement.dataset.boot = v; } catch (e) { /* (the paper Alba) */ }</script>
-<script>window.HUSH_BUILD = {"version": "2026.12.29.4", "built": "2026-12-29T15:08:10Z"};</script>
+<script>window.HUSH_BUILD = {"version": "2026.12.29.5", "built": "2026-12-30T04:32:06Z"};</script>
 <script src="webapp.js" defer></script>
 </head>
 <body>
 <div id="boot">
-  <div class="bt-cloud c1"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M22 58 C6 58 4 38 20 35 C18 18 40 10 52 22 C58 6 88 4 96 22 C110 12 132 22 126 38 C144 38 146 58 128 58 Z"/></svg></div>
-  <div class="bt-cloud c2"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M24 58 C8 58 8 40 22 38 C22 22 44 16 56 28 C64 10 94 10 100 28 C116 22 134 32 128 44 C144 46 142 58 128 58 Z"/></svg></div>
-  <div class="bt-cloud c3"><svg viewBox="0 0 150 66" aria-hidden="true"><path fill="#fff" stroke="#2b2235" stroke-width="3" stroke-linejoin="round" d="M20 58 C4 56 6 36 22 36 C24 20 46 14 58 26 C66 12 92 12 98 26 C112 20 130 30 124 42 C142 44 140 58 126 58 Z"/></svg></div>
-  <div class="bt-scene"><svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <polygon fill="#d6eaf5" points="0,300 70,250 170,300 270,205 360,262 455,176 560,250 640,214 730,272 835,160 935,240 1010,206 1100,266 1190,182 1290,246 1370,204 1460,262 1545,196 1600,300 1600,560 0,560"/>
-    <polygon fill="#f4fafd" points="270,205 289.8,217.5 277.9,221.5 270,227.9 255.7,231.9 248,225.9"/>
-    <polygon fill="#f4fafd" points="455,176 478.1,192.3 464.2,196.3 455,196.9 441.4,200.9 434.1,194.9"/>
-    <polygon fill="#f4fafd" points="640,214 659.8,226.8 647.9,230.8 640,223.9 628.6,227.9 622.4,221.9"/>
-    <polygon fill="#f4fafd" points="835,160 857,177.6 843.8,181.6 835,186.6 820,190.6 811.9,184.6"/>
-    <polygon fill="#f4fafd" points="1010,206 1029.8,219.2 1017.9,223.2 1010,215.5 999.3,219.5 993.5,213.5"/>
-    <polygon fill="#f4fafd" points="1190,182 1212,196.1 1198.8,200.1 1190,202.5 1177.1,206.5 1170.2,200.5"/>
-    <polygon fill="#f4fafd" points="1370,204 1389.8,216.8 1377.9,220.8 1370,215.2 1358.6,219.2 1352.4,213.2"/>
-    <polygon fill="#f4fafd" points="1545,196 1557.1,218.9 1549.8,222.9 1545,212.5 1532.8,216.5 1526.3,210.5"/>
-    <polygon fill="#c3deee" points="0,330 40,300 150,262 250,306 350,250 470,312 600,262 720,318 860,258 990,314 1110,270 1230,316 1350,254 1480,304 1580,262 1600,330 1600,560 0,560"/>
-    <path fill="#9fcfa8" d="M0 368 L-10 338 a15.2 13.6 0 0 1 30.5 0 L21.4 338 a12.7 12.9 0 0 1 25.4 0 L46 338 a12.6 12.6 0 0 1 25.2 0 L68.4 338 a16.3 14.2 0 0 1 32.7 0 L98.6 338 a16.2 17.8 0 0 1 32.5 0 L128.9 338 a14.2 14.8 0 0 1 28.5 0 L160 338 a17.8 17.2 0 0 1 35.5 0 L198.4 338 a12.5 13.8 0 0 1 24.9 0 L222.1 338 a13.4 11.9 0 0 1 26.9 0 L247.8 338 a20.2 18.2 0 0 1 40.3 0 L288.6 338 a18.4 17.7 0 0 1 36.8 0 L325.7 338 a12.6 11 0 0 1 25.3 0 L349.2 338 a18.8 18.4 0 0 1 37.6 0 L385.7 338 a17.9 17.6 0 0 1 35.7 0 L420.2 338 a19.9 21.1 0 0 1 39.9 0 L458.5 338 a17.7 17.9 0 0 1 35.5 0 L496.3 338 a19.3 18.1 0 0 1 38.6 0 L537.7 338 a13.2 12.9 0 0 1 26.4 0 L565.7 338 a13.5 13.5 0 0 1 27 0 L589.9 338 a18.7 20.2 0 0 1 37.4 0 L627.7 338 a20.8 19.6 0 0 1 41.5 0 L670.4 338 a17.9 18.4 0 0 1 35.9 0 L706 338 a20.4 23.1 0 0 1 40.8 0 L746.7 338 a18.6 16.2 0 0 1 37.3 0 L785.2 338 a18.5 21.2 0 0 1 36.9 0 L824 338 a14.8 14.3 0 0 1 29.7 0 L854.8 338 a12.2 12.1 0 0 1 24.5 0 L877.2 338 a13.2 11.4 0 0 1 26.3 0 L905.2 338 a13.3 12.3 0 0 1 26.6 0 L931.1 338 a20.7 18.1 0 0 1 41.4 0 L972.2 338 a17.5 19.5 0 0 1 35 0 L1009.1 338 a20.6 19.3 0 0 1 41.3 0 L1049.9 338 a15.6 17.4 0 0 1 31.2 0 L1083.8 338 a13.5 12.2 0 0 1 27 0 L1109.2 338 a14.3 14.3 0 0 1 28.7 0 L1138.4 338 a14.6 12.5 0 0 1 29.3 0 L1167.2 338 a15.7 16 0 0 1 31.4 0 L1201.3 338 a18.9 19 0 0 1 37.8 0 L1239.8 338 a18.8 16.3 0 0 1 37.5 0 L1279.7 338 a19.8 22 0 0 1 39.6 0 L1321.1 338 a15.9 15.4 0 0 1 31.8 0 L1350.6 338 a18.3 15.9 0 0 1 36.7 0 L1384.7 338 a14.1 12.7 0 0 1 28.2 0 L1411.9 338 a12.5 10.6 0 0 1 25.1 0 L1434.9 338 a13 12.5 0 0 1 26 0 L1458 338 a20.7 21.5 0 0 1 41.5 0 L1497.4 338 a14.5 13.9 0 0 1 29 0 L1525.6 338 a13.2 14.6 0 0 1 26.5 0 L1555.1 338 a16.7 16.6 0 0 1 33.3 0 L1585.9 338 a13 12.4 0 0 1 26 0 L1610.5 338 a20.3 18.2 0 0 1 40.6 0 L1620 560 L0 560 Z"/>
-    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 372 C13.3 368.7 106.7 352.7 180 352 C253.3 351.3 343.3 369.3 420 368 C496.7 366.7 566.7 347 640 344 C713.3 341 786.7 350.3 860 350 C933.3 349.7 1006.7 340 1080 342 C1153.3 344 1236.7 360.7 1300 362 C1363.3 363.3 1406.7 350.3 1460 350 C1513.3 349.7 1593.3 358.3 1620 360 L1620 570 L-20 570 Z"/>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#addd8f" d="M-20 372 C13.3 368.7 106.7 352.7 180 352 C253.3 351.3 343.3 369.3 420 368 C496.7 366.7 566.7 347 640 344 C713.3 341 786.7 350.3 860 350 C933.3 349.7 1006.7 340 1080 342 C1153.3 344 1236.7 360.7 1300 362 C1363.3 363.3 1406.7 350.3 1460 350 C1513.3 349.7 1593.3 358.3 1620 360 L1620 570 L-20 570 Z"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="587.3" y="302.2" width="9" height="12.7" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="560" y="318" width="44" height="34" fill="#f7ecd4"/><polygon fill="#8b5bd0" points="554,320 582,296.9 610,320"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="576" y="325.5" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="610" y="314" width="52" height="38" fill="#f7ecd4"/><polygon fill="#2aa198" points="604,316 636,289 668,316"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="621.3" y="322.4" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="638.7" y="322.4" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="930" y="316" width="48" height="36" fill="#fbf3e2"/><polygon fill="#e7b23c" points="924,318 954,293 984,318"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="940" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="956" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="1009.8" y="305.6" width="9" height="11.5" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="985" y="320" width="40" height="32" fill="#f1e2c2"/><polygon fill="#df4d3b" points="979,322 1005,300.8 1031,322"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="999" y="327" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1040" y="316" width="50" height="36" fill="#fbf3e2"/><polygon fill="#8b5bd0" points="1034,318 1065,292 1096,318"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1050.7" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1067.3" y="323.9" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#b8b4bf" d="M668 360 L674 182 L706 182 L712 360 Z"/></g>
-    <g stroke="#9b96a4" stroke-width="3"><line x1="671" y1="230" x2="709" y2="230"/><line x1="671" y1="280" x2="709" y2="280"/><line x1="671" y1="325" x2="709" y2="325"/></g>
-    <g stroke="#2b2235" stroke-width="3"><rect x="669" y="150" width="42" height="34" rx="4" fill="#ced0d6"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="679" y="157" width="22" height="20" rx="3" fill="#bfeee6"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><polygon fill="#8d8899" points="663,152 690,118 717,152"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="685" y="198" width="10" height="16" rx="5" fill="#6d6878"/></g>
-    <g stroke="#2b2235" stroke-width="3"><rect x="762" y="236" width="56" height="124" fill="#f3e3c3"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><polygon fill="#df4d3b" points="754,238 790,182 826,238"/></g>
-    <g stroke="#2b2235" stroke-width="3"><circle cx="790" cy="266" r="17" fill="#fffaf0"/><path d="M790 266 L790 255 M790 266 L799 270" stroke-linecap="round"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="782" y="318" width="16" height="42" rx="8" fill="#8a5a3c"/><rect x="501" y="314" width="9" height="14.4" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="470" y="332" width="50" height="40" fill="#f1e2c2"/><polygon fill="#e7b23c" points="464,334 495,308 526,334"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="480.7" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="497.3" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="489.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="557.3" y="320.2" width="9" height="12.7" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="530" y="336" width="44" height="36" fill="#efd9b4"/><polygon fill="#2aa198" points="524,338 552,314.9 580,338"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="546" y="343.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="546.5" y="356.9" width="11" height="15.1" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="590" y="328" width="56" height="44" fill="#f1e2c2"/><polygon fill="#e7b23c" points="584,330 618,301.1 652,330"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="602.7" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="621.3" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="612.5" y="353.5" width="11" height="18.5" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="724" y="332" width="46" height="40" fill="#f7ecd4"/><polygon fill="#8b5bd0" points="718,334 747,309.9 776,334"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="741" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="741.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="842" y="330" width="54" height="42" fill="#efd9b4"/><polygon fill="#f08a3e" points="836,332 869,304.1 902,332"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="854" y="339.2" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="872" y="339.2" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="863.5" y="354.4" width="11" height="17.6" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="933.5" y="317.4" width="9" height="13.2" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="905" y="334" width="46" height="38" fill="#fbf3e2"/><polygon fill="#3d79d6" points="899,336 928,311.9 957,336"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="922" y="342.4" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="922.5" y="356" width="11" height="16" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="962" y="328" width="56" height="44" fill="#fbf3e2"/><polygon fill="#3ea862" points="956,330 990,301.1 1024,330"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="974.7" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="993.3" y="337.7" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="984.5" y="353.5" width="11" height="18.5" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="1057.8" y="314.7" width="9" height="13.8" fill="#b5684a"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1028" y="332" width="48" height="40" fill="#f7ecd4"/><polygon fill="#3d79d6" points="1022,334 1052,309 1082,334"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1038" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1054" y="340.8" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1046.5" y="355.2" width="11" height="16.8" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><rect x="1086" y="336" width="44" height="36" fill="#fbf3e2"/><polygon fill="#df4d3b" points="1080,338 1108,314.9 1136,338"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1102" y="343.9" width="12" height="12" rx="2" fill="#7fb3d9"/><rect x="1102.5" y="356.9" width="11" height="15.1" rx="5" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="453.8" y="369" width="4.5" height="10.5" rx="2" fill="#8a5a3c"/><circle cx="456" cy="361.3" r="14" fill="#63b957"/></g>
-    <circle cx="451.8" cy="357.8" r="5.9" fill="#84cd68"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="647.6" y="368.5" width="4.8" height="11.2" rx="2" fill="#8a5a3c"/><circle cx="650" cy="360.2" r="15" fill="#63b957"/></g>
-    <circle cx="645.5" cy="356.5" r="6.3" fill="#84cd68"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="710.1" y="372" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="712" cy="365.4" r="12" fill="#63b957"/></g>
-    <circle cx="708.4" cy="362.4" r="5" fill="#84cd68"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="1137.4" y="368" width="5.1" height="12" rx="2" fill="#8a5a3c"/><circle cx="1140" cy="359.2" r="16" fill="#63b957"/></g>
-    <circle cx="1135.2" cy="355.2" r="6.7" fill="#84cd68"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="1170.1" y="366" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="1172" cy="359.4" r="12" fill="#63b957"/></g>
-    <circle cx="1168.4" cy="356.4" r="5" fill="#84cd68"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="423.1" y="366" width="3.8" height="9" rx="2" fill="#8a5a3c"/><circle cx="425" cy="359.4" r="12" fill="#63b957"/></g>
-    <circle cx="421.4" cy="356.4" r="5" fill="#84cd68"/>
-    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 418 C3.3 415 66.7 401.3 120 400 C173.3 398.7 246.7 405 300 410 C353.3 415 396.7 423 440 430 C483.3 437 540 448.3 560 452 L560 570 L-20 570 Z"/>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#97d27a" d="M-20 418 C3.3 415 66.7 401.3 120 400 C173.3 398.7 246.7 405 300 410 C353.3 415 396.7 423 440 430 C483.3 437 540 448.3 560 452 L560 570 L-20 570 Z"/></g>
-    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M1020 452 C1043.3 448 1111.7 437.3 1160 428 C1208.3 418.7 1260 400 1310 396 C1360 392 1408.3 404.7 1460 404 C1511.7 403.3 1593.3 394 1620 392 L1620 570 L1020 570 Z"/>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#97d27a" d="M1020 452 C1043.3 448 1111.7 437.3 1160 428 C1208.3 418.7 1260 400 1310 396 C1360 392 1408.3 404.7 1460 404 C1511.7 403.3 1593.3 394 1620 392 L1620 570 L1020 570 Z"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="57.1" y="403" width="5.8" height="13.5" rx="2" fill="#8a5a3c"/><circle cx="60" cy="393.1" r="18" fill="#5aae52"/></g>
-    <circle cx="54.6" cy="388.6" r="7.6" fill="#79c45f"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="107.8" y="397" width="4.5" height="10.5" rx="2" fill="#8a5a3c"/><circle cx="110" cy="389.3" r="14" fill="#5aae52"/></g>
-    <circle cx="105.8" cy="385.8" r="5.9" fill="#79c45f"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="206.8" y="400" width="6.4" height="15" rx="2" fill="#8a5a3c"/><circle cx="210" cy="389" r="20" fill="#5aae52"/></g>
-    <circle cx="204" cy="384" r="8.4" fill="#79c45f"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="297.6" y="410.5" width="4.8" height="11.2" rx="2" fill="#8a5a3c"/><circle cx="300" cy="402.2" r="15" fill="#5aae52"/></g>
-    <circle cx="295.5" cy="398.5" r="6.3" fill="#79c45f"/>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="357.3" y="419.5" width="5.4" height="12.8" rx="2" fill="#8a5a3c"/><circle cx="360" cy="410.1" r="17" fill="#5aae52"/></g>
-    <circle cx="354.9" cy="405.9" r="7.1" fill="#79c45f"/>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="160,364 174.1,400.1 145.9,400.1"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="157" y="399.2" width="6" height="9.7" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="255,376 267.2,407.2 242.8,407.2"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="252" y="406.4" width="6" height="8.4" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1500,358 1514.7,395.7 1485.3,395.7"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1497" y="394.8" width="6" height="10.1" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1550,360 1562.8,392.8 1537.2,392.8"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1547" y="392" width="6" height="8.8" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="2.5"><polygon fill="#3f9a5c" points="1210,380 1222.8,412.8 1197.2,412.8"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1207" y="412" width="6" height="8.8" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#f6ead2" d="M1350 404 L1362 300 L1398 300 L1410 404 Z"/><polygon fill="#df4d3b" points="1354,302 1380,270 1406,302"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><rect x="1372" y="372" width="16" height="32" rx="8" fill="#8a5a3c"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="1374" y="330" width="12" height="12" rx="2" fill="#7fb3d9"/></g>
-    <path fill="#2b2235" opacity=".13" transform="translate(0 7)" d="M-20 470 C16.7 468 126.7 457.3 200 458 C273.3 458.7 336.7 473.3 420 474 C503.3 474.7 606.7 461.7 700 462 C793.3 462.3 890 476.3 980 476 C1070 475.7 1161.7 461 1240 460 C1318.3 459 1386.7 469.7 1450 470 C1513.3 470.3 1591.7 463.3 1620 462 L1620 570 L-20 570 Z"/>
-    <g stroke="#2b2235" stroke-linejoin="round" stroke-width="3"><path fill="#86c966" d="M-20 470 C16.7 468 126.7 457.3 200 458 C273.3 458.7 336.7 473.3 420 474 C503.3 474.7 606.7 461.7 700 462 C793.3 462.3 890 476.3 980 476 C1070 475.7 1161.7 461 1240 460 C1318.3 459 1386.7 469.7 1450 470 C1513.3 470.3 1591.7 463.3 1620 462 L1620 570 L-20 570 Z"/></g>
-    <g stroke="#2b2235" stroke-width="1.5"><circle cx="332.9" cy="513.5" r="3.7" fill="#ffffff"/><circle cx="1041.7" cy="521.2" r="4.3" fill="#ffffff"/><circle cx="199.4" cy="503.1" r="3.7" fill="#ffd23f"/><circle cx="292.1" cy="520.7" r="3.1" fill="#ff9b88"/><circle cx="1504.9" cy="517.8" r="3.6" fill="#c9a0f0"/><circle cx="1505.9" cy="517.9" r="4.5" fill="#ffd23f"/><circle cx="53.5" cy="512" r="4.2" fill="#c9a0f0"/><circle cx="241" cy="522.4" r="4" fill="#c9a0f0"/><circle cx="563.6" cy="510.1" r="3" fill="#ffd23f"/><circle cx="1273" cy="518" r="3.8" fill="#ffffff"/><circle cx="1485.1" cy="505.1" r="4.2" fill="#ffd23f"/><circle cx="343.4" cy="497.1" r="3.8" fill="#ff9b88"/><circle cx="1216.6" cy="500.3" r="4.3" fill="#c9a0f0"/><circle cx="106.2" cy="518.6" r="4" fill="#c9a0f0"/><circle cx="1297.8" cy="508.7" r="3.8" fill="#ffd23f"/><circle cx="837.1" cy="486.8" r="4.2" fill="#c9a0f0"/><circle cx="971.5" cy="520.1" r="3.3" fill="#ffd23f"/><circle cx="758.1" cy="517.9" r="3.5" fill="#ffffff"/><circle cx="829" cy="510.4" r="4.3" fill="#ffffff"/><circle cx="99.8" cy="494.4" r="4.2" fill="#ffffff"/><circle cx="812.2" cy="510.7" r="3.7" fill="#ffffff"/><circle cx="977.8" cy="508.2" r="4" fill="#ffd23f"/><circle cx="724.7" cy="509.5" r="3.8" fill="#c9a0f0"/><circle cx="401.3" cy="509" r="4.4" fill="#ff9b88"/><circle cx="1420.6" cy="494.9" r="3.2" fill="#c9a0f0"/><circle cx="202.2" cy="505.5" r="4" fill="#ffffff"/></g>
-    <g stroke="#2b2235" stroke-width="2.5"><circle cx="330" cy="478" r="20" fill="#5aae52"/><circle cx="360" cy="484" r="15" fill="#5aae52"/><circle cx="900" cy="486" r="22" fill="#5aae52"/><circle cx="930" cy="490" r="14" fill="#5aae52"/><circle cx="1300" cy="478" r="18" fill="#5aae52"/></g>
-    <g stroke="#c99a6b" stroke-width="5"><path d="M0 520 L1600 520 M0 536 L1600 536"/></g>
-    <g stroke="#2b2235" stroke-width="1.5"><path d="M0 520 L1600 520 M0 536 L1600 536" opacity=".5"/></g>
-    <g stroke="#2b2235" stroke-width="2"><rect x="18" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="82" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="146" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="210" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="274" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="338" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="402" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="466" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="530" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="594" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="658" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="722" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="786" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="850" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="914" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="978" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1042" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1106" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1170" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1234" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1298" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1362" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1426" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1490" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/><rect x="1554" y="508" width="9" height="44" rx="2" fill="#d9ad7c"/></g>
-  </svg></div>
-  <div class="bt-sails" aria-hidden="true"><div><svg viewBox="-75 -75 150 150"><g stroke="#2b2235" stroke-width="3" stroke-linejoin="round">
-    <g id="bt-blade"><rect x="-4" y="-72" width="8" height="66" rx="3" fill="#a8744e"/><rect x="4" y="-70" width="20" height="54" rx="2" fill="#fbf3e2"/><path d="M4 -52 H24 M4 -34 H24 M14 -70 V-16" stroke-width="1.8" fill="none"/></g>
-    <use href="#bt-blade" transform="rotate(90)"/><use href="#bt-blade" transform="rotate(180)"/><use href="#bt-blade" transform="rotate(270)"/>
-    <circle r="9" fill="#df4d3b"/></g></svg></div></div>
-  <div class="bt-road"></div>
-  <div class="bt-fog" id="boot-fog"></div>
-  <div class="bt-mist" id="boot-mist"></div>
-  <div class="bt-run" id="boot-run"><div class="bt-mimo"><i class="bt-shadow"></i><div class="bt-body"><svg viewBox="0 0 80 90" aria-hidden="true">
-    <g stroke="#2b2235" stroke-width="3" stroke-linejoin="round">
-      <ellipse cx="29" cy="24" rx="8" ry="21" transform="rotate(-24 29 44)" fill="#efe2c8"/>
-      <ellipse cx="44" cy="21" rx="8.5" ry="22" transform="rotate(8 44 43)" fill="#fbf1df"/>
-      <circle cx="13" cy="66" r="6.5" fill="#fbf1df"/>
-      <path d="M40 34 C58 34 69 49 68 64 C67 79 55 85 40 85 C25 85 13 79 12 64 C11 49 22 34 40 34 Z" fill="#fbf1df"/>
-    </g>
-    <ellipse cx="44.8" cy="22" rx="4" ry="15" transform="rotate(8 44 43)" fill="#ff9b88"/>
-    <ellipse cx="47" cy="69" rx="14" ry="11.5" fill="#fffaf2"/>
-    <ellipse cx="54.5" cy="53" rx="3.8" ry="5.2" fill="#2b2235"/><circle cx="55.8" cy="51" r="1.4" fill="#fff"/>
-    <ellipse cx="57.5" cy="62.5" rx="5.5" ry="3.2" fill="#ff9b88" opacity=".6"/>
-    <path d="M61 58.5 q2.2 2.2 4.4 0" stroke="#2b2235" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M48 35.5 l4.2 5 -4.2 5 -4.2 -5 z" fill="#2fd0c2" stroke="#2b2235" stroke-width="2" stroke-linejoin="round"/><path d="M47 38.6 l1.6 -1.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
-    <g stroke="#2b2235" stroke-width="3"><ellipse cx="29" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/><ellipse cx="51" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/></g>
-  </svg></div></div></div>
   <div class="bt-col">
     <div class="tl-logo"><span class="the">the</span><span class="hush"><b>H</b><b class="bt-u">U</b><b>S</b><b>H</b></span></div>
-    <div class="bt-bar"><i id="boot-fill"></i></div>
     <div class="bt-txt" id="boot-say">Shaping the land…</div>
     <div class="bt-tips" id="boot-tips">
       <p><b>Tip</b>Click any word to hear it and see what it means.</p>
@@ -794,21 +526,17 @@
   </div>
 </div>
 <script>
-// The boot screen (P6d; redrawn 2026-12-28, the user: «can you make a better loading screen?»). While the scripts below load,
-// the Hush lifts off a paper Alba: the gray drifts off to the right, Mimo hops along the road at its edge, and the bar fills.
-// Two scripts do most of the work and each holds the page for seconds (world.js works out the ground and the woods, main.js
-// builds the towns and regions and draws the first frame), and the old bar sat still through both (3% for 4.5 s, then 65% for
-// 7.4 s on the user's laptop). Nothing on the page's own clock can move while they run, so the bar, the gray and Mimo are
-// animations the browser runs by itself (transforms only), planned from how long this computer took last time
-// (localStorage hush.bootT: ms until the title, w when world.js was done, m when main.js began) and set right again at those
-// checkpoints. It aims for 92% when the boot should be done, then creeps: never full until it is. The tips take turns by CSS
-// alone. At DOMContentLoaded (the title is up) the bar fills, the gray goes, the logo's gray U turns white, and it fades out.
-// Three more looks to pick from (DESIGN 21.50, ?boot=a, c or d; the user: «take reference from like nintendo… maybe build ACD
-// and show me all three? do them in 2.5D»), built here before the first script loads: A Mimo in the corner, C on the way,
-// D Mimo's nap. They share the plan. What follows the bar's share p (0..1) in a straight line is MOVE; what follows it along a
-// path is PATHS (keyframes at the plan's corners and at the path's own, so the browser's straight lines between them are the
-// path); what happens once, as p passes a mark, is EV (an animation that waits on its first keyframe till then, set again at
-// each checkpoint unless it has begun). If a look fails to build, the paper Alba stays.
+// The boot screen (P6d; the island since 2026-12-29, DESIGN 21.50 to 21.53). While the scripts below load, Mimo hops round a
+// little grass island in the corner, and the cards of LOADING turn over into color as it goes. Two scripts do most of the
+// work and each holds the page for seconds (world.js works out the ground and the woods, main.js builds the towns and
+// regions and draws the first frame), and nothing on the page's own clock can move while they run: so what moves is
+// animations the browser runs by itself (transforms only), and the 3D Mimo is drawn by a worker. When each card turns over
+// is planned from how long this computer took last time (localStorage hush.bootT: ms until the title, w when world.js was
+// done, m when main.js began) and set right again at those checkpoints: the share p (0..1) aims for 92% when the boot
+// should be done, then creeps, never full until it is. What happens once, as p passes a mark, is EV (an animation that
+// waits on its first keyframe till then, set again at each checkpoint unless it has begun). The tips take turns by CSS
+// alone. At DOMContentLoaded (the title is up) the last cards turn over, the logo's gray U turns white, Mimo cheers, and
+// the page closes in a circle on Mimo. If the island can't be built, the logo, the words and the tips stay.
 (() => {
   const el = id => document.getElementById(id), now = () => performance.now(), B = el('boot');
   let L = { ms: 17000, w: 8000, m: 9500 }, hid = document.hidden;      // (a first guess: about what a laptop takes)
@@ -835,27 +563,20 @@
   } catch (e) { /* (the tips keep their defaults) */ }
 
   // ---------------------------------------------------------------- drawing (the game's one rule: flat paper, one ink line)
-  const INK = '#2b2235', r1 = x => String(Math.round(x * 10) / 10);
+  const INK = '#2b2235';
   const G = (s, w) => '<g stroke="' + INK + '" stroke-width="' + (w || 3) + '" stroke-linejoin="round">' + s + '</g>';
   const SVG = (vb, s, a) => '<svg viewBox="' + vb + '" aria-hidden="true"' + (a ? ' ' + a : '') + '>' + s + '</svg>';
-  const SHADE = d => '<path fill="' + INK + '" opacity=".13" transform="translate(0 7)" d="' + d + '"/>';     // (a soft paper shadow under a layer)
   const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  // a closed paper blob around (cx, cy): n points, each off the ellipse by up to j, smoothed (Catmull-Rom)
-  function blob(cx, cy, rx, ry, R, n, j) {
-    const P = [];
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = 1 - j + R() * j * 2; P.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
-    let d = 'M' + r1(P[0][0]) + ' ' + r1(P[0][1]);
-    for (let i = 0; i < n; i++) {
-      const p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
-      d += 'C' + r1(p1[0] + (p2[0] - p0[0]) / 6) + ' ' + r1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + r1(p2[0] - (p3[0] - p1[0]) / 6) + ' ' + r1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + r1(p2[0]) + ' ' + r1(p2[1]);
-    }
-    return d + 'Z';
-  }
-  const tree = (x, y, r) => G('<rect x="' + r1(x - r * .14) + '" y="' + r1(y - r * .3) + '" width="' + r1(r * .28) + '" height="' + r1(r * .9) + '" rx="2" fill="#8a5a3c"/><circle cx="' + x + '" cy="' + r1(y - r * .8) + '" r="' + r + '" fill="#5aae52"/>', 2.5) +
-    '<circle cx="' + r1(x - r * .3) + '" cy="' + r1(y - r * 1.05) + '" r="' + r1(r * .42) + '" fill="#79c45f"/>';
-  const MIMO = (() => { const s = B && B.querySelector('#boot-run svg'); return s ? s.outerHTML : ''; })();     // (the paper Alba's own Mimo)
-  const MOVE = [], PATHS = [], EV = [];
-  let OUT = null, LOOK = '';
+  // the paper Mimo, where a browser can't draw the 3D one (it was the paper Alba's)
+  const MIMO = SVG('0 0 80 90', G('<ellipse cx="29" cy="24" rx="8" ry="21" transform="rotate(-24 29 44)" fill="#efe2c8"/><ellipse cx="44" cy="21" rx="8.5" ry="22" transform="rotate(8 44 43)" fill="#fbf1df"/>' +
+      '<circle cx="13" cy="66" r="6.5" fill="#fbf1df"/><path d="M40 34 C58 34 69 49 68 64 C67 79 55 85 40 85 C25 85 13 79 12 64 C11 49 22 34 40 34 Z" fill="#fbf1df"/>') +
+    '<ellipse cx="44.8" cy="22" rx="4" ry="15" transform="rotate(8 44 43)" fill="#ff9b88"/><ellipse cx="47" cy="69" rx="14" ry="11.5" fill="#fffaf2"/>' +
+    '<ellipse cx="54.5" cy="53" rx="3.8" ry="5.2" fill="' + INK + '"/><circle cx="55.8" cy="51" r="1.4" fill="#fff"/><ellipse cx="57.5" cy="62.5" rx="5.5" ry="3.2" fill="#ff9b88" opacity=".6"/>' +
+    '<path d="M61 58.5 q2.2 2.2 4.4 0" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    '<path d="M48 35.5 l4.2 5 -4.2 5 -4.2 -5 z" fill="#2fd0c2" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M47 38.6 l1.6 -1.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' +
+    G('<ellipse cx="29" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/><ellipse cx="51" cy="85" rx="8.5" ry="4.6" fill="#fbf1df"/>'));
+  const EV = [];
+  let OUT = null;
 
   // ---------------------------------------------------------------- Mimo in 3D (DESIGN 21.51)
   // The game's own Mimo (ACTORS.mimo in actors.js, the toon kit's look), hopping as it does in the game (sim.js: the hop's arc,
@@ -894,7 +615,7 @@
       delete self.document;
     }
     function init(o) {
-      const T3 = self.THREE, A = ACTORS, cv = o.canvas, W = o.W, H = o.H, look = o.look;
+      const T3 = self.THREE, A = ACTORS, cv = o.canvas, W = o.W, H = o.H;
       const gl = new T3.WebGLRenderer({ canvas: cv, context: ctx, antialias: true, alpha: true });
       gl.setPixelRatio(1); gl.setSize(cv.width, cv.height, false); gl.setClearColor(0x000000, 0);
       const scene = new T3.Scene();
@@ -914,36 +635,19 @@
       // (Mimo's state, as sim.js keeps it for animateMimo)
       const M = { x: 0, ry: 0, z: 0, yaw: o.yaw || 0, land: 1, hop: null, tilt: 0, ears: [{ a: 0.5, v: 0 }, { a: 0.5, v: 0 }], earBack: 0, blink: 0, happy: 0, say: null, glow: 0 };
       const angD = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
-      let t = 0, last = clock(), rest = 0.25, goal = M.yaw, nextBlink = 1.6, perk = 0.25, drawn = false, plan = null, asleep = look === 'd', speed = 0, lastU = -1;
-      let lap = look === 'a' && o.lap ? o.lap : null, lapK = -1, lapAir = false;      // (A: o.lap, the page's steps round the island)
+      let t = 0, last = clock(), rest = 0.25, goal = M.yaw, nextBlink = 1.6, perk = 0.25, drawn = false;
+      let lap = o.lap || null, lapK = -1, lapAir = false;      // (o.lap: the page's steps round the island)
       const hop = (h, dur) => { M.hop = { t: 0, dur, h }; };
-      const pos = c => {      // (C: the bar's share at clock c, from the page's plan, by the page's own sums)
-        const g = plan.seg; let u = (c - plan.t0) * 1000; if (!(u >= 0)) u = 0;
-        for (let i = 1; i < g.length; i++) if (u <= g[i][1]) { const [p0, u0] = g[i - 1], [p1, u1] = g[i]; return p0 + (p1 - p0) * (u - u0) / Math.max(1, u1 - u0); }
-        return g[g.length - 1][0];
-      };
       S = d => {
-        if (d.type === 'plan') plan = { seg: d.seg, t0: d.t0 };
-        else if (d.type === 'yay') { lap = null; M.happy = 1.6; perk = 1; goal = 0; hop(0.62, 0.46); }      // (the end: it cheers, at you)
-        else if (d.type === 'wake') { asleep = false; perk = 1; goal = 0.3; M.ears.forEach(e => { e.v -= 9; }); hop(0.5, 0.42); }
-        else if (d.type === 'leap') { goal = 0; M.earBack = 0.7; hop(0.85, 0.5); }
+        if (d.type === 'yay') { lap = null; M.happy = 1.6; perk = 1; goal = 0; hop(0.62, 0.46); }      // (the end: it cheers, at you)
         else if (d.type === 'stop') close();
       };
       wait.splice(0).forEach(S);
       const raf = self.requestAnimationFrame ? f => self.requestAnimationFrame(f) : f => setTimeout(f, 16);
       function frame() {
         const c = clock(), dt = Math.min(0.05, Math.max(0, c - last)); last = c; t += dt;
-        // which way it looks: along the trail (C); A looks along its hops, below
-        if (look === 'c' && plan && o.path) {
-          const P = o.path, n = P.length - 1, u = Math.min(1, pos(c) / o.Q), i = Math.min(n - 1, Math.floor(u * n));
-          if (lastU >= 0) speed = damp(speed, Math.abs(u - lastU) * o.len / Math.max(1e-3, dt), 6, dt);
-          lastU = u;
-          const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1];
-          if (speed > 12 && Math.hypot(dx, dy) > 0.5) goal = Math.atan2(dx, dy); else if (M.happy <= 0) goal = damp(goal, 0, 1.5, dt);
-        }
-        // the hops: round the island (A), along the trail (C), none while it sleeps (D)
-        const going = look === 'c' && speed > 12;
-        if (lap) {      // (A: on the page's clock, in its steps: a hop, then a rest)
+        // the hops: round the island, on the page's clock, in its steps (a hop, then a rest); after the end, in place
+        if (lap) {
           const L = lap, sec = c - L.t0, P = L.hop + L.rest, k = Math.floor(sec / P), ph = sec - k * P, air = ph < L.hop, u = air ? ph / L.hop : 0;
           if (lapAir && (!air || k !== lapK)) { M.land = 0; M.ears.forEach(e => { e.v += 4 + Math.random() * 2; }); }      // (it has landed)
           lapAir = air; lapK = k;
@@ -957,10 +661,10 @@
           if (!drawn) M.yaw = goal;
         } else if (M.hop) {
           const h = M.hop; h.t = Math.min(1, h.t + dt / h.dur); M.ry = Math.sin(Math.PI * h.t) * h.h;
-          if (h.t >= 1) { M.hop = null; M.land = 0; M.ry = 0; M.ears.forEach(e => { e.v += 3 + Math.random() * 2; }); rest = going ? 0.08 : look === 'd' ? 9 : 0.34; }
-        } else if (!asleep && (rest -= dt) <= 0) { if (going) hop(0.26, 0.3); else if (look !== 'd' || M.happy > 0) hop(0.3, 0.3); }
+          if (h.t >= 1) { M.hop = null; M.land = 0; M.ry = 0; M.ears.forEach(e => { e.v += 3 + Math.random() * 2; }); rest = 0.34; }
+        } else if ((rest -= dt) <= 0) hop(0.3, 0.3);
         M.land = Math.min(1, M.land + dt * 5); M.happy -= dt;
-        M.earBack = damp(M.earBack, going || (lap && lapAir) ? 0.35 : 0, 8, dt);
+        M.earBack = damp(M.earBack, lap && lapAir ? 0.35 : 0, 8, dt);
         const tgt = perk >= 0 ? lerp(0.62, 0.1, perk) : lerp(0.62, 0.98, -perk);
         M.ears.forEach((ear, i) => {
           const tw = Math.sin(t * (2.3 + i) + i * 4) > 0.985 ? 0.4 : 0;
@@ -972,12 +676,6 @@
         perk = damp(perk, M.happy > 0 ? 1 : 0.25 + 0.15 * Math.sin(t * 0.7), 3, dt);
         M.yaw += angD(M.yaw, goal) * (1 - Math.exp(-(lap ? 9 : 7) * dt));
         A.animateMimo(m, M, dt, t);
-        if (asleep) {      // (curled up: low and wide, ears laid back, eyes shut, breathing slowly)
-          const b = Math.sin(t * Math.PI * 2 / 2.8);
-          m.body.scale.set(1.12 + b * 0.012, 0.8 + b * 0.03, 1.12 + b * 0.012); m.body.rotation.x = 0.1;
-          m.ears.forEach((e, i) => { e.rotation.x = -1.25; e.rotation.z = (i ? -1 : 1) * 0.3; });
-          m.eyes.forEach(e => { e.scale.y = 0.12; });
-        } else m.body.rotation.x = 0;
         // (it pops in the first time it's drawn)
         const k = Math.min(1, t / 0.32), pop = k >= 1 ? 1 : 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
         m.root.scale.setScalar(0.85 * pop);
@@ -989,8 +687,8 @@
       frame();
     }
   }
-  // A look says where its Mimo goes (M3O: the box, the feet's spot in it, the canvas's size and the feet's spot on it, the
-  // view); once the look is up, this hands a canvas there to a worker. Where a browser can't do it, the paper Mimo stays.
+  // The island says where its Mimo goes (M3O: the box, the feet's spot in it, the canvas's size and the feet's spot on it,
+  // the view, its steps); once it's up, this hands a canvas there to a worker. Where a browser can't do it, the paper Mimo stays.
   let M3 = null, M3O = null;
   function start3d() {
     const o = M3O; M3O = null;
@@ -1018,16 +716,15 @@
       M3 = { cv, post: d => { try { w.postMessage(d); } catch (e) { /* */ } }, stop: () => { const m = M3; M3 = null; try { w.terminate(); } catch (e) { /* */ } try { URL.revokeObjectURL(url); } catch (e) { /* */ } if (m) m.dead = true; } };
     } catch (e) { off3(); }
   }
-  // a look's nodes go in under the logo's column (each marked .lk); undress takes the paper Alba away once the look is built
+  // the island's nodes go in under the logo's column (each marked .lk, so they can all go again if something fails)
   function dress(html) {
     const col = B.querySelector('.bt-col'), t = document.createElement('div');
     t.innerHTML = html;
     [...t.children].forEach(n => { n.classList.add('lk'); B.insertBefore(n, col); });
   }
-  const undress = () => B.querySelectorAll(':scope > .bt-cloud, :scope > .bt-scene, :scope > .bt-sails, :scope > .bt-road, #boot-fog, #boot-mist, #boot-run').forEach(n => n.remove());
 
-  // ---------------------------------------------------------------- A: Mimo in the corner
-  function lookA() {
+  // ---------------------------------------------------------------- the island
+  function island() {
     const R = rng(11), COL = ['#df4d3b', '#e7b23c', '#3ea862', '#3d79d6', '#8b5bd0', '#f08a3e', '#2aa198'];
     const card = (ch, fill, txt, ink) => SVG('0 0 58 76', '<rect x="2.5" y="9" width="53" height="65" rx="10" fill="' + INK + '" opacity=".16"/><rect x="2.5" y="2.5" width="53" height="65" rx="10" fill="' + fill + '" stroke="' + INK + '" stroke-width="3"/>' +
       '<text x="29" y="51" text-anchor="middle" font-family="Bahnschrift, Segoe UI, sans-serif" font-weight="900" font-size="44" fill="' + txt + '"' + (ink ? ' stroke="' + INK + '" stroke-width="7" stroke-linejoin="round" paint-order="stroke"' : '') + '>' + ch + '</text>');
@@ -1069,7 +766,7 @@
       const e = B.querySelector(q);
       if (e && e.animate) try { const a = e.animate(lapKf(f), { duration: LAP.n * (LAP.hop + LAP.rest) * 1000, iterations: Infinity }); try { a.startTime = L0; } catch (er) { /* */ } laps.push(a); } catch (er) { /* */ }
     });
-    M3O = { box: B.querySelector('.va-m3'), bx: 0, by: 0, look: 'a', W: 160, H: 210, ax: 80, ay: 190, S: 106, el: 0.42, yaw: 0, ink: 1.6,
+    M3O = { box: B.querySelector('.va-m3'), bx: 0, by: 0, W: 160, H: 210, ax: 80, ay: 190, S: 106, el: 0.42, yaw: 0, ink: 1.6,
       lap: laps.length === 2 ? Object.assign({ t0: (performance.timeOrigin + L0) / 1000 }, LAP) : null };
     // a card turns over into its color as the share passes it; the last one waits for the end
     const flips = [...B.querySelectorAll('.va-flip')], n = flips.length;
@@ -1093,321 +790,17 @@
     };
   }
 
-  // ---------------------------------------------------------------- C: on the way
-  function lookC() {
-    const q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })(), qLang = q && q.get('lang');
-    // the newest save (in the language asked for, if one is). This look needs its places, so it reads that one whole
-    let D = null;
-    try {
-      let best = -1, raw = null;
-      for (let i = 1; i <= 3; i++) {
-        const s = localStorage.getItem('lrpg.slot.' + i); if (!s) continue;
-        if (qLang && s.indexOf('"lang":"' + qLang + '"') < 0) continue;
-        const at = +((/"savedAt":(\d+)/.exec(s.slice(0, 80)) || [])[1] || 0);
-        if (at > best) { best = at; raw = s; }
-      }
-      if (raw && !(q && q.get('new'))) D = JSON.parse(raw);
-    } catch (e) { D = null; }
-    const st = (D && D.state) || {}, fl = st.flags || {}, lang = st.lang || qLang || 'es', roman = (st.script || (q && q.get('script'))) === 'roman';
-    const seen = new Set(st.wmap && Array.isArray(st.wmap.a) ? st.wmap.a : []), has = (...a) => a.some(x => seen.has(x)), any = (...k) => k.some(x => !!fl[x]);
-    // the places, in the story's order: id, where (the world's x, z), its pop-up, its spot on the roads below, been there?
-    // (what counts is what the full map counts: the areas you've stood in, or for an older save what its flags say)
-    const SP = [
-      ['station', -6, 64, 'stn', { P: 0 }, () => true],
-      ['forest', -3, 10, 'trees', { P: 7 }, () => true],
-      ['alba', -10, -150, 'bell', { P: 21, E: 0, W: 0 }, () => has('alba', 'road') || any('guide', 'escorted', 'rosa', 'z_exit')],
-      ['field', 58, -172, 'hay', {}, () => has('field') || any('rep_field', 'boss', 'ch1') || (st.cleared || []).length > 0 || (fl.lessons || 0) >= 2],
-      ['hills', 112, -152, 'windmill', { E: 4 }, () => has('hills') || any('farmerSeen', 'boulder', 'molinar', 'ciro')],
-      ['molinar', 215, -150, 'mill', { E: 9 }, () => has('molinar') || any('molinar', 'ciro', 'millFree')],
-      ['reeds', -92, -148, 'reeds', { W: 3 }, () => has('reeds', 'remanso') || any('remanso', 'marina', 'askedMarina')],
-      ['remanso', -147, -152, 'huts', { W: 8 }, () => has('remanso') || any('remanso', 'marina', 'askedMarina')],
-      ['lake', -236, -160, 'lighthouse', {}, () => has('lake', 'isle') || any('isleLanded', 'lakeFree', 'bartolo')],
-      ['minecamp', 86, -262, 'mine', {}, () => has('minecamp', 'quarryroad') || any('quarry', 'camp', 'mineOpen', 'caveFree')],
-      ['gardens', 198, -71, 'greenhouse', {}, () => has('gardens', 'gardenroad') || any('gardens', 'gardenGate', 'gardensFree')],
-      ['escarcha', 205, -258, 'peaks', {}, () => has('escarcha', 'frostpass', 'icetower') || any('peaks', 'peaksFree', 'tobias')],
-      ['portbrisa', -201, -82, 'ship', {}, () => has('portbrisa', 'brisaroad', 'seafort') || any('port', 'portGate', 'portRoad', 'portFree')],
-      ['graymarsh', -14, -334, 'lantern', {}, () => has('graymarsh', 'candil', 'marshroad', 'chapel') || any('marsh', 'candil', 'marshFree')],
-      ['oldtower', 14, -405, 'tower', {}, () => has('oldtower') || any('towerLost', 'towerHealed', 'oldDoor', 'marshFree')],
-      ['ruins', 146, 18, 'columns', {}, () => has('ruins', 'ruinscamp', 'ruinscove', 'ruinsold', 'ruinscourt') || any('ruins', 'ruinsFree')],
-    ];
-    // the roads the first places sit on (world.js's L.path, L.eastRoad, L.westRoad, rounded): the forest path, east, west
-    const ROAD = {
-      P: [[-6, 64], [0, 58], [3, 50], [6, 42], [3, 34], [-3, 26], [-6, 18], [-3, 10], [3, 3], [5, -5], [1, -14], [-5, -22], [-8, -30], [-9, -40], [-6, -50], [0, -59], [5, -68], [6, -78], [2, -88], [-4, -97], [-9, -106], [-10, -150]],
-      E: [[-10, -150], [34, -150], [60, -147], [88, -151], [112, -152], [134, -149], [150, -150], [166, -150], [173, -150], [215, -150]],
-      W: [[-10, -150], [-53, -150], [-72, -152], [-92, -148], [-110, -150], [-118, -150], [-126, -150], [-138, -150], [-147, -152]],
-    };
-    // the names (worldmap.js's, from CJK.md's tables): English, zh, ja, the zh name's meaning, the ja name in rōmaji (CJK.roman), the ja meaning
-    const NM = {
-      station: ['The End of the Line', '[终点站|zhōng diǎn zhàn]', '[終点|しゅうてん]', '', 'Shūten'],
-      forest: ['The Quiet Forest', '[安静|ān jìng] [的|de] [森林|sēn lín]', '[静|しず]か な [森|もり]', '', 'Shizuka na mori'],
-      alba: ['Alba', '[阿尔巴|Ā ěr bā]', 'アルバ', '', 'Aruba'],
-      field: ['The East Field', '[东边|dōng biān] [的|de] [田野|tián yě]', '[東|ひがし] の [野原|のはら]', '', 'Higashi no nohara'],
-      hills: ['The Windmill Hills', '[风车|fēng chē] [山坡|shān pō]', '[風車|ふうしゃ] の [丘|おか]', '', 'Fūsha no oka'],
-      molinar: ['Molinar', '[磨坊镇|Mò fáng zhèn]', 'モリナール', 'Mill Town', 'Morināru'],
-      reeds: ['The Reed Meadows', '[芦苇|lú wěi] [草地|cǎo dì]', '[葦原|あしはら]', '', 'Ashihara'],
-      remanso: ['Remanso', '[静水村|Jìng shuǐ cūn]', 'レマンソ', 'Still Water Village', 'Remanso'],
-      lake: ['The Mirror Lake', '[镜湖|Jìng hú]', '[鏡湖|かがみこ]', '', 'Kagamiko'],
-      minecamp: ['The Quarry Caves', '[采石场|cǎi shí chǎng] [洞穴|dòng xué]', '[採石場|さいせきじょう] の [洞窟|どうくつ]', '', 'Saisekijō no dōkutsu'],
-      gardens: ['The Bloom Gardens', '[花园谷|Huā yuán gǔ]', '[花園|はなぞの]', 'Garden Valley', 'Hanazono', 'Flower Garden'],
-      escarcha: ['The Frost Peaks', '[霜峰|Shuāng fēng]', '[霜|しも] の [峰|みね]', '', 'Shimo no mine'],
-      portbrisa: ['Port Brisa', '[微风港|Wēi fēng gǎng]', 'ブリサ [港|こう]', 'Breeze Harbor', 'Burisa kō'],
-      graymarsh: ['The Gray Marsh', '[灰色|huī sè] [沼泽|zhǎo zé]', '[灰色|はいいろ] の [沼|ぬま]', '', 'Haiiro no numa'],
-      oldtower: ['The Old Tower', '[古塔|gǔ tǎ]', '[古|ふる]い [塔|とう]', '', 'Furui tō'],
-      ruins: ['The Sunken Ruins', '[沉没|chén mò] [的|de] [遗迹|yí jì]', '[沈|しず]んだ [遺跡|いせき]', '', 'Shizunda iseki'],
-      vespera: ['Vespera', '[晚霞镇|Wǎn xiá zhèn]', 'ベスペラ', 'Sunset Glow Town', 'Besupera'],
-      meridiana: ['Meridiana', '[正午城|Zhèng wǔ chéng]', 'メリディアナ', 'Noon City', 'Meridiana'],
-    };
-    const NOTE = /\[([^\]|]+)\|([^\]]+)\]/g;
-    // a name as you'd read it in this version: [big, its reading (or ''), its English]
-    function nameOf(n) {
-      const [en, zh, ja, zm, jr, jm] = n;
-      if (lang === 'zh' && zh) { const ch = zh.replace(NOTE, '$1').replace(/\s+/g, ''), py = zh.replace(NOTE, '$2'), e = en + (zm ? ' · “' + zm + '”' : ''); return roman ? [py, '', e] : [ch, py, e]; }
-      if (lang === 'ja' && ja) { const ch = ja.replace(NOTE, '$1').replace(/\s+/g, ''), kn = ja.replace(NOTE, '$2').replace(/\s+/g, ''), e = en + (jm ? ' · “' + jm + '”' : ''); return roman ? [jr, '', e] : [ch, kn !== ch ? kn : jr, e]; }
-      return [en, '', ''];
-    }
-    // where you've been, and where your save is (the place nearest to you; the train towns wait at the station)
-    const went = D ? SP.filter(s => s[5]()) : SP.slice(0, 2);
-    let dest = SP[2], via = '';      // (no save yet: on the way to Alba)
-    if (D) {
-      const y = D.you || {}; let bd = Infinity;
-      for (const s of went) { const d = Math.hypot(s[1] - (+y.x || 0), s[2] - (+y.z || 0)); if (d < bd) { bd = d; dest = s; } }
-      if (st.ves && st.ves.inVes) { dest = SP[0]; via = 'vespera'; } else if (st.ch5 && st.ch5.inCity) { dest = SP[0]; via = 'meridiana'; }
-    }
-    // the trail: the places you've been in the story's order, up to where you are now (the rest you've been to since are
-    // on the map from the start, without the trail); from a train town, all of them and back to the station
-    const k0 = via ? -1 : went.indexOf(dest), route = k0 >= 0 ? went.slice(0, k0 + 1) : went.slice(), known = k0 >= 0 ? went.slice(k0 + 1) : [];
-    if (route[route.length - 1] !== dest) route.push(dest);
-    // the trail on the sheet (px): along the roads where both ends are on one, a gentle curve where they aren't. Mimo gets to
-    // the end of it at Q, when the boot should be done (and waits there if it isn't)
-    const Q = 0.92, toQ = p => Math.min(1, p / Q);
-    const K = 3, X = x => (x + 490) * K, Y = z => (z + 460) * K, W = 790 * K, H = 560 * K, T = [], stopAt = [];
-    const put = (a) => { const b = T[T.length - 1]; if (!b || Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5) T.push(a); };
-    route.forEach((s, i) => {
-      if (i) {
-        const a = route[i - 1], k = Object.keys(a[4]).find(k => k in s[4]);
-        if (k) { const i0 = a[4][k], i1 = s[4][k], d = i1 >= i0 ? 1 : -1; for (let j = i0 + d; d > 0 ? j <= i1 : j >= i1; j += d) put([X(ROAD[k][j][0]), Y(ROAD[k][j][1])]); }
-        else {
-          const ax = X(a[1]), ay = Y(a[2]), bx = X(s[1]), by = Y(s[2]), len = Math.hypot(bx - ax, by - ay) || 1, bend = (i % 2 ? 1 : -1) * 0.16 * len;
-          const cx = (ax + bx) / 2 - (by - ay) / len * bend, cy = (ay + by) / 2 + (bx - ax) / len * bend, n = Math.max(4, Math.ceil(len / 40));
-          for (let j = 1; j <= n; j++) { const t = j / n, u = 1 - t; put([u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by]); }
-        }
-      } else put([X(s[1]), Y(s[2])]);
-      stopAt.push(T.length - 1);
-    });
-    if (T.length < 2) T.push([T[0][0] + 1, T[0][1]]);
-    const C = [0]; for (let i = 1; i < T.length; i++) C.push(C[i - 1] + Math.hypot(T[i][0] - T[i - 1][0], T[i][1] - T[i - 1][1]));
-    const LT = C[C.length - 1] || 1, frac = i => C[i] / LT;
-    const seg = p => { const s = Math.max(0, Math.min(1, p)) * LT; let lo = 1, hi = C.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (C[m] < s) lo = m + 1; else hi = m; } return [lo, s]; };
-    const at = p => { const [i, s] = seg(p), k = (s - C[i - 1]) / Math.max(1e-6, C[i] - C[i - 1]); return [T[i - 1][0] + (T[i][0] - T[i - 1][0]) * k, T[i - 1][1] + (T[i][1] - T[i - 1][1]) * k]; };
-    // which way Mimo faces on each bit of it (it turns on a clear left or right only)
-    const face = [1]; for (let i = 1, f = 1; i < T.length; i++) { const dx = T[i][0] - T[i - 1][0], dy = T[i][1] - T[i - 1][1]; if (Math.abs(dx) > Math.abs(dy) * 0.35) f = dx >= 0 ? 1 : -1; face.push(f); }
-    const faceAt = p => face[seg(p)[0]];
-    const turns = []; for (let i = 2; i < face.length; i++) if (face[i] !== face[i - 1]) turns.push(frac(i - 1));
-    // the camera: Mimo's way, smoothed, kept off the sheet's edges
-    const NC = 240, sw = Math.min(0.08, 420 / LT), CAM = [];
-    for (let i = 0; i <= NC; i++) { let sx = 0, sy = 0; for (let k = -4; k <= 4; k++) { const [x, y] = at(i / NC + k * sw / 4); sx += x; sy += y; } CAM.push([Math.max(400, Math.min(W - 400, sx / 9)), Math.max(340, Math.min(H - 220, sy / 9))]); }
-    const camAt = p => { const u = Math.max(0, Math.min(1, p)) * NC, i = Math.min(NC - 1, Math.floor(u)), k = u - i; return [CAM[i][0] + (CAM[i + 1][0] - CAM[i][0]) * k, CAM[i][1] + (CAM[i + 1][1] - CAM[i][1]) * k]; };
-    // the drawings: what each place looks like flat on the paper, and what folds up out of it
-    const blobP = (rx, ry, fill, R, w, n, j, dx, dy) => '<path d="' + blob(dx || 0, dy || 0, rx, ry, R, n || 10, j == null ? 0.16 : j) + '" fill="' + fill + '"' + (w ? ' stroke="' + INK + '" stroke-width="' + w + '" stroke-linejoin="round"' : '') + '/>';
-    const scatter = (R, n, rx, ry, f) => { let s = ''; for (let i = 0; i < n; i++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()); s += f(Math.cos(a) * d * rx, Math.sin(a) * d * ry, i); } return s; };
-    function flat(k, R) {
-      const M = (rx, ry) => blobP(rx, ry, '#d4e9ad', R, 0, 12, 0.14);      // (the meadow under every place you've been)
-      const roof = (x, y, c) => '<rect x="' + r1(x - 9) + '" y="' + r1(y - 7) + '" width="18" height="14" rx="2" fill="' + c + '" stroke="' + INK + '" stroke-width="2"/>';
-      switch (k) {
-        case 'stn': return [80, M(96, 72) + '<path d="M-110 22 H110 M-110 34 H110" stroke="#5c5266" stroke-width="3" fill="none"/>' + G('<rect x="-56" y="-14" width="112" height="26" rx="4" fill="#d8cfbb"/>', 2.5)];
-        case 'trees': return [190, M(170, 250) + scatter(R, 26, 150, 220, (x, y, i) => '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r1(15 + R() * 12) + '" fill="' + ['#4f9f55', '#5aae52', '#3f9a5c'][i % 3] + '" stroke="' + INK + '" stroke-width="2.5"/>')];
-        case 'bell': case 'mill': { const c = k === 'bell' ? ['#c9553f', '#2aa198', '#e7b23c', '#8b5bd0'] : ['#c9643f', '#d27445', '#e08a4a', '#3f6fb5'];
-          return [130, M(150, 130) + blobP(110, 92, '#efe2c8', R, 3, 11, 0.12) + scatter(R, 9, 76, 60, (x, y, i) => roof(x, y, c[i % 4]))]; }
-        case 'hay': return [90, M(104, 84) + '<g transform="rotate(-8)">' + G('<rect x="-74" y="-46" width="148" height="92" rx="10" fill="#e9d784"/>') + '<path d="M-60 -26 H60 M-60 -8 H60 M-60 10 H60 M-60 28 H60" stroke="#c9a94a" stroke-width="3" fill="none"/></g>'];
-        case 'windmill': return [100, M(124, 92) + scatter(R, 5, 70, 46, (x, y) => '<ellipse cx="' + r1(x) + '" cy="' + r1(y) + '" rx="' + r1(28 + R() * 16) + '" ry="' + r1(16 + R() * 8) + '" fill="#a8d88a" stroke="' + INK + '" stroke-width="2.5"/>')];
-        case 'reeds': return [80, M(96, 72) + blobP(70, 48, '#a9d9c3', R, 2.5) + scatter(R, 9, 50, 32, (x, y) => '<path d="M' + r1(x) + ' ' + r1(y + 6) + ' l2 -14" stroke="#3a957a" stroke-width="3"/>')];
-        case 'huts': return [70, M(86, 70) + blobP(64, 46, '#efe0b0', R, 2.5) + blobP(50, 26, '#8fcbea', R, 2.5, 9, 0.12, -38, 22)];
-        case 'lighthouse': return [170, M(190, 120) + blobP(168, 96, '#8fcbea', R, 3, 12, 0.12) + blobP(130, 70, '#b3dcf2', R, 0, 11, 0.1) + blobP(30, 20, '#efe0b0', R, 2.5, 8, 0.15, -60, -36)];
-        case 'mine': return [100, M(124, 98) + blobP(92, 70, '#c9b49a', R, 3) + scatter(R, 7, 60, 44, (x, y) => '<polygon points="' + [[-9, 6], [0, -8], [10, 5]].map(([a, b]) => r1(x + a) + ',' + r1(y + b)).join(' ') + '" fill="#9b8f86" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>')];
-        case 'greenhouse': return [110, M(130, 100) + blobP(100, 76, '#b5e08f', R, 3) + scatter(R, 18, 76, 54, (x, y, i) => '<circle cx="' + r1(x) + '" cy="' + r1(y) + '" r="4.5" fill="' + ['#ff9b88', '#ffd23f', '#ffffff', '#c9a0f0'][i % 4] + '" stroke="' + INK + '" stroke-width="1.5"/>')];
-        case 'peaks': return [160, M(184, 132) + blobP(150, 110, '#f4f6fa', R, 3) + scatter(R, 6, 100, 70, (x, y) => '<polygon points="' + r1(x - 24) + ',' + r1(y + 14) + ' ' + r1(x) + ',' + r1(y - 20) + ' ' + r1(x + 24) + ',' + r1(y + 14) + '" fill="#c7d0de" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>')];
-        case 'ship': return [120, M(140, 110) + blobP(110, 84, '#efe0b0', R, 3) + blobP(96, 120, '#8fcbea', R, 3, 10, 0.12, -110, 10)];
-        case 'lantern': return [140, M(160, 122) + blobP(134, 100, '#a9bf9c', R, 3) + scatter(R, 7, 90, 64, (x, y) => '<ellipse cx="' + r1(x) + '" cy="' + r1(y) + '" rx="' + r1(16 + R() * 12) + '" ry="' + r1(8 + R() * 5) + '" fill="#8fb4b8" stroke="' + INK + '" stroke-width="2"/>')];
-        case 'tower': return [80, M(100, 80) + blobP(70, 52, '#cfcbd6', R, 3)];
-        case 'columns': return [110, M(130, 100) + blobP(100, 76, '#efe0b0', R, 3) + scatter(R, 6, 66, 48, (x, y) => '<rect x="' + r1(x - 10) + '" y="' + r1(y - 10) + '" width="20" height="20" fill="none" stroke="#b8a37c" stroke-width="3"/>')];
-      }
-      return [80, M(90, 80)];
-    }
-    const W2 = '#7fb3d9';      // (windows)
-    // [width, height, the drawing (its bottom edge stands on the paper), {hub: [x, y, size]} for sails that turn, where it stands off its place]
-    const LM = {
-      stn: [120, 100, G('<rect x="16" y="46" width="72" height="52" fill="#f3e3c3"/><polygon points="8,48 52,18 96,48" fill="#6d5a86"/><rect x="44" y="68" width="17" height="30" rx="2" fill="#8a5a3c"/><rect x="101" y="36" width="6" height="62" fill="#5c5266"/>') +
-        G('<rect x="23" y="58" width="13" height="12" rx="2" fill="' + W2 + '"/><rect x="69" y="58" width="13" height="12" rx="2" fill="' + W2 + '"/><circle cx="104" cy="31" r="7" fill="#ffd23f"/>', 2.5), null, [-80, -26]],
-      trees: [150, 124, G('<rect x="27" y="94" width="7" height="28" fill="#8a5a3c"/><polygon points="30.5,20 55,100 6,100" fill="#3f9a5c"/><rect x="71" y="82" width="8" height="40" fill="#8a5a3c"/><circle cx="75" cy="58" r="31" fill="#5aae52"/><rect x="117" y="100" width="6" height="22" fill="#8a5a3c"/><polygon points="120,44 140,104 100,104" fill="#3f9a5c"/>') +
-        '<circle cx="64" cy="48" r="10" fill="#79c45f"/>', null, [110, 10]],
-      bell: [150, 150, G('<rect x="6" y="98" width="44" height="50" fill="#fbf3e2"/><polygon points="0,100 28,76 56,100" fill="#2aa198"/><rect x="104" y="104" width="40" height="44" fill="#f1e2c2"/><polygon points="98,106 124,84 150,106" fill="#e7b23c"/><rect x="58" y="50" width="34" height="98" fill="#f3e3c3"/><polygon points="52,52 75,14 98,52" fill="#df4d3b"/><rect x="66" y="60" width="18" height="22" rx="9" fill="#5c4a6e"/><circle cx="75" cy="104" r="9" fill="#fffaf0"/><rect x="67" y="126" width="16" height="22" rx="8" fill="#8a5a3c"/>') +
-        G('<rect x="16" y="112" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="31" y="112" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="118" y="116" width="12" height="11" rx="2" fill="' + W2 + '"/><path d="M75 104 L75 98 M75 104 L80 106" fill="none"/>', 2) + '<path d="M69 80 q6 -15 12 0 z" fill="#e7b23c" stroke="' + INK + '" stroke-width="2"/>', null, [0, -70]],
-      hay: [110, 72, G('<path d="M6 70 C6 26 60 26 60 70 Z" fill="#e8c35a"/><path d="M52 70 C52 36 104 36 104 70 Z" fill="#dfb44a"/>') + G('<path d="M16 48 q17 -8 34 0 M12 60 q21 -7 42 0 M62 54 q21 -7 40 0" fill="none"/>', 2), null, [0, -56]],
-      windmill: [110, 150, G('<path d="M36 148 L43 64 L71 64 L78 148 Z" fill="#f6ead2"/><polygon points="38,66 57,38 76,66" fill="#df4d3b"/><rect x="49" y="118" width="16" height="30" rx="8" fill="#8a5a3c"/><rect x="51" y="82" width="12" height="12" rx="2" fill="' + W2 + '"/>'), { hub: [57, 56, 96] }, [0, -60]],
-      mill: [190, 160, G('<rect x="4" y="104" width="46" height="54" fill="#f1e2c2"/><polygon points="-2,106 27,82 56,106" fill="#d27445"/><rect x="140" y="110" width="46" height="48" fill="#fbf3e2"/><polygon points="134,112 163,88 192,112" fill="#c9643f"/><path d="M64 158 L72 60 L118 60 L126 158 Z" fill="#f6ead2"/><polygon points="66,62 95,30 124,62" fill="#3f6fb5"/><rect x="86" y="124" width="18" height="34" rx="9" fill="#8a5a3c"/><rect x="88" y="84" width="14" height="14" rx="2" fill="' + W2 + '"/>') +
-        G('<rect x="14" y="118" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="30" y="118" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="150" y="122" width="11" height="11" rx="2" fill="' + W2 + '"/><rect x="166" y="122" width="11" height="11" rx="2" fill="' + W2 + '"/>', 2), { hub: [95, 50, 118] }, [30, -70]],
-      reeds: [90, 104, G('<path d="M14 104 L18 40 L22 104 Z" fill="#3a957a"/><path d="M34 104 L40 22 L46 104 Z" fill="#46a684"/><path d="M56 104 L60 34 L64 104 Z" fill="#3a957a"/><path d="M72 104 L78 50 L84 104 Z" fill="#46a684"/>', 2.5) +
-        G('<rect x="15" y="30" width="7" height="22" rx="3.5" fill="#8a5a3c"/><rect x="36.5" y="12" width="7" height="24" rx="3.5" fill="#8a5a3c"/><rect x="56.5" y="24" width="7" height="22" rx="3.5" fill="#8a5a3c"/>', 2), null, [0, -46]],
-      huts: [150, 112, G('<rect x="14" y="92" width="5" height="20" fill="#8a5a3c"/><rect x="52" y="92" width="5" height="20" fill="#8a5a3c"/><rect x="8" y="58" width="56" height="36" fill="#f1e2c2"/><polygon points="0,62 36,30 72,62" fill="#d8b35a"/><rect x="28" y="72" width="14" height="22" rx="2" fill="#8a5a3c"/>') +
-        G('<rect x="92" y="96" width="5" height="16" fill="#8a5a3c"/><rect x="128" y="96" width="5" height="16" fill="#8a5a3c"/><rect x="86" y="66" width="52" height="32" fill="#fbf3e2"/><polygon points="80,70 112,42 144,70" fill="#6f8196"/><rect x="104" y="76" width="13" height="12" rx="2" fill="' + W2 + '"/>'), null, [-10, -56]],
-      lighthouse: [96, 176, G('<path d="M4 176 C10 156 30 150 48 150 C66 150 86 156 92 176 Z" fill="#b8b4bf"/><path d="M30 152 L36 44 L60 44 L66 152 Z" fill="#fffaf0"/><path d="M33.5 92 L62.5 92 L64.2 122 L31.8 122 Z" fill="#df4d3b"/><path d="M35.2 60 L60.8 60 L61.6 76 L34.4 76 Z" fill="#df4d3b"/><rect x="30" y="34" width="36" height="12" rx="2" fill="#5c5266"/><rect x="36" y="14" width="24" height="22" rx="3" fill="#ffd23f"/><polygon points="32,16 48,2 64,16" fill="#df4d3b"/>'), null, [-60, -40]],
-      mine: [150, 112, G('<path d="M6 112 L20 52 L50 30 L92 26 L126 44 L146 112 Z" fill="#b9a58c"/><path d="M52 112 L52 74 C52 58 96 58 96 74 L96 112 Z" fill="#3b3346"/><rect x="44" y="66" width="8" height="46" fill="#a8744e"/><rect x="96" y="66" width="8" height="46" fill="#a8744e"/><rect x="40" y="60" width="68" height="9" fill="#a8744e"/><rect x="108" y="86" width="34" height="18" rx="2" fill="#8f8c88"/>') +
-        G('<circle cx="115" cy="106" r="5" fill="#5c5266"/><circle cx="135" cy="106" r="5" fill="#5c5266"/>', 2.5), null, [0, -64]],
-      greenhouse: [160, 112, G('<path d="M16 112 L16 70 C16 26 144 26 144 70 L144 112 Z" fill="#bfe6f2"/>') + G('<path d="M16 70 L144 70 M48 112 L48 40 M80 112 L80 30 M112 112 L112 40 M16 92 L144 92" fill="none"/>', 2.5) + G('<rect x="66" y="88" width="28" height="24" rx="3" fill="#8a5a3c"/>') +
-        G('<circle cx="8" cy="104" r="7" fill="#ff9b88"/><circle cx="152" cy="104" r="7" fill="#ffd23f"/><circle cx="24" cy="108" r="6" fill="#c9a0f0"/><circle cx="138" cy="108" r="6" fill="#ff9b88"/>', 2), null, [0, -64]],
-      peaks: [200, 150, G('<polygon points="0,150 64,30 128,150" fill="#b7c4d6"/><polygon points="70,150 136,52 200,150" fill="#a5b4c9"/>') + G('<path d="M64 30 L84 68 L72 62 L62 72 L52 62 L44 68 Z" fill="#fffaf0"/><path d="M136 52 L154 80 L144 76 L136 84 L128 76 L118 80 Z" fill="#fffaf0"/>', 2.5) +
-        G('<rect x="90" y="90" width="22" height="60" fill="#cfe3f0"/><polygon points="86,92 101,68 116,92" fill="#3d79d6"/><circle cx="101" cy="106" r="7" fill="#fffaf0"/>', 2.5), null, [0, -76]],
-      ship: [140, 132, G('<path d="M6 96 L134 96 L116 126 L24 126 Z" fill="#a8744e"/><rect x="66" y="16" width="7" height="82" fill="#8a5a3c"/><path d="M76 22 C108 34 112 72 78 88 Z" fill="#fffaf0"/><path d="M64 26 C40 40 36 70 62 84 Z" fill="#f3ead8"/><polygon points="73,4 96,10 73,16" fill="#df4d3b"/>') +
-        G('<circle cx="40" cy="110" r="5" fill="' + W2 + '"/><circle cx="70" cy="110" r="5" fill="' + W2 + '"/><circle cx="100" cy="110" r="5" fill="' + W2 + '"/><path d="M0 131 Q12 124 24 131 Q36 124 48 131 Q60 124 72 131 Q84 124 96 131 Q108 124 120 131 Q132 124 140 129" fill="none"/>', 2.5), null, [-70, -24]],
-      lantern: [120, 140, '<circle cx="56" cy="68" r="24" fill="#ffe680" opacity=".45"/>' + '<path d="M86 140 L88 76 L72 52 M88 94 L106 68 M88 76 L94 46" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 140 L88 76 L72 52 M88 94 L106 68 M88 76 L94 46" fill="none" stroke="#6d6878" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        G('<rect x="28" y="52" width="7" height="88" fill="#5c5266"/><rect x="28" y="48" width="30" height="7" fill="#5c5266"/><rect x="46" y="56" width="20" height="26" rx="3" fill="#ffd23f"/>', 2.5), null, [44, -44]],
-      tower: [90, 196, G('<path d="M18 196 L24 52 L66 52 L72 196 Z" fill="#b8b4bf"/><path d="M14 56 L14 18 L26 18 L26 30 L38 30 L38 18 L52 18 L52 30 L64 30 L64 18 L76 18 L76 56 Z" fill="#ced0d6"/><rect x="36" y="80" width="18" height="26" rx="9" fill="#5c4a6e"/><rect x="34" y="160" width="22" height="36" rx="11" fill="#6d6878"/>') + G('<path d="M52 120 L46 134 L54 146 L48 158" fill="none"/>', 2.5), null, [0, -60]],
-      columns: [160, 112, G('<rect x="10" y="30" width="26" height="82" fill="#efe2c8"/><rect x="6" y="22" width="34" height="10" fill="#e2d2b0"/><path d="M62 112 L62 58 L70 52 L80 60 L88 54 L88 112 Z" fill="#efe2c8"/><rect x="112" y="76" width="26" height="36" fill="#efe2c8"/><rect x="96" y="96" width="44" height="16" rx="3" fill="#e2d2b0" transform="rotate(-8 118 104)"/>') +
-        G('<path d="M19 40 L19 104 M27 40 L27 104 M71 66 L71 104 M79 66 L79 104" fill="none"/>', 2), null, [0, -56]],
-      train: [160, 92, G('<rect x="8" y="36" width="96" height="40" rx="6" fill="#3d79d6"/><rect x="70" y="16" width="36" height="30" fill="#3d79d6"/><rect x="66" y="10" width="44" height="9" rx="3" fill="#df4d3b"/><rect x="20" y="22" width="12" height="16" fill="#5c5266"/><rect x="104" y="46" width="48" height="30" rx="5" fill="#e7b23c"/>') +
-        G('<circle cx="28" cy="80" r="10" fill="#5c5266"/><circle cx="62" cy="80" r="10" fill="#5c5266"/><circle cx="92" cy="80" r="10" fill="#5c5266"/><circle cx="128" cy="82" r="8" fill="#5c5266"/><rect x="78" y="22" width="20" height="14" rx="2" fill="#bfeee6"/>', 2.5), null, [100, -16]],
-    };
-    const SAILS = SVG('-75 -75 150 150', G([0, 90, 180, 270].map(a => '<g transform="rotate(' + a + ')"><rect x="-4" y="-72" width="8" height="66" rx="3" fill="#a8744e"/><rect x="4" y="-70" width="20" height="54" rx="2" fill="#fbf3e2"/><path d="M4 -52 H24 M4 -34 H24 M14 -70 V-16" stroke-width="1.8" fill="none"/></g>').join('') + '<circle r="9" fill="#df4d3b"/>'));
-    const stand = (k, x, y, cls) => {
-      const [w, h, s, o, off] = LM[k], hub = o && o.hub;
-      return '<div class="vc-lm' + (cls ? ' ' + cls : '') + '" style="left:' + r1(x + off[0]) + 'px;top:' + r1(y + off[1]) + 'px"><div class="vc-up" style="--w:' + w + 'px;--h:' + h + 'px">' + SVG('0 0 ' + w + ' ' + h, s) +
-        (hub ? '<div class="vc-sails" style="left:' + (hub[0] - hub[2] / 2) + 'px;top:' + (hub[1] - hub[2] / 2) + 'px;width:' + hub[2] + 'px;height:' + hub[2] + 'px"><div>' + SAILS + '</div></div>' : '') + '</div></div>';
-    };
-    // each place once, at the share where the trail first gets there
-    const places = []; route.forEach((s, i) => { if (!places.some(pl => pl[0] === s)) places.push([s, frac(stopAt[i])]); });
-    known.forEach(s => places.push([s, -1]));      // (-1: out from the start)
-    let areas = '', ups = '';
-    places.forEach(([s], i) => {
-      const x = X(s[1]), y = Y(s[2]), [r, art] = flat(s[3], rng(i * 7 + 3)), b = r * 1.4;
-      areas += '<div class="vc-ar" style="left:' + r1(x - b) + 'px;top:' + r1(y - b) + 'px;width:' + r1(b * 2) + 'px;height:' + r1(b * 2) + 'px">' + SVG(r1(-b) + ' ' + r1(-b) + ' ' + r1(b * 2) + ' ' + r1(b * 2), art) + '</div>';
-      ups += stand(s[3], x, y, 'vc-pl');
-    });
-    if (via) ups += stand('train', X(dest[1]), Y(dest[2]), 'vc-tr');
-    // Mimo's steps: a dot every so often along the way it has come
-    const gap = Math.max(30, LT / 110), DOT = []; let dots = '';
-    for (let s = gap * 0.6; s < LT - gap * 0.3; s += gap) { const [x, y] = at(s / LT); dots += '<i class="vc-dot" style="left:' + r1(x) + 'px;top:' + r1(y) + 'px"></i>'; DOT.push(Math.min(0.999, s / LT * Q + 0.006)); }
-    // the Hush on the map: gray paper clouds over everywhere you haven't been, and over the way ahead till Mimo gets near
-    const TS = Array.from({ length: 201 }, (_, i) => at(i / 200)), RC = rng(97), LIFT = [];
-    const cloud = w => {      // (a few round puffs with one outline round them all, a lighter top, a soft shadow)
-      const n = 4 + (RC() * 3 | 0), cs = [[0, 0, w * .3]];
-      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + RC() * .6; cs.push([Math.cos(a) * w * .26, Math.sin(a) * w * .13, w * (.19 + RC() * .1)]); }
-      const ring = (dx, dy, dr, f, o) => '<g fill="' + f + '"' + (o ? ' opacity="' + o + '"' : '') + '>' + cs.map(([x, y, r]) => '<circle cx="' + r1(x + dx) + '" cy="' + r1(y + dy) + '" r="' + r1(Math.max(2, r + dr)) + '"/>').join('') + '</g>';
-      const t = [['#c4bfd0', '#d8d4e2'], ['#bbb6c8', '#cfcbda'], ['#cbc7d6', '#dedae6']][RC() * 3 | 0];
-      return ring(0, 10, 0, INK, '.13') + ring(0, 0, 3, INK) + ring(0, 0, 0, t[0]) + ring(-w * .03, -w * .045, -w * .055, t[1]);
-    };
-    const hush = ['', '', ''], ZS = [22, 46, 70]; let lifts = '';
-    for (let gy = 40, row = 0; gy <= H - 20; gy += 190, row++) for (let gx = 40 + (row % 2) * 120; gx <= W - 20; gx += 240) {
-      const x = gx + (RC() - .5) * 80, y = gy + (RC() - .5) * 60, w = 230 + RC() * 150, c = cloud(w), z = RC() * 3 | 0;
-      let first = -1; for (let i = 0; i < TS.length; i++) if (Math.hypot(TS[i][0] - x, TS[i][1] - y) < 250) { first = i; break; }
-      if (first < 0 && known.some(s => Math.hypot(X(s[1]) - x, Y(s[2]) - y) < 300)) first = 0;
-      if (first < 0) { hush[z] += '<g transform="translate(' + r1(x) + ' ' + r1(y) + ')">' + c + '</g>'; continue; }
-      // (one that lifts is its own piece, cut to the paper's edge)
-      const x0 = Math.max(0, x - w * .62), y0 = Math.max(0, y - w * .46), x1 = Math.min(W, x + w * .62), y1 = Math.min(H, y + w * .52);
-      lifts += '<div class="vc-cloud" style="left:' + r1(x0) + 'px;top:' + r1(y0) + 'px;width:' + r1(x1 - x0) + 'px;height:' + r1(y1 - y0) + 'px;transform:translateZ(' + ZS[z] + 'px)">' + SVG(r1(x0 - x) + ' ' + r1(y0 - y) + ' ' + r1(x1 - x0) + ' ' + r1(y1 - y0), c) + '</div>';
-      LIFT.push([first / 200, ZS[z]]);
-    }
-    // the sign where your save is, and the same name under the logo
-    const [big, small, en] = nameOf(NM[via || dest[0]] || NM.alba), words = '<b>' + big + '</b>' + (small ? '<i>' + small + '</i>' : '') + (en ? '<s>' + en + '</s>' : '');
-    const sign = '<div class="vc-lm vc-sign" style="left:' + r1(X(dest[1]) + (X(dest[1]) + 300 > W ? -150 : 150)) + 'px;top:' + r1(Y(dest[2]) + 34) + 'px"><div class="vc-up" style="--w:260px;--h:150px"><i class="vc-post l"></i><i class="vc-post r"></i><div class="vc-board">' + words + '</div></div></div>';
-    dress('<div class="lk-stage vc-stage"><div class="vc-tilt"><div class="vc-pan" id="vc-pan"><div class="vc-sheet" style="width:' + W + 'px;height:' + H + 'px">' + areas + dots +
-      hush.map((h, i) => '<div class="vc-hush" style="width:' + W + 'px;height:' + H + 'px;transform:translateZ(' + ZS[i] + 'px)"><div style="animation-delay:' + (-i * 3.3).toFixed(1) + 's">' + SVG('0 0 ' + W + ' ' + H, h) + '</div></div>').join('') + lifts + ups + sign +
-      '<div class="vc-mimo" id="vc-mimo"><i class="vc-ms"></i><div class="vc-up"><div class="vc-face" id="vc-face"><div class="vc-hop">' + MIMO + '</div></div></div></div></div></div></div></div>');
-    // (the 3D Mimo stands where the paper one does, and looks the way the trail goes: the worker has the trail and the plan)
-    M3O = { box: B.querySelector('#vc-mimo > .vc-up'), bx: 32, by: 72, look: 'c', W: 150, H: 190, ax: 75, ay: 172, S: 110, el: 0.6, yaw: 0, ink: 1.9, path: TS, Q, len: LT };
-    const logo = B.querySelector('.bt-col .tl-logo');
-    if (logo) { logo.insertAdjacentHTML('afterend', '<div class="vc-ticket"><small>' + (D ? 'Back to' : 'Off to') + '</small>' + words + '</div>'); logo.nextElementSibling.classList.add('lk'); }
-    // what moves: Mimo along the trail (turning at the corners), the camera after it, the dots, the places, the sign
-    const tr = (x, y) => ({ transform: 'translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px)' });
-    PATHS.push([el('vc-mimo'), p => tr(...at(toQ(p))), C.map(c => c / LT * Q)]);
-    PATHS.push([el('vc-face'), p => ({ transform: 'scaleX(' + faceAt(toQ(p)) + ')' }), turns.flatMap(m => [m * Q - 0.004, m * Q + 0.004])]);
-    PATHS.push([el('vc-pan'), p => { const [x, y] = camAt(toQ(p)); return tr(-x, -y); }, Array.from({ length: NC + 1 }, (_, i) => i / NC * Q)]);
-    const POP = [{ opacity: 0, transform: 'rotateX(0deg)' }, { opacity: 1, transform: 'rotateX(-72deg)', offset: 0.6 }, { opacity: 1, transform: 'rotateX(-60deg)' }];
-    B.querySelectorAll('.vc-dot').forEach((e, i) => EV.push({ e, at: DOT[i], ms: 280, ease: 'ease-out', kf: [{ opacity: 0, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.5)', offset: 0.5 }, { opacity: 1, transform: 'scale(1)' }] }));
-    // (a place comes out as Mimo gets within so many px of it on the trail; the clouds go as it gets that near them)
-    const ars = B.querySelectorAll('.vc-ar'), pls = B.querySelectorAll('.vc-pl > .vc-up'), ahead = px => Q * px / LT;
-    places.forEach(([, sh], i) => {
-      EV.push({ e: ars[i], at: sh * Q - ahead(230), ms: 600, ease: 'ease-out', kf: [{ opacity: 0 }, { opacity: 1 }] });
-      EV.push({ e: pls[i], at: sh * Q - ahead(150), ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });
-    });
-    B.querySelectorAll('.vc-cloud').forEach((e, i) => EV.push({ e, at: LIFT[i][0] * Q - 0.004, ms: 1100, ease: 'cubic-bezier(.3,.6,.4,1)',
-      kf: [{ opacity: 1, transform: 'translateZ(' + LIFT[i][1] + 'px) scale(1)' }, { opacity: 0, transform: 'translateZ(' + (LIFT[i][1] + 190) + 'px) scale(1.3)' }] }));
-    const trn = B.querySelector('.vc-tr > .vc-up'); if (trn) EV.push({ e: trn, at: Q - 0.06, ms: 560, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });
-    EV.push({ e: B.querySelector('.vc-sign > .vc-up'), at: Math.max(0.03, Q - ahead(420)), ms: 600, ease: 'cubic-bezier(.3,.7,.4,1)', kf: POP });      // (as Mimo nears the end)
-    // the end: Mimo gets there and cheers, the camera dives in, and the map fades into the title
-    OUT = () => { if (M3) M3.post({ type: 'yay' }); setTimeout(() => B.classList.add('dive'), 380); setTimeout(() => B.classList.add('out'), 720); return 1120; };
-  }
+  // build it (the island: the user's pick, 2026-12-29, «I like the island»; the map, the nap and the paper Alba went the same
+  // day, «Delete them»). If it can't be built, the logo, the words and the tips stay on the paper
+  if (B) try { island(); if (EV.some(v => !v.e)) throw new Error('a missing part'); start3d(); }
+  catch (e) { try { console.warn('[boot] the island:', e); } catch (er) { /* */ } B.querySelectorAll('.lk').forEach(n => n.remove()); EV.length = 0; OUT = null; M3O = null; }
 
-  // ---------------------------------------------------------------- D: Mimo's nap
-  function lookD() {
-    const R = rng(5), PAR = 'preserveAspectRatio="xMidYMax slice"';
-    const FAR = SVG('0 0 1600 560', '<path fill="#b6d9ea" d="M0 560 L0 356 C120 328 220 316 330 338 C450 362 520 298 650 294 C780 290 860 348 980 342 C1100 336 1180 288 1300 298 C1420 308 1520 348 1600 338 L1600 560 Z"/>' +
-      '<path fill="#a3cfe2" d="M0 560 L0 392 C140 372 260 380 380 392 C520 406 600 360 740 362 C880 364 960 400 1090 396 C1220 392 1320 366 1450 372 C1530 376 1580 388 1600 390 L1600 560 Z"/>', PAR);
-    const MD = 'M-20 560 L-20 426 C60 412 160 398 260 406 C380 416 440 442 560 440 C700 438 760 406 900 404 C1040 402 1100 434 1220 432 C1340 430 1420 406 1520 410 C1570 412 1600 416 1620 418 L1620 560 Z';
-    const MID = SVG('0 0 1600 560', SHADE(MD) + G('<path fill="#9fcfa8" d="' + MD + '"/>') + tree(190, 410, 17) + tree(226, 414, 12) + tree(880, 406, 14) + tree(1446, 412, 19) + tree(1488, 416, 13), PAR);
-    const ND = 'M-20 560 L-20 478 C120 470 260 482 420 484 C600 486 700 470 860 470 C1020 470 1100 488 1260 486 C1420 484 1520 474 1620 472 L1620 560 Z';
-    let fl = ''; for (let i = 0; i < 22; i++) fl += '<circle cx="' + r1(R() * 1600) + '" cy="' + r1(505 + R() * 45) + '" r="' + r1(3 + R() * 1.5) + '" fill="' + ['#ffffff', '#ffd23f', '#ff9b88', '#c9a0f0'][i % 4] + '"/>';
-    const NEAR = SVG('0 0 1600 560', SHADE(ND) + G('<path fill="#86c966" d="' + ND + '"/>') + G(fl, 1.5), PAR);
-    // the grass right in front, in the two bottom corners: curved blades, tallest at the edge, two rows and a flower or two
-    const clump = (x0, x1, h0, h1) => { let d = 'M' + x0 + ' 226'; for (let x = x0; x < x1;) { const w = 17 + R() * 19, k = 1 - (x - x0) / (x1 - x0), h = (h1 + (h0 - h1) * k) * (0.7 + R() * 0.45), lean = (R() - 0.35) * w;
-      d += ' Q' + r1(x + w * .15) + ' ' + r1(222 - h * .55) + ' ' + r1(x + w * .5 + lean) + ' ' + r1(222 - h) + ' Q' + r1(x + w * .62) + ' ' + r1(222 - h * .42) + ' ' + r1(x + w) + ' ' + r1(222 - R() * 8); x += w; } return d + ' L' + x1 + ' 226 Z'; };
-    const bloom = (x, y, c) => '<path d="M' + x + ' 224 Q' + (x + 6) + ' ' + r1((224 + y) / 2) + ' ' + x + ' ' + y + '" stroke="' + INK + '" stroke-width="3" fill="none"/>' +
-      G([0, 72, 144, 216, 288].map(a => '<circle cx="' + r1(x + Math.cos(a * Math.PI / 180) * 7) + '" cy="' + r1(y + Math.sin(a * Math.PI / 180) * 7) + '" r="6" fill="' + c + '"/>').join('') + '<circle cx="' + x + '" cy="' + y + '" r="4.5" fill="#ffd23f"/>', 2.2);
-    const GRASS = (m, f) => SVG('0 0 400 226', '<g' + (m ? ' transform="matrix(-1 0 0 1 400 0)"' : '') + '>' + G('<path fill="#4f9f4a" d="' + clump(-20, 400, 190, 46) + '"/>') + f + G('<path fill="#6fbf5a" d="' + clump(-20, 290, 130, 30) + '"/>') + '</g>', 'preserveAspectRatio="' + (m ? 'xMaxYMax' : 'xMinYMax') + ' meet"');
-    const FRONT = '<div class="vd-g l">' + GRASS(false, bloom(128, 120, '#ff9b88') + bloom(232, 150, '#ffffff')) + '</div><div class="vd-g r">' + GRASS(true, bloom(96, 112, '#c9a0f0')) + '</div>';
-    let rays = ''; for (let i = 0; i < 12; i++) rays += '<polygon points="-10,-94 10,-94 0,-124" transform="rotate(' + i * 30 + ')" fill="#ffb627"/>';
-    const SUN = '<div>' + SVG('-130 -130 260 260', G(rays, 2.5)) + '</div>' + SVG('-130 -130 260 260', G('<circle r="70" fill="#ffd23f"/>') + '<circle cx="-24" cy="-26" r="20" fill="#ffe680"/>');
-    // the bed: a little knoll with a tree, a cushion on top
-    const MOUND = 'M0 200 C26 132 92 104 160 104 C228 104 294 132 320 200 Z';
-    const BED = SVG('0 0 320 200', SHADE(MOUND) + G('<path fill="#8fd06e" d="' + MOUND + '"/>') + G('<rect x="272" y="30" width="13" height="118" rx="3" fill="#8a5a3c"/><circle cx="279" cy="26" r="40" fill="#5aae52"/>') + '<circle cx="266" cy="12" r="15" fill="#79c45f"/>' +
-      G('<path d="M98 114 C98 90 222 90 222 114 C222 130 98 130 98 114 Z" fill="#8b5bd0"/>') + '<ellipse cx="160" cy="104" rx="52" ry="8" fill="#a37ce0"/>' + G('<circle cx="99" cy="114" r="5" fill="#e7b23c"/><circle cx="221" cy="114" r="5" fill="#e7b23c"/>', 2) +
-      G('<circle cx="44" cy="176" r="4.5" fill="#ffd23f"/><circle cx="70" cy="150" r="4" fill="#ffffff"/><circle cx="246" cy="160" r="4.5" fill="#ff9b88"/><circle cx="200" cy="138" r="3.6" fill="#c9a0f0"/>', 1.5));
-    // Mimo asleep: curled up, ears laid back, eyes shut
-    const SLEEP = SVG('0 0 112 72', G('<ellipse cx="38" cy="30" rx="7" ry="19" transform="rotate(-66 38 30)" fill="#efe2c8"/><ellipse cx="48" cy="25" rx="7.5" ry="20" transform="rotate(-50 48 25)" fill="#fbf1df"/><circle cx="15" cy="54" r="6.5" fill="#fbf1df"/><path d="M19 58 C17 40 33 26 59 26 C85 26 101 40 99 56 C98 65 89 68 59 68 C29 68 20 65 19 58 Z" fill="#fbf1df"/>') +
-      '<ellipse cx="48" cy="25" rx="3.6" ry="14" transform="rotate(-50 48 25)" fill="#ff9b88"/><ellipse cx="67" cy="55" rx="21" ry="9" fill="#fffaf2"/>' +
-      '<path d="M73 43 q4.5 4 9 0" stroke="' + INK + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="86" cy="50" rx="5" ry="3" fill="#ff9b88" opacity=".6"/><path d="M91 46 q1.8 1.6 3.6 0" stroke="' + INK + '" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<path d="M63 27 l4 4.6 -4 4.6 -4 -4.6 z" fill="#2fd0c2" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/>' + G('<ellipse cx="42" cy="68" rx="8" ry="4" fill="#fbf1df"/><ellipse cx="76" cy="68" rx="8" ry="4" fill="#fbf1df"/>'));
-    const BANG = SVG('0 0 34 44', '<path d="M17 2 C30 2 32 8 32 18 C32 30 26 34 20 36 L17 44 L14 36 C8 34 2 30 2 18 C2 8 4 2 17 2 Z" fill="#fffaf0" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="7" width="6" height="17" rx="3" fill="#df4d3b"/><circle cx="17" cy="29" r="3.3" fill="#df4d3b"/>');
-    // the night, over the tint: stars, the moon, fireflies
-    const STAR = SVG('-10 -10 20 20', '<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="#fff4c8"/>');
-    let stars = ''; for (let i = 0; i < 36; i++) stars += '<i class="vd-star" style="left:' + (R() * 100).toFixed(1) + '%;top:' + (2 + R() * 52).toFixed(1) + '%;--w:' + (7 + R() * 15 | 0) + 'px;--d:' + (1.8 + R() * 2.8).toFixed(1) + 's;--dl:' + (-R() * 4).toFixed(1) + 's">' + STAR + '</i>';
-    let flies = ''; for (let i = 0; i < 10; i++) flies += '<i class="vd-fly" style="left:' + (6 + R() * 88).toFixed(1) + '%;top:' + (52 + R() * 38).toFixed(1) + '%;--dx:' + (R() * 90 - 45 | 0) + 'px;--dy:' + (R() * 60 - 30 | 0) + 'px;--d:' + (3.5 + R() * 4).toFixed(1) + 's;--dl:' + (-R() * 6).toFixed(1) + 's;--dl2:' + (-R() * 2.4).toFixed(1) + 's"></i>';
-    const MOON = SVG('0 0 92 92', '<path d="M58 6 A40 40 0 1 0 88 62 A32 32 0 1 1 58 6 Z" fill="#fff4c8" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="54" r="5" fill="#efe2b0"/><circle cx="44" cy="72" r="3.5" fill="#efe2b0"/>');
-    dress('<div class="lk-stage vd-stage"><div class="vd-sway"><div class="vd-cam" id="vd-cam"><div class="vd-l vd-sky"></div><div class="vd-l vd-sunl"><div class="vd-sun" id="vd-sun">' + SUN + '</div></div>' +
-      '<div class="vd-l vd-h3">' + FAR + '</div><div class="vd-l vd-h2">' + MID + '</div><div class="vd-l vd-h1">' + NEAR + '<div class="vd-bed">' + BED + '<div class="vd-mimo"><div class="vd-sleep">' + SLEEP + '</div><div class="vd-awake">' + MIMO +
-      '</div><div class="vd-bang">' + BANG + '</div><div class="vd-zs"><b>z</b><b>z</b><b>Z</b></div></div></div></div><div class="vd-l vd-fr">' + FRONT + '</div></div></div></div>' +
-      '<div class="vd-tint" id="vd-tint"></div><div class="vd-night" id="vd-night">' + stars + '<div class="vd-moon" id="vd-moon">' + MOON + '</div>' + flies + '</div>');
-    // as it loads, the night lifts: the tint and the night fade, the sun comes up, the moon goes down, the camera eases in
-    MOVE.push([el('vd-tint'), p => ({ opacity: (1 - p).toFixed(3) })], [el('vd-night'), p => ({ opacity: (1 - p).toFixed(3) })],
-      [el('vd-sun'), p => ({ transform: 'translateY(' + ((1 - p) * 200).toFixed(1) + 'px)' })], [el('vd-moon'), p => ({ transform: 'translate(' + (p * 50).toFixed(1) + 'px, ' + (p * 90).toFixed(1) + 'px)' })],
-      [el('vd-cam'), p => ({ transform: 'translateZ(' + (p * 64).toFixed(1) + 'px)' })]);
-    // (the 3D Mimo lies on the cushion where the paper one curls up)
-    M3O = { box: B.querySelector('.vd-mimo'), bx: 56, by: 72, look: 'd', W: 180, H: 180, ax: 90, ay: 160, S: 98, el: 0.22, yaw: 0.4, ink: 1.6 };
-    // the end: morning. Mimo wakes with a «!», jumps, and hops off toward you
-    OUT = () => {
-      setTimeout(() => { B.classList.add('wake'); if (M3) M3.post({ type: 'wake' }); }, 330);
-      setTimeout(() => { B.classList.add('leap'); if (M3) M3.post({ type: 'leap' }); }, 950);
-      setTimeout(() => B.classList.add('out'), 1100); return 1500;
-    };
-  }
-
-  // build the look: the island (A) is the loading screen (the user's pick, 2026-12-29: «I like the island»); ?boot=c or d
-  // shows the others, ?boot=alba the paper Alba, which is also what stays if a look can't be built
-  try { const v = new URLSearchParams(location.search).get('boot') || 'a'; if (B && /^[acd]$/.test(v)) LOOK = v; } catch (e) { /* */ }
-  if (LOOK) try { ({ a: lookA, c: lookC, d: lookD })[LOOK](); if (EV.some(v => !v.e) || MOVE.some(m => !m[0]) || PATHS.some(m => !m[0])) throw new Error('a missing part'); undress(); B.classList.add('v-' + LOOK); start3d(); }
-  catch (e) { try { console.warn('[boot] look ' + LOOK + ':', e); } catch (er) { /* */ } B.querySelectorAll('.lk').forEach(n => n.remove()); MOVE.length = 0; PATHS.length = 0; EV.length = 0; OUT = null; LOOK = ''; M3O = null; delete document.documentElement.dataset.boot; }
-  if (!LOOK) {
-    const SHIFT = p => ({ transform: 'translateX(' + (p * 100).toFixed(2) + '%)' });
-    [['boot-fill', p => ({ transform: 'scaleX(' + p.toFixed(4) + ')' })], ['boot-fog', SHIFT], ['boot-mist', SHIFT], ['boot-run', SHIFT]].forEach(([id, f]) => { const e = el(id); if (e) MOVE.push([e, f]); });
-  }
-
-  // ---------------------------------------------------------------- the plan: the bar's share (0..1) at times from now
+  // ---------------------------------------------------------------- the plan: the share (0..1) at times from now
   let plan = null;
-  // where it is now. By the clock, from when the animation started: its own currentTime only moves on with the page's frames,
-  // so right after a long script (at DOMContentLoaded, just after main.js) it is seconds behind what's on the screen
+  // where it is now, by the clock from when it was planned
   function pos() {
     if (!plan) return 0;
-    const a = plan.anims[0], st = a && a.startTime;
-    let t = now() - (st != null && st > 0 ? st : plan.t0); if (!(t >= 0)) t = 0;
+    let t = now() - plan.t0; if (!(t >= 0)) t = 0;
     const S = plan.seg;
     for (let i = 1; i < S.length; i++) if (t <= S[i][1]) { const [p0, u0] = S[i - 1], [p1, u1] = S[i]; return p0 + (p1 - p0) * (t - u0) / Math.max(1, u1 - u0); }
     return S[S.length - 1][0];
@@ -1419,30 +812,11 @@
     return Infinity;
   }
   const rest = (e, k) => { if (k.transform != null) e.style.transform = k.transform; if (k.opacity != null) e.style.opacity = k.opacity; };
-  // keyframes for what follows the share along a path: at the plan's corners and at the path's own marks
-  function along(seg, dur, f, marks) {
-    const pA = seg[0][0], pZ = seg[seg.length - 1][0], pts = seg.map(s => [s[0], s[1]]);
-    for (const m of marks || []) if (m > pA && m < pZ) pts.push([m, cross(seg, m)]);
-    pts.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-    return pts.map(([p, t]) => Object.assign({ offset: Math.min(1, Math.max(0, t / dur)) }, f(p)));
-  }
-  // Each animation's start is pinned to when it was planned (t0). Left to itself it starts at the first frame the page draws,
-  // and one planned just before a long script (check('m'), before main.js) would start seconds late, from its beginning: the
-  // whole look went back to where it was before main.js for a moment (seen in C, 2026-12-29: the map back at Alba from Molinar)
-  function go(seg, only, t0) {
-    const dur = Math.max(1, seg[seg.length - 1][1]), anims = [], T0 = t0 != null ? t0 : now();
-    const run = (e, kf) => { if (e.animate) try { const a = e.animate(kf, { duration: dur, fill: 'forwards' }); try { a.startTime = T0; } catch (er) { /* */ } anims.push(a); } catch (er) { /* */ } };
-    for (const [e, f] of MOVE) {
-      if (only && !only.includes(e.id)) continue;
-      rest(e, f(seg[0][0]));      // (the resting value: nothing jumps while the old animation goes)
-      run(e, seg.map(([p, t]) => Object.assign({ offset: t / dur }, f(p))));
-    }
-    if (!only) for (const [e, f, marks] of PATHS) { const k = along(seg, dur, f, marks); rest(e, k[0]); run(e, k); }
-    return anims;
-  }
   // the things that happen once, on this plan's clock: each an animation from now that holds its first keyframe until the
   // share gets to its mark (one with a delay instead doesn't start while a long script holds the page). One that has begun
-  // is left to finish; one this plan never gets to waits at its start
+  // is left to finish; one this plan never gets to waits at its start. Each one's start is pinned to now: left to itself it
+  // starts at the first frame the page draws, and one planned just before a long script (check('m'), before main.js) would
+  // start seconds late, from its beginning (seen 2026-12-29)
   const offs = kf => {      // (the keyframes' offsets, the ones left out spread out between, as the browser would)
     const o = kf.map((f, i) => f.offset != null ? f.offset : i === 0 ? 0 : i === kf.length - 1 ? 1 : null);
     for (let i = 1; i < o.length; i++) if (o[i] == null) { let j = i; while (o[j] == null) j++; for (let k = i; k < j; k++) o[k] = o[i - 1] + (o[j] - o[i - 1]) * (k - i + 1) / (j - i + 1); }
@@ -1460,12 +834,10 @@
       if (t === Infinity || !v.e.animate) continue;
       const D = t + v.ms, o = offs(v.kf), k = t > 0 ? [Object.assign({}, v.kf[0], { offset: 0, easing: 'linear' })] : [];
       v.kf.forEach((f, i) => k.push(Object.assign({}, f, { offset: Math.min(1, (t + o[i] * v.ms) / D), easing: v.ease || 'linear' })));
-      try { v.a = v.e.animate(k, { duration: D, fill: 'forwards' }); try { v.a.startTime = now(); } catch (e) { /* */ } v.t = t; } catch (e) { /* */ }      // (pinned too)
+      try { v.a = v.e.animate(k, { duration: D, fill: 'forwards' }); try { v.a.startTime = now(); } catch (e) { /* */ } v.t = t; } catch (e) { /* */ }      // (pinned)
     }
   }
-  // (the 3D Mimo's worker gets each plan too, on the clock both share, to look the way the trail goes)
-  const tell3d = () => { if (M3 && plan) M3.post({ type: 'plan', seg: plan.seg, t0: (performance.timeOrigin + plan.t0) / 1000 }); };
-  function replan(seg) { const old = plan, t0 = now(); plan = { seg, t0, anims: go(seg, null, t0) }; if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } }); sched(seg); tell3d(); }
+  function replan(seg) { plan = { seg, t0: now() }; sched(seg); }
   // from p, 92% when this boot should be done (in `left` ms), then slower and slower toward 98.5%
   function aim(p, left) {
     left = Math.max(500, left);
@@ -1492,20 +864,12 @@
     if (!hid && T.w && T.m) try { const mix = (a, b) => Math.round(a * 0.35 + b * 0.65); localStorage.setItem('hush.bootT', JSON.stringify({ ms: mix(L.ms, t), w: mix(L.w, T.w), m: mix(L.m, T.m) })); } catch (e) { /* */ }
     say('Ready!');
     if (!B) return;
-    const p = pos(), old = plan; plan = null;
-    if (LOOK) {      // (a look: everything goes the rest of the way in a third of a second, then the look's own ending)
-      const seg = [[p, 0], [1, 350]];
-      const t0 = now(); plan = { seg, t0, anims: go(seg, null, t0) }; sched(seg); tell3d();
-      if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
-      B.classList.add('done');
-      let ms = 1000; try { if (OUT) ms = OUT(); } catch (e) { /* */ }
-      setTimeout(() => { B.remove(); delete document.documentElement.dataset.boot; if (M3) M3.stop(); }, ms);
-      return;
-    }
-    go([[p, 0], [1, 300]], ['boot-fill', 'boot-run']); go([[p, 0], [1.3, 420]], ['boot-fog', 'boot-mist']);
-    if (old) old.anims.forEach(a => { try { a.cancel(); } catch (e) { /* */ } });
+    // the last cards turn over in a third of a second and the U pops, then the island's own ending (it closes on Mimo)
+    replan([[pos(), 0], [1, 350]]);
     B.classList.add('done');
-    setTimeout(() => { B.classList.add('out'); setTimeout(() => B.remove(), 400); }, 600);     // (after the U's pop and Mimo's hop)
+    let ms = 0; try { if (OUT) ms = OUT(); } catch (e) { /* */ }
+    if (!ms) { ms = 1000; setTimeout(() => B.classList.add('out'), 600); }      // (no island: it fades, after the U's pop)
+    setTimeout(() => { B.remove(); if (M3) M3.stop(); }, ms);
   });
 })();
 </script>
