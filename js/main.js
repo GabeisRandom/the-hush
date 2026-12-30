@@ -472,7 +472,7 @@
   // hills behind it, but never more than TOWER_HAZE of it, so it never fades away (DESIGN.md 21.54).
   // Its crag's foot takes all of it, as the ground does (y 6 there; the door is at 18.9), so it rises
   // out of the haze instead of floating over it (21.55).
-  const TOWER_HAZE = 0.6;      // (0.75 hid it in Rosa's pan and from the hilltop; 0.6 still reads there)
+  const TOWER_HAZE = 0.85;     // (0.6 stood out on the title, crisper than the hills round it (21.56); 0.85 still reads in Rosa's pan and over the marsh)
   const tower = (() => {
     const T = WORLD.L.tower;
     let g = null;
