@@ -38,6 +38,28 @@ const INTERLUDE = (() => {
     m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey; m.fog = fog;
     return (inks[k] = m);
   }
+  // A landmark in the fog (main.js's skyline tower, DESIGN.md 21.54): three.js's own fog on all of it, but never more than `max`
+  // of it, so far off it sits in the haze like the hills behind it and still reads as the tower; nearer than where the fog
+  // starts it's untouched. Each material gets its own copy (the ink hulls are shared with the cutaways); a glow that adds light
+  // dims instead of turning fog-colored. root.userData.fogMax.value can be changed later.
+  const FOG_MIX = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', FOG_PARTS = THREE.ShaderChunk.fog_fragment.split(FOG_MIX);
+  function fogUpTo(root, max) {
+    if (FOG_PARTS.length !== 2) return;          // (another three.js: left as it was)
+    const u = { value: max }, copies = new Map();
+    root.traverse(x => {
+      const m0 = x.material; if (!m0 || Array.isArray(m0)) return;
+      if (!copies.has(m0)) {
+        const m = m0.clone(), before = m0.onBeforeCompile, key = m0.customProgramCacheKey, add = m0.blending === THREE.AdditiveBlending;
+        const chunk = FOG_PARTS.join('fogFactor = min( fogFactor, uFogMax );\n\t' + (add ? 'gl_FragColor.rgb *= 1.0 - fogFactor;' : FOG_MIX));
+        m.fog = true;
+        m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.uFogMax = u; sh.fragmentShader = 'uniform float uFogMax;\n' + sh.fragmentShader.replace('#include <fog_fragment>', chunk); };
+        m.customProgramCacheKey = () => key.call(m0) + '|fogMax' + (add ? '+' : '');
+        copies.set(m0, m);
+      }
+      x.material = copies.get(m0);
+    });
+    root.userData.fogMax = u;
+  }
   // merged faceted pieces with one closed outline: each hull piece pushes out from its own center
   const radials = new Map();
   const radial = geo => {
@@ -81,7 +103,8 @@ const INTERLUDE = (() => {
   }
 
   // ------------------------------------------------------------ the old tower on its crag (base at y = 0, about 31 tall)
-  // o: { fog (default false: it reads from far away), haze (0..1, default 0.3, baked toward hazeColor), hazeColor, ink (hull width, 0 = none), cloud, seed }
+  // o: { fog (default false: it reads from far away), fogMax (with fog: the most of it it ever takes, fogUpTo above),
+  //   haze (0..1, default 0.3, baked toward hazeColor), hazeColor, ink (hull width, 0 = none), cloud, seed }
   function buildTower(o = {}) {
     const fog = !!o.fog, haze = o.haze === undefined ? 0.3 : o.haze, ink = o.ink === undefined ? 0.08 : o.ink;
     const HZ = new THREE.Color(o.hazeColor || '#c3e4ef'), R = rng(o.seed || 7);
@@ -165,6 +188,7 @@ const INTERLUDE = (() => {
         glow.material.opacity = 0.46 + 0.07 * Math.sin(t * 1.3) + 0.04 * Math.sin(t * 3.1);
       },
     };
+    if (fog && o.fogMax < 1) fogUpTo(g, o.fogMax);
     return g;
   }
 

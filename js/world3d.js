@@ -907,7 +907,7 @@ function buildWorld3D(renderer) {
     setInterior(o) {
       interior = o ? { fog: o.fog || '#2a1f1a', near: o.near || 16, far: o.far || 46, bg: new THREE.Color(o.fog || '#2a1f1a') } : null;
       // (each thing's own visibility comes back as it was: the train stays gone, a picked mushroom ring stays hidden)
-      // (and the interlude's old tower on the horizon: added later, and fog-free, it peeked in below the floating rooms)
+      // (and the interlude's old tower on the horizon: added later, and never all the way fogged, it peeked in below the floating rooms)
       if (o && !hidOut) { const late = scene.children.filter(m => m.name === 'old-tower' && !OUTDOOR.includes(m)); hidOut = OUTDOOR.concat(late).map(m => [m, m.visible]); hidOut.forEach(([m]) => { m.visible = false; }); }
       else if (!o && hidOut) { hidOut.forEach(([m, v]) => { m.visible = v; }); hidOut = null; train.visible = trainState.mode !== 'gone'; }
     },
