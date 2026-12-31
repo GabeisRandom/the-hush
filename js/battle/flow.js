@@ -492,7 +492,7 @@
   // zh / ja: characters typed right count toward knowing them (their readings fade)
   function cjUsed(typed, src) {
     const now = _.cj ? _.cj.used(typed, src) : [];
-    if (now.length) UI.toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`, G.t, 2.6);
+    if (now.length && CJK.help && CJK.help() === 'known') UI.toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`, G.t, 2.6);
   }
   // A right answer is said out loud, once (playtest 2026-12-23: "after I'm asked about a word and type it, make it read out"):
   // the game's voice, as js/ui.js UI.speak does it (CJK.say for zh / ja, Sound.say for es / pt / de; the game's UI is out of reach
@@ -882,8 +882,10 @@
   function dodgeHint(on) {
     if (_.react && _.react.hint && _.react.hint(on)) return;     // (the reaction box instead: battle/react.js)
     if (!on) { UI.dodge(null); return; }
-    const w = G.L.dodgeWords(G.tier);
-    UI.dodge(G.turn <= 3 || G.tutorial
+    const w = G.L.dodgeWords(G.tier), sp = G.tier >= 3 && G.L.lastSpot ? G.L.lastSpot() : null;
+    // (zh / ja at tier 3, DESIGN.md 21.57: a place to hit that's still new says what it is; the others, and «not X, it's Y», you read)
+    if (sp && sp.fresh && !sp.base) { UI.dodge(`<span><q>${UI.esc(sp.w)}</q> = the ${UI.esc(sp.en)} → ${sp.high ? '<kbd>↓</kbd> duck' : '<kbd>↑</kbd> jump'}</span>`); return; }
+    UI.dodge((G.turn <= 3 || G.tutorial) && !(sp && (sp.frame === 'not' || !sp.base))
       ? `<span><q>${UI.esc(w.high)}</q> → <kbd>↓</kbd> duck</span><span><q>${UI.esc(w.low)}</q> → <kbd>↑</kbd> jump</span>`
       : '<span>Listen… <kbd>↑</kbd> jump · <kbd>↓</kbd> duck</span>');
   }
@@ -1613,7 +1615,8 @@
     if (f.states.has('asleep')) { say(f, 'zzz…', { cls: 'foe small', dur: 1.2 }); await wait(0.8); return; }
     if (_.tac && _.tac.foeAttack && await _.tac.foeAttack(f)) return;     // (what it told you it would do: battle/tactics.js)
     const toMimo = Math.random() < 0.5, tgt = toMimo ? A.mimo : A.you;
-    const high = f.tbHigh != null ? f.tbHigh : f.floating ? Math.random() < 0.72 : Math.random() < 0.5;     // (tbHigh: the way it showed it would go, the Future: battle/timebattle.js)
+    let high = f.tbHigh != null ? f.tbHigh : f.floating ? Math.random() < 0.72 : Math.random() < 0.5;     // (tbHigh: the way it showed it would go, the Future: battle/timebattle.js)
+    if (f.tbHigh == null && f.spotHigh != null) { high = f.spotHigh; f.spotHigh = null; }     // (zh / ja: a place to hit just taught, so this shout has it: battle/foelines.js)
     const [txt, en] = G.L.shout(G.tier, toMimo, high);
     setMood(f, 'go');
     ST.shot('action', f, tgt, { yaw: 0.04, up: f.species === 'hushbig' ? 0.5 : 0.1 });
@@ -2781,6 +2784,7 @@
     G.tier = clamp(Math.round(opts.tier || (hasLEX() ? LEX.tier() : 1)), 1, 3);
     G.pace = hasLEX() ? LEX.pace() : 1;
     G.auto = opts.auto || null;
+    G.cjMark = typeof CJK !== 'undefined' && CJK.mark ? CJK.mark() : 0;      // (the lines read from here on are the fight's: readCheck)
     G.tagEn = new Set();                        // (the labels' English shown this fight: labelHTML)
     // practice (no stakes; the focus picks the dummies and how precise a command must be) and the boss
     G.practice = !!opts.practice;
@@ -3468,6 +3472,13 @@
     bossSay('bossGiveUp', 2.8);
     await wait(1.6);
   }
+  // zh / ja in character mode, once a fight is over (its results card closed): one character from the lines it had, its places to
+  // hit first, asked with no reading over it (js/readcheck.js, DESIGN.md 21.57). The user, 2026-12-31: «A player can recognize each
+  // character with no pinyin, both in fights and in places they haven't seen it before». Never in the fight's timed moments.
+  async function readCheck(token) {
+    if (G.auto || G.run !== token || typeof READCHECK === 'undefined') return;
+    try { await READCHECK.after({ since: G.cjMark || 0, lang: G.lang, prefer: G.L && G.L.spotChars ? G.L.spotChars() : null }); } catch (e) { console.error('[battle] check', e); }
+  }
   async function runBattle(token) {
     let outcome;
     try {
@@ -3481,6 +3492,7 @@
     // practice has no stakes: leaving is just being done for today
     if (G.practice) {
       try { if (outcome !== 'done') await practiceBye(); } catch (e) { console.error('[battle]', e); }
+      await readCheck(token);
       if (G.run === token) end('done');
       return;
     }
@@ -3490,7 +3502,7 @@
         if (outcome === 'win') await winScene();
         else if (outcome === 'lose') await loseScene();
         else await fleeScene();
-        if (outcome !== 'flee') await showResult(outcome);
+        if (outcome !== 'flee') { await showResult(outcome); await readCheck(token); }
       }
     } catch (e) { console.error('[battle]', e); }
     if (G.run === token) end(outcome);

@@ -78,7 +78,7 @@
       demo: ['[看|kàn] ！ [上面|shàng miàn] ！ … [我|wǒ] [就|jiù] [蹲下|dūn xià] ！ [对|duì] {mimo} [说|shuō] ： [蹲下|dūn xià] ！', 'Look! “Up high!”… so I duck! Tell {name}: “Duck!”'],
       demoMarks: [['[蹲下|dūn xià]', 'duck'], ['[上面|shàng miàn]', 'up high']],
       pDodge: ['[还有|hái yǒu] ， [小心|xiǎo xīn] ！ [稻草人|dào cǎo rén] [有时|yǒu shí] [会|huì] [转|zhuàn] 。 [告诉|gào su] {mimo} [怎么|zěn me] [躲|duǒ] ： [蹲下|dūn xià] [或者|huò zhě] [跳|tiào] ！', 'And watch out! Sometimes a dummy spins. Tell {name} how to dodge: “Duck!” or “Jump!”'],
-      why: { react: 'Where it hits says the move: «[上面|shàng miàn]» or «[头|tóu]» (up high) → «[蹲下|dūn xià] ！» (duck) · «[下面|xià miàn]» or «[脚|jiǎo]» (down low) → «[跳|tiào] ！» (jump).',
+      why: { react: 'Where it hits says the move: «[上面|shàng miàn]», «[头|tóu]», «[脸|liǎn]», «[肩膀|jiān bǎng]» or «[鼻子|bí zi]» (up high) → «[蹲下|dūn xià] ！» (duck) · «[下面|xià miàn]», «[脚|jiǎo]», «[腿|tuǐ]» or «[膝盖|xī gài]» (down low) → «[跳|tiào] ！» (jump). «[不是|bú shì] [头|tóu] ， [是|shì] [脚|jiǎo] ！» is “not the head, the feet”: jump.',
         reactSide: '«[躲开|duǒ kāi]» is “dodge!”, but which way? Say the move: «[蹲下|dūn xià]» (duck) or «[跳|tiào]» (jump).' },
     },
     ja: {
@@ -89,7 +89,7 @@
       demo: ['[見|み]て ください 。 「 [上|うえ] ！ 」 … だから しゃがみます ！ {mimo} に は 「 しゃがんで ！ 」 と [言|い]って ください 。', 'Look. “Up high!”… so I crouch! Tell {name}: “Duck!”'],
       demoMarks: [['しゃがみます', 'I crouch'], ['しゃがんで', 'duck'], ['[上|うえ]', 'up high']],
       pDodge: ['それから 、 [気|き] を つけて ！ かかし が [回|まわ]る こと が あります 。 {mimo} に よけかた を [言|い]って ください 。 「 しゃがんで 」 か 「 [跳|と]んで 」 です 。', 'And watch out! Sometimes a dummy spins. Tell {name} how to dodge: “Duck!” or “Jump!”'],
-      why: { react: 'Where it hits says the move: «[上|うえ]» or «[頭|あたま]» (up high) → «しゃがんで ！» (duck) · «[下|した]» or «[足|あし]» (down low) → «[跳|と]んで ！» (jump).',
+      why: { react: 'Where it hits says the move: «[上|うえ]», «[頭|あたま]», «[顔|かお]», «[肩|かた]» or «[鼻|はな]» (up high) → «しゃがんで ！» (duck) · «[下|した]», «[足|あし]», «[膝|ひざ]» or «つま[先|さき]» (down low) → «[跳|と]んで ！» (jump). «[頭|あたま] じゃ ない 、 [足|あし] だ ！» is “not the head, the feet”: jump.',
         reactSide: '«よけて» is “dodge!”, but which way? Say the move: «しゃがんで» (duck) or «[跳|と]んで» (jump).' },
     },
   };
@@ -312,7 +312,10 @@
     const total = st('x.react.total').n || 0, beginner = !!G.tutorial || total < 4 || G.turn <= 2;
     const dw = G.L.dodgeWords ? G.L.dodgeWords(G.tier) : { high: '↑', low: '↓' };
     let h = S.live ? `It’s coming! Tell ${esc(G.name)} how to dodge` : `Listen… then tell ${esc(G.name)} how to dodge`;
-    if (beginner) {
+    // (zh / ja at tier 3, DESIGN.md 21.57: a place to hit that's still new says what it is; the others, and «not X, it's Y», you read)
+    const sp = G.tier >= 3 && G.L.lastSpot ? G.L.lastSpot() : null;
+    if (sp && sp.fresh && !sp.base) h += `<span class="rx-map"><q>«${html(sp.w)}»</q> (the ${esc(sp.en)}) ${sp.high ? 'up high' : 'down low'} → <q>«${html(sp.high ? D.duck.show : D.jump.show)}»</q></span>`;
+    else if (beginner && !(sp && (sp.frame === 'not' || !sp.base))) {
       const parts = [];
       if (duckKnown() || !G.tutorial) parts.push(`<q>«${html(dw.high)}»</q> up high → <q>«${html(D.duck.show)}»</q>`);
       parts.push(`<q>«${html(dw.low)}»</q> down low → <q>«${html(D.jump.show)}»</q>`);

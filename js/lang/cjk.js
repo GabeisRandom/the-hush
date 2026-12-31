@@ -12,11 +12,12 @@
 //   addSource(x) feeds the dictionary (strings, arrays, objects with zh / ja fields) · candidates(raw) (the IME's list)
 //   seen(src) · used(typed, expected) · known(ch) · learn(chars) (the script school) · mastery(ch) · stats() · THRESH
 //   validate(src) → [problems] · validateAll() · attachIME(input) · font(l) · say(src) · pick(T, l, fb) · text(T, l, fb)
-// The character gimmick (chars mode): a character's reading shows as ruby over it the first SHOW lines you read it in (the
-// reading help 'fade', the default since 2026-12-23; 'known': until it's known; 'hover': never), and a peek brings it back.
-// Known = read in THRESH lines and typed or picked right THRESH times (Han: 6 lines and 3 times; kana: 4 and 2), or learned
-// at the script school. help() · setHelp(h) · bare(ch) · peek(chars) · peekAt(src, o, at) (HEAR's hover) · lookAt(src, o, at)
-// (HEAR's click: any word, its reading and meaning).
+// The character gimmick (chars mode): a character's reading shows as ruby over it until you pass a reading check on it (the
+// reading help 'fade', the default; DESIGN.md 21.57, js/readcheck.js asks; before 2026-12-31 it went after SHOW lines), or until
+// it's known ('known'), or never ('hover'); a peek brings it back. Known = read in THRESH lines and typed or picked right THRESH
+// times (Han: 6 lines and 3 times; kana: 4 and 2), or learned at the script school. help() · setHelp(h) · bare(ch) · peek(chars)
+// · peekAt(src, o, at) (HEAR's hover) · lookAt(src, o, at) (HEAR's click: any word, its reading and meaning) · the checks:
+// quizPick(srcs, o) · quizSet(q) · quizAnswer(q, typed) · quizDone(q, ok) · quizOn() · mark() · recent(since) · addMeaning(src, en, l).
 
 const CJK = (() => {
   const isCJK = l => l === 'zh' || l === 'ja';
@@ -37,8 +38,11 @@ const CJK = (() => {
   const onChange = fn => { listeners.push(fn); };
   // The reading help (character mode; Settings · Writing; saved as state.readHelp). The playtest, 2026-12-23: «i feel like
   // im learning the pronunciation and just typing it rather than learning the characters and reading them».
-  //   'fade' (the default): a character's reading shows over it the first SHOW times you read it, then it's bare. Rest the
-  //     pointer on a bare word to peek (js/hear.js): its readings come back over it for the next PEEK_LINES lines it's in.
+  //   'fade' (the default): a character's reading shows over it until you've shown you can read it: now and then a reading check
+  //     asks for one character of a line, bare (js/readcheck.js; the rules: quizPick below). Right once, it's bare; right again a
+  //     few hours later, for good; wrong, its reading is back. (Until 2026-12-31 it went bare after SHOW lines, read or not. The
+  //     user: «While the pinyin is showing, I read that and ignore the Chinese character»: DESIGN.md 21.57.) Rest the pointer on
+  //     a bare word to peek (js/hear.js): its readings come back over it for the next PEEK_LINES lines it's in.
   //   'known': the first way. Readings until a character is known.
   //   (In every mode the IME's list shows each choice's reading and meaning, practice() below: the user, 2026-12-28.)
   //   'hover': no readings over characters at all; rest the pointer on a word to peek.
@@ -312,6 +316,14 @@ const CJK = (() => {
     }
   }
   const surface = (src, l) => parse(src, l).map(t => (t.kind === 'slot' ? '' : t.s)).join('');
+  // a word and its English from a table outside the language engine (battle/lang.js's places to hit, «[脸|liǎn]» "face"): the
+  // hover, the IME's list and the reading checks say what it means. A word the game's own words mean already keeps theirs.
+  function addMeaning(src, en, l) {
+    if (!isCJK(l) || !src || !en) return;
+    addStr(String(src), l);
+    const s = surface(String(src), l);
+    if (s && !D[l].en.has(s)) D[l].en.set(s, String(en));
+  }
   const NAMES = { zh: '[米莫|Mǐ mò] [罗莎|Luó shā] [布鲁诺|Bù lǔ nuò] [诺娅|Nuò yà] [玛尔塔|Mǎ ěr tǎ] [雨果|Yǔ guǒ] [西罗|Xī luó] [玛尔加|Mǎ ěr jiā] '
     + '[玛丽娜|Mǎ lì nà] [巴托洛|Bā tuō luò] [拉洛|Lā luò] [莫甘娜|Mò gān nà] [但丁|Dàn dīng] [坡坡|Pō po] [奥罗拉|Ào luó lā] [阿尔巴|Ā ěr bā] '
     + '[磨坊镇|Mò fáng zhèn] [静水村|Jìng shuǐ cūn] [镜湖|Jìng hú] [寂静|Jì jìng] [古塔|gǔ tǎ]',
@@ -632,9 +644,12 @@ const CJK = (() => {
     const U = [], ruby = o.ruby === undefined ? true : o.ruby;
     const furi = k => ([...k].every(c => c === 'ー' || bare(c, l)) ? k : romaji(k, { bounds: splitAt(k) }));      // (furigana in kana once you read those kana bare)
     let ws = null;
-    const push = (t, reading, ch, w) => {
-      const need = ruby === 'always' || (ruby && !ch.every(c => bare(c, l))), fade = !!ruby && !need && ch.some(c => fading(c, l));
-      U.push({ t, rt: reading && (need || fade) ? reading : '', fade, ch, w: w || null, cjk: true, sp: false, cost: 2 * [...t].length, ws });
+    // (k: the reading as it is, for the reading checks: zh its syllable, ja a kanji's kana or the mora itself. q: the character a
+    // check is asking for (quizSet): bare whatever the help says, and lit, wherever it's drawn while the check is open)
+    const push = (t, reading, ch, w, k) => {
+      const q = !!QZ && QZ.l === l && ch.some(c => QZ.set.has(c));
+      const need = !q && (ruby === 'always' || (ruby && !ch.every(c => bare(c, l)))), fade = !!ruby && !need && !q && ch.some(c => fading(c, l));
+      U.push({ t, rt: reading && (need || fade) ? reading : '', fade, ch, w: w || null, cjk: true, sp: false, cost: 2 * [...t].length, ws, k: k || '', q });
     };
     let prevLatin = false, prevTok = null;
     for (const t of toks) {
@@ -646,12 +661,12 @@ const CJK = (() => {
       // (a spaced-off 们 is said with its word, as pinyin mode writes it: 孩子们, not 们 on its own)
       if (l === 'zh' && t.s === '们' && ws && prevTok && prevTok.segs) ws.say += t.s; else ws = { say: sayOf(t, l), s: t.s };
       prevTok = t;
-      if (l === 'zh') { for (const c of zhChars(t)) push(c.s, c.r ? pyJoin(c.r.split(' ')) : '', [...c.s].filter(isHan), w); continue; }
+      if (l === 'zh') { for (const c of zhChars(t)) push(c.s, c.r ? pyJoin(c.r.split(' ')) : '', [...c.s].filter(isHan), w, c.r || ''); continue; }
       const segs = jaSegs(t), wa = !!WA_WORDS[segs.map(g => g.k || g.s).join('')];      // (こんにちは: its は reads wa)
       segs.forEach((g, gi) => {
-        if (g.han) { push(g.s, g.k ? furi(g.k) : '', [...g.s].filter(isHan), w); return; }
+        if (g.han) { push(g.s, g.k ? furi(g.k) : '', [...g.s].filter(isHan), w, g.k || ''); return; }
         const ms = morae(g.s);
-        ms.forEach((m, mi) => push(m, t.part || (wa && gi === segs.length - 1 && mi === ms.length - 1 && m === 'は' ? 'wa' : romaji(m)), [...m].filter(c => c !== 'ー'), w));
+        ms.forEach((m, mi) => push(m, t.part || (wa && gi === segs.length - 1 && mi === ms.length - 1 && m === 'は' ? 'wa' : romaji(m)), [...m].filter(c => c !== 'ー'), w, m));
       });
     }
     return U;
@@ -693,6 +708,7 @@ const CJK = (() => {
       let body = escH(vis);
       lastR = !!(u.rt && vis === u.t);
       if (lastR) { body = `<ruby>${body}<rt${u.fade ? ' class="cjk-fade"' : ''}>${escH(u.rt)}</rt></ruby>`; rubies++; }
+      if (u.q) body = `<span class="cjk-q">${body}</span>`;          // (the character a reading check asks for: lit)
       out += body;
     }
     if (wOpen) shut();
@@ -1465,30 +1481,38 @@ const CJK = (() => {
 
   // ---------------------------------------------------------------- the character gimmick: mastery per character
   // Per language, per character: { r: lines it was read in, u: times typed or picked right, k: known, l: learned at the
-  // script school }. Saved with LEX (toJSON / fromJSON). A reading fades out the moment its character becomes known.
+  // script school, sh / pk: a peek's lines left / peeks so far; the reading checks (DESIGN.md 21.57): ok: checks passed, qd: when
+  // the next may come (ms), qr: r when it was last missed, qm: misses, old: bare under the first rule (SHOW lines) when the checks
+  // came in, pq: peeked at since it went bare }. Saved with LEX (toJSON / fromJSON; MS.q.v: the save has had the checks' update).
   const THRESH = { han: { read: 6, used: 3 }, kana: { read: 4, used: 2 } };
-  const SHOW = { han: 3, kana: 3 }, PEEK_LINES = 2;          // (the reading help 'fade': lines a reading shows in; lines a peek brings it back for)
-  let MS = { zh: {}, ja: {} };
+  const SHOW = { han: 3, kana: 3 }, PEEK_LINES = 2;          // (lines a character is read in, its reading over it, before a check may ask for it; lines a peek brings it back for)
+  let MS = { zh: {}, ja: {}, q: { v: 1 } };
   const fadeAt = new Map();
   const tracked = (c, l) => (l === 'zh' ? isHan(c) : isHan(c) || (isKana(c) && c !== 'ー'));
   const rec = (l, c) => { const T = MS[l] || (MS[l] = {}); return T[c] || (T[c] = { r: 0, u: 0 }); };
   function known(c, l) { const s = (MS[l || lang()] || {})[c]; return !!(s && (s.k || s.l)); }
   function fading(c, l) { const t = fadeAt.get(l + c); return !!t && Date.now() - t < 6000; }
-  // its reading doesn't show over it any more (character mode, the reading help): known, or read SHOW times ('fade'), or
-  // always ('hover'). A peek brings it back for a few lines (s.sh: lines left; s.pk: peeks so far).
+  // its reading doesn't show over it any more (character mode, the reading help): learned at the school; 'fade': a check passed
+  // (or bare under the first rule, until a check says otherwise); 'known': known; 'hover': always. A peek brings it back for a
+  // few lines.
   function bare(c, l) {
     l = l || lang();
     const s = (MS[l] || {})[c], h = help();
     if (s && s.sh > 0) return false;
-    if (s && (s.k || s.l)) return true;
+    if (s && s.l) return true;
     if (h === 'hover') return true;
-    return h === 'fade' && !!s && s.r >= (isHan(c) ? SHOW.han : SHOW.kana);
+    if (h === 'known') return !!(s && s.k);
+    return !!s && (s.ok > 0 || !!s.old);
   }
-  // you rested the pointer on bare characters to see how they read (HEAR): their readings come back for the next lines
+  // you rested the pointer on bare characters to see how they read (HEAR): their readings come back for the next lines (and in
+  // 'fade' one you'd passed is asked again soon: you needed to look)
   function peek(list, l) {
     l = l || lang();
     const out = [];
-    for (const c of listOf(list)) if (tracked(c, l) && bare(c, l)) { const s = rec(l, c); s.sh = PEEK_LINES; s.pk = (s.pk || 0) + 1; out.push(c); }
+    for (const c of listOf(list)) if (tracked(c, l) && bare(c, l)) {
+      const s = rec(l, c); s.sh = PEEK_LINES; s.pk = (s.pk || 0) + 1; out.push(c);
+      if (help() === 'fade' && !s.l && (s.ok > 0 || s.old)) { s.pq = 1; s.qd = Math.min(s.qd || Infinity, Date.now() + CHECK.peek); }
+    }
     return out;
   }
   function promote(l, c, s) {
@@ -1501,14 +1525,20 @@ const CJK = (() => {
   const faded = (l, c, was) => { if (!was && bare(c, l)) fadeAt.set(l + c, Date.now()); };
   const listOf = x => [...String(Array.isArray(x) ? x.join('') : x == null ? '' : x)];
   // A line was read (character mode only): each character shown in it counts once. Returns those that just became known.
+  // (The last lines read are kept, numbered, for a check after a fight: mark() · recent(since))
+  const JOURNAL = [];
+  let journalN = 0;
   function seen(src, o = {}) {
     const l = o.lang || lang();
     if (!isCJK(l) || src == null || (mode(l) !== 'chars' && !o.force)) return [];
     const set = new Set(), now = [];
     for (const u of units(src, { lang: l, mode: 'chars', ruby: false }).U) u.ch.forEach(c => { if (tracked(c, l)) set.add(c); });
     for (const c of set) { const s = rec(l, c), was = bare(c, l); s.r++; if (s.sh > 0) s.sh--; if (promote(l, c, s)) now.push(c); faded(l, c, was); }
+    if (set.size) { JOURNAL.push({ n: ++journalN, src: String(src), l }); if (JOURNAL.length > 80) JOURNAL.shift(); }
     return now;
   }
+  const mark = () => journalN;
+  const recent = (since = 0) => JOURNAL.filter(x => x.n > since);
   // An answer was right: credit the characters typed or picked (only those in the expected word or its reading, when
   // it's given). Returns those that just became known.
   function used(typed, expected, o = {}) {
@@ -1536,15 +1566,143 @@ const CJK = (() => {
     return out;
   }
   function forget(list, l) { l = l || lang(); for (const c of listOf(list)) { const s = (MS[l] || {})[c]; if (s) { s.k = 0; s.l = 0; } } }
-  const mastery = (c, l) => { const s = (MS[l || lang()] || {})[c] || { r: 0, u: 0 }; return { read: s.r, used: s.u, known: !!(s.k || s.l), learned: !!s.l }; };
+  const mastery = (c, l) => { const s = (MS[l || lang()] || {})[c] || { r: 0, u: 0 }; return { read: s.r, used: s.u, known: !!(s.k || s.l), learned: !!s.l, checks: s.ok || 0, missed: s.qm || 0, old: !!s.old }; };
   function stats(l) {
     l = l || lang();
     const T = MS[l] || {}, all = Object.keys(T);
-    return { tracked: all.length, known: all.filter(c => T[c].k || T[c].l), learned: all.filter(c => T[c].l), list: all };
+    return { tracked: all.length, known: all.filter(c => T[c].k || T[c].l), learned: all.filter(c => T[c].l), checked: all.filter(c => T[c].ok > 0), list: all };
   }
   const toJSON = () => MS;
-  function fromJSON(o) { MS = { zh: Object.assign({}, o && o.zh), ja: Object.assign({}, o && o.ja) }; fadeAt.clear(); }
-  function reset() { MS = { zh: {}, ja: {} }; fadeAt.clear(); }
+  // (a save from before the checks, 2026-12-31: what its first rule had made bare stays bare, and a check asks for it soon)
+  function fromJSON(o) {
+    MS = { zh: Object.assign({}, o && o.zh), ja: Object.assign({}, o && o.ja), q: Object.assign({}, o && o.q) };
+    if (!MS.q.v) {
+      for (const l of ['zh', 'ja']) for (const c of Object.keys(MS[l])) { const s = MS[l][c]; if (s && !s.l && (s.k || s.r >= (isHan(c) ? SHOW.han : SHOW.kana))) s.old = 1; }
+      MS.q.v = 1;
+    }
+    fadeAt.clear();
+  }
+  function reset() { MS = { zh: {}, ja: {}, q: { v: 1 } }; fadeAt.clear(); }
+
+  // ---------------------------------------------------------------- reading checks (the reading help 'fade'; DESIGN.md 21.57)
+  // The user, 2026-12-31: «The pinyin lets me skip the characters. While the pinyin is showing, I read that and ignore the
+  // Chinese character. When the game starts taking the pinyin away, I struggle, because I never learned the character» · «Goal:
+  // A player can recognize each character with no pinyin, both in fights and in places they haven't seen it before».
+  // A character's reading stays over it until a check shows you can read it. Once it's been read with its reading in SHOW lines,
+  // a check may ask for it: one line's character, bare and lit (quizSet), «头 = ?», answered with its reading (pinyin / rōmaji:
+  // tones and long vowels never count; this word's reading, the whole word's, or another the character has) or what it means
+  // (quizAnswer). Right once: bare; right again at least CHECK.gap later: bare for good. Wrong: its reading is back, and it's
+  // asked again once it's been read in CHECK.after more lines and CHECK.again has gone by. A peek at one you'd passed asks again
+  // soon. The asking, the box and where it may happen: js/readcheck.js. At most one check every CHECK.lines lines and CHECK.secs.
+  const CHECK = { gap: 3 * 3600e3, again: 90e3, after: 2, peek: 60e3, lines: 4, secs: 30 };
+  const PACE = { at: 0, lines: 99 };
+  let QZ = null;          // the check that's open: { l, set (its characters) }
+  function dueC(c, l, now) {
+    const s = (MS[l] || {})[c];
+    if (!s || s.l || !tracked(c, l) || s.r < (isHan(c) ? SHOW.han : SHOW.kana)) return false;
+    if (s.ok >= 2 && !s.pq) return false;
+    if (s.qd && now < s.qd) return false;
+    return !(s.qr != null && s.r < s.qr + CHECK.after);
+  }
+  const glossOf = (s, l) => { try { if (typeof DICT !== 'undefined' && DICT.lang === l && DICT.gloss) { const g = DICT.gloss(s); return (g && g.en) || ''; } } catch (e) { /* (no pack) */ } return ''; };
+  // A check for one of these lines (they were just read), or null: the unit (zh a character; ja a kanji word or a mora) whose
+  // characters are due, the one read the most (one missed before first, then one bare without a check; o.prefer: a Set of
+  // characters to ask first, a fight's places to hit). o: { lang, count (a line went by: pacing), force (no pacing), gap (ms: not
+  // within that long of the last check, even forced) }
+  // → { l, src, t, ch, k (its reading as it is), rd (as shown: pinyin, rōmaji), wr (the whole word's reading), word, say, en, ens }
+  function quizPick(srcs, o = {}) {
+    const l = o.lang || lang();
+    if (!isCJK(l) || mode(l) !== 'chars' || help() !== 'fade') return null;
+    const now = Date.now();
+    if (o.count) PACE.lines++;
+    if (!o.force && (PACE.lines < CHECK.lines || now - PACE.at < CHECK.secs * 1000)) return null;
+    if (o.gap && now - PACE.at < o.gap) return null;
+    let best = null, bs = -1;
+    for (const src of [].concat(srcs || [])) {
+      if (src == null || !hasCJK(src)) continue;
+      let U;
+      try { U = units(String(src), { lang: l, mode: 'chars', ruby: 'always', register: false, expose: false }).U; } catch (e) { continue; }
+      U.forEach((u, i) => {
+        if (!u.cjk || !u.ch || !u.ch.length || !u.rt || !u.k) return;
+        const due = u.ch.filter(c => dueC(c, l, now));
+        if (!due.length) return;
+        let sc = 0;
+        for (const c of due) { const s = MS[l][c]; sc = Math.max(sc, (s.r || 0) + (s.qr != null ? 500 : 0) + (s.old || s.ok ? 50 : 0)); }
+        if (o.prefer && u.ch.some(c => o.prefer.has(c))) sc += 5000;
+        if (sc > bs) { bs = sc; best = { src: String(src), U, i }; }
+      });
+    }
+    if (!best) return null;
+    const u = best.U[best.i], ws = u.ws, mates = ws ? best.U.filter(x => x.ws === ws) : [u];
+    ensure();
+    const word = ws ? ws.s : u.t;
+    const wr = l === 'zh' ? mates.map(x => x.k).join(' ') : (ws && ws.say) || u.k;
+    const en = (u.w && u.w.en) || D[l].en.get(word) || glossOf(word, l) || '';
+    const ens = [en, mates.length > 1 || [...word].length > 1 ? glossOf(u.t, l) : ''].filter(Boolean);
+    const kana = l === 'ja' && u.ch.every(isKana), hk = toHira(u.k);
+    // (how it reads, as the answer shows it: zh pinyin; a kanji its kana and rōmaji; a kana its sound, a particle as it's said)
+    const rd = l === 'zh' ? pyJoin(String(u.k).split(' ')) : kana ? (/[a-z]/i.test(u.rt) ? u.rt : romaji(hk)) : `${hk} · ${romaji(hk, { bounds: splitAt(hk) })}`;
+    return { l, src: best.src, t: u.t, ch: u.ch.slice(), k: u.k, rd, wr, word, say: (ws && ws.say) || u.t, en: kana ? '' : en, ens: kana ? [] : ens, kana };
+  }
+  // the check that's open (its characters bare and lit wherever they're drawn), or none; opening one counts for the pacing
+  function quizSet(q) {
+    QZ = q ? { l: q.l, set: new Set(q.ch) } : null;
+    if (q) { PACE.at = Date.now(); PACE.lines = 0; }
+  }
+  const quizOn = () => !!QZ;
+  // English answers: «head», «the head», «heads», «to hit», a content word of a longer gloss («road» for "street, road")
+  const EN_LEAD = /^(?:to|a|an|the|my|your|his|her|its|some|be)\s+/;
+  const enNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(EN_LEAD, '').replace(EN_LEAD, '');
+  const enForms = x => [x, x.replace(/(?:es|s)$/, ''), x + 's', x + 'es'];
+  function enMatch(raw, glosses) {
+    const t = enNorm(raw);
+    if (!t || t.length < 2) return false;
+    for (const g of glosses) for (const part of String(g).split(/[;,/]|\bor\b/)) {
+      for (const p of [part.replace(/\([^)]*\)/g, ' '), part.replace(/[()]/g, '')]) {
+        const n = enNorm(p);
+        if (!n) continue;
+        if (enForms(n).includes(t) || enForms(t).includes(n)) return true;
+        if (t.length >= 4 && n.split(' ').some(w => w.length >= 4 && enForms(w).includes(t))) return true;
+      }
+    }
+    return false;
+  }
+  // Is it right? → { ok, by: 'reading' | 'meaning' } or { ok: false, idk } (nothing typed, or «?»)
+  function quizAnswer(q, typed) {
+    const raw = String(typed == null ? '' : typed).trim();
+    if (!raw || /^[?？]+$/.test(raw)) return { ok: false, idk: true };
+    if (q.l === 'zh') {
+      const t = toneless(raw), opts = new Set([toneless(q.k), toneless(q.wr)]);
+      if (q.ch.length === 1) for (const r of Object.keys(D.zh.chars.get(q.ch[0]) || {})) opts.add(toneless(r));
+      opts.delete('');
+      if (t && opts.has(t)) return { ok: true, by: 'reading' };
+    } else {
+      const t = canon(raw, 'ja'), opts = new Set([canonKana(toHira(q.k)), canonKana(toHira(q.wr))]), e = !q.kana && D.ja.words.get(q.t);
+      if (e) Object.keys(e.rs).forEach(r => opts.add(canonKana(toHira(r))));          // (a kanji's other readings the game has shown)
+      opts.delete('');
+      if (t && opts.has(t)) return { ok: true, by: 'reading' };
+    }
+    if (!q.kana && q.ens.length && enMatch(raw, q.ens)) return { ok: true, by: 'meaning' };
+    return { ok: false };
+  }
+  // The answer counts: → { ok, forGood (the second pass), back (its reading is back) }
+  function quizDone(q, ok) {
+    const l = q.l, now = Date.now();
+    let forGood = false;
+    for (const c of q.ch) {
+      if (!tracked(c, l)) continue;
+      const s = rec(l, c);
+      if (ok) {
+        if (s.pq) { s.pq = 0; s.ok = Math.max(1, s.ok || 0); } else s.ok = (s.ok || 0) + 1;
+        s.old = 0; s.sh = 0; delete s.qr;
+        s.qd = s.ok >= 2 ? 0 : now + CHECK.gap;
+        if (s.ok >= 2) forGood = true;
+      } else {
+        s.ok = 0; s.old = 0; s.pq = 0; s.qm = (s.qm || 0) + 1; s.qr = s.r; s.qd = now + CHECK.again;
+      }
+    }
+    return { ok: !!ok, forGood: !!ok && forGood, back: !ok };
+  }
 
   // ---------------------------------------------------------------- checking the notation (CJK.md)
   // The problems in one string, as short sentences ([] when it's fine).
@@ -1885,6 +2043,9 @@ const CJK = (() => {
       .cjk.cjk-ruby { line-height: 2.05; }
       .cjk rt.cjk-fade { animation: cjkfade 2.4s ease-in .8s forwards; }
       @keyframes cjkfade { to { opacity: 0; } }
+      /* (the character a reading check asks for, js/readcheck.js) */
+      .cjk .cjk-q { background: #ffe066; color: #2b2235; border-radius: 5px; box-shadow: 0 0 0 3px #ffe066, 0 0 0 5px #2b2235; animation: cjkq 1.1s ease-in-out infinite alternate; }
+      @keyframes cjkq { to { box-shadow: 0 0 0 3px #ffe066, 0 0 0 5px #d6453a; } }
       #cjk-ime { position: fixed; z-index: 40; display: none; max-width: min(560px, calc(100vw - 12px)); background: #fffaf0; color: #2b2235; border: 2.5px solid #2b2235;
         border-radius: 12px; padding: 6px 9px 7px; box-shadow: 0 5px 0 rgba(43,34,53,.2); font: 600 14px "Segoe UI", system-ui, sans-serif; pointer-events: auto; }
       #cjk-ime .ime-head { display: flex; align-items: baseline; gap: 10px; }
@@ -1941,6 +2102,7 @@ const CJK = (() => {
     canon, canonLoose, same, similar, contains, typed, wordOf, matchAt, looseK, THRESH, seen, used, known, learn, forget, mastery, stats, toJSON, fromJSON, reset, validate, validateAll,
     candidates, attachIME, ime: IME, font, FONTS, say, pick: pickT, text, tag, kept, wordAt, sayOf, WJ,
     help, setHelp, HELPS, SHOW, bare, peek, peekAt, lookAt,
+    quizPick, quizSet, quizOn, quizAnswer, quizDone, mark, recent, CHECK, addMeaning,          // (the reading checks: js/readcheck.js)
     mimoSrc, mimoNames, mimoCanon, mimoFix, addNamed, MIMO_SOUND,          // (Mimo's name in the language: js/mimoname.js)
     // tests: type into an attached box as if from the keyboard ('nihao ', with {Enter} {Tab} {Esc} {Backspace} {Shift} keys)
     _type(el, keys) {

@@ -227,7 +227,12 @@ const UI = (() => {
     }
     el.classList.add('on');
     // zh / ja in character mode: once it's out, the line counts as read for each character in it (its woven words too)
-    if (L.full && !L._read && isC()) { L._read = true; if (L.text) CJK.seen(L.text, { lang }); (L.parts || []).forEach(p => { if (p.src) CJK.seen(p.src, { lang }); }); }
+    if (L.full && !L._read && isC()) {
+      L._read = true; if (L.text) CJK.seen(L.text, { lang }); (L.parts || []).forEach(p => { if (p.src) CJK.seen(p.src, { lang }); });
+      // (now and then, one of its characters asks to be read with no reading over it: js/readcheck.js, DESIGN.md 21.57. Not a
+      // demonstration's marked line, drawn once as it is: L.html)
+      if (!L.html && typeof READCHECK !== 'undefined') READCHECK.line([L.text, ...(L.parts || []).map(p => p.src)].filter(Boolean), { lang, anchor: el, still: () => enLine === L && el.classList.contains('on') });
+    }
   }
 
   // ------------------------------------------------------------ the teach box
@@ -277,7 +282,7 @@ const UI = (() => {
         const r = LEX.check(id, input.value);
         if (r.empty) return;
         if (r.ok) {
-          if (cj) { const now = CJK.used(input.value, src, { lang }); if (now.length) setTimeout(() => toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`), 900); }
+          if (cj) { const now = CJK.used(input.value, src, { lang }); if (now.length && CJK.help() === 'known') setTimeout(() => toast(`✓ You know ${now.join(' ')} now: ${now.length > 1 ? 'their readings fade' : 'its reading fades'} away`), 900); }
           setTimeout(() => { try { speak(cj ? src : word); } catch (er) { /* (no voice on this PC) */ } }, 250);     // (typed right: it's said out loud. Playtest 2026-12-23)
           done({ ok: true, hints, ms: performance.now() - t0, tries, typed: input.value, learned: learning }); return;
         }
@@ -681,13 +686,13 @@ const UI = (() => {
     el.querySelectorAll('[data-readhelp]').forEach(b => b.onclick = () => {
       CJK.setHelp(b.dataset.readhelp); Sound.play('click'); UI._lineKey = ''; objKey = '';
       const zh = lang === 'zh', rd = zh ? 'Pinyin' : 'Readings';
-      toast({ fade: `${rd} fade after you’ve read a character a few times. Rest the pointer on a word to peek`, known: `${rd} over each character until you know it`, hover: `No ${rd.toLowerCase()} over characters: rest the pointer on a word to peek` }[b.dataset.readhelp]);
+      toast({ fade: `${rd} stay${zh ? 's' : ''} over a character until you show you can read it: now and then a quick check asks for one. Rest the pointer on a word to peek`, known: `${rd} over each character until you know it`, hover: `No ${rd.toLowerCase()} over characters: rest the pointer on a word to peek` }[b.dataset.readhelp]);
       journal(true, state);
     });
     el.querySelectorAll('[data-mimoname]').forEach(b => b.onclick = () => { if (typeof MIMONAME !== 'undefined') MIMONAME.open(); });
     el.querySelectorAll('[data-script]').forEach(b => b.onclick = () => {
       CJK.setMode(b.dataset.script); Sound.play('click'); UI._lineKey = ''; objKey = '';
-      toast(b.dataset.script === 'chars' ? (lang === 'zh' ? 'Characters, with pinyin over them the first few times you read them' : 'Kana & kanji, with readings over them the first few times you read them') : (lang === 'zh' ? 'Pinyin' : 'Rōmaji'));
+      toast(b.dataset.script === 'chars' ? (lang === 'zh' ? 'Characters, with pinyin over them until you can read them' : 'Kana & kanji, with readings over them until you can read them') : (lang === 'zh' ? 'Pinyin' : 'Rōmaji'));
       journal(true, state);
     });
     el.querySelector('.close').onclick = () => UI.onJournalClose && UI.onJournalClose();
@@ -725,12 +730,12 @@ const UI = (() => {
         + `<p class="note">${zh ? 'Characters: you type pinyin, then pick the characters (1–9 or a click).' : 'Kana & kanji: you type rōmaji, which turns into kana; Space lists kanji and katakana, 1–9 picks, Enter keeps it.'}</p>`;
       // the reading help (CJK.help: the playtest, 2026-12-23, «learning the pronunciation… rather than learning the characters»)
       if (m === 'chars' && CJK.help) {
-        const h = CJK.help(), rd = zh ? 'pinyin' : 'readings';
+        const h = CJK.help(), rd = zh ? 'pinyin' : 'readings', one = zh ? 'pinyin' : 'reading';
         s += `<div class="krow"><span>Reading help</span><span class="seg">`
-          + `<button data-readhelp="fade" class="${h === 'fade' ? 'on' : ''}">Fades</button>`
+          + `<button data-readhelp="fade" class="${h === 'fade' ? 'on' : ''}">Quick checks</button>`
           + `<button data-readhelp="known" class="${h === 'known' ? 'on' : ''}">Until known</button>`
           + `<button data-readhelp="hover" class="${h === 'hover' ? 'on' : ''}">Peek only</button></span></div>`
-          + `<p class="note">${h === 'fade' ? `Fades: ${rd} show${zh ? 's' : ''} over a character the first few times you read it, then it’s just the character. Rest the pointer on a word to peek (its ${rd} come${zh ? 's' : ''} back for a few lines). When you type, you pick the characters yourself, by reading them.`
+          + `<p class="note">${h === 'fade' ? `Quick checks: ${rd} stay${zh ? 's' : ''} over a character until you show you can read it. Now and then, after a line, one of its characters shows bare and lit: type its ${zh ? 'pinyin' : 'reading in rōmaji'} or what it means (Enter with nothing: I don’t know; tones never count). Right once: its ${one} is gone. Right again a few hours later: gone for good. Wrong: it’s back for now, and you’ll get that one again soon. Rest the pointer on a word to peek (one you’d passed is asked again soon).`
             : h === 'known' ? `Until known: ${rd} show${zh ? 's' : ''} over each character until you know it (read it in a few lines and type it right a few times), and the list says how each choice reads: Space takes the first.`
             : `Peek only: no ${rd} over the characters at all. Rest the pointer on a word to see how it reads. When you type, you pick the characters yourself.`}</p>`;
       }

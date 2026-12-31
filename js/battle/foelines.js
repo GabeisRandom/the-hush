@@ -247,6 +247,19 @@
   // first times, like the dodge words (zh's dictionary reads 钟 as "clock" first, so the weave alone never swapped it there)
   const BELL = { es: K('campana', /\bbell\b/i, 'bell'), pt: K('sino', /\bbell\b/i, 'bell'), de: K('Glocke', /\bbell\b/i, 'bell'), zh: K('[钟|zhōng]', /\bbell\b/i, 'bell'), ja: K('[鐘|かね]', /\bbell\b/i, 'bell') };
   for (const l of Object.keys(BELL)) if (KEYS[l] && !KEYS[l].some(k => k.w === BELL[l].w)) KEYS[l].push(BELL[l]);
+  // (DESIGN.md 21.57) zh / ja at tier 3: the places past the head and the feet (battle/lang.js BODY), each taught the first time a foe
+  // aims there ('spot:<its characters>'), and «not X, it's Y» ('shoutNot'). The user, 2026-12-31: «I only know where the enemy is
+  // attacking because it's always "head" or "feet," so I can work it out from context»
+  for (const l of ['zh', 'ja']) {
+    const Lx = _.LANGS && _.LANGS[l]; if (!Lx || !Lx.spots || !TEACH[l]) continue;
+    for (const s of Lx.spots) {
+      if (!s.base && KEYS[l] && !KEYS[l].some(k => k.w === s.w)) KEYS[l].push(K(s.w, new RegExp('\\b' + s.en + '\\b', 'i'), s.en));
+      if (!s.base) TEACH[l]['spot:' + s.key] = { who: `A place to hit: the ${s.en}`, marks: [M(s.w, s.en)], mean: `«${s.w}» is the ${s.en}: ${s.high ? 'up high → duck <kbd>↓</kbd>' : 'down low → jump <kbd>↑</kbd>'}. Listen for it!` };
+    }
+    TEACH[l].shoutNot = l === 'zh'
+      ? { who: 'Listen: not there, here', marks: [M('[不是|bú shì]', 'not'), M('[是|shì]', 'it’s'), M('[头|tóu]', 'head'), M('[脚|jiǎo]', 'feet')], mean: '«[不是|bú shì] [头|tóu] ， [是|shì] [脚|jiǎo] ！»: not the head, it’s the feet → jump <kbd>↑</kbd>. The place after «[是|shì]» is where it hits.' }
+      : { who: 'Listen: not there, here', marks: [M('じゃ ない', 'not'), M('だ', 'it’s'), M('[頭|あたま]', 'head'), M('[足|あし]', 'feet')], mean: '«[頭|あたま] じゃ ない 、 [足|あし] だ ！»: not the head, it’s the feet → jump <kbd>↑</kbd>. The place before «だ» is where it hits.' };
+  }
   const taught = kind => !!(st('x.tell.' + kind).t);
   const markTaught = kind => { const s = st('x.tell.' + kind); if (!s.t) s.t = Date.now(); };
   // English with «words» in the language: the words shown in the language (zh / ja through CJK), picked out
@@ -268,7 +281,13 @@
   // the demonstration lines of a kind: [text, English, the dodge it means] (the shouts: up and down; a tell: its own line)
   function linesOf(kind, F) {
     const L = F.L, T = _.tac && _.tac.LX && (_.tac.LX[F.lang] || _.tac.LX.es);
-    if (/^shout/.test(kind)) { const tier = +kind.slice(5); return [[...L.shout(tier, tier >= 2, true), 'ArrowDown'], [...L.shout(tier, false, false), 'ArrowUp']]; }
+    if (/^shout\d$/.test(kind)) { const tier = +kind.slice(5); return [[...L.shout(tier, tier >= 2, true, { base: true }), 'ArrowDown'], [...L.shout(tier, false, false, { base: true }), 'ArrowUp']]; }
+    // (zh / ja, DESIGN.md 21.57: a new place to hit, said the way a foe will; «not the head, it's the feet» and the other way round)
+    if (/^spot:/.test(kind) && L.spots) { const s = L.spots.find(x => x.key === kind.slice(5)); return s ? [[...L.shout(3, true, s.high, { spot: s }), s.high ? 'ArrowDown' : 'ArrowUp']] : []; }
+    if (kind === 'shoutNot' && L.spots) {
+      const hi = L.spots.find(x => x.high && x.base), lo = L.spots.find(x => !x.high && x.base);
+      return [[...L.shout(3, false, false, { spot: lo, frame: 'not', decoy: hi }), 'ArrowUp'], [...L.shout(3, false, true, { spot: hi, frame: 'not', decoy: lo }), 'ArrowDown']];
+    }
     if (kind === 'leap' && T) return [[...T.leap, 'ArrowDown']];
     if (kind === 'hide' && T) return [[...T.hide, null]];
     // the armadillo's own (P6c): its single shouts, up and down; its double one, with both dodges in order
@@ -325,6 +344,12 @@
       if (live(F) && f && f.alive && !f.calmed && !f.shy && !(f.states && f.states.has('asleep')) && !(f.tell && f.tell.kind === 'leap') && !f.hiding && !f.tbTrap && !f.gone) {
         const kind = 'shout' + Math.max(1, Math.min(3, F.tier || 1));
         if (!taught(kind)) await teach(kind, f);
+        // (zh / ja at tier 3, DESIGN.md 21.57: a new place to hit, or «not X, it's Y», taught first; the shout right after has it)
+        else if (kind === 'shout3' && F.L && F.L.spotDue) {
+          const due = F.L.spotDue();
+          if (due) { await teach('spot:' + due.key, f); if (taught('spot:' + due.key)) { F.L.spotNext(due.key); f.spotHigh = due.high; } }
+          else if (F.L.notDue && F.L.notDue()) { await teach('shoutNot', f); if (taught('shoutNot') && F.L.notNext) F.L.notNext(); }
+        }
       }
       return fa0 ? fa0(f) : false;
     };

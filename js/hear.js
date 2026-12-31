@@ -91,6 +91,7 @@ const HEAR = (() => {
   // ------------------------------------------------------------ the word at a point
   function at(x, y, target) {
     if (!on || !target || !target.closest || target.closest(SKIP) || owned(target)) return null;
+    if (typeof CJK !== 'undefined' && CJK.quizOn && CJK.quizOn()) return null;          // (a reading check is asking: js/readcheck.js)
     // zh / ja: a line CJK drew (or a woven word's box, when the click is on the word's « » or its edge)
     let box = target.closest('.cjk[data-k]');
     if (!box) { const wEl0 = target.closest(WORD_EL), inner = wEl0 ? wEl0.querySelectorAll('.cjk[data-k]') : []; if (inner.length === 1) box = inner[0]; }
@@ -229,6 +230,7 @@ const HEAR = (() => {
   const peeked = new Set();
   function peekAt(x, y, target) {
     if (!on || typeof CJK === 'undefined' || !CJK.peekAt || !target || !target.closest || target.closest(SKIP) || owned(target)) return null;
+    if (CJK.quizOn && CJK.quizOn()) return null;          // (a reading check is asking: no peeking at the answer, js/readcheck.js)
     const box = target.closest('.cjk-chars[data-k]');
     if (!box) return null;
     const l = box.classList.contains('cjk-ja') ? 'ja' : 'zh', src = CJK.kept(box.dataset.k), c = charUnder(x, y);

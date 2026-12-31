@@ -1258,12 +1258,13 @@
       if (molinar && molinar.setMillHushed) molinar.setMillHushed(!state.flags.millFree, true);     // (the mill's color and turning sails come back with a save made after its bell)
       state.coins = state.coins || 0; state.bag = state.bag || {};
       w3d.train.gone(); cam.snap(sim.you.yaw, 0.28, 8.5);
-      // (the reading help came in while this save was going, 2026-12-23: say once what changed and where to change it)
-      if ((state.lang === 'zh' || state.lang === 'ja') && state.script === 'chars' && !state.readHelp && !state.readHelpTold) {
-        state.readHelpTold = 1;
-        const rd = state.lang === 'zh' ? 'pinyin' : 'readings';
-        setTimeout(() => { try { UI.toast(`New: the ${rd} over a character fade once you’ve read it a few times`); } catch (e) { /* (fine) */ } }, 2500);
-        setTimeout(() => { try { UI.toast('Rest the pointer on a word to peek · Settings → Writing changes it'); } catch (e) { /* (fine) */ } }, 5600);
+      // (the reading checks came in while this save was going, 2026-12-31: say once what changed and where to change it; a save
+      // that chose «Until known» or «Peek only» keeps its way. DESIGN.md 21.57; the reading help itself came in 2026-12-23)
+      if ((state.lang === 'zh' || state.lang === 'ja') && state.script === 'chars' && (!state.readHelp || state.readHelp === 'fade') && !state.readCheckTold) {
+        state.readCheckTold = 1; state.readHelpTold = 1;
+        const zh = state.lang === 'zh', rd = zh ? 'pinyin' : 'reading';
+        setTimeout(() => { try { UI.toast(`New: a character’s ${rd} stays over it until you show you can read it`); } catch (e) { /* (fine) */ } }, 2500);
+        setTimeout(() => { try { UI.toast(`Now and then a quick check asks for one: type its ${zh ? 'pinyin' : 'rōmaji'} or what it means · Settings → Writing changes it`); } catch (e) { /* (fine) */ } }, 5600);
       }
       await UI.fade(0, 700);
       return;

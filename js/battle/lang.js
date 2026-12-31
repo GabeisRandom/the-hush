@@ -1709,6 +1709,100 @@
       けんか: 'fight', したくない: 'don’t want to', こわくない: 'not scary', いじめない: 'won’t bully', 隊長: 'leader', 用: 'for', 投げる: 'throw', ふらふら: 'dizzy', 同じ: 'same', だめ: 'no good',
     },
   };
+
+  // ---------------------------------------------------------------- zh / ja: where a foe aims, and the shapes of its shout
+  // (DESIGN.md 21.57) The user, 2026-12-31: «I can guess in fights without reading. I only know where the enemy is attacking
+  // because it's always "head" or "feet," so I can work it out from context. If I saw the same character anywhere else, I wouldn't
+  // recognize it». At tier 3 the places grow past the head and the feet: one more every SPOT_EVERY shouts, in ORDER (BODY: up high
+  // you duck, down low you jump), each taught by a card the first time a foe has it (battle/foelines.js 'spot:<its characters>'),
+  // and the shout comes in a few shapes (FRAMES). «不是 X ， 是 Y» / «X じゃ ない 、 Y だ» («not X, it's Y»: the place after 是, before
+  // だ, is the one) once NOT_AT shouts have gone by and its card has taught it ('shoutNot'). A place is fresh for its first FRESH
+  // shouts: a foe picks it more often, and the dodge strip and the reaction box say what it means (only then).
+  // shout(tier, toMimo, high, o) still gives [text, English]: foelines' linesOf, react, tactics and timebattle call it as before.
+  // o.base: the plain head / feet line (shout3's card); o.spot: that place (a card's demonstration); o.frame: that shape; o.decoy:
+  // the 'not' shape's other place. Only a shout without o counts. L.spots (every place: { w, en, high, base, key }) ·
+  // L.lastSpot() → the place the last shout aimed at (+ fresh, frame) · L.spotDue() → a place to teach now, or null · L.notDue() ·
+  // L.spotNext(key), L.notNext() (the shout right after a card has what it taught) · L.spotChars() → the places' characters (a
+  // fight's reading check asks those first: battle/flow.js readCheck)
+  const BODY = {
+    zh: { high: [['[头|tóu]', 'head'], ['[脸|liǎn]', 'face'], ['[肩膀|jiān bǎng]', 'shoulders'], ['[鼻子|bí zi]', 'nose']],
+      low: [['[脚|jiǎo]', 'feet'], ['[腿|tuǐ]', 'legs'], ['[膝盖|xī gài]', 'knees']] },
+    ja: { high: [['[頭|あたま]', 'head'], ['[顔|かお]', 'face'], ['[肩|かた]', 'shoulders'], ['[鼻|はな]', 'nose']],
+      low: [['[足|あし]', 'feet'], ['[膝|ひざ]', 'knees'], ['つま[先|さき]', 'toes']] },
+  };
+  const ORDER = ['high', 'low', 'high', 'low', 'high'], SPOT_EVERY = 6, NOT_AT = 20, FRESH = 3, NOT_P = 0.15;
+  const stx = k => { try { return typeof LEX !== 'undefined' && LEX.st ? LEX.st(k) : {}; } catch (e) { return {}; } };
+  const told = kind => !!stx('x.tell.' + kind).t;
+  const NICK = { zh: '[大|dà] [耳朵|ěr duo] ， ', ja: 'デカ[耳|みみ] 、 ' };
+  // [the line, its English, how often] (the first is the shape the game always had: shout3's card shows it)
+  const FRAMES = {
+    zh: {
+      hit: [S => `[我|wǒ] [要|yào] [打|dǎ] [你|nǐ] [的|de] ${S} ！`, e => `I’m gonna hit your ${e}!`, 4],
+      watch: [S => `[小心|xiǎo xīn] [你|nǐ] [的|de] ${S} ！`, e => `Watch your ${e}!`, 2],
+      look: [S => `[看|kàn] [我|wǒ] [打|dǎ] [你|nǐ] [的|de] ${S} ！`, e => `Watch me hit your ${e}!`, 2],
+      bare: [S => `[你|nǐ] [的|de] ${S} ！`, e => `Your ${e}!`, 2],
+      not: [(S, D) => `[不是|bú shì] ${D} ， [是|shì] ${S} ！`, (e, d) => `Not your ${d}, your ${e}!`, 0],
+    },
+    ja: {
+      aim: [S => `${S} を ねらう ぞ ！`, e => `I’m going for your ${e}!`, 4],
+      watch: [S => `${S} に [気|き] を つけろ ！`, e => `Watch your ${e}!`, 2],
+      hit: [S => `${S} を [打|う]つ ぞ ！`, e => `I’ll hit your ${e}!`, 2],
+      bare: [S => `${S} だ ！`, e => `Your ${e}!`, 2],
+      not: [(S, D) => `${D} じゃ ない 、 ${S} だ ！`, (e, d) => `Not your ${d}, your ${e}!`, 0],
+    },
+  };
+  const pickW = (xs, w) => { const ws = xs.map(w), sum = ws.reduce((a, b) => a + b, 0); let r = Math.random() * sum; for (let i = 0; i < xs.length; i++) { r -= ws[i]; if (r < 0) return xs[i]; } return xs[xs.length - 1]; };
+  const lower1 = s => (/^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+  const keyOf = w => String(w).replace(/\[([^|\]]+)\|[^\]]*\]/g, '$1').replace(/\s+/g, '');
+  for (const l of ['zh', 'ja']) {
+    const T = L[l]; if (!T || !T.shout) continue;
+    const spots = [];
+    for (const side of ['high', 'low']) BODY[l][side].forEach(([w, en], i) => spots.push({ w, en, high: side === 'high', base: i === 0, idx: i, key: keyOf(w) }));
+    const extra = [], c = { high: 0, low: 0 };
+    for (const side of ORDER) { c[side]++; extra.push(spots.find(s => s.high === (side === 'high') && s.idx === c[side])); }
+    const count = () => stx('x.spot.n').n || 0;
+    const unlocked = () => extra.slice(0, Math.min(extra.length, Math.floor(count() / SPOT_EVERY)));
+    const inPool = s => s.base || told('spot:' + s.key);
+    const S0 = { last: null, next: null, not: false }, F = FRAMES[l], BASEF = Object.keys(F)[0];
+    T.spots = spots;
+    T.lastSpot = () => S0.last;
+    T.spotDue = () => unlocked().find(s => !told('spot:' + s.key)) || null;
+    T.notDue = () => count() >= NOT_AT && !told('shoutNot');
+    T.spotNext = key => { S0.next = key; };
+    T.notNext = () => { S0.not = true; };
+    T.spotChars = () => [...new Set(spots.filter(inPool).flatMap(s => [...s.key].filter(ch => /[\u3400-\u9fff]/.test(ch))))];
+    // (the words' meanings for the hover, the IME's list and the checks: CJK's dictionary)
+    try { if (typeof CJK !== 'undefined' && CJK.addMeaning) spots.forEach(s => CJK.addMeaning(s.w, s.en, l)); } catch (e) { /* (fine) */ }
+    const shout0 = T.shout;
+    T.shout = function (tier, toMimo, high, o) {
+      if (tier < 3) { S0.last = null; return shout0.call(this, tier, toMimo, high); }
+      o = o || {};
+      const side = spots.filter(s => s.high === !!high);
+      let sp, frame = BASEF, decoy = null, fresh = false;
+      if (o.base) sp = side.find(s => s.base);
+      else if (o.spot) { sp = spots.find(s => s.w === o.spot.w) || Object.assign({ base: false, key: keyOf(o.spot.w), high: !!high }, o.spot); frame = o.frame && F[o.frame] ? o.frame : BASEF; decoy = o.decoy || null; fresh = !sp.base; }
+      else {
+        // a real shout: it counts; a place from the ones taught (one just taught first, a fresh one more often), then a shape
+        const N = stx('x.spot.n'); N.n = (N.n || 0) + 1;
+        const pool = side.filter(inPool), nx = S0.next && pool.find(s => s.key === S0.next);
+        sp = nx || pickW(pool, s => (!s.base && (stx('x.spot.' + s.key).n || 0) < FRESH ? 3 : 1));
+        if (nx) S0.next = null;
+        const U = stx('x.spot.' + sp.key); U.n = (U.n || 0) + 1;
+        fresh = !sp.base && U.n <= FRESH;
+        const others = spots.filter(s => s.high !== !!high && inPool(s));
+        if (!nx && !fresh && others.length && told('shoutNot') && (S0.not || Math.random() < NOT_P)) { frame = 'not'; decoy = others[Math.floor(Math.random() * others.length)]; S0.not = false; }
+        else if (!nx) frame = pickW(Object.keys(F).filter(k => F[k][2] > 0), k => F[k][2]);
+      }
+      if (frame === 'not' && !decoy) decoy = spots.find(s => s.high !== sp.high && s.base);
+      const [mk, mkEn] = F[frame];
+      let txt = mk(sp.w, decoy && decoy.w), en = mkEn(sp.en, decoy && decoy.en);
+      if (toMimo) { txt = NICK[l] + txt; en = 'Big-ears, ' + lower1(en); }
+      S0.last = { w: sp.w, en: sp.en, high: !!high, key: sp.key, base: !!sp.base, fresh, frame };
+      return [txt, en];
+    };
+  }
+  Object.assign(L.zh.gloss, { 脸: 'face', 肩膀: 'shoulders', 鼻子: 'nose', 腿: 'legs', 膝盖: 'knees', 脚: 'feet', 不是: 'is not' });
+  Object.assign(L.ja.gloss, { 顔: 'face', 肩: 'shoulders', 鼻: 'nose', 膝: 'knees', つま先: 'toes', 足: 'feet', つけろ: 'pay (気をつけろ = watch out)', 打つ: 'hit', ねらう: 'aim at' });
 })();
 
 // ---------------------------------------------------------------- zh / ja for the language engine's battle words
